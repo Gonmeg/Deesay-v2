@@ -59,7 +59,7 @@ async function mtBranchOpen(sku, kind, key) {
     + `<div class="mtb-h"><span>#</span><span>สาขา</span><span>ชิ้น</span><span>ยอดขาย</span><span>สัดส่วน</span></div>`
     + L.map((b, i) => `<div class="mtb-r"><span class="mtb-i">${i + 1}</span><span class="mtb-n">${ttcEsc(b.nm)}${multiRet ? ` <span class="tr-tag"><span class="mt-dot" style="background:${MT_COLORS[b.ret]};"></span>${ttcEsc(b.ret)}</span>` : ''}</span><span>${n0(b.qty)}</span><span>${n0(b.sales)}</span><span class="mtb-p">${pc(b.sales)}</span></div>`).join('')
     + `<div class="tr-eq"><span>รวม ${L.length} ${noBr ? 'ห้าง' : 'สาขา'} · ${n0(tq)} ชิ้น</span><b>${n0(ts)}</b></div></div>`;
-  h += `<div class="tr-src"><div class="tr-src-h">ไฟล์ต้นทาง</div><dl class="tr-dl"><dt>ยอดขาย</dt><dd>ไฟล์รายงานยอดขายของห้าง (sell-out) รายสาขา รายเดือน · ราคาที่ห้างจ่ายเรา รวม VAT · ดึงทุกวัน 09:30 / 17:30</dd></dl></div>`;
+  h += `<div class="tr-src"><div class="tr-src-h">ไฟล์ต้นทาง</div><dl class="tr-dl"><dt>ยอดขาย</dt><dd>ไฟล์รายงานยอดขายของห้าง (sell-out) รายสาขา รายเดือน · ราคาที่ห้างจ่ายเรา รวม VAT</dd></dl></div>`;
   const body = document.getElementById('trBody'); if (body) body.innerHTML = h;
 }
 
@@ -78,8 +78,7 @@ function mtStatus(D, lastOf, latest) {
   MT_RETAILERS.forEach(r => { const l = lastOf(r);
     if (window.pageNote) window.pageNote('mthub', 'lag_' + r, l && latest && l < latest ? 'warn' : null, `${r} ล่าสุดถึง ${l ? PL_TH_M(l) : '—'}`, ''); });
   try {
-    DG_SCHED.mthub = 'ไฟล์ห้าง 09:30 / 17:30' + (D.synced_at ? ' · ดึงล่าสุด ' + new Date(D.synced_at).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '');
-    if (currentPage === 'mthub') dgShow('mthub');
+    if (typeof window.pageRows === 'function') window.pageRows('mthub', [{ name: 'ไฟล์ยอดขายห้าง (sell-out)', cv: '--ch-mt', when: '09:30 / 17:30' + (D.synced_at ? '<br>ล่าสุด ' + new Date(D.synced_at).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '') }]);   // (2026-11-29) รอบดึงอยู่ที่ปุ่มสถานะ
   } catch (e) {}
 }
 

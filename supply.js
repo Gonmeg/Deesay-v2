@@ -388,7 +388,7 @@
       } catch (e) { console.warn('supply_sync_now', e.message); }
       clearInterval(iv);
       DATA = null; LOC_USE = null; await load();
-      if (!done) uiAlert('ดึงไฟล์ PO ยังไม่เสร็จ', { text: 'ลองกดรีเฟรชอีกครั้งภายหลัง · ระบบดึงให้เองทุกวัน 03:40 และ 13:40' });
+      if (!done) uiAlert('ดึงไฟล์ PO ยังไม่เสร็จ', { text: 'ลองกดรีเฟรชอีกครั้งภายหลัง · รอบดึงอัตโนมัติดูได้ที่ปุ่มสถานะข้างชื่อหน้า' });
     };
     document.getElementById('supQ').oninput = e => { filt.q = e.target.value; renderTable(); };
     document.getElementById('supClear').onclick = () => { filt = { status: '', abc: '', xyz: '', q: '' }; renderAll(); };

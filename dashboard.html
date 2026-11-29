@@ -700,7 +700,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 .dg-pop .dg-rows .dt { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
 .dg-pop .dg-rows .dt.warn { color: var(--warn); font-weight: 700; }
 .dg-pop .dg-rows .dt.bad { color: var(--bad); font-weight: 700; }
-.dg-pop .dg-rows .sc { text-align: right; color: var(--text3); font-size: 11.5px; }
+.dg-pop .dg-rows .sc { text-align: right; color: var(--text3); font-size: 11.5px; white-space: normal; max-width: 150px; }   /* (2026-11-29) รอบยาวขึ้นบรรทัดใหม่ ไม่ดันชื่อแหล่งข้อมูลจนโดนตัด */
 .dg-pop .dg-rows > span:nth-last-child(-n+3) { border-bottom: 0; }
 .dg-pop .its { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border); }
 .dg-pop h4 + .its { border-top: 0; padding-top: 0; margin-top: 0; }
@@ -875,7 +875,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.11.26-c"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.11.29-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1376,7 +1376,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
       <div class="mkt-top-kpis kj-strip" id="kjKpis" style="grid-template-columns:repeat(6,minmax(0,1fr));"></div>
       <div class="card" style="margin-bottom:20px;overflow:hidden;">
         <div class="section-header" style="flex-wrap:wrap;gap:8px;">
-          <div class="section-title">งาน KOL <span class="ads-info-wrap" style="position:relative;display:inline-block;" onclick="event.stopPropagation()"><span onclick="event.stopPropagation();toggleTip('tip-kj-main')" style="cursor:pointer;color:var(--text3);font-size:11px;font-weight:400;">ⓘ</span><div id="tip-kj-main" class="ads-info-popover" style="display:none;text-transform:none;letter-spacing:normal;font-family:'Sarabun',sans-serif;position:absolute;top:18px;left:0;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11.5px;line-height:1.65;width:300px;z-index:60;box-shadow:0 4px 16px rgba(0,0,0,0.3);color:var(--text2);text-align:left;font-weight:400;white-space:normal;"><b>ที่มา</b>: ไฟล์งานทีม KOL (Conversion + PR) · 1 Content Name = 1 งาน<br>• ค่าจ้าง = งบในไฟล์ นับตามวันโพสต์<br>• ค่า Ads / ยอดขาย = จากระบบ Ads ของ Meta / TikTok นับตามวันที่เกิด เฉพาะคลิป/โพสต์ของงานนั้น<br>• งานเดียวหลายสินค้า หรือคลิปเดียวหลายงาน แบ่งเท่าๆ กัน<br>• เบิกจ่าย = จากฟอร์มเบิกเงิน ดูอย่างเดียว ไม่บวกเข้ายอด<br>• ยอด Commission = ยอดที่ TikTok จ่าย Commission ให้ KOL (Live / คลิปอื่น / โชว์เคส) แสดงแยก ไม่บวกเข้ายอดขาย<br>• ยอดคลิป TikTok (Views · Likes · Comments · Shares · Saves) = ตัวเลขที่ TikTok แสดงบนคลิป<br><br><b>รอบดึงข้อมูล</b> (เวลาไทย)<br>• ไฟล์งานทีม KOL: 03:25 · 08:25 · 12:25 · 16:25 · 20:25 (เห็นบนหน้าหลังสรุปเสร็จ ~15 นาที)<br>• ฟอร์มเบิกเงิน: 08:20 · 12:20 · 16:20 · 20:20<br>• ค่า Ads TikTok: 08:25 – 08:45 · 12:15 – 12:45 · 18:45<br>• ค่า Ads Meta: 08:00 · 20:00 (เติมวันที่ขาดทุกชั่วโมง)<br>• สรุปค่า Ads ของงาน: ทุกชั่วโมง 07:20 – 23:20<br>• ยอดคลิป TikTok: เริ่มดึง 05:13 ทุกวัน เข้าหน้าเว็บประมาณ 06:40</div></span></div><span class="kj-stat" id="kjStat"></span>
+          <div class="section-title">งาน KOL <span class="ads-info-wrap" style="position:relative;display:inline-block;" onclick="event.stopPropagation()"><span onclick="event.stopPropagation();toggleTip('tip-kj-main')" style="cursor:pointer;color:var(--text3);font-size:11px;font-weight:400;">ⓘ</span><div id="tip-kj-main" class="ads-info-popover" style="display:none;text-transform:none;letter-spacing:normal;font-family:'Sarabun',sans-serif;position:absolute;top:18px;left:0;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11.5px;line-height:1.65;width:320px;z-index:60;box-shadow:0 4px 16px rgba(0,0,0,0.3);color:var(--text2);text-align:left;font-weight:400;white-space:normal;"><b>ที่มา</b>: ไฟล์งานทีม KOL (Conversion + PR) · 1 Content Name = 1 งาน<br>• <b>ค่าจ้าง</b> = งบในไฟล์ นับตามวันโพสต์<br>• <b>ค่า Ads / ยอดขาย</b> = จาก Ads Meta / TikTok ตามวันที่เกิด เฉพาะคลิป / โพสต์ของงาน<br>• งานเดียวหลายสินค้า หรือคลิปเดียวหลายงาน = แบ่งเท่ากัน<br>• <b>เบิกจ่าย</b> = จากฟอร์มเบิกเงิน แสดงอย่างเดียว ไม่บวกเข้ายอด<br>• <b>Commission</b> = ยอดที่ TikTok จ่ายให้ KOL แสดงแยก ไม่บวกเข้ายอดขาย<br>• <b>ยอดคลิป / โพสต์</b> = ตัวเลขบน TikTok / หน้าโพสต์ Facebook (ไม่รวมโพสต์ในกลุ่ม / Reels)<br><span style="color:var(--text3);">รอบดึงข้อมูล: ดูที่ปุ่มสถานะข้างชื่อหน้า</span></div></span></div><span class="kj-stat" id="kjStat"></span>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
             <div class="pl-seg" id="kjViewSeg"><button class="on" data-v="job" onclick="kjSetView('job')">ตามงาน</button><button data-v="kol" onclick="kjSetView('kol')">ตาม KOL</button><button data-v="sku" onclick="kjSetView('sku')">ตามสินค้า</button><button data-v="cal" onclick="kjSetView('cal')">📅 ปฏิทินงบ</button></div>
             <div class="pl-seg" id="kjCalSeg" style="display:none;"><button class="on" data-m="amount" onclick="kjSetCal('amount')">ค่าจ้าง</button><button data-m="spend" onclick="kjSetCal('spend')">ค่าจ้าง + Ads</button><button data-m="sales" onclick="kjSetCal('sales')">ยอดขาย</button></div>
@@ -3910,7 +3910,7 @@ async function renderShCpas(from, to) {
   const info = fbeInfoIcon('sh-cpas-info', 'Ads บัญชี Meta "CPAS → Shopee" — รวมอยู่ในค่า Ads รวมของ Shopee ด้านบนแล้ว<br>ทุกตัวเลขในส่วนนี้มาจาก Meta Ads Manager (คอลัมน์ shared items) เป็นคนละชุดกับตัวเลข CPAS / Meta ที่ Shopee รายงานใน Seller Centre — ห้ามบวกหรือเทียบแทนกัน');
   const tInfo = fbeInfoIcon('sh-cpas-ad-info', `แต่ละแถว = Ads 1 ตัว · ตัวเลขที่ Meta นับ<br><b>% ค่า Ads</b> = ค่า Ads ÷ ยอดขาย (Meta) · <b>เขียว</b> = ไม่เกิน ${CPAS_OK}% (เป้าค่า Ads Shopee) · <b>แดง</b> = เกิน ${CPAS_OK}% หรือใช้เงินแล้วยังไม่มียอดขาย<br><b>แนะนำ</b> · กำลังรัน ดู 7 วันล่าสุด: ไม่เกิน ${CPAS_OK}% = รันต่อ · เกิน = ควรปิด · หยุดแล้ว ดูช่วงที่รัน: ไม่เกิน ${CPAS_OK}% = เปิดอีกได้ · ใช้เงินไม่ถึง ${CPAS_MIN} บาท = ข้อมูลน้อย<br><b>สถานะ</b> = สถานะล่าสุดใน Meta Ads Manager<br>รายวันแสดง ${CPAS_COLS} วันล่าสุดของช่วงที่เลือก · กดแถวเพื่อดูทุกวันของ Ads นั้น<br>ยอดขาย 1–2 วันล่าสุดยังเพิ่มได้ (Meta นับยอดย้อนให้วันที่เห็น Ads)<br>รวม: ยอดขายที่ตามมาหลัง Ads หยุดในช่วงที่เลือก · ไม่รวม Ads บัญชีอื่น`);
   el.innerHTML = `<div class="sa-ph" style="margin:4px 0 10px;"><h2>CPAS on Meta → Shopee <span class="sa-scope">ตัวเลขที่ Meta นับ</span> ${info}</h2></div>
-    ${waiting ? '<div style="font-size:11.5px;color:var(--orange);margin:-4px 0 12px;">ยอดซื้อ / ยอดขายจาก Meta ยังไม่มี — ระบบกำลังรอดึงจาก Meta Ads Manager (ดึงทุกวัน 08:20 และ 20:20)</div>' : ''}
+    ${waiting ? '<div style="font-size:11.5px;color:var(--orange);margin:-4px 0 12px;">ยอดซื้อ / ยอดขายจาก Meta ยังไม่มี — ระบบกำลังรอดึงจาก Meta Ads Manager</div>' : ''}
     <div class="ui-metrics sa-strip2">
       ${kpi('ค่า Ads CPAS', CP_MONEY(T.spend), `${fmt(ads.length)} Ads · ${fmt((d.by_campaign || []).length)} Campaign`)}
       ${kpi('คลิกลิงก์', CP_NUM(T.lc), `CTR ${T.imp ? (T.lc / T.imp * 100).toFixed(2) + '%' : '—'} · ${T.lc ? fmt(Math.round(T.spend / T.lc)) : '—'} ต่อคลิก`)}
@@ -6916,29 +6916,27 @@ const DG_PAGE = {
   tthub: ['orders_TikTok', 'tt_gmvmax', 'tt_insight'], ttads: ['tt_', 'orders_TikTok'], livesearch: ['orders_TikTok', 'api_tt_analytics', 'api_tt_affiliate'], creatorperf: ['orders_TikTok', 'tt_', 'kol_file', 'eq_kol_tt'],
   shhub: ['orders_Shopee', 'sh_ads_', 'sh_manual', 'fb_cpas'], shads: ['sh_ads_', 'sh_manual', 'fb_cpas', 'fb_ads_accounts', 'orders_Shopee'], lzhub: ['orders_Lazada', 'lz_ads'],
   kol: ['kol_file', 'kol_claims', 'fb_ads_accounts', 'tt_', 'eq_kol_'],
-  mktlive: ['orders_', ...DG_ADS, 'kol_file', 'eq_kol_fee', 'eq_ads_acct'], ordprofit: ['tt_', 'sh_ads_', 'sh_manual', 'fb_cpas', 'fb_ads_accounts', 'op_ads_acct'], cost: ['acct_src', 'cogs_src'], adperf: [...DG_ADS],   // (2026-10-09) Business Insight ใช้ไฟล์บัญชี ไม่ใช่ออเดอร์ / Ads
-  supply: ['stock_log', 'orders_'], kpi: ['orders_']
+  mktlive: ['orders_', ...DG_ADS, 'kol_file', 'eq_kol_fee', 'eq_ads_acct'], ordprofit: ['orders_TikTok', 'orders_Shopee', 'tt_', 'sh_ads_', 'sh_manual', 'fb_cpas', 'fb_ads_accounts', 'op_ads_acct'], cost: ['acct_src', 'cogs_src'], adperf: [...DG_ADS],   // (2026-10-09) Business Insight ใช้ไฟล์บัญชี ไม่ใช่ออเดอร์ / Ads
+  supply: ['stock_log', 'orders_'], kpi: ['orders_'],
+  prtest: ['tt_'], invvalue: ['stock_log']   // (2026-11-29) PR Performance / มูลค่าสินค้าคงคลัง มีรอบดึงในปุ่มสถานะด้วย
 };
 const DG_GLOBAL = ['mv_stale', 'fb_bucket', 'rls'];   // กระทบตัวเลขทุกหน้า
 // (2026-10-08) หน้าที่ระบุไว้ตรงนี้: เตือน "ตารางสรุปยังไม่คำนวณ" เฉพาะเมื่อเป็นตารางที่หน้านั้นใช้
 const DG_MV_PAGE = { home: ['mv_sales_daily', 'mv_ad_spend_daily', 'mv_sku_daily', 'mv_fb_ads_daily_b', 'mv_tiktok_creative_performance', 'mv_tt_clips_by_product', 'mv_replenishment'] };
-// (2026-10-02) แต่ละหน้าข้อมูลอัปเดตกี่โมง (เวลาที่ตัวเลขขึ้นหน้าเว็บจริง = หลังดึงข้อมูล + คำนวณสรุปเสร็จ) — แก้ตรงนี้ทุกครั้งที่เปลี่ยนรอบเวลา
-const DG_ORD = 'Facebook / Lazada ทุกชั่วโมงหลังทีมอัปโหลด · TikTok / Shopee อัตโนมัติทุก 30 นาที';
-const DG_API = 'ออเดอร์อัตโนมัติทุก 30 นาที';   // (2026-10-19) TikTok / Shopee ดึงจาก API
-const DG_SCHED = {
-  home: `${DG_ORD} · Ads Facebook 08:45 / 20:45 · TikTok 09:50 / 13:50 · Shopee 08:15`,
-  overview: `${DG_ORD} · ตัวแทน / MT 03:45, 13:45`, channel: `${DG_ORD} · ตัวแทน / MT 03:45, 13:45`, promotarget: DG_ORD, geo: DG_ORD, skurev: DG_ORD,
-  skuanalysis: `${DG_ORD} · Ads / KOL ตามรอบของแต่ละช่องทาง · สต็อก 04:00`,
-  fbhub: 'ออเดอร์ทุกชั่วโมงหลังทีมอัปโหลด · Ads 08:45 / 20:45', crm: DG_ORD, flow: DG_ORD, neverbought: DG_ORD, fbengage: 'วันละครั้ง 07:30',
-  fbads: '08:45 / 20:45',
-  tthub: `${DG_API} · Ads 09:50 / 13:50`, ttcontent: '07:30 / 19:30 · TikTok ปล่อยตัวเลขของแต่ละวันช้า 1–2 วัน', ttads: '09:50 / 13:50', livesearch: `${DG_API} · รอบ Live ทุกชั่วโมง`,
-  creatorperf: `${DG_ORD} · Ads 09:50 / 13:50 · ค่าจ้าง KOL 08:40 / 12:40 / 16:40 / 20:40`,
-  shhub: `${DG_API} · Ads 08:15 · Brand / Live / Meta / เหรียญ ช่วงเช้า`, shads: 'Product / Shop Ads 08:15 · Brand / Live / Meta / เหรียญ ช่วงเช้า · CPAS 08:45 / 20:45',
-  lzhub: 'ออเดอร์ทุกชั่วโมงหลังทีมอัปโหลด · Ads ทุก 2 ชม. (08:15–20:15)', mthub: 'ไฟล์ห้าง 09:30 / 17:30',
-  kol: 'ไฟล์ทีม KOL 08:40 / 12:40 / 16:40 / 20:40 · Ads Facebook 08:45 / 20:45 · TikTok 09:50 / 13:50',
-  mktlive: `${DG_ORD} · ค่า Ads / KOL ตามรอบของแต่ละช่องทาง`, cost: 'ไฟล์บัญชีดึงอัตโนมัติ (เช็คการแก้ทุก 6 ชม.) · รายสินค้าคำนวณใหม่ 01:20 / 07:20 / 13:20 / 19:20',
-  adperf: 'Facebook 08:45 / 20:45 · TikTok 09:50 / 13:50 · Shopee 08:15 · Lazada ทุก 2 ชม.',
-  supply: 'สต็อก 03:30 / 13:30 / 18:30 · แผนสั่งซื้อคำนวณ 04:00', kpi: DG_ORD
+// (2026-11-29) รอบดึงข้อมูลทุกหน้าอยู่ที่ปุ่มสถานะข้างชื่อหน้าที่เดียว (ⓘ ในหน้าเหลือแค่คำอธิบาย) — ตั้งงานดึงใหม่ / เปลี่ยนเวลา แก้ตรงนี้ + คำอธิบาย cron ใน health.html
+//   เวลา = เวลาที่ตัวเลขขึ้นหน้าเว็บจริง (หลังดึง + คำนวณสรุปเสร็จ) · แหล่งที่มีในผลตรวจอัตโนมัติอยู่ใน DG_ROWS · แหล่งอื่นของแต่ละหน้าอยู่ใน DG_EXTRA [ชื่อ, สี, เวลา]
+const DG_FEE = ['ค่าธรรมเนียมจริง 30 วัน', '--text3', '07:40'];
+const DG_EXTRA = {
+  skuanalysis: [['แผนสั่งซื้อ (คำนวณ)', '--text3', '04:00']],
+  supply: [['ไฟล์ PO', '--text3', '03:40 / 13:40'], ['แผนสั่งซื้อ (คำนวณ)', '--text3', '04:00']],
+  fbengage: [['Engagement เพจ Facebook', '--ch-facebook', '07:30']],
+  ttcontent: [['ยอดคลิป TikTok', '--ch-tiktok', '07:30 / 19:30']],
+  mthub: [['ไฟล์ยอดขายห้าง (sell-out)', '--ch-mt', '09:30 / 17:30']],
+  cost: [['ต้นทุนรายสินค้า (คำนวณ)', '--text3', '01:20 / 07:20<br>13:20 / 19:20']],
+  promo: [DG_FEE], exec: [DG_FEE], execfee: [DG_FEE]
+};
+const DG_NOTE = {
+  ttcontent: 'TikTok ปล่อยตัวเลขของแต่ละวันช้า 1–2 วัน'
 };
 async function loadDg(force) {
   if (_dg && !force && Date.now() - _dgAt < 600000) return _dg;
@@ -6962,6 +6960,10 @@ const DG_ROWS = [
   ['Ads Shopee · Brand / Live / เหรียญ', '--ch-shopee', ['sh_manual'], 'ช่วงเช้า'],
   ['Ads Lazada', '--ch-lazada', ['lz_ads'], 'ทุก 2 ชม.'],
   ['Log สต็อกทีมแพ็ค', '--text3', ['stock_log'], '03:30 / 13:30 / 18:30'],
+  ['ไฟล์งานทีม KOL', '--text3', ['kol_file'], '03:40 / 08:40 / 12:40<br>16:40 / 20:40'],   // (2026-11-29) cron sync-kol-posts :25 → refresh-kol-plan :40
+  ['ฟอร์มเบิกเงิน KOL', '--text3', ['kol_claims'], '08:40 / 12:40<br>16:40 / 20:40'],   // kol-cost-sync :20 → refresh-kol-plan :40
+  ['Live / คลิป TikTok', '--ch-tiktok', ['api_tt_analytics'], 'ทุกชั่วโมง'],
+  ['ไฟล์บัญชี', '--text3', ['acct_src', 'cogs_src'], 'ทุก 6 ชม.'],
 ];
 const DG_ROW_KEYS = new Set(DG_ROWS.flatMap(r => r[2]));
 const dgDate = d => { if (!d) return 'ไม่มีข้อมูล'; const [y, m, dd] = String(d).slice(0, 10).split('-'); return `${parseInt(dd)} ${MONTHS_TH[parseInt(m) - 1]}`; };
@@ -6971,6 +6973,13 @@ window._pageNotes = window._pageNotes || {};
 window.pageNote = function (page, key, level, title, detail) {
   const N = (window._pageNotes[page] = window._pageNotes[page] || {});
   if (!level) delete N[key]; else N[key] = { level, title, detail };
+  if (currentPage === page) dgShow(page);
+};
+// (2026-11-29) แถวรอบดึงข้อมูลที่หน้าส่งมาเอง (ข้อมูลที่ไม่มีในผลตรวจอัตโนมัติ เช่น ยอดคลิป TikTok / โพสต์ Facebook ของหน้า KOL)
+//   window.pageRows(page, [{ name, cv, until, when, st }], note) — รอบดึงข้อมูลทุกอย่างของหน้า อยู่ที่ปุ่มสถานะนี้ที่เดียว (ⓘ ในหน้าเหลือแค่คำอธิบาย)
+window._pageRows = window._pageRows || {};
+window.pageRows = function (page, rows, note) {
+  window._pageRows[page] = { rows: rows || [], note: note || '' };
   if (currentPage === page) dgShow(page);
 };
 let _dgLast = null;
@@ -6983,7 +6992,7 @@ function dgPopToggle(e) {
 document.addEventListener('click', e => { const pop = document.getElementById('dgPop'); if (pop && !pop.hidden && !e.target.closest('.dg-wrap')) pop.hidden = true; });
 function dgShow(page) {
   const chip = document.getElementById('dgChip'), pop = document.getElementById('dgPop'); if (!chip) return;
-  const keys = DG_PAGE[page], sched = DG_SCHED[page];
+  const keys = DG_PAGE[page];
   const notes = Object.values((window._pageNotes || {})[page] || {});
   const draw = (mine, atTxt) => {
     // แถวแหล่งข้อมูล (ช่องทาง / Ads / สต็อก ที่หน้านี้ใช้)
@@ -6994,20 +7003,26 @@ function dgShow(page) {
       const until = cs.map(c => c.until).filter(Boolean).sort()[0] || null;
       return { name, cv, when, st, until };
     }).filter(Boolean);
+    // แหล่งอื่นของหน้า: ค่าคงที่ (DG_EXTRA) + ที่หน้าส่งมาเอง (pageRows · ชื่อเดียวกันใช้ของหน้า)
+    const pr = (window._pageRows[page] || {}).rows || [];
+    (DG_EXTRA[page] || []).forEach(([name, cv, when]) => { if (!pr.some(r => r.name === name)) rows.push({ name, cv, when, st: 'ok', until: null }); });
+    pr.forEach(r => rows.push({ st: 'ok', cv: '--text3', until: null, ...r }));
+    const pnote = [DG_NOTE[page], (window._pageRows[page] || {}).note].filter(Boolean).join('<br>');
     const other = mine.filter(c => !DG_ROW_KEYS.has(c.k) && c.status !== 'ok').map(c => ({ level: lv(c.status), title: c.title, detail: c.detail || '' })).concat(notes);
     const nAlert = rows.filter(r => r.st !== 'ok').length + other.length;
     const lvl = rows.some(r => r.st === 'bad') || other.some(x => x.level === 'bad') ? 'bad' : nAlert ? 'warn' : 'ok';
-    if (!keys && !sched && !nAlert) { chip.style.display = 'none'; pop.hidden = true; return; }
+    if (!keys && !rows.length && !nAlert) { chip.style.display = 'none'; pop.hidden = true; return; }
     chip.style.display = '';
     chip.className = 'dg-chip ' + (lvl === 'ok' ? '' : lvl);
     chip.innerHTML = `<i></i>${lvl === 'ok' ? (atTxt ? 'Updated ' + atTxt : 'Data OK') : `${nAlert} ${nAlert > 1 ? 'alerts' : 'alert'}`}`;
     chip.removeAttribute('title');
     const tbl = rows.length ? `<div class="dg-rows"><span class="hd">แหล่งข้อมูล</span><span class="hd r">ข้อมูลถึง</span><span class="hd r">อัปเดต</span>`
-      + rows.map(r => `<span class="nm ${r.st}"><i style="--c:var(${r.cv})"></i>${r.name}</span><span class="dt ${r.st}">${dgDate(r.until)}</span><span class="sc">${r.when}</span>`).join('') + '</div>' : '';
+      + rows.map(r => `<span class="nm ${r.st}"><i style="--c:var(${r.cv})"></i>${r.name}</span><span class="dt ${r.st}">${r.until || r.st !== 'ok' ? dgDate(r.until) : '—'}</span><span class="sc">${r.when}</span>`).join('') + '</div>' : '';
     const list = other.length ? `<div class="its">${other.map(x => `<div class="it ${x.level}"><i></i><div><b>${x.title}</b>${x.detail ? `<div>${x.detail}</div>` : ''}</div></div>`).join('')}</div>` : '';
     _dgLast = `<h4>สถานะข้อมูล</h4>${tbl}${list}`
       + (!tbl && !list ? '<div class="its"><div class="it"><i></i><div>ทุกแหล่งข้อมูลเข้าครบตามรอบ และตัวเลขข้ามหน้าตรงกัน</div></div></div>' : '')
-      + `<div class="meta">${atTxt ? 'ระบบตรวจล่าสุด ' + atTxt + ' (ตรวจอัตโนมัติทุกชั่วโมง)' : ''}${sched && !rows.length ? `${atTxt ? '<br>' : ''}รอบอัปเดต: ${sched}` : ''}</div>`;
+      + (pnote ? `<div class="meta" style="margin-top:6px;">${pnote}</div>` : '')
+      + (atTxt ? `<div class="meta">ระบบตรวจล่าสุด ${atTxt} (ตรวจอัตโนมัติทุกชั่วโมง)</div>` : '');
     if (!pop.hidden) pop.innerHTML = _dgLast;
   };
   if (!keys) { draw([], ''); return; }
@@ -10173,7 +10188,7 @@ function renderShAdsLog(daily) {
     const filled = !!_shAdsManual[r.stat_date];
     const real = r.real_revenue; const roas = !r._partial && r.total_all > 0 && real !== null ? real / r.total_all : null;
     return `<tr>
-      <td class="l dt">${thShort(r.stat_date)}${r._partial ? ' <span class="ui-chip" data-tip="วันนี้มีเฉพาะ Product/Shop Ads (อัปเดตทุกชั่วโมง) · Brand / Live / Meta / เหรียญ / CPAS เข้าวันถัดไป จึงยังไม่คิด ROAS">ยังไม่ครบ</span>' : ''}</td>
+      <td class="l dt">${thShort(r.stat_date)}${r._partial ? ' <span class="ui-chip" data-tip="วันนี้มีเฉพาะ Product / Shop Ads · Brand / Live / Meta / เหรียญ / CPAS เข้าวันถัดไป จึงยังไม่คิด ROAS">ยังไม่ครบ</span>' : ''}</td>
       <td>${r._noapi ? money(null) : money(+r.expense || 0)}</td><td>${money(r.brand_ads)}</td><td>${money(r.live_ads)}</td>
       <td>${filled ? money(r.meta_ads) : money(null)}</td><td>${filled ? money(r.coins) : money(null)}</td><td>${money(r.cpas)}</td><td>${r.manual_other ? money(r.manual_other) : money(null)}</td>
       <td style="font-weight:700;color:#ee4d2d;">${money(r.total_all)}</td>
