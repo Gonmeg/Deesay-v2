@@ -548,8 +548,10 @@
     msg.style.display = 'block';
     msg.innerHTML = '<div class="ttc-hint" style="border-color:rgba(200,169,110,.4);">กำลังไปถาม TikTok ว่ามีคอมเมนต์อะไรใหม่ และอันไหนตอบไปแล้วบ้าง — ใช้เวลาประมาณ 1-2 นาที อย่าเพิ่งปิดหน้านี้</div>';
     try {
-      const r = await fetch(`${window.SUPABASE_URL}/functions/v1/tiktok-organic?mode=sync&days=30`);
-      const j = await r.json();
+      // (2026-11-30) ส่ง token ของคนที่ล็อกอิน (ตัวดึงข้อมูลปิดไม่ให้คนนอกเรียกแล้ว) · ตอบกลับไม่สำเร็จ = แจ้งว่าไม่สำเร็จ
+      const r = await fetch(`${window.SUPABASE_URL}/functions/v1/tiktok-organic?mode=sync&days=30`, { headers: { Authorization: 'Bearer ' + authJwt() } });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(r.status === 403 ? 'บัญชีนี้ไม่มีสิทธิ์อัปเดตข้อมูล TikTok Content' : (j.error || j.result || 'HTTP ' + r.status));
       msg.innerHTML = `<div class="ttc-hint" style="border-color:rgba(74,222,128,.4);color:var(--green);">อัปเดตเรียบร้อย — ${esc(j.saved_comments || 'ดึงคอมเมนต์แล้ว')}</div>`;
       await load();
       render();

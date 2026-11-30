@@ -875,7 +875,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.11.30-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.11.30-b"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -2651,7 +2651,7 @@ function onChannelChange() {
   if (subSel && subSel.dataset.mt) return;   // (2026-09-30) หน้า Modern Trade ใช้ช่องนี้เลือกห้าง — ไม่เขียนทับด้วยรหัส MT-xxx
   if (ch) {
     const subs = _filterOptions ? (_filterOptions.subs[ch] || []) : [...new Set(allData.filter(r => r.channel === ch).map(r => r.sub_channel).filter(Boolean))].sort();
-    subSel.innerHTML = '<option value="">ทั้งหมด</option>' + subs.map(s => `<option value="${s}">${s}</option>`).join('');
+    subSel.innerHTML = '<option value="">ทั้งหมด</option>' + subs.map(s => `<option value="${trEsc(s)}">${trEsc(s)}</option>`).join('');   // (2026-11-30) ชื่อจากไฟล์ / ชีท ใส่แบบปลอดภัย
   } else {
     subSel.innerHTML = '<option value="">ทั้งหมด</option>';
   }
@@ -3334,7 +3334,7 @@ async function renderFbHub() {
       renderFbHub._msgK = k; renderFbHub._msg = m; renderHubOverview('fbhub', null, m); }); }
   const subSel = document.getElementById('fbPromoSubChannel');
   if (subSel && subSel.options.length <= 1) {
-    subSel.innerHTML = '<option value="">ทั้งหมด</option>' + hubAgg('Facebook').sortedSub.map(([k]) => `<option value="${k}">${k}</option>`).join('');
+    subSel.innerHTML = '<option value="">ทั้งหมด</option>' + hubAgg('Facebook').sortedSub.map(([k]) => `<option value="${trEsc(k)}">${trEsc(k)}</option>`).join('');
   }
   renderPromotion('Fb', 'Facebook');
   // renderRealPromoAndUpsell() — ซ่อนตาราง "Top Promotion ของจริง / Upsell" ไว้ก่อน (เงื่อนไข attribution ยังไม่ validate) โค้ดคงไว้
@@ -5364,8 +5364,8 @@ function renderPromotion(idSuffix, forceChannel) {
   const byRev = [...top20].sort((a, b) => { const av = promoGetVal(a), bv = promoGetVal(b); const c = typeof av === 'string' ? av.localeCompare(bv) : av - bv; return _promoSortDir === 'asc' ? c : -c; });
   tbP.innerHTML = byRev.map(([k, v], i) => `<tr>
       <td class="rank ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}">${i+1}</td>
-      <td style="font-family:'Sarabun',sans-serif;font-size:11px;color:var(--text3);">${k}</td>
-      <td style="color:var(--text);">${thaiNameForPromo(k)}</td>
+      <td style="font-family:'Sarabun',sans-serif;font-size:11px;color:var(--text3);">${trEsc(k)}</td>
+      <td style="color:var(--text);">${trEsc(thaiNameForPromo(k))}</td>
       <td style="font-family:'Sarabun',sans-serif;">${fmt(v.rev)}</td>
       <td style="font-family:'Sarabun',sans-serif;">${fmt(v.ord)}</td>
       <td style="font-family:'Sarabun',sans-serif;color:var(--blue);">${fmt(Math.round(v.ord ? v.rev / v.ord : 0))}</td>
@@ -5381,8 +5381,8 @@ function renderPromotion(idSuffix, forceChannel) {
   const sortedProd = [...top20Prod].sort((a, b) => { const av = prodGetVal(a), bv = prodGetVal(b); const c = typeof av === 'string' ? av.localeCompare(bv) : av - bv; return _prodSortDir === 'asc' ? c : -c; });
   tbQ.innerHTML = sortedProd.map(([sku, v], i) => `<tr>
       <td class="rank ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}">${i+1}</td>
-      <td style="font-family:'Sarabun',sans-serif;font-size:11px;color:var(--text3);">${sku}</td>
-      <td style="color:var(--text);">${skuToName(sku)}</td>
+      <td style="font-family:'Sarabun',sans-serif;font-size:11px;color:var(--text3);">${trEsc(sku)}</td>
+      <td style="color:var(--text);">${trEsc(skuToName(sku))}</td>
       <td style="font-family:'Sarabun',sans-serif;">${fmt(v.qty)} ชิ้น</td>
       <td style="font-family:'Sarabun',sans-serif;color:var(--accent);">${totalQty ? (v.qty / totalQty * 100).toFixed(1) : '0.0'}%</td>
       <td>${cmpCell(v.qty, v.prev)}</td><td>${rankCell(v.prevRank, v.rank)}</td>
@@ -5446,8 +5446,8 @@ function renderRealPromoAndUpsell() {
   document.getElementById('tbodyTopUpsell').innerHTML = sortedUpsell.map(([sku, v], i) => `
     <tr>
       <td class="rank ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}">${i+1}</td>
-      <td style="font-family:'Sarabun',sans-serif;font-size:11px;color:var(--text3);">${sku}</td>
-      <td style="color:var(--text);">${skuToName(sku)}</td>
+      <td style="font-family:'Sarabun',sans-serif;font-size:11px;color:var(--text3);">${trEsc(sku)}</td>
+      <td style="color:var(--text);">${trEsc(skuToName(sku))}</td>
       <td style="color:var(--text3);">— (ไม่แยกราคาต่อ SKU)</td>
       <td style="font-family:'Sarabun',sans-serif;">${fmt(v.qty)} ชิ้น</td>
       <td style="font-family:'Sarabun',sans-serif;color:var(--accent);">${fmt(v.count)} ครั้ง</td>
