@@ -116,7 +116,7 @@
   // (2026-11-26) ปุ่มสถานะข้อมูลแบบ Dashboard: กดแล้วขึ้น แหล่งข้อมูล / ข้อมูล ณ / รอบอัปเดต (+ เรื่องที่ต้องดู ถ้าโหลดไม่สำเร็จ)
   const NOTE = {}, CHC = { tiktok: 'var(--ch-tiktok)', shopee: 'var(--ch-shopee)' };
   function note(v, rows, meta) { NOTE[v] = { rows, meta }; }
-  const ERR = { print: () => $('stPrint').title || $('stPrint').dataset.tip, summary: () => $('sumEmpty').textContent, stock: () => $('stkEmpty').textContent, history: () => $('hisEmpty').textContent };
+  const ERR = { print: () => $('stPrint').title || $('stPrint').dataset.tip, summary: () => $('sumEmpty').textContent, stock: () => STK.err || $('stkEmpty').textContent, history: () => $('hisEmpty').textContent };
   function statusPop(chip) {
     let pop = $('whDg');
     if (!pop) { pop = document.createElement('div'); pop.id = 'whDg'; pop.className = 'dg-pop'; pop.hidden = true; document.body.appendChild(pop); pop.onclick = e => e.stopPropagation(); }
@@ -575,33 +575,37 @@
     const my = ++STK.seq; STK.pend = day; $('stStk').textContent = 'กำลังโหลด…'; $('stStk').classList.remove('bad');   // กดค้นหาซ้ำระหว่างโหลด = ใช้ผลของครั้งล่าสุด
     try {
       const d0 = Math.floor(new Date(day + 'T00:00:00').getTime() / 1000);
-      const [j, sh] = await Promise.all([api({ action: 'outday', day_start: d0 }), sheetSold(day)]);
+      // (2026-11-30) TikTok + Shopee 2 ร้าน (ชุดเดียวกับหน้าสรุปการจัดส่ง) · Shopee โหลดไม่ได้ = ยังแสดง TikTok แล้วแจ้งที่ปุ่มสถานะ
+      const [j, js, sh] = await Promise.all([api({ action: 'outday', day_start: d0 }), api({ action: 'outday', day_start: d0 }, 'wh-shopee').catch(e => ({ error: e.message })), sheetSold(day)]);
       if (my !== STK.seq) return; STK.pend = null;
-      S.names = { ...S.names, ...(j.names || {}) };
-      const m = {}, k = { on: 0, oq: 0, cn: 0, cq: 0, sq: 0 }, row = c => (m[c] ||= { out: 0, cx: 0, sh: 0 });
-      (j.orders || []).map(derive).forEach(o => { const cx = o.st === 'CANCELLED'; k.on++; k.oq += o.qty; if (cx) { k.cn++; k.cq += o.qty; } for (const c in o.parts) { row(c).out += o.parts[c]; if (cx) row(c).cx += o.parts[c]; } });
+      S.names = { ...S.names, ...(j.names || {}), ...(js.names || {}) };
+      const m = {}, k = { on: 0, oq: 0, cn: 0, cq: 0, sq: 0, tn: 0, tq: 0, pn: 0, pq: 0 }, row = c => (m[c] ||= { tt: 0, sp: 0, cx: 0, sh: 0 });
+      const add = (list, plat) => (list || []).map(derive).forEach(o => { const cx = o.st === 'CANCELLED'; k.on++; k.oq += o.qty; k[plat + 'n']++; k[plat + 'q'] += o.qty; if (cx) { k.cn++; k.cq += o.qty; }
+        for (const c in o.parts) { row(c)[plat === 't' ? 'tt' : 'sp'] += o.parts[c]; if (cx) row(c).cx += o.parts[c]; } });
+      add(j.orders, 't'); add(js.orders, 'p');
       for (const c in sh) { row(c).sh += sh[c]; k.sq += sh[c]; }
+      STK.err = js.error ? 'Shopee โหลดไม่ได้: ' + js.error : '';
       const hasSheet = Object.keys(sh).length > 0, rows = Object.keys(m).sort().map(c => [c, m[c]]);
       Object.assign(STK, { d: day, got: Date.now(), k, hasSheet, page: 1, rows });   // (2026-11-24) เรียงตาม SKU A–Z
-      renderStock(); $('stStk').textContent = 'Updated ' + fmtT(new Date(j.at || Date.now()));
-      note('stock', [['ออกตามใบปะหน้า · TikTok', 'tiktok', fmtT(new Date(j.at || Date.now())), 'ทุก 5 นาที'], ['Log สต็อกทีมแพ็ค', '', hasSheet ? 'เข้าแล้ว' : 'ยังไม่เข้า', '03:30 / 13:30 / 18:30']], 'ออกตามใบปะหน้า วันนี้: คิดไว้ล่วงหน้า 07:00–21:55 · วันอื่น: ดึงตอนกดค้นหา');
+      renderStock(); $('stStk').textContent = STK.err ? '1 alert' : 'Updated ' + fmtT(new Date(j.at || Date.now())); $('stStk').classList.toggle('bad', !!STK.err); $('stStk').title = STK.err;
+      note('stock', [['ออกตามใบปะหน้า · TikTok', 'tiktok', fmtT(new Date(j.at || Date.now())), 'ทุก 5 นาที'], ['ออกตามใบปะหน้า · Shopee', 'shopee', js.at ? fmtT(new Date(js.at)) : '—', 'ทุก 5 นาที'], ['Log สต็อกทีมแพ็ค', '', hasSheet ? 'เข้าแล้ว' : 'ยังไม่เข้า', '03:30 / 13:30 / 18:30']], 'ออกตามใบปะหน้า วันนี้: คิดไว้ล่วงหน้า 07:00–21:55 · วันอื่น: ดึงตอนกดค้นหา');
     } catch (e) {
-      if (my !== STK.seq) return; STK.pend = null;
+      if (my !== STK.seq) return; STK.pend = null; STK.err = '';
       $('stStk').textContent = '1 alert'; $('stStk').classList.add('bad'); STK.rows = []; $('stkBody').innerHTML = ''; $('stkFoot').innerHTML = '';
       $('stkEmpty').style.display = 'block'; $('stkEmpty').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message;
     }
   }
   function renderStock() {
     const { rows, k, hasSheet } = STK, size = 50, sgn = v => (v > 0 ? '+' : '') + num(v);
-    $('kOut').textContent = num(k.oq); $('kOutS').textContent = `${num(k.on)} คำสั่งซื้อ`;
+    $('kOut').textContent = num(k.oq); $('kOutS').textContent = STK.err ? `เฉพาะ TikTok ${num(k.on)} คำสั่งซื้อ · Shopee โหลดไม่ได้` : `${num(k.on)} คำสั่งซื้อ · TikTok ${num(k.tq)} · Shopee ${num(k.pq)}`;
     $('kCx').textContent = num(k.cq); $('kCxS').textContent = `${num(k.cn)} คำสั่งซื้อ · รอรับคืนเข้าคลัง`;
     $('kSh').textContent = hasSheet ? num(k.sq) : '—'; $('kShS').textContent = hasSheet ? 'คลัง TikTok · Sold' : 'ยังไม่มีข้อมูลของวันที่เลือกในชีท';
-    const bad = rows.filter(([, r]) => r.out !== r.sh).length, df = k.oq - k.sq;
+    const bad = rows.filter(([, r]) => r.tt !== r.sh).length, df = k.tq - k.sq;   // (2026-11-30) ชีทตัดสต็อก = คลัง TikTok → เทียบกับ TikTok เท่านั้น
     $('kDf').innerHTML = hasSheet ? (df ? `<span style="color:var(--bad)">${sgn(df)}</span>` : '0') : '—'; $('kDfS').textContent = hasSheet ? (bad ? `${num(bad)} SKU ไม่ตรงกัน` : 'ตรงกันทุก SKU') : '';
     const pages = Math.max(1, Math.ceil(rows.length / size)); if (STK.page > pages) STK.page = pages;
-    $('stkBody').innerHTML = rows.slice((STK.page - 1) * size, STK.page * size).map(([c, r]) => { const d = r.out - r.sh;
-      return `<tr><td class="l"><b>${esc(c)}</b></td><td class="l">${esc(S.names[c] || '—')}</td><td>${num(r.out)}</td><td>${r.cx ? num(r.cx) : '<span class="pc0">0</span>'}</td><td class="sh">${num(r.sh)}</td><td class="sh">${d ? `<b style="color:var(--bad)">${sgn(d)}</b>` : '<span class="pc0">0</span>'}</td></tr>`; }).join('');
-    $('stkFoot').innerHTML = rows.length ? `<tr><td class="l" colspan="2">รวม</td><td>${num(k.oq)}</td><td>${num(k.cq)}</td><td class="sh">${num(k.sq)}</td><td class="sh">${df ? sgn(df) : '0'}</td></tr>` : '';
+    $('stkBody').innerHTML = rows.slice((STK.page - 1) * size, STK.page * size).map(([c, r]) => { const d = r.tt - r.sh, z = v => v ? num(v) : '<span class="pc0">0</span>';
+      return `<tr><td class="l"><b>${esc(c)}</b></td><td class="l">${esc(S.names[c] || '—')}</td><td>${z(r.tt)}</td><td>${STK.err ? '—' : z(r.sp)}</td><td><b>${STK.err ? '—' : num(r.tt + r.sp)}</b></td><td>${z(r.cx)}</td><td class="sh">${num(r.sh)}</td><td class="sh">${d ? `<b style="color:var(--bad)">${sgn(d)}</b>` : '<span class="pc0">0</span>'}</td></tr>`; }).join('');
+    $('stkFoot').innerHTML = rows.length ? `<tr><td class="l" colspan="2">รวม</td><td>${num(k.tq)}</td><td>${STK.err ? '—' : num(k.pq)}</td><td>${STK.err ? '—' : num(k.oq)}</td><td>${num(k.cq)}</td><td class="sh">${num(k.sq)}</td><td class="sh">${df ? sgn(df) : '0'}</td></tr>` : '';
     $('stkTbl').classList.toggle('nosh', !hasSheet);   // ยังไม่มีชีทของวันนั้น: ซ่อนคอลัมน์ชีท / ต่าง (การ์ดบนบอกแล้วว่ายังไม่มี)
     $('stkEmpty').style.display = rows.length ? 'none' : 'block'; $('stkEmpty').textContent = 'ไม่มีสินค้าออกในวันที่เลือก';
     $('stkPgInfo').textContent = rows.length ? `แสดง ${num((STK.page - 1) * size + 1)}–${num(Math.min(STK.page * size, rows.length))} จาก ${num(rows.length)} SKU` : '';
@@ -698,7 +702,7 @@
     $('pickBtn').onclick = openPick; $('goBtn').onclick = () => S.tab === 'ship' ? packMove(true, selected()) : openPick();
     $('backBtn').onclick = () => packMove(false, selected());
     // (2026-11-24) อัปเดตเบื้องหลังทุก 5 นาทีเมื่อเปิดหน้านี้อยู่ (ไม่บังหน้าจอ · ไม่ทำระหว่างพิมพ์ / เปิดกล่อง)
-    setInterval(() => { if (document.visibilityState === 'visible' && S.view === 'print' && !S.busy && !S.printing && !$('ov').classList.contains('on') && TABS.some(t => !fresh(t))) loadAll(); }, 60000);
+    setInterval(() => { if (document.visibilityState === 'visible' && S.view === 'print' && !S.busy && !S.printing && !$('ov').classList.contains('on') && TABS.some(t => !fresh(t))) loadAll(); const td = ymdOf(new Date()); if (document.visibilityState === 'visible' && !S.printing) { if (SC.d === td && $('sumDate').value === td) loadSummary(); if (STK.d === td && $('stkDate').value === td) loadStock(); } }, 60000);   // (2026-11-30) สรุป / สต็อก ของวันนี้อัปเดตเบื้องหลังทุก 5 นาที (ข้อมูลเดิมยังแสดงระหว่างอัปเดต · วันอื่นไม่ดึงซ้ำ) → เปิดเมนูไม่ต้องรอ
     $('ov').onclick = e => { if (e.target === $('ov')) closeDlg(); };
     $('sumBtn').onclick = () => loadSummary(true);
     document.querySelectorAll('.wh-status').forEach(ch => {
@@ -725,7 +729,7 @@
     $('stkDate').value = ymd(now); $('stkDate').max = ymd(now); $('stkDate').min = ymd(new Date(now.getTime() - 3 * 86400000));   // ยอดตามที่พิมพ์ดูย้อนหลังได้ 3 วัน
     ['fFrom', 'fTo', 'cut1', 'cut2'].forEach(id => tpEnhance($(id)));   // (2026-11-24) ช่องวันที่ + เวลาแบบเว็บ
     setRound('all');   // (2026-11-23) เปิดหน้า = ทั้งหมด ไม่กรองเวลา
-    render(); loadAll().then(() => { loadSummary(); loadStock(); });   // (2026-11-24) โหลดหน้าสรุป / สต็อกล่วงหน้า กดเข้าแล้วขึ้นทันที
+    render(); loadAll(); loadHistory(); loadSummary().then(() => loadStock());   // (2026-11-30) โหลดทุกเมนูพร้อมกันตอนเปิดหน้า (เดิมรอรายการพิมพ์เสร็จก่อน) → กดเมนูไหนก็ขึ้นทันที   // (2026-11-24) โหลดหน้าสรุป / สต็อกล่วงหน้า กดเข้าแล้วขึ้นทันที
   }
   start();
 })();
