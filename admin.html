@@ -1465,7 +1465,7 @@ const pmDash = u => { if (hasAll(u)) return PAGES.map(p => p.id); const l = (u.p
 const pmNone = u => !u.is_admin && !pmDash(u).length && !PM_APPS.some(a => a.has(u))
 const pmInitial = u => ((String(u.display_name || u.email || '').match(/[A-Za-z0-9ก-ฮ]/) || ['·'])[0]).toUpperCase()
 const pmSt = { q: '', seg: 'all', page: 1, size: 12, sel: null }
-let pmChain = Promise.resolve()
+let pmChain = Promise.resolve(), pmPending = 0, pmReload = false
 const PM_SEGS = [
   ['all', 'ทั้งหมด', () => true],
   ['admin', 'ผู้ดูแลระบบ', u => u.is_admin],
@@ -1554,11 +1554,17 @@ function renderPmEditor() {
 function pmApply(uid, patch, okMsg) {
   const u = pmUsers.find(x => x.user_id === uid); if (!u) return
   Object.assign(u, patch); renderPmUsers()
-  pmChain = pmChain.then(() => pmSave(uid, patch, okMsg)).catch(() => loadPermsTab())
+  // (2026-11-30) บันทึกพลาด → โหลดรายชื่อใหม่หลังคิวบันทึกหมดแล้ว (เดิมโหลดทันที คิวที่ค้างอยู่บันทึกทีหลังแต่จอไม่เห็น → กดต่อแล้วลบสิทธิ์ที่เพิ่งตั้ง)
+  pmPending++
+  pmChain = pmChain.then(() => pmSave(uid, patch, okMsg)).catch(() => { pmReload = true })
+    .finally(() => { if (--pmPending === 0 && pmReload) { pmReload = false; loadPermsTab() } })
 }
 async function pmSave(uid, patch, okMsg) {
   try {
-    await Auth.rpc('admin_set_permissions', { p_user_id: uid, p_pages: patch.pages ?? null, p_can_upload: patch.can_upload ?? null, p_can_admin: patch.can_admin ?? null, p_is_active: patch.is_active ?? null, p_is_admin: patch.is_admin ?? null, p_display_name: patch.display_name ?? null, p_can_edit_kpi: patch.can_edit_kpi ?? null })
+    const row = await Auth.rpc('admin_set_permissions', { p_user_id: uid, p_pages: patch.pages ?? null, p_can_upload: patch.can_upload ?? null, p_can_admin: patch.can_admin ?? null, p_is_active: patch.is_active ?? null, p_is_admin: patch.is_admin ?? null, p_display_name: patch.display_name ?? null, p_can_edit_kpi: patch.can_edit_kpi ?? null })
+    // ใช้ค่าที่ฐานข้อมูลบันทึกจริง เมื่อเป็นคำสั่งสุดท้ายในคิว (ระหว่างคิวยังมีต่อ คงค่าบนจอไว้)
+    const u = pmUsers.find(x => x.user_id === uid)
+    if (row && u && pmPending === 1) { Object.assign(u, row); renderPmUsers() }
     showToast(okMsg || 'บันทึกแล้ว')
   } catch (e) { showToast('บันทึกไม่สำเร็จ: ' + e.message, true); throw e }
 }

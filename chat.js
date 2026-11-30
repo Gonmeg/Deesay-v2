@@ -96,11 +96,14 @@
     };
   }
 
+  let sumSeq = 0, listSeq = 0;   // (2026-11-30) ใช้เฉพาะคำตอบของคำขอล่าสุด
   async function refreshInbox(first) {
+    const my = ++sumSeq;
     try {
       const sm = await Auth.rpc('chat_inbox_summary', { p_page: S.page || null });
       S.pages = sm.pages || [];
-      if (first) renderPageDd();
+      if (first) renderPageDd();   // รายชื่อเพจเหมือนกันทุกคำขอ → วาดเสมอ (กันช่องเลือกเพจว่าง)
+      if (my !== sumSeq) return;
       $('kCust').textContent = num(sm.customers);
       $('kAds').textContent = num(sm.from_ads);
       $('kNoAds').textContent = num(Math.max(0, (sm.customers || 0) - (sm.from_ads || 0)));
@@ -119,16 +122,18 @@
   }
 
   async function loadList(reset, keepScroll) {
-    const box = $('lst'), top = box.scrollTop;
+    const box = $('lst'), top = box.scrollTop, my = ++listSeq;
     try {
       const before = reset ? null : (S.list.length ? S.list[S.list.length - 1].last_at : null);
       const want = reset ? Math.max(50, keepScroll ? S.list.length : 0) : 50;
-      const rows = await Auth.rpc('chat_inbox_list', { p_tab: S.tab, p_page: S.page || null, p_q: S.q || null, p_limit: Math.min(want, 200), p_before: before });
+      // แท็บรอตอบไม่มีปุ่มโหลดเพิ่ม → ขอทีเดียว 200 แชท (เดิม 50 แชทที่เหลือมองไม่เห็น)
+      const rows = await Auth.rpc('chat_inbox_list', { p_tab: S.tab, p_page: S.page || null, p_q: S.q || null, p_limit: S.tab === 'waiting' ? 200 : Math.min(want, 200), p_before: before });
+      if (my !== listSeq) return;
       S.list = reset ? rows : S.list.concat(rows);
       S.more = S.tab !== 'waiting' && rows.length >= (reset ? Math.min(want, 200) : 50);
       renderList();
       if (keepScroll) box.scrollTop = top;
-    } catch (e) { box.innerHTML = `<div class="empty">โหลดรายการแชทไม่ได้<br>${esc(e.message)}</div>`; }
+    } catch (e) { if (my === listSeq) box.innerHTML = `<div class="empty">โหลดรายการแชทไม่ได้<br>${esc(e.message)}</div>`; }
   }
   function renderList() {
     const box = $('lst');
@@ -146,18 +151,21 @@
   }
 
   // ───── แชท 1 ห้อง ─────
+  // (2026-11-30) แชทที่โหลดอยู่ (S.thread) ตรงกับแชทที่เลือก (S.sel) ไหม — ระหว่างสลับแชท ฟอร์ม / ช่องตอบต้องไม่ทำงานกับแชทเก่า
+  const curThread = () => !!(S.thread && S.sel && S.thread.thread && S.thread.thread.page_id === S.sel.page_id && S.thread.thread.psid === S.sel.psid);
   async function openThread(page, psid, silent) {
     const same = S.sel && S.sel.page_id === page && S.sel.psid === psid;
-    if (!silent) { S.sel = { page_id: page, psid }; renderList(); if (!same) { $('msgs').innerHTML = '<div class="sk"></div><div class="sk"></div>'; } }
+    if (!silent) { S.sel = { page_id: page, psid }; renderList(); if (!same) { $('msgs').innerHTML = '<div class="sk"></div><div class="sk"></div>'; $('of').innerHTML = '<div class="sk"></div><div class="sk"></div>'; $('ofF').style.display = 'none'; $('cmpTx').value = S.cmp[page + ':' + psid] || ''; } }
     try {
       const d = await Auth.rpc('chat_thread', { p_page: page, p_psid: psid });
       if (!S.sel || S.sel.page_id !== page || S.sel.psid !== psid) return;
       const last = d.messages.length ? d.messages[d.messages.length - 1].id : null;
-      const changed = !silent || last !== S.lastMsgId;
+      const changed = !silent || last !== S.lastMsgId, was = curThread();   // was = แชทที่โหลดไว้ตรงกับที่เลือกอยู่แล้ว (ถ้าครั้งแรกโหลดพลาด รอบเงียบต้องวาดฟอร์มให้)
       S.thread = d; S.lastMsgId = last;
-      if (changed) { renderThread(!silent || !same); }
-      if (!silent || !same) { renderForm(); renderTags(); }
-      syncComposer(!silent || !same);
+      const full = !silent || !same || !was;
+      if (changed || !was) { renderThread(full); }
+      if (full) { renderForm(); renderTags(); }
+      syncComposer(full);
     } catch (e) { if (!silent) $('msgs').innerHTML = `<div class="empty">เปิดแชทไม่ได้<br>${esc(e.message)}</div>`; }
   }
 
@@ -283,7 +291,7 @@
   }
   async function sendMsg() {
     const tx = $('cmpTx'), text = tx.value.trim(), k = keyOf(), img = S.cmpImg[k];
-    if (!S.thread || S.sending || (!text && !img) || !winOf(S.thread.thread, S.thread.ad).open) return;
+    if (!curThread() || S.sending || (!text && !img) || !winOf(S.thread.thread, S.thread.ad).open) return;
     const { page_id, psid } = S.thread.thread;
     S.sending = true; syncComposer(false); $('emoPop').classList.remove('on');
     const box = $('msgs'), tmps = [];
@@ -419,7 +427,7 @@
     if (!S.drafts[k]) {
       const f = S.drafts[k] = { step: 1, lines: [], price: null, priceEdited: false, disc: 0, ship: 0, pay: PAYS[0], payFrom: '', name: '', phone: '', line: '', sub: '', dist: '', prov: '', zip: '', note: '', autoFilledFrom: null, cust: null, done: null };
       // วิธีชำระเงินจากข้อความลูกค้าล่าสุดที่พูดถึง (เช่น "โอนค่ะ" / "เก็บปลายทาง") · แอดมินเปลี่ยนได้
-      const ms = (S.thread && S.thread.messages) || [];
+      const ms = (curThread() && S.thread.messages) || [];
       for (let i = ms.length - 1; i >= 0; i--) {
         const x = ms[i]; if (x.dir !== 'in' || !x.text || x.text.length > 60) continue;
         if (/โอน|transfer/i.test(x.text)) { f.pay = PAYS[1]; f.payFrom = x.text.trim(); break; }
@@ -568,7 +576,7 @@
 
   function renderForm() {
     const of = $('of');
-    if (!S.thread) return;
+    if (!curThread()) return;
     const f = draft(), ad = S.thread.ad;
     if (f.price == null || !f.priceEdited) f.price = suggest(f.lines).price;
     // ที่อยู่ในแชทล่าสุด → กรอกให้เองถ้าฟอร์มยังว่าง
@@ -777,20 +785,20 @@
     lookupSoon(f, 0);
     renderForm();
   }
-  let lkT = null;
   function lookupSoon(f, delay) {
-    clearTimeout(lkT);
+    clearTimeout(f._lkT);
     const ph0 = String(f.phone || '').replace(/\D/g, '');
     if (f.cust && f.cust._ph === ph0) return;   // เบอร์เดิม ไม่ต้องเช็คซ้ำ
     f.cust = null;
     if (!phoneOk(f.phone)) return;
     const ph = f.phone.replace(/\D/g, '');
-    lkT = setTimeout(async () => {
+    f._lkT = setTimeout(async () => {
       try { const r = await Auth.rpc('chat_customer_lookup', { p_phone: ph }); if (f.phone.replace(/\D/g, '') === ph) { f.cust = Object.assign(r || {}, { _ph: ph }); syncForm(f); } } catch (e) {}
     }, delay == null ? 700 : delay);
   }
 
   async function createOrder(f) {
+    if (!curThread() || f !== S.drafts[keyOf()]) return;   // (2026-11-30) กันกดสร้างออเดอร์ของแชทเก่าระหว่างสลับแชท
     const miss = missing(f); if (miss.length || S.busy) return;
     const t = S.thread.thread, total = Number(f.price) - Number(f.disc || 0) + Number(f.ship || 0);
     const ok = await uiConfirm('สร้างคำสั่งซื้อ', { text: `${t.name || ''} · ${comboKey(f.lines)} · รวม ${num(total)} (${f.pay})\nส่งถึง ${f.name} ${f.phone} · ${f.line} ${f.sub} ${f.dist} ${f.prov} ${f.zip}`, ok: 'สร้าง', tone: 'pri' });
@@ -825,7 +833,9 @@
   async function loadOrders() {
     setStatus('stOrders', 'กำลังโหลด…', 'ld');
     try {
-      S.orders = await Auth.rpc('chat_orders_list', { p_from: $('oFrom').value, p_to: $('oTo').value }) || [];
+      const from = $('oFrom').value, to = $('oTo').value;
+      S.orders = await Auth.rpc('chat_orders_list', { p_from: from, p_to: to }) || [];
+      S.ordersRange = [from, to];
       $('oGo').classList.remove('dirty');
       setStatus('stOrders', 'Updated ' + fmtT(new Date())); renderOrders();
     } catch (e) { setStatus('stOrders', 'โหลดไม่ได้: ' + e.message, 'bad'); $('oWrap').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
@@ -862,6 +872,7 @@
       'การชำระเงิน': o.payment_method, 'สลิป': o.slip_path ? 'แนบแล้ว' : '', 'พนักงานขาย': o.sales_admin || '', 'หมายเหตุ': o.note || '', 'ชื่อเฟซ': o.customer_fb_name || '', 'รหัส Ads': o.ad_id || '' }));
     const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'ออเดอร์จากแชท');
-    XLSX.writeFile(wb, `ออเดอร์จากแชท_${$('oFrom').value}_${$('oTo').value}.xlsx`);
+    const [rf, rt] = S.ordersRange || [$('oFrom').value, $('oTo').value];
+    XLSX.writeFile(wb, `ออเดอร์จากแชท_${rf}_${rt}.xlsx`);
   }
 })();

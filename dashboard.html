@@ -875,7 +875,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.11.29-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.11.30-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -7008,8 +7008,9 @@ function dgShow(page) {
     (DG_EXTRA[page] || []).forEach(([name, cv, when]) => { if (!pr.some(r => r.name === name)) rows.push({ name, cv, when, st: 'ok', until: null }); });
     pr.forEach(r => rows.push({ st: 'ok', cv: '--text3', until: null, ...r }));
     const pnote = [DG_NOTE[page], (window._pageRows[page] || {}).note].filter(Boolean).join('<br>');
-    const other = mine.filter(c => !DG_ROW_KEYS.has(c.k) && c.status !== 'ok').map(c => ({ level: lv(c.status), title: c.title, detail: c.detail || '' })).concat(notes);
-    const nAlert = rows.filter(r => r.st !== 'ok').length + other.length;
+    // (2026-11-30) แหล่งในตารางที่ไม่มีวัน "ข้อมูลถึง" (เช่น ไฟล์ทีม KOL / ไฟล์บัญชี) ถ้ามีปัญหา → แสดงสาเหตุในรายการแจ้งเตือนด้วย (ตารางบอกได้แค่ "ไม่มีข้อมูล")
+    const other = mine.filter(c => c.status !== 'ok' && (!DG_ROW_KEYS.has(c.k) || !c.until)).map(c => ({ level: lv(c.status), title: c.title, detail: c.detail || '', row: DG_ROW_KEYS.has(c.k) })).concat(notes);
+    const nAlert = rows.filter(r => r.st !== 'ok').length + other.filter(x => !x.row).length;   // แหล่งในตารางที่แสดงสาเหตุซ้ำในรายการ ไม่นับ 2 ครั้ง
     const lvl = rows.some(r => r.st === 'bad') || other.some(x => x.level === 'bad') ? 'bad' : nAlert ? 'warn' : 'ok';
     if (!keys && !rows.length && !nAlert) { chip.style.display = 'none'; pop.hidden = true; return; }
     chip.style.display = '';
