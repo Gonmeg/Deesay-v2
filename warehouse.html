@@ -139,6 +139,9 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
 .wh-dd-list{max-height:360px;overflow:auto;margin-top:6px}.wh-dd-list button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;border:0;background:none;padding:7px 10px;border-radius:6px;font:inherit;font-size:13px;font-weight:600;color:var(--text);text-align:left;cursor:pointer}
 .wh-dd-list button:hover{background:var(--bg3)}.wh-dd-list button.on{background:var(--accent-soft);color:var(--accent-text)}.wh-dd-list small{flex:0 0 auto;color:var(--text2);font-size:12px;font-weight:500}.wh-dd-list .ck{flex:0 0 auto;width:16px;height:16px;border:1.5px solid var(--text3,var(--border));border-radius:4px;display:inline-flex;align-items:center;justify-content:center;margin-right:-4px}.wh-dd-list button.on .ck{background:var(--accent);border-color:var(--accent)}.wh-dd-list button.on .ck::after{content:'';width:4px;height:8px;border:solid var(--accent-ink,#fff);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}.wh-dd-list button span{flex:1;text-align:left}.wh-dd-list button.all{border-bottom:1px solid var(--border);border-radius:6px 6px 0 0;margin-bottom:4px}   /* (2026-11-24) ติ๊กเลือกหลายรูปแบบ */
 .wh-pk th.wh-car{white-space:normal;max-width:130px;font-weight:600;vertical-align:bottom}.wh-pk .wh-z{color:var(--text3,var(--text2));opacity:.6}   /* (2026-11-24) รายการเตรียมสินค้าแยกตามขนส่ง */
+.wh-oid{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:copy;display:inline-flex;align-items:center;gap:5px}.wh-oid svg{color:var(--text3);opacity:.7}.wh-oid:hover{color:var(--accent-text)}.wh-oid:hover svg{color:var(--accent-text);opacity:1}
+.wh-pt-pop{width:340px;left:auto;right:0}.wh-pt-row{display:flex;flex-direction:column;gap:5px;margin-top:10px}.wh-pt-row label{font-size:12px;color:var(--text2)}#fPtQuick{display:flex}#fPtQuick button{flex:1}
+.wh-qclr{position:absolute;right:6px;bottom:6px;width:22px;height:22px;border:0;border-radius:50%;background:var(--bg2);color:var(--text2);cursor:pointer;font-size:15px;line-height:1}#fQ{padding-right:32px}
 .wh-dd-empty{padding:10px;color:var(--text2);font-size:13px}
 .wh-ld{width:440px}.wh-ld .r{display:flex;justify-content:space-between;align-items:center;min-height:42px;border-top:1px solid var(--panel-line);font-size:14px}.wh-ld .r b{font-size:18px}
 .wh-spin{width:18px;height:18px;border-radius:50%;border:2px solid var(--panel-line);border-top-color:var(--accent);animation:whsp .8s linear infinite}@keyframes whsp{to{transform:rotate(360deg)}}
@@ -198,6 +201,12 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
       <div class="f"><label>ตะกร้า <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ตะกร้า</b><br>แสดงเฉพาะตะกร้าที่อยู่ในคำสั่งซื้อตามรูปแบบที่เลือก</span></span></label><div class="ui-dd wh-sel" id="fBasket"></div></div>
       <div class="f" style="min-width:150px"><label>ขนส่ง <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ขนส่ง (Carrier)</b><br>แสดงเฉพาะขนส่งที่อยู่ในคำสั่งซื้อตามตัวกรองที่เลือก · ตัวเลขหลังชื่อ = จำนวนคำสั่งซื้อ<br>เลือกขนส่งแล้วติ๊กเลือกทั้งหมด เพื่อพิมพ์ใบปะหน้าเฉพาะขนส่งนั้น</span></span></label><div class="ui-dd wh-sel" id="fCarrier"></div></div>
       <div class="f" style="min-width:110px"><label>การพิมพ์</label><div class="ui-dd wh-sel" id="fPrinted"></div></div>
+      <div class="f" style="min-width:170px"><label>เวลาพิมพ์ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>เวลาพิมพ์ (Print time)</b><br>เวลาที่พิมพ์ใบปะหน้าครั้งล่าสุดจากหน้านี้ (ย้อนหลัง 14 วัน)<br>TikTok ที่จัดส่งจาก Seller Center = เวลาที่กดจัดส่ง<br>คำสั่งซื้อที่ยังไม่พิมพ์ไม่แสดงเมื่อเลือกช่วงเวลา</span></span></label>
+        <div class="wh-dd" id="fPt"><button class="wh-in wh-dd-btn" id="fPtBtn" type="button"><span id="fPtTx">ทั้งหมด</span></button>
+          <div class="wh-dd-pop wh-pt-pop"><div class="wh-seg sm" id="fPtQuick"><button data-q="x" type="button" class="on">ทั้งหมด</button><button data-q="h" type="button">1 ชม. ล่าสุด</button><button data-q="d" type="button">วันนี้</button><button data-q="y" type="button">เมื่อวาน</button></div>
+            <div class="wh-pt-row"><label>ตั้งแต่</label><input class="wh-in" type="datetime-local" id="fPtFrom" data-ph="ไม่จำกัด"></div>
+            <div class="wh-pt-row"><label>ถึงก่อน</label><input class="wh-in" type="datetime-local" id="fPtTo" data-ph="ไม่จำกัด · ถึงปัจจุบัน"></div></div></div></div>
+      <div class="f" style="min-width:180px;position:relative"><label>เลขคำสั่งซื้อ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ค้นหาเลขคำสั่งซื้อ (Order ID)</b><br>พิมพ์บางส่วนของเลขได้ · วางหลายเลขพร้อมกันได้ (เว้นวรรค หรือขึ้นบรรทัดใหม่)<br>ค้นเลขพัสดุ (Tracking) ได้ด้วย<br>ค้นจากคำสั่งซื้อในแท็บที่เปิดอยู่</span></span></label><input class="wh-in" id="fQ" placeholder="พิมพ์หรือวางเลข" autocomplete="off"><button class="wh-qclr" id="fQClr" type="button" style="display:none" aria-label="ล้าง">×</button></div>
       <div class="f fx"><label>&nbsp;</label><button class="wh-btn pri" id="searchBtn" type="button">ค้นหา</button></div>
       <div class="wh-rounds" id="roundCfg">เวลาตัดรอบ 1 <input class="wh-in" type="time" id="cut1"> เวลาตัดรอบ 2 <input class="wh-in" type="time" id="cut2"> <button class="wh-btn sm" id="cutSave" type="button">บันทึก</button></div>
     </div>
@@ -215,7 +224,7 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
       <table class="wh-t"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
       <div class="wh-empty" id="empty" style="display:none"></div>
       <div class="wh-pager"><span id="pgInfo"></span><span class="pg" id="pgBtns"></span>
-        <span>แสดงต่อหน้า &nbsp;<span class="wh-seg sm" id="pgSize"><button data-v="50" type="button">50</button><button data-v="100" type="button">100</button><button data-v="250" type="button">250</button></span></span></div>
+        <span>แสดงต่อหน้า &nbsp;<span class="wh-seg sm" id="pgSize"><button data-v="50" type="button">50</button><button data-v="100" type="button">100</button><button data-v="250" type="button">250</button><button data-v="500" type="button">500</button></span></span></div>
     </div>
   </section>
 
