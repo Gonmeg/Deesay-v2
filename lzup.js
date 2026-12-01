@@ -253,7 +253,7 @@
       L.data = j; render();
       $('stUp').textContent = 'Updated ' + new Date().toTimeString().slice(0, 5);
     } catch (e) { $('stUp').textContent = '1 alert'; $('stUp').classList.add('bad'); $('stUp').title = e.message; $('lzUpSt').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; $('lzUpSt').className = 'wh-sub bad'; }
-    if (typeof window.whAfterLz === 'function') window.whAfterLz();   // ให้เมนูออเดอร์วันนี้ (Lazada) โหลดใหม่
+    if (typeof window.whAfterLz === 'function') window.whAfterLz('lazada');   // ให้เมนูออเดอร์วันนี้ (Lazada) โหลดใหม่
   }
   const fmtT = v => { if (!v) return '—'; const d = new Date(String(v).replace(' ', 'T')); return isNaN(d) ? '—' : `${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   const UPI = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>';
@@ -262,14 +262,24 @@
     (j.orders || []).forEach(o => { const p = per[o.shop] || (per[o.shop] = { n: 0, q: 0 }); p.n++; splitSku(o.sku).forEach(t => { p.q += t.qty; }); });
     $('lzShops').innerHTML = SHOPS.map(s => {
       const x = (j.shops || {})[s], p = per[s] || { n: 0, q: 0 };
-      return `<div class="lz-shop ${x ? 'done' : ''}"><div class="lz-h"><span class="lz-dot"></span><b>${s}</b></div>
+      return `<div class="lz-shop ${x ? 'done' : ''}"><div class="lz-h"><span class="lz-dot"></span><span class="lz-logo">Lazada</span><b>${SHORT[s]}</b></div>
         <div class="lz-st">${x ? `<b>${num(p.n)}</b> ออเดอร์ · <b>${num(p.q)}</b> ชิ้น<div class="wh-sub">อัปเมื่อ ${fmtT(x.at)}${x.by ? ' · ' + esc(String(x.by).split('@')[0]) : ''}</div>` : '<span class="lz-none">ยังไม่อัปไฟล์ของวันนี้</span>'}</div>
-        <div class="lz-act"><label class="wh-btn ${x ? '' : 'pri'}">${UPI}${x ? 'Upload ใหม่ (แทนที่)' : 'Upload'}<input type="file" accept=".xlsx,.xls,.csv" data-shop="${s}" hidden></label>${x ? `<button class="wh-btn lz-del" type="button" data-del="${s}">ลบ</button>` : ''}</div></div>`;
+        <div class="lz-act"><label class="wh-btn ${x ? '' : 'pri'}">${UPI}${x ? 'Upload ใหม่ (แทนที่)' : 'Upload'}<input type="file" accept=".xlsx,.xls,.csv" data-shop="${s}" hidden></label></div></div>`;
     }).join('');
-    // (2026-12-01) ประวัติการ Upload / ลบ ของวันที่เลือก
-    const lg = j.log || [];
-    $('lzLog').innerHTML = lg.length ? lg.map(r => `<tr><td>${fmtT(r.at)}</td><td>${esc(r.shop)}</td><td>${r.action === 'delete' ? '<span class="pc2">ลบ</span>' : 'Upload'}</td><td class="l">${esc(r.file || '—')}</td><td>${num(r.n)}</td><td>${num(r.q)}</td><td>${esc(String(r.by || '—').split('@')[0])}</td></tr>`).join('')
-      : '<tr><td colspan="7" class="wh-sub" style="text-align:center;padding:14px">ยังไม่มีประวัติของวันนี้</td></tr>';
+    drawLog();
+  }
+  // (2026-12-01) ประวัติการ Upload / ลบ ของวันที่เลือก · รวม Facebook (fbup.js) ไว้ตารางเดียว ใหม่สุดอยู่บน
+  // (2026-12-01 รอบ 3) ปุ่มลบอยู่ในตารางนี้ที่เดียว: Lazada = รอบ Upload ล่าสุดของร้านที่ยังมีรายการ · Facebook = ไฟล์ที่ยังใช้อยู่ (ลบทีละไฟล์)
+  function drawLog() {
+    const j = L.data || {}, lz = (j.log || []).map(r => ({ ...r, p: 'lz' })), seen = {};
+    lz.sort((a, b) => new Date(b.at) - new Date(a.at)).forEach(r => { if (seen[r.shop]) return; seen[r.shop] = 1; if (r.action === 'upload' && (j.shops || {})[r.shop]) r.del = r.shop; });
+    const fb = ((window.FBW && FBW.log()) || []).map(r => ({ ...r, p: 'fb', fdel: r.action === 'upload' && !r.removed && r.live > 0 ? r.id : null }));
+    const lg = [...lz, ...fb].sort((a, b) => new Date(b.at) - new Date(a.at));
+    const nm = r => r.p === 'fb' ? '<span class="lz-logo fb">Facebook</span>' : `<span class="lz-logo">Lazada</span> ${esc(SHORT[r.shop] || r.shop)}`;
+    const cnt = r => r.p === 'fb' && r.action === 'upload' && !r.removed && r.live < r.n ? `${num(r.live)}<div class="wh-sub">อัป ${num(r.n)} · ${num(r.n - r.live)} ใช้ไฟล์ที่อัปทีหลัง</div>` : num(r.n);
+    $('lzLog').innerHTML = lg.length ? lg.map(r => `<tr><td>${fmtT(r.at)}</td><td class="l">${nm(r)}</td><td>${r.action === 'delete' ? '<span class="pc2">ลบ</span>' : r.removed ? 'Upload <span class="wh-sub">(ลบแล้ว)</span>' : 'Upload'}</td><td class="l">${esc(r.file || '—')}</td><td>${cnt(r)}</td><td>${num(r.q)}</td><td>${esc(String(r.by || '—').split('@')[0])}</td>`
+      + `<td>${r.del ? `<button class="wh-btn sm lz-del" type="button" data-del="${esc(r.del)}">ลบ</button>` : r.fdel ? `<button class="wh-btn sm lz-del" type="button" data-fdel="${r.fdel}">ลบ</button>` : ''}</td></tr>`).join('')
+      : '<tr><td colspan="8" class="wh-sub" style="text-align:center;padding:14px">ยังไม่มีประวัติของวันนี้</td></tr>';
   }
   async function del(shop) {
     if (L.busy) return;
@@ -283,7 +293,7 @@
   }
   function bind() {
     $('upBtn').onclick = () => load(true);
-    $('lzShops').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) del(b.dataset.del); });
+    $('lzLog').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) return del(b.dataset.del); const fb = e.target.closest('[data-fdel]'); if (fb && window.FBW) FBW.del(fb.dataset.fdel); });
     $('lzShops').addEventListener('change', e => { const f = e.target.closest('input[type=file]'); if (!f || !f.files[0]) return; const file = f.files[0]; f.value = ''; upload(f.dataset.shop, file); });
   }
   const tsec = v => { if (!v) return 0; const d = new Date(String(v).replace(' ', 'T')); return isNaN(d) ? 0 : Math.floor(d.getTime() / 1000); };
@@ -294,5 +304,5 @@
   }
   // หน้าสต็อกวันนี้
   async function day(d) { const j = await get(d); return (j.orders || []).map(o => ({ id: o.id, shop: o.shop, st: '', lines: [{ sku: o.sku }] })); }
-  window.LZ = { show: () => { if (!L.bound) { bind(); L.bound = true; } load(false); }, day, orders };
+  window.LZ = { show: () => { if (!L.bound) { bind(); L.bound = true; } load(false); }, day, orders, drawLog };
 })();

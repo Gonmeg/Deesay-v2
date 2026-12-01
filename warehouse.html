@@ -89,6 +89,7 @@ table.wh-t{width:100%;border-collapse:collapse;font-size:13px}
 .lz-h{display:flex;align-items:center;gap:8px;font-size:14px}.lz-dot{width:8px;height:8px;border-radius:50%;background:var(--amber,#f59e0b)}.lz-shop.done .lz-dot{background:var(--green)}.lz-st{grid-column:1;font-size:13px}.lz-act{grid-column:2;grid-row:1/3;display:flex;gap:6px;align-items:center}.lz-shop label.wh-btn{display:inline-flex;align-items:center;gap:6px}.lz-del{color:var(--red)}#v-upload .wh-card+.wh-card{margin-top:14px}.lz-none{color:var(--amber,#f59e0b)}
 #lzUpSt:not(:empty){margin-top:12px}#lzUpSt.ok{color:var(--green)}#lzUpSt.bad{color:var(--red)}
 #v-print.is-lz .lz-hide{display:none!important}
+.lz-logo.fb{background:var(--ch-facebook,#1877F2)}#fbUpSt:not(:empty){margin-top:12px}#fbUpSt.ok{color:var(--green)}#fbUpSt.bad{color:var(--red)}.lz-shops .lz-logo{font-size:11px}
 /* (2026-12-01) ตัวเลือกวันที่แบบ Dashboard: ปุ่มเดียว → แผง ซ้าย = ช่วงลัด · ขวา = เลือกวัน (ปฏิทินกลาง ui.js) */
 .wh-day .drp-btn{min-width:190px;height:34px}.wh-day .drp-btn svg{flex:none;color:var(--text3)}.wh-day .drp-menu{left:auto;right:0;padding:8px;min-width:0}.ui-dd.wh-day.is-open .drp-menu{display:flex;gap:8px}
 .wh-day .drp-l{display:flex;flex-direction:column;min-width:150px;padding-right:8px;border-right:1px solid var(--border)}.wh-day .drp-r{width:240px;display:flex;flex-direction:column}.wh-day .drp-custom{padding:0 6px}.wh-day .drp-custom .ui-datebtn{width:100%;justify-content:flex-start}.wh-day .drp-ok{margin:10px 6px 2px auto}.wh-day .ui-dd-item:disabled{opacity:.35;cursor:default}
@@ -261,11 +262,11 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
     <div class="wh-top"><h1>สต็อกวันนี้</h1><span class="wh-status" id="stStk">—</span><span class="wh-pill cod">ทดลองใช้ · ยังไม่ใช้ตัดสต็อกจริง</span><span class="sp"></span>
       <div style="width:170px"><input class="wh-in" type="date" id="stkDate"></div><button class="wh-btn pri" id="stkBtn" type="button">ค้นหา</button></div>
     <div class="wh-kp cards">
-      <div><small>สินค้าออกตามใบปะหน้า (ชิ้น) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>สินค้าออกตามใบปะหน้า</b><br>จำนวนชิ้นของคำสั่งซื้อ TikTok และ Shopee (2 ร้าน) ที่จัดส่ง / พิมพ์ใบปะหน้าในวันที่เลือก<br>+ Lazada (2 ร้าน) ตามไฟล์ที่อัปในเมนู Lazada วันนี้ แยกชุดสินค้าเป็น SKU จริงแล้ว<br><b>รวม</b> คำสั่งซื้อที่ถูกยกเลิกภายหลัง (หยิบสินค้าออกจากคลังแล้ว)<br>ใช้ข้อมูลชุดเดียวกับหน้าสรุปการจัดส่ง · TikTok ดูย้อนหลังได้ 3 วัน</span></span></small><b id="kOut">—</b><span class="wh-sub" id="kOutS"></span></div>
+      <div><small>สินค้าออกตามใบปะหน้า (ชิ้น) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>สินค้าออกตามใบปะหน้า</b><br>จำนวนชิ้นของคำสั่งซื้อ TikTok และ Shopee (2 ร้าน) ที่จัดส่ง / พิมพ์ใบปะหน้าในวันที่เลือก<br>+ Lazada (2 ร้าน) และ Facebook ตามไฟล์ที่อัปในเมนู Upload แยกชุดสินค้าเป็น SKU จริงแล้ว<br><b>รวม</b> คำสั่งซื้อที่ถูกยกเลิกภายหลัง (หยิบสินค้าออกจากคลังแล้ว)<br>ใช้ข้อมูลชุดเดียวกับหน้าสรุปการจัดส่ง · TikTok ดูย้อนหลังได้ 3 วัน</span></span></small><b id="kOut">—</b><span class="wh-sub" id="kOutS"></span></div>
       <div><small>ยกเลิกหลังพิมพ์ใบปะหน้า (ชิ้น) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ยกเลิกหลังพิมพ์ใบปะหน้า</b><br>จำนวนชิ้นของคำสั่งซื้อที่พิมพ์ใบปะหน้าในวันที่เลือก แล้วลูกค้ายกเลิกภายหลัง<br>ขนส่งสแกนรับไม่ได้ ต้องรับคืนเข้าคลัง</span></span></small><b id="kCx">—</b><span class="wh-sub" id="kCxS"></span></div>
     </div>
-    <div class="wh-card fitc"><div style="font-weight:600;margin-bottom:8px">สินค้าออกแยกตาม SKU (TikTok · Shopee · Lazada) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>การเรียงข้อมูล</b><br>เรียงตามรหัส SKU (A–Z)<br>ยกเลิกหลังพิมพ์ = พื้นแดงอ่อน<br>ชุดสินค้าแยกเป็น SKU จริงแล้ว · <b>รวม</b> ของแถมที่อยู่ในคำสั่งซื้อ</span></span></div>
-      <table class="wh-t fit" id="stkTbl"><thead><tr><th class="l" rowspan="2">SKU</th><th class="l" rowspan="2">ชื่อสินค้า</th><th colspan="4" class="wh-gh gs">ออกตามใบปะหน้า</th><th colspan="2" class="wh-gh gs gx">ยกเลิกหลังพิมพ์</th></tr><tr><th class="gs">TikTok</th><th>Shopee</th><th>Lazada</th><th>รวม</th><th class="gs gx">TikTok</th><th class="gx">Shopee</th></tr></thead><tbody id="stkBody"></tbody><tfoot id="stkFoot"></tfoot></table>
+    <div class="wh-card fitc"><div style="font-weight:600;margin-bottom:8px">สินค้าออกแยกตาม SKU (TikTok · Shopee · Lazada · Facebook) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>การเรียงข้อมูล</b><br>เรียงตามรหัส SKU (A–Z)<br>ยกเลิกหลังพิมพ์ = พื้นแดงอ่อน<br>ชุดสินค้าแยกเป็น SKU จริงแล้ว · <b>รวม</b> ของแถมที่อยู่ในคำสั่งซื้อ</span></span></div>
+      <table class="wh-t fit" id="stkTbl"><thead><tr><th class="l" rowspan="2">SKU</th><th class="l" rowspan="2">ชื่อสินค้า</th><th colspan="5" class="wh-gh gs">ออกตามใบปะหน้า / ไฟล์ Upload</th><th colspan="2" class="wh-gh gs gx">ยกเลิกหลังพิมพ์</th></tr><tr><th class="gs">TikTok</th><th>Shopee</th><th>Lazada</th><th>Facebook</th><th>รวม</th><th class="gs gx">TikTok</th><th class="gx">Shopee</th></tr></thead><tbody id="stkBody"></tbody><tfoot id="stkFoot"></tfoot></table>
       <div class="wh-empty" id="stkEmpty" style="display:none"></div>
       <div class="wh-pager"><span id="stkPgInfo"></span><span class="pg" id="stkPgBtns"></span></div></div>
   </section>
@@ -275,11 +276,14 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
     <div class="wh-top"><h1>Upload</h1><span class="wh-status" id="stUp">—</span><span class="sp"></span>
       <input class="wh-in" type="date" id="upDate"><button class="wh-btn pri" id="upBtn" type="button">ค้นหา</button></div>
     <div class="wh-card">
-      <div class="lz-head"><span class="lz-logo">Lazada</span><b>ไฟล์ออเดอร์ที่ต้องส่ง</b> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ไฟล์ออเดอร์ Lazada</b><br>ไฟล์ export ออเดอร์จาก Lazada Seller Center (แบบเดียวกับที่อัปทุกวัน) ร้านละ 1 ไฟล์<br>ไฟล์เดียวกันเข้ายอดขาย Lazada ด้วย (วิธีคิดเดียวกับหน้าอัปโหลด)<br>Upload ซ้ำร้านเดิมในวันเดียวกัน = แทนที่รายการเดิมของร้านนั้น<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน ในไฟล์</span></span>
-        <span class="sp"></span><span class="wh-sub">ดูรายการและพิมพ์รายการเตรียมสินค้าที่เมนู ออเดอร์วันนี้ → Platform: Lazada</span></div>
-      <div id="lzShops" class="lz-shops"></div><div id="lzUpSt" class="wh-sub"></div></div>
-    <div class="wh-card"><div style="font-weight:600;margin-bottom:8px">ประวัติการ Upload <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ประวัติการ Upload</b><br>ทุกครั้งที่ Upload หรือลบรายการของวันที่เลือก ใหม่สุดอยู่บน<br>ลบ = ลบเฉพาะรายการของคลัง <b>ไม่ลบ</b> ยอดขาย</span></span></div>
-      <table class="wh-t"><thead><tr><th>เวลา</th><th>ร้าน</th><th>รายการ</th><th class="l">ไฟล์</th><th>ออเดอร์</th><th>ชิ้น</th><th>โดย</th></tr></thead><tbody id="lzLog"></tbody></table></div>
+      <div class="lz-head"><b>ไฟล์ออเดอร์ที่ต้องส่ง</b> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ไฟล์ออเดอร์ที่ต้องส่ง</b><br><b>Lazada</b> = ไฟล์ export ออเดอร์จาก Seller Center ร้านละ 1 ไฟล์ · Upload ซ้ำร้านเดิม = แทนที่ของเดิม · <b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน<br><b>Facebook</b> = ไฟล์ Export Orders · Upload ได้หลายครั้งต่อวัน (เลือกหลายไฟล์พร้อมกันได้) ไฟล์ใหม่บวกเพิ่ม ออเดอร์ซ้ำไม่นับซ้ำ · <b>รวม</b> ทุกเพจ (รวมเคลม / รีวิว / พนักงานสั่งซื้อ)<br>ไฟล์เดียวกันเข้ายอดขายด้วย (วิธีคิดเดียวกับหน้าอัปโหลด) ไม่ต้องอัปซ้ำตอนเย็น</span></span>
+        <span class="sp"></span><span class="wh-sub">ดูรายการและพิมพ์รายการเตรียมสินค้าที่เมนู ออเดอร์วันนี้</span></div>
+      <div class="lz-shops"><div id="lzShops" style="display:contents"></div>
+        <div class="lz-shop" id="fbTile"><div class="lz-h"><span class="lz-dot"></span><span class="lz-logo fb">Facebook</span></div><div class="lz-st" id="fbSum"></div>
+          <div class="lz-act"><label class="wh-btn pri" id="fbBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg><span>Upload</span><input type="file" id="fbFile" accept=".xlsx,.xls,.csv" multiple hidden></label></div></div></div>
+      <div id="lzUpSt" class="wh-sub"></div><div id="fbUpSt" class="wh-sub"></div></div>
+    <div class="wh-card"><div style="font-weight:600;margin-bottom:8px">ประวัติการ Upload <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ประวัติการ Upload</b><br>ทุกครั้งที่ Upload หรือลบ ของวันที่เลือก ใหม่สุดอยู่บน<br>ลบ = ลบเฉพาะรายการของคลัง <b>ไม่ลบ</b> ยอดขาย · ปุ่มลบมีเฉพาะไฟล์ที่ยังใช้อยู่<br>Facebook: ลบไฟล์แล้ว ออเดอร์ที่อยู่ในไฟล์อื่นด้วยยังอยู่ (ใช้ข้อมูลของไฟล์นั้น)</span></span></div>
+      <table class="wh-t"><thead><tr><th>เวลา</th><th class="l">Platform / ร้าน</th><th>รายการ</th><th class="l">ไฟล์</th><th>ออเดอร์</th><th>ชิ้น</th><th>โดย</th><th></th></tr></thead><tbody id="lzLog"></tbody></table></div>
   </section>
 
   <!-- หน้า 3: ประวัติการพิมพ์ -->
@@ -300,5 +304,6 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="warehouse.js?v=1"></script>
 <script src="lzup.js?v=1"></script>
+<script src="fbup.js?v=1"></script>
 </body>
 </html>
