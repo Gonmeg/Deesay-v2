@@ -576,18 +576,18 @@
     try {
       const d0 = Math.floor(new Date(day + 'T00:00:00').getTime() / 1000);
       // (2026-11-30) TikTok + Shopee 2 ร้าน (ชุดเดียวกับหน้าสรุปการจัดส่ง) · Shopee โหลดไม่ได้ = ยังแสดง TikTok แล้วแจ้งที่ปุ่มสถานะ
-      const [j, js, sh] = await Promise.all([api({ action: 'outday', day_start: d0 }), api({ action: 'outday', day_start: d0 }, 'wh-shopee').catch(e => ({ error: e.message })), Promise.resolve({})]);   // (2026-11-30) เอาการเทียบชีทตัดสต็อกออก (น้องคลังเช็คเอง)
+      const [j, js, sh, lz] = await Promise.all([api({ action: 'outday', day_start: d0 }), api({ action: 'outday', day_start: d0 }, 'wh-shopee').catch(e => ({ error: e.message })), Promise.resolve({}), window.LZ ? LZ.day(day).catch(e => { STK.lzErr = 'Lazada โหลดไม่ได้: ' + e.message; return []; }) : Promise.resolve([])]);   // (2026-12-01) + Lazada จากไฟล์ที่น้องคลังอัป   // (2026-11-30) เอาการเทียบชีทตัดสต็อกออก (น้องคลังเช็คเอง)
       if (my !== STK.seq) return; STK.pend = null;
       S.names = { ...S.names, ...(j.names || {}), ...(js.names || {}) };
-      const m = {}, k = { on: 0, oq: 0, cn: 0, cq: 0, sq: 0, tn: 0, tq: 0, pn: 0, pq: 0, tcn: 0, tcq: 0, pcn: 0, pcq: 0 }, row = c => (m[c] ||= { tt: 0, sp: 0, cx: 0, ctt: 0, csp: 0, sh: 0 });   // (2026-11-30) ยกเลิกหลังพิมพ์แยกช่องทาง ctt / csp
+      const m = {}, k = { on: 0, oq: 0, cn: 0, cq: 0, sq: 0, tn: 0, tq: 0, pn: 0, pq: 0, ln: 0, lq: 0, tcn: 0, tcq: 0, pcn: 0, pcq: 0, lcn: 0, lcq: 0 }, row = c => (m[c] ||= { tt: 0, sp: 0, lz: 0, cx: 0, ctt: 0, csp: 0, sh: 0 });   // (2026-11-30) ยกเลิกหลังพิมพ์แยกช่องทาง ctt / csp
       const add = (list, plat) => (list || []).map(derive).forEach(o => { const cx = o.st === 'CANCELLED'; k.on++; k.oq += o.qty; k[plat + 'n']++; k[plat + 'q'] += o.qty; if (cx) { k.cn++; k.cq += o.qty; k[plat + 'cn']++; k[plat + 'cq'] += o.qty; }
-        for (const c in o.parts) { row(c)[plat === 't' ? 'tt' : 'sp'] += o.parts[c]; if (cx) { row(c).cx += o.parts[c]; row(c)[plat === 't' ? 'ctt' : 'csp'] += o.parts[c]; } } });
-      add(j.orders, 't'); add(js.orders, 'p');
+        for (const c in o.parts) { row(c)[plat === 't' ? 'tt' : plat === 'p' ? 'sp' : 'lz'] += o.parts[c]; if (cx) { row(c).cx += o.parts[c]; row(c)[plat === 't' ? 'ctt' : 'csp'] += o.parts[c]; } } });
+      add(j.orders, 't'); add(js.orders, 'p'); add(lz, 'l');
       for (const c in sh) { row(c).sh += sh[c]; k.sq += sh[c]; }
       STK.err = js.error ? 'Shopee โหลดไม่ได้: ' + js.error : '';
       const hasSheet = Object.keys(sh).length > 0, rows = Object.keys(m).sort().map(c => [c, m[c]]);
       Object.assign(STK, { d: day, got: Date.now(), k, hasSheet, page: 1, rows });   // (2026-11-24) เรียงตาม SKU A–Z
-      renderStock(); $('stStk').textContent = STK.err ? '1 alert' : 'Updated ' + fmtT(new Date(j.at || Date.now())); $('stStk').classList.toggle('bad', !!STK.err); $('stStk').title = STK.err;
+      renderStock(); const se = [STK.err, STK.lzErr].filter(Boolean).join(' · '); STK.lzErr = ''; $('stStk').textContent = se ? '1 alert' : 'Updated ' + fmtT(new Date(j.at || Date.now())); $('stStk').classList.toggle('bad', !!se); $('stStk').title = se;
       note('stock', [['ออกตามใบปะหน้า · TikTok', 'tiktok', fmtT(new Date(j.at || Date.now())), 'ทุก 5 นาที'], ['ออกตามใบปะหน้า · Shopee', 'shopee', js.at ? fmtT(new Date(js.at)) : '—', 'ทุก 5 นาที']], 'ออกตามใบปะหน้า วันนี้: คิดไว้ล่วงหน้า 07:00–21:55 · วันอื่น: ดึงตอนกดค้นหา');
     } catch (e) {
       if (my !== STK.seq) return; STK.pend = null; STK.err = '';
@@ -597,12 +597,12 @@
   }
   function renderStock() {
     const { rows, k, hasSheet } = STK, size = 50, sgn = v => (v > 0 ? '+' : '') + num(v);
-    $('kOut').textContent = num(k.oq); $('kOutS').textContent = STK.err ? `เฉพาะ TikTok ${num(k.on)} คำสั่งซื้อ · Shopee โหลดไม่ได้` : `${num(k.on)} คำสั่งซื้อ · TikTok ${num(k.tq)} · Shopee ${num(k.pq)}`;
+    $('kOut').textContent = num(k.oq); $('kOutS').textContent = STK.err ? `${num(k.on)} คำสั่งซื้อ · TikTok ${num(k.tq)} · Lazada ${num(k.lq)} · Shopee โหลดไม่ได้` : `${num(k.on)} คำสั่งซื้อ · TikTok ${num(k.tq)} · Shopee ${num(k.pq)} · Lazada ${num(k.lq)}`;
     $('kCx').textContent = num(k.cq); $('kCxS').textContent = `${num(k.cn)} คำสั่งซื้อ · TikTok ${num(k.tcq)} · Shopee ${STK.err ? '—' : num(k.pcq)}`;
     const pages = Math.max(1, Math.ceil(rows.length / size)); if (STK.page > pages) STK.page = pages;
     $('stkBody').innerHTML = rows.slice((STK.page - 1) * size, STK.page * size).map(([c, r]) => { const z = v => v ? num(v) : '<span class="pc0">0</span>';
-      return `<tr><td class="l"><b>${esc(c)}</b></td><td class="l">${esc(S.names[c] || '—')}</td><td class="gs">${z(r.tt)}</td><td>${STK.err ? '—' : z(r.sp)}</td><td><b>${STK.err ? '—' : num(r.tt + r.sp)}</b></td><td class="gs gx">${z(r.ctt)}</td><td class="gx">${STK.err ? '—' : z(r.csp)}</td></tr>`; }).join('');
-    $('stkFoot').innerHTML = rows.length ? `<tr><td class="l" colspan="2">รวม</td><td class="gs">${num(k.tq)}</td><td>${STK.err ? '—' : num(k.pq)}</td><td>${STK.err ? '—' : num(k.oq)}</td><td class="gs gx">${num(k.tcq)}</td><td class="gx">${STK.err ? '—' : num(k.pcq)}</td></tr>` : '';
+      return `<tr><td class="l"><b>${esc(c)}</b></td><td class="l">${esc(S.names[c] || '—')}</td><td class="gs">${z(r.tt)}</td><td>${STK.err ? '—' : z(r.sp)}</td><td>${z(r.lz)}</td><td><b>${STK.err ? '—' : num(r.tt + r.sp + r.lz)}</b></td><td class="gs gx">${z(r.ctt)}</td><td class="gx">${STK.err ? '—' : z(r.csp)}</td></tr>`; }).join('');
+    $('stkFoot').innerHTML = rows.length ? `<tr><td class="l" colspan="2">รวม</td><td class="gs">${num(k.tq)}</td><td>${STK.err ? '—' : num(k.pq)}</td><td>${num(k.lq)}</td><td>${STK.err ? '—' : num(k.oq)}</td><td class="gs gx">${num(k.tcq)}</td><td class="gx">${STK.err ? '—' : num(k.pcq)}</td></tr>` : '';
     $('stkTbl').classList.toggle('nosh', !hasSheet);   // ยังไม่มีชีทของวันนั้น: ซ่อนคอลัมน์ชีท / ต่าง (การ์ดบนบอกแล้วว่ายังไม่มี)
     $('stkEmpty').style.display = rows.length ? 'none' : 'block'; $('stkEmpty').textContent = 'ไม่มีสินค้าออกในวันที่เลือก';
     $('stkPgInfo').textContent = rows.length ? `แสดง ${num((STK.page - 1) * size + 1)}–${num(Math.min(STK.page * size, rows.length))} จาก ${num(rows.length)} SKU` : '';
@@ -646,7 +646,7 @@
     S.view = v;
     document.querySelectorAll('.wh-side a[data-view]').forEach(a => a.classList.toggle('on', a.dataset.view === v));
     document.querySelectorAll('.wh-page').forEach(p => p.classList.toggle('on', p.id === 'v-' + v));
-    if (v === 'summary') loadSummary(); if (v === 'history') loadHistory(); if (v === 'stock') loadStock();   // สรุป: ใช้ผลเดิมถ้ายังไม่เกิน 5 นาที · ประวัติ: อ่านจากตารางเรา เร็วอยู่แล้ว
+    if (v === 'summary') loadSummary(); if (v === 'history') loadHistory(); if (v === 'stock') loadStock(); if (v === 'lazada' && window.LZ) LZ.show();   // สรุป: ใช้ผลเดิมถ้ายังไม่เกิน 5 นาที · ประวัติ: อ่านจากตารางเรา เร็วอยู่แล้ว
   }
   function bind() {
     document.querySelectorAll('.wh-side a[data-view]').forEach(a => a.onclick = () => setView(a.dataset.view));
