@@ -70,7 +70,7 @@ input.wh-in{font-weight:500}
 .wh-btn:disabled{opacity:.45;cursor:default}
 .wh-btn.sm{height:28px;padding:0 10px;font-size:12px}
 .wh-btn.pri.dirty{box-shadow:0 0 0 3px var(--accent-soft);display:inline-flex;align-items:center;gap:6px}.wh-btn.pri.dirty:after{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);flex:none}   /* (2026-12-01) จุดแดงในปุ่มแบบ Dashboard */
-.wh-ld .r b.ok{color:var(--green);font-size:16px}
+.wh-selx{font-weight:400;color:var(--text3);font-size:12px}.wh-ld .r b.ok{color:var(--green);font-size:16px}
 .wh-tabs{display:flex;gap:22px;border-bottom:1px solid var(--border);margin-bottom:10px}
 .wh-tabs button{border:0;background:none;padding:8px 0;color:var(--text2);border-bottom:2px solid transparent;font-size:14px;cursor:pointer}
 .wh-tabs button.on{color:var(--text);font-weight:600;border-bottom-color:var(--accent)}
@@ -245,7 +245,7 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
     <div class="wh-top"><h1>สรุปการจัดส่งวันนี้</h1><span class="wh-status" id="stSum">—</span><span class="sp"></span>
       <div style="width:170px"><input class="wh-in" type="date" id="sumDate"></div><button class="wh-btn pri" id="sumBtn" type="button">ค้นหา</button></div>
     <div class="wh-kp cards">
-      <div><small>พิมพ์ใบปะหน้าแล้วทั้งหมด <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>พิมพ์ใบปะหน้าแล้วทั้งหมด</b><br>คำสั่งซื้อที่กดจัดส่งและพิมพ์ใบปะหน้าในวันที่เลือก (เวลาไทย) ทั้งจากหน้านี้และ Seller Center<br><b>รวม</b> TikTok + Shopee Mall + Shopee 24hr และคำสั่งซื้อที่ถูกยกเลิกภายหลัง เนื่องจากหยิบสินค้าออกจากคลังแล้ว<br>นับตามเวลาที่กดจัดส่ง ไม่ใช่เวลาที่ลูกค้าสั่งซื้อ · Shopee ที่กดจัดส่งจาก Seller Center ใช้เวลาของเหตุการณ์แรกในการติดตามพัสดุ (Tracking) แทน</span></span></small><b id="sP">—</b></div>
+      <div><small>พิมพ์ใบปะหน้าแล้วทั้งหมด <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>พิมพ์ใบปะหน้าแล้วทั้งหมด</b><br>คำสั่งซื้อที่กดจัดส่งและพิมพ์ใบปะหน้าในวันที่เลือก (เวลาไทย) ทั้งจากหน้านี้และ Seller Center<br><b>รวม</b> TikTok + Shopee Mall + Shopee 24hr และคำสั่งซื้อที่ถูกยกเลิกภายหลัง เนื่องจากหยิบสินค้าออกจากคลังแล้ว<br>นับตามเวลาที่กดจัดส่ง ไม่ใช่เวลาที่ลูกค้าสั่งซื้อ · Shopee ที่กดจัดส่งจาก Seller Center ใช้เวลาของเหตุการณ์แรกในการติดตามพัสดุ (Tracking) แทน<br><b>ไม่รวม</b> Lazada (พิมพ์ใน Seller Center) — แสดงจำนวนแยกใต้ตัวเลข และอยู่ในตาราง</span></span></small><b id="sP">—</b><span class="wh-sub" id="sPs"></span></div>
       <div><small>รอขนส่งเข้ารับ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รอขนส่งเข้ารับ</b><br>คำสั่งซื้อที่พิมพ์ใบปะหน้าในวันที่เลือก และขนส่งยังไม่เข้ารับ<br><b>ไม่รวม</b> คำสั่งซื้อที่ถูกยกเลิก</span></span></small><b id="sA">—</b></div>
       <div><small>ขนส่งรับแล้ว <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ขนส่งรับแล้ว</b><br>คำสั่งซื้อที่พิมพ์ใบปะหน้าในวันที่เลือก และขนส่งรับแล้ว (อยู่ระหว่างจัดส่ง / จัดส่งสำเร็จ)</span></span></small><b id="sB">—</b></div>
       <div><small>ยกเลิกหลังพิมพ์ใบปะหน้า <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ยกเลิกหลังพิมพ์ใบปะหน้า</b><br>คำสั่งซื้อที่พิมพ์ใบปะหน้าในวันที่เลือก แล้วลูกค้ายกเลิกภายหลัง ขนส่งสแกนรับไม่ได้ ต้องรับคืนเข้าคลัง<br>นับเฉพาะที่พิมพ์ในวันที่เลือก · แท็บ "ยกเลิกหลังพิมพ์" ในหน้าพิมพ์ใบปะหน้าแสดงย้อนหลัง 7 วัน ตัวเลขจึงมากกว่า</span></span></small><b id="sD">—</b></div>
