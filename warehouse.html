@@ -150,6 +150,7 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
 .wh-dd-pop{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:40;width:max(100%,440px);background:var(--bg2);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow-pop);padding:8px}.wh-dd.on .wh-dd-pop{display:block}
 .wh-dd-list{max-height:360px;overflow:auto;margin-top:6px}.wh-dd-list button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;border:0;background:none;padding:7px 10px;border-radius:6px;font:inherit;font-size:13px;font-weight:600;color:var(--text);text-align:left;cursor:pointer}
 .wh-dd-list button:hover{background:var(--bg3)}.wh-dd-list button.on{background:var(--accent-soft);color:var(--accent-text)}.wh-dd-list small{flex:0 0 auto;color:var(--text2);font-size:12px;font-weight:500}.wh-dd-list .ck{flex:0 0 auto;width:16px;height:16px;border:1.5px solid var(--text3,var(--border));border-radius:4px;display:inline-flex;align-items:center;justify-content:center;margin-right:-4px}.wh-dd-list button.on .ck{background:var(--accent);border-color:var(--accent)}.wh-dd-list button.on .ck::after{content:'';width:4px;height:8px;border:solid var(--accent-ink,#fff);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}.wh-dd-list button span{flex:1;text-align:left}.wh-dd-list button.all{border-bottom:1px solid var(--border);border-radius:6px 6px 0 0;margin-bottom:4px}   /* (2026-11-24) ติ๊กเลือกหลายรูปแบบ */
+.wh-pk-sku{width:auto!important}.wh-pk-sku .tk{width:64px;text-align:center}.wh-tick{display:inline-block;width:16px;height:16px;border:1.5px solid var(--text3);border-radius:3px;vertical-align:middle}.wh-pk-sku td.l{white-space:nowrap}   /* (2026-12-01) ใบหยิบสินค้า: ตารางกว้างตามเนื้อหา จำนวนอยู่ติดชื่อสินค้า ไม่ห่างไปขอบขวา */
 .wh-pk th.wh-car{white-space:normal;max-width:130px;font-weight:600;vertical-align:bottom}.wh-pk .wh-z{color:var(--text3,var(--text2));opacity:.6}   /* (2026-11-24) รายการเตรียมสินค้าแยกตามขนส่ง */
 .wh-oid{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:copy;display:inline-flex;align-items:center;gap:5px}.wh-oid svg{color:var(--text3);opacity:.7}.wh-oid:hover{color:var(--accent-text)}.wh-oid:hover svg{color:var(--accent-text);opacity:1}
 .wh-pt-pop{width:340px;left:auto;right:0}.wh-pt-row{display:flex;flex-direction:column;gap:5px;margin-top:10px}.wh-pt-row label{font-size:12px;color:var(--text2)}#fPtQuick{display:flex}#fPtQuick button{flex:1}
@@ -175,7 +176,7 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
   #printArea th,#printArea td{border:1px solid #888;padding:5px 8px;text-align:center;font-size:13px}
   #printArea th.l,#printArea td.l{text-align:left}
   #printArea tfoot td{font-weight:700}
-  #printArea th{vertical-align:bottom}#printArea .wh-z{color:#999}
+  #printArea table.wh-pk-sku{width:auto}#printArea .wh-pk-sku thead th.tk{white-space:nowrap}#printArea .wh-tick{width:18px;height:18px;border:1.5px solid #000;border-radius:2px}#printArea .wh-pk-sku thead th{white-space:normal}#printArea .wh-pk-sku thead tr:first-child th[colspan]{max-width:110px}#printArea .wh-pk-sku td{font-size:15px}#printArea .wh-pk-sku td.l{white-space:nowrap}#printArea th{vertical-align:bottom}#printArea .wh-z{color:#999}
 }
 </style>
 </head>
