@@ -69,7 +69,8 @@ input.wh-in{font-weight:500}
 .wh-btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);position:relative}
 .wh-btn:disabled{opacity:.45;cursor:default}
 .wh-btn.sm{height:28px;padding:0 10px;font-size:12px}
-.wh-btn.pri.dirty:after{content:"";position:absolute;right:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:var(--red)}
+.wh-btn.pri.dirty{box-shadow:0 0 0 3px var(--accent-soft);display:inline-flex;align-items:center;gap:6px}.wh-btn.pri.dirty:after{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);flex:none}   /* (2026-12-01) จุดแดงในปุ่มแบบ Dashboard */
+.wh-ld .r b.ok{color:var(--green);font-size:16px}
 .wh-tabs{display:flex;gap:22px;border-bottom:1px solid var(--border);margin-bottom:10px}
 .wh-tabs button{border:0;background:none;padding:8px 0;color:var(--text2);border-bottom:2px solid transparent;font-size:14px;cursor:pointer}
 .wh-tabs button.on{color:var(--text);font-weight:600;border-bottom-color:var(--accent)}

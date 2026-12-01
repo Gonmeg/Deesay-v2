@@ -38,12 +38,12 @@
       dd.querySelectorAll('.drp-l [data-n]').forEach(b => { const v = daysAgo(+b.dataset.n); b.disabled = (inp.min && v < inp.min) || (inp.max && v > inp.max); b.setAttribute('aria-selected', v === inp.value ? 'true' : 'false'); });
     };
     const pick = v => { if (v === inp.value) { dd.classList.remove('is-open'); return; } inp.value = v; inp.dispatchEvent(new Event('change', { bubbles: true })); dd.classList.remove('is-open'); };
-    inp.addEventListener('change', () => { sync(); const b = sb(); if (b) b.classList.add('dirty'); });
+    inp.addEventListener('change', () => { sync(); const b = sb(); if (b) b.classList.toggle('dirty', inp.value !== inp._applied); });   // เลือกกลับเป็นวันที่แสดงอยู่ = จุดแดงหาย
     dd.querySelector('.drp-btn').onclick = () => { const open = !dd.classList.contains('is-open'); document.querySelectorAll('.wh-day.is-open').forEach(x => x.classList.remove('is-open')); dd.classList.toggle('is-open', open); if (open) sync(); };
     dd.querySelector('.drp-l').onclick = e => { const b = e.target.closest('[data-n]'); if (b && !b.disabled) pick(daysAgo(+b.dataset.n)); };
     dd.querySelector('.drp-ok').onclick = () => dd.classList.remove('is-open');
-    const b0 = sb(); if (b0) b0.addEventListener('click', () => b0.classList.remove('dirty'));
-    inp._daySync = sync; sync();
+    const b0 = sb(); if (b0) b0.addEventListener('click', () => { b0.classList.remove('dirty'); inp._applied = inp.value; });
+    inp._daySync = () => { if (inp._applied === undefined) inp._applied = inp.value; sync(); }; sync();
   }
   document.addEventListener('click', e => { document.querySelectorAll('.wh-day.is-open').forEach(dd => { if (!dd.contains(e.target) && !e.target.closest('.ui-cal')) dd.classList.remove('is-open'); }); });
   [['sumDate', 'sumBtn'], ['stkDate', 'stkBtn'], ['upDate', 'upBtn']].forEach(([i, b]) => mkDay(i, b));
@@ -591,16 +591,27 @@
     let W = 0; chans.forEach(ch => { W += ch.wait || 0; });
     return { A: T.w, B: T.p, X: T.x, W };
   }
+  // (2026-12-01) กดค้นหา / โหลดวันอื่น = กล่องโหลดกลางจอแบบหน้าออเดอร์วันนี้ (แต่ละแหล่งข้อมูลขึ้นเครื่องหมายเมื่อเสร็จ) · เดิมตัวเลขเก่าค้างจนดูเหมือนไม่เปลี่ยน
+  let LDP = 0;
+  function ldPop(title, day, names) {
+    const id = ++LDP, st = {}; names.forEach(n => { st[n] = 'wait'; });
+    const past = day !== ymdL(new Date());
+    const draw = () => { if (id !== LDP) return; $('ldDlg').innerHTML = `<h2>${esc(title)}</h2><div class="s">${esc(dayLabel(day))}${past ? ' · วันย้อนหลังดึงสดจาก Platform ใช้เวลาประมาณ 20–30 วินาที' : ''}</div>`
+      + names.map(n => `<div class="r"><span>${esc(n)}</span>${st[n] === 'wait' ? '<span class="wh-spin"></span>' : st[n] === 'err' ? '<span class="pc2">โหลดไม่ได้</span>' : '<b class="ok">✓</b>'}</div>`).join(''); };
+    draw(); $('ldOv').classList.add('on');
+    return { mark: (n, ok) => { st[n] = ok ? 'ok' : 'err'; draw(); }, close: () => { if (id === LDP) $('ldOv').classList.remove('on'); } };
+  }
+  const track = (p, pop, n) => p.then(v => { pop && pop.mark(n, !(v && v.error)); return v; }, e => { pop && pop.mark(n, false); throw e; });
   async function loadSummary(force) {
     const day = $('sumDate').value;
     if (force !== true && (SC.pend === day || (SC.d === day && Date.now() - SC.got < FRESH))) return;   // ผลเดิมยังแสดงอยู่ / กำลังโหลดวันเดียวกันอยู่ (โหลดล่วงหน้า) ไม่ต้องดึงซ้ำ
     const my = SC.seq = (SC.seq || 0) + 1; SC.pend = day;
-    $('stSum').textContent = 'กำลังโหลด…'; $('stSum').classList.remove('bad');
+    $('stSum').textContent = 'กำลังโหลด…'; $('stSum').classList.remove('bad'); const pop = S.view === 'summary' && (force === true || SC.d !== day) ? ldPop('กำลังโหลดสรุปการจัดส่ง', day, ['TikTok', 'Shopee']) : null;
     try {
       const d0 = Math.floor(new Date(day + 'T00:00:00').getTime() / 1000);
       // (2026-11-24) ทุกช่องทาง: TikTok (wh-labels) + Shopee 2 ร้าน (wh-shopee) โหลดพร้อมกัน · Shopee โหลดไม่ได้ = ยังแสดง TikTok แล้วแจ้งที่ปุ่มสถานะ
-      const [j, js] = await Promise.all([api({ action: 'summary', day_start: d0, sc: true }), api({ action: 'summary', day_start: d0 }, 'wh-shopee').catch(e => ({ error: e.message }))]);
-      if (my !== SC.seq) return; SC.pend = null;
+      const [j, js] = await Promise.all([track(api({ action: 'summary', day_start: d0, sc: true }), pop, 'TikTok'), track(api({ action: 'summary', day_start: d0 }, 'wh-shopee'), pop, 'Shopee').catch(e => ({ error: e.message }))]);
+      if (pop) pop.close(); if (my !== SC.seq) return; SC.pend = null;
       Object.assign(SC, { d: day, j, js, got: Date.now() });
       // ยอดตามที่พิมพ์: รวมที่ถูกยกเลิกทีหลัง ให้ตรงกับจำนวนที่น้องพิมพ์จริง — แยก รอเข้ารับ / ขนส่งรับแล้ว / ยกเลิกหลังพิมพ์ · แต่ละช่องทางแยกตามขนส่ง
       SC.chans = [{ name: 'TikTok', carriers: j.carriers, wait: j.wait_ship }].concat((js.shops || []).map(x => ({ name: 'Shopee ' + (SHOPNAME[x.shop] || x.shop), carriers: x.carriers, wait: x.wait_ship })));
@@ -609,7 +620,7 @@
       $('sP').textContent = num(A + B + X); $('sA').textContent = num(A); $('sB').textContent = num(B); $('sD').textContent = num(X); $('sC').textContent = num(W);
       $('stSum').textContent = js.error ? '1 alert' : 'Updated ' + fmtT(new Date(j.at || Date.now())); $('stSum').classList.toggle('bad', !!js.error);
       note('summary', [['TikTok', 'tiktok', fmtT(new Date(j.at || Date.now())), 'ทุก 5 นาที'], ['Shopee', 'shopee', js.at ? fmtT(new Date(js.at)) : '—', 'ทุก 5 นาที']], 'วันนี้: คิดไว้ล่วงหน้า 07:00–21:55 · กดจัดส่งจากหน้าพิมพ์แล้วอัปเดตทันที<br>วันอื่น / นอกเวลา: ดึงตอนกดค้นหา');
-    } catch (e) { if (my !== SC.seq) return; SC.pend = null; $('stSum').textContent = '1 alert'; $('stSum').classList.add('bad'); $('sumBody').innerHTML = ''; $('sumFoot').innerHTML = ''; $('sumEmpty').style.display = 'block'; $('sumEmpty').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; }
+    } catch (e) { if (pop) pop.close(); if (my !== SC.seq) return; SC.pend = null; $('stSum').textContent = '1 alert'; $('stSum').classList.add('bad'); $('sumBody').innerHTML = ''; $('sumFoot').innerHTML = ''; $('sumEmpty').style.display = 'block'; $('sumEmpty').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; }
   }
 
   // ───── สต็อกวันนี้ (2026-11-23 ทดลองเทียบกับชีทตัดสต็อก · ยังไม่ใช้ตัดสต็อกจริง) ─────
@@ -628,12 +639,12 @@
   async function loadStock(force) {
     const day = $('stkDate').value; if (!day) return;
     if (force !== true && (STK.pend === day || (STK.d === day && Date.now() - STK.got < FRESH))) return;
-    const my = ++STK.seq; STK.pend = day; $('stStk').textContent = 'กำลังโหลด…'; $('stStk').classList.remove('bad');   // กดค้นหาซ้ำระหว่างโหลด = ใช้ผลของครั้งล่าสุด
+    const my = ++STK.seq; STK.pend = day; $('stStk').textContent = 'กำลังโหลด…'; $('stStk').classList.remove('bad'); const pop = S.view === 'stock' && (force === true || STK.d !== day) ? ldPop('กำลังโหลดสต็อกวันนี้', day, ['TikTok', 'Shopee', 'Lazada']) : null;   // กดค้นหาซ้ำระหว่างโหลด = ใช้ผลของครั้งล่าสุด
     try {
       const d0 = Math.floor(new Date(day + 'T00:00:00').getTime() / 1000);
       // (2026-11-30) TikTok + Shopee 2 ร้าน (ชุดเดียวกับหน้าสรุปการจัดส่ง) · Shopee โหลดไม่ได้ = ยังแสดง TikTok แล้วแจ้งที่ปุ่มสถานะ
-      const [j, js, sh, lz] = await Promise.all([api({ action: 'outday', day_start: d0 }), api({ action: 'outday', day_start: d0 }, 'wh-shopee').catch(e => ({ error: e.message })), Promise.resolve({}), window.LZ ? LZ.day(day).catch(e => { STK.lzErr = 'Lazada โหลดไม่ได้: ' + e.message; return []; }) : Promise.resolve([])]);   // (2026-12-01) + Lazada จากไฟล์ที่น้องคลังอัป   // (2026-11-30) เอาการเทียบชีทตัดสต็อกออก (น้องคลังเช็คเอง)
-      if (my !== STK.seq) return; STK.pend = null;
+      const [j, js, sh, lz] = await Promise.all([track(api({ action: 'outday', day_start: d0 }), pop, 'TikTok'), track(api({ action: 'outday', day_start: d0 }, 'wh-shopee'), pop, 'Shopee').catch(e => ({ error: e.message })), Promise.resolve({}), window.LZ ? track(LZ.day(day), pop, 'Lazada').catch(e => { STK.lzErr = 'Lazada โหลดไม่ได้: ' + e.message; return []; }) : Promise.resolve([])]);   // (2026-12-01) + Lazada จากไฟล์ที่น้องคลังอัป   // (2026-11-30) เอาการเทียบชีทตัดสต็อกออก (น้องคลังเช็คเอง)
+      if (pop) pop.close(); if (my !== STK.seq) return; STK.pend = null;
       S.names = { ...S.names, ...(j.names || {}), ...(js.names || {}) };
       const m = {}, k = { on: 0, oq: 0, cn: 0, cq: 0, sq: 0, tn: 0, tq: 0, pn: 0, pq: 0, ln: 0, lq: 0, tcn: 0, tcq: 0, pcn: 0, pcq: 0, lcn: 0, lcq: 0 }, row = c => (m[c] ||= { tt: 0, sp: 0, lz: 0, cx: 0, ctt: 0, csp: 0, sh: 0 });   // (2026-11-30) ยกเลิกหลังพิมพ์แยกช่องทาง ctt / csp
       const add = (list, plat) => (list || []).map(derive).forEach(o => { const cx = o.st === 'CANCELLED'; k.on++; k.oq += o.qty; k[plat + 'n']++; k[plat + 'q'] += o.qty; if (cx) { k.cn++; k.cq += o.qty; k[plat + 'cn']++; k[plat + 'cq'] += o.qty; }
@@ -646,7 +657,7 @@
       renderStock(); const se = [STK.err, STK.lzErr].filter(Boolean).join(' · '); STK.lzErr = ''; $('stStk').textContent = se ? '1 alert' : 'Updated ' + fmtT(new Date(j.at || Date.now())); $('stStk').classList.toggle('bad', !!se); $('stStk').title = se;
       note('stock', [['ออกตามใบปะหน้า · TikTok', 'tiktok', fmtT(new Date(j.at || Date.now())), 'ทุก 5 นาที'], ['ออกตามใบปะหน้า · Shopee', 'shopee', js.at ? fmtT(new Date(js.at)) : '—', 'ทุก 5 นาที']], 'ออกตามใบปะหน้า วันนี้: คิดไว้ล่วงหน้า 07:00–21:55 · วันอื่น: ดึงตอนกดค้นหา');
     } catch (e) {
-      if (my !== STK.seq) return; STK.pend = null; STK.err = '';
+      if (pop) pop.close(); if (my !== STK.seq) return; STK.pend = null; STK.err = '';
       $('stStk').textContent = '1 alert'; $('stStk').classList.add('bad'); STK.rows = []; $('stkBody').innerHTML = ''; $('stkFoot').innerHTML = '';
       $('stkEmpty').style.display = 'block'; $('stkEmpty').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message;
     }
