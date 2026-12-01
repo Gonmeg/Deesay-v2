@@ -224,7 +224,7 @@
       for (let i = 0; i < up.length; i += 500) { const { error } = await withRetry(() => DB().from('orders').upsert(up.slice(i, i + 500), { onConflict: 'order_id' })); if (error) throw error; }
       const skuRows = await calcSkuRevenue(orders, prods);
       const whRows = orders.filter(o => !o.cancel_return_type && o._child).map(o => ({ order_id: o.order_id, order_time: o._t || '', sku: o._child, qty: splitSku(o._child).reduce((x, p) => x + p.qty, 0) }));
-      const n = await Auth.rpc('wh_lazada_put', { p_date: day, p_shop: shop, p_rows: whRows });
+      const n = await Auth.rpc('wh_lazada_put', { p_date: day, p_shop: shop, p_rows: whRows, p_file: file.name || null });
       const rev = orders.reduce((a, o) => a + (o.revenue || 0), 0);
       try { await DB().from('upload_logs').insert({ upload_type: 'order', channel: 'Lazada', sub_channel: shop, file_name: file.name || null, total_rows: orders.length, success_count: orders.length, not_matched_count: null, total_revenue: rev, status: 'success' }); } catch (e) { /* บันทึกประวัติไม่ได้ ไม่กระทบข้อมูล */ }
       st.textContent = `อัป ${shop} แล้ว · ${num(n)} ออเดอร์เข้ารายการคลัง · ${num(skuRows)} แถวยอดขายราย SKU`; st.className = 'wh-sub ok';
@@ -264,11 +264,26 @@
       const x = (j.shops || {})[s], p = per[s] || { n: 0, q: 0 };
       return `<div class="lz-shop ${x ? 'done' : ''}"><div class="lz-h"><span class="lz-dot"></span><b>${s}</b></div>
         <div class="lz-st">${x ? `<b>${num(p.n)}</b> ออเดอร์ · <b>${num(p.q)}</b> ชิ้น<div class="wh-sub">อัปเมื่อ ${fmtT(x.at)}${x.by ? ' · ' + esc(String(x.by).split('@')[0]) : ''}</div>` : '<span class="lz-none">ยังไม่อัปไฟล์ของวันนี้</span>'}</div>
-        <label class="wh-btn ${x ? '' : 'pri'}">${UPI}${x ? 'Upload ใหม่ (แทนที่)' : 'Upload'}<input type="file" accept=".xlsx,.xls,.csv" data-shop="${s}" hidden></label></div>`;
+        <div class="lz-act"><label class="wh-btn ${x ? '' : 'pri'}">${UPI}${x ? 'Upload ใหม่ (แทนที่)' : 'Upload'}<input type="file" accept=".xlsx,.xls,.csv" data-shop="${s}" hidden></label>${x ? `<button class="wh-btn lz-del" type="button" data-del="${s}">ลบ</button>` : ''}</div></div>`;
     }).join('');
+    // (2026-12-01) ประวัติการ Upload / ลบ ของวันที่เลือก
+    const lg = j.log || [];
+    $('lzLog').innerHTML = lg.length ? lg.map(r => `<tr><td>${fmtT(r.at)}</td><td>${esc(r.shop)}</td><td>${r.action === 'delete' ? '<span class="pc2">ลบ</span>' : 'Upload'}</td><td class="l">${esc(r.file || '—')}</td><td>${num(r.n)}</td><td>${num(r.q)}</td><td>${esc(String(r.by || '—').split('@')[0])}</td></tr>`).join('')
+      : '<tr><td colspan="7" class="wh-sub" style="text-align:center;padding:14px">ยังไม่มีประวัติของวันนี้</td></tr>';
+  }
+  async function del(shop) {
+    if (L.busy) return;
+    const day = $('upDate').value || ymd(new Date()), x = ((L.data || {}).shops || {})[shop];
+    const ok = await uiConfirm(`ลบรายการ ${shop}`, { text: `วันที่ส่ง ${day} · ${num(x ? x.n : 0)} ออเดอร์\nลบออกจากเมนูออเดอร์วันนี้ / สต็อกวันนี้ / สรุปการจัดส่ง\nยอดขายที่เข้าไปแล้วไม่ถูกลบ — ถ้าอัปผิดร้าน ให้ Upload ไฟล์ที่ถูกที่ร้านที่ถูกแทน`, ok: 'ลบ', tone: 'bad' });
+    if (!ok) return;
+    L.busy = true; const st = $('lzUpSt');
+    try { const n = await Auth.rpc('wh_lazada_del', { p_date: day, p_shop: shop }); st.textContent = `ลบรายการ ${shop} แล้ว · ${num(n)} ออเดอร์`; st.className = 'wh-sub ok'; delete L.cache[day]; await load(true); }
+    catch (e) { st.textContent = 'ลบไม่สำเร็จ: ' + e.message; st.className = 'wh-sub bad'; }
+    finally { L.busy = false; }
   }
   function bind() {
     $('upBtn').onclick = () => load(true);
+    $('lzShops').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) del(b.dataset.del); });
     $('lzShops').addEventListener('change', e => { const f = e.target.closest('input[type=file]'); if (!f || !f.files[0]) return; const file = f.files[0]; f.value = ''; upload(f.dataset.shop, file); });
   }
   const tsec = v => { if (!v) return 0; const d = new Date(String(v).replace(' ', 'T')); return isNaN(d) ? 0 : Math.floor(d.getTime() / 1000); };

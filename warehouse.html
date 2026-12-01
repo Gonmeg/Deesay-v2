@@ -86,7 +86,7 @@ table.wh-t{width:100%;border-collapse:collapse;font-size:13px}
 .wh-t.nosh .sh{display:none}
 .lz-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}.lz-head .sp{flex:1}.lz-logo{font-size:12px;font-weight:700;color:#fff;background:var(--ch-lazada,#0F146D);border-radius:5px;padding:2px 8px}
 .lz-shops{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.lz-shop{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:6px 12px;align-items:center;padding:14px 16px;border-radius:10px;background:var(--bg3);border-left:3px solid var(--amber,#f59e0b)}.lz-shop.done{border-left-color:var(--green)}
-.lz-h{display:flex;align-items:center;gap:8px;font-size:14px}.lz-dot{width:8px;height:8px;border-radius:50%;background:var(--amber,#f59e0b)}.lz-shop.done .lz-dot{background:var(--green)}.lz-st{grid-column:1;font-size:13px}.lz-shop label.wh-btn{grid-column:2;grid-row:1/3;display:inline-flex;align-items:center;gap:6px}.lz-none{color:var(--amber,#f59e0b)}
+.lz-h{display:flex;align-items:center;gap:8px;font-size:14px}.lz-dot{width:8px;height:8px;border-radius:50%;background:var(--amber,#f59e0b)}.lz-shop.done .lz-dot{background:var(--green)}.lz-st{grid-column:1;font-size:13px}.lz-act{grid-column:2;grid-row:1/3;display:flex;gap:6px;align-items:center}.lz-shop label.wh-btn{display:inline-flex;align-items:center;gap:6px}.lz-del{color:var(--red)}#v-upload .wh-card+.wh-card{margin-top:14px}.lz-none{color:var(--amber,#f59e0b)}
 #lzUpSt:not(:empty){margin-top:12px}#lzUpSt.ok{color:var(--green)}#lzUpSt.bad{color:var(--red)}
 #v-print.is-lz .lz-hide{display:none!important}
 /* (2026-12-01) ตัวเลือกวันที่แบบ Dashboard: ปุ่มเดียว → แผง ซ้าย = ช่วงลัด · ขวา = เลือกวัน (ปฏิทินกลาง ui.js) */
@@ -278,6 +278,8 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
       <div class="lz-head"><span class="lz-logo">Lazada</span><b>ไฟล์ออเดอร์ที่ต้องส่ง</b> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ไฟล์ออเดอร์ Lazada</b><br>ไฟล์ export ออเดอร์จาก Lazada Seller Center (แบบเดียวกับที่อัปทุกวัน) ร้านละ 1 ไฟล์<br>ไฟล์เดียวกันเข้ายอดขาย Lazada ด้วย (วิธีคิดเดียวกับหน้าอัปโหลด)<br>Upload ซ้ำร้านเดิมในวันเดียวกัน = แทนที่รายการเดิมของร้านนั้น<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน ในไฟล์</span></span>
         <span class="sp"></span><span class="wh-sub">ดูรายการและพิมพ์รายการเตรียมสินค้าที่เมนู ออเดอร์วันนี้ → Platform: Lazada</span></div>
       <div id="lzShops" class="lz-shops"></div><div id="lzUpSt" class="wh-sub"></div></div>
+    <div class="wh-card"><div style="font-weight:600;margin-bottom:8px">ประวัติการ Upload <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ประวัติการ Upload</b><br>ทุกครั้งที่ Upload หรือลบรายการของวันที่เลือก ใหม่สุดอยู่บน<br>ลบ = ลบเฉพาะรายการของคลัง <b>ไม่ลบ</b> ยอดขาย</span></span></div>
+      <table class="wh-t"><thead><tr><th>เวลา</th><th>ร้าน</th><th>รายการ</th><th class="l">ไฟล์</th><th>ออเดอร์</th><th>ชิ้น</th><th>โดย</th></tr></thead><tbody id="lzLog"></tbody></table></div>
   </section>
 
   <!-- หน้า 3: ประวัติการพิมพ์ -->
