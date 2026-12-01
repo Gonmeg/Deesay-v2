@@ -593,13 +593,15 @@
   }
   // (2026-12-01) กดค้นหา / โหลดวันอื่น = กล่องโหลดกลางจอแบบหน้าออเดอร์วันนี้ (แต่ละแหล่งข้อมูลขึ้นเครื่องหมายเมื่อเสร็จ) · เดิมตัวเลขเก่าค้างจนดูเหมือนไม่เปลี่ยน
   let LDP = 0;
+  // กล่องแยกจาก #ldOv ของหน้าออเดอร์วันนี้ (ตัวนั้นปิดเองเมื่อรายการออเดอร์โหลดเสร็จ → เคยปิดกล่องนี้ไปด้วย)
+  const box = () => { let o = $('ldOv2'); if (!o) { o = document.createElement('div'); o.className = 'wh-ov'; o.id = 'ldOv2'; o.innerHTML = '<div class="wh-dlg wh-ld" id="ldDlg2"></div>'; document.body.appendChild(o); } return { o, d: $('ldDlg2') }; };
   function ldPop(title, day, names) {
     const id = ++LDP, st = {}; names.forEach(n => { st[n] = 'wait'; });
     const past = day !== ymdL(new Date());
-    const draw = () => { if (id !== LDP) return; $('ldDlg').innerHTML = `<h2>${esc(title)}</h2><div class="s">${esc(dayLabel(day))}${past ? ' · วันย้อนหลังดึงสดจาก Platform ใช้เวลาประมาณ 20–30 วินาที' : ''}</div>`
+    const draw = () => { if (id !== LDP) return; box().d.innerHTML = `<h2>${esc(title)}</h2><div class="s">${esc(dayLabel(day))}${past ? ' · วันย้อนหลังดึงสดจาก Platform ใช้เวลาประมาณ 20–30 วินาที' : ''}</div>`
       + names.map(n => `<div class="r"><span>${esc(n)}</span>${st[n] === 'wait' ? '<span class="wh-spin"></span>' : st[n] === 'err' ? '<span class="pc2">โหลดไม่ได้</span>' : '<b class="ok">✓</b>'}</div>`).join(''); };
-    draw(); $('ldOv').classList.add('on');
-    return { mark: (n, ok) => { st[n] = ok ? 'ok' : 'err'; draw(); }, close: () => { if (id === LDP) $('ldOv').classList.remove('on'); } };
+    draw(); box().o.classList.add('on');
+    return { mark: (n, ok) => { st[n] = ok ? 'ok' : 'err'; draw(); }, close: () => { if (id === LDP) box().o.classList.remove('on'); } };
   }
   const track = (p, pop, n) => p.then(v => { pop && pop.mark(n, !(v && v.error)); return v; }, e => { pop && pop.mark(n, false); throw e; });
   async function loadSummary(force) {
