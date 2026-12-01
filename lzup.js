@@ -192,6 +192,14 @@
     return rows.length;
   }
   // ───── จบส่วนที่ลอกจาก upload.html ─────
+  // (2026-12-01) คอลัมน์ขนส่งในไฟล์ (คลังเท่านั้น) — ข้ามคอลัมน์ค่าขนส่ง / เลขพัสดุ / วันที่
+  function carCol(headers, kws) {
+    const ok = h => !/ค่า|fee|เลข|number|no\.|วันที่|date|time|ประเภท|type/i.test(h);
+    for (const kw of kws) { const ex = headers.find(h => h.toLowerCase().trim() === kw.toLowerCase() && ok(h)); if (ex) return ex; }
+    for (const kw of kws) { const pt = headers.find(h => h.toLowerCase().includes(kw.toLowerCase()) && ok(h)); if (pt) return pt; }
+    return null;
+  }
+
 
   async function products() {
     if (L.prods) return L.prods;
@@ -223,7 +231,9 @@
       const up = orders.map(o => { const r = { ...o }; delete r._child; delete r._t; dropKeys.forEach(k => delete r[k]); return r; });
       for (let i = 0; i < up.length; i += 500) { const { error } = await withRetry(() => DB().from('orders').upsert(up.slice(i, i + 500), { onConflict: 'order_id' })); if (error) throw error; }
       const skuRows = await calcSkuRevenue(orders, prods);
-      const whRows = orders.filter(o => !o.cancel_return_type && o._child).map(o => ({ order_id: o.order_id, order_time: o._t || '', sku: o._child, qty: splitSku(o._child).reduce((x, p) => x + p.qty, 0) }));
+      const cc = carCol(headers, ['shippingProvider', 'shipping provider', 'ขนส่ง', 'courier', 'carrier']), carOf = {};
+      if (cc) rows.forEach(r => { const id = String(r[mp.order_id] ?? '').trim(), v = String(r[cc] ?? '').trim(); if (id && v && v !== '-' && !carOf[id]) carOf[id] = v; });
+      const whRows = orders.filter(o => !o.cancel_return_type && o._child).map(o => ({ order_id: o.order_id, order_time: o._t || '', sku: o._child, carrier: carOf[o.order_id] || '', qty: splitSku(o._child).reduce((x, p) => x + p.qty, 0) }));
       const n = await Auth.rpc('wh_lazada_put', { p_date: day, p_shop: shop, p_rows: whRows, p_file: file.name || null });
       const rev = orders.reduce((a, o) => a + (o.revenue || 0), 0);
       try { await DB().from('upload_logs').insert({ upload_type: 'order', channel: 'Lazada', sub_channel: shop, file_name: file.name || null, total_rows: orders.length, success_count: orders.length, not_matched_count: null, total_revenue: rev, status: 'success' }); } catch (e) { /* บันทึกประวัติไม่ได้ ไม่กระทบข้อมูล */ }
@@ -300,9 +310,9 @@
   // เมนูออเดอร์วันนี้ (Platform: Lazada): ออเดอร์ของวันนั้นในรูปแบบเดียวกับ TikTok / Shopee
   async function orders(d, force) {
     const [j] = await Promise.all([get(d, force), products()]);
-    return { names: { ...L.names }, orders: (j.orders || []).map(o => ({ id: o.id, shop: o.shop, st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: 'Lazada', cod: false, lines: [{ sku: o.sku, pname: o.shop }] })) };
+    return { names: { ...L.names }, orders: (j.orders || []).map(o => ({ id: o.id, shop: o.shop, st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: o.car || 'Lazada (ไม่ระบุขนส่ง)', cod: false, lines: [{ sku: o.sku, pname: o.shop }] })) };
   }
   // หน้าสต็อกวันนี้
-  async function day(d) { const j = await get(d); return (j.orders || []).map(o => ({ id: o.id, shop: o.shop, st: '', lines: [{ sku: o.sku }] })); }
+  async function day(d) { const j = await get(d); return (j.orders || []).map(o => ({ id: o.id, shop: o.shop, car: o.car || '', st: '', lines: [{ sku: o.sku }] })); }
   window.LZ = { show: () => { if (!L.bound) { bind(); L.bound = true; } load(false); }, day, orders, drawLog };
 })();

@@ -205,6 +205,16 @@
     }
   }
   // ───── จบส่วนที่ลอกจาก upload.html ─────
+  // (2026-12-01) คอลัมน์ขนส่งในไฟล์ (คลังเท่านั้น) — ข้ามคอลัมน์ค่าขนส่ง / เลขพัสดุ / วันที่
+  function carCol(headers, kws) {
+    const ok = h => !/ค่า|fee|เลข|number|no\.|วันที่|date|time|ประเภท|type/i.test(h);
+    for (const kw of kws) { const ex = headers.find(h => h.toLowerCase().trim() === kw.toLowerCase() && ok(h)); if (ex) return ex; }
+    for (const kw of kws) { const pt = headers.find(h => h.toLowerCase().includes(kw.toLowerCase()) && ok(h)); if (pt) return pt; }
+    return null;
+  }
+  // เพจที่ไม่ใช่ยอดขาย (เคลม / รีวิว / ตัวแทน / Modern Trade / ภายใน) — ตาราง excluded_fb_subchannels ชุดเดียวกับ Dashboard · ยังตัดสต็อกจริง
+  async function nonSale() { if (F.ns) return F.ns; const { data, error } = await DB().from('excluded_fb_subchannels').select('sub_channel,reason'); if (error) throw new Error(error.message); F.ns = {}; (data || []).forEach(r => { F.ns[r.sub_channel] = r.reason || 'ไม่ใช่ยอดขาย'; }); return F.ns; }
+
 
   async function products() {
     if (F.prods) return F.prods;
@@ -257,7 +267,9 @@
       st.textContent = 'กำลังจับคู่ Promotion…';
       await matchPromotions(orders);
       const okT = t => !!t && !/Z$/.test(t) && !isNaN(new Date(t)) && new Date(t).getDate() === Number(t.slice(8, 10));   // วันที่ผิด (เช่น 31/02) ไม่ส่งไป กันคำสั่งบันทึกพัง
-      const whRows = orders.filter(o => o._child && !seen[o.order_id]).map(o => ({ order_id: o.order_id, page: o.sub_channel, order_time: okT(o._t) ? o._t : '', sku: o._child, qty: qtyOf(o._child) }));
+      const cc = carCol(headers, ['ขนส่ง', 'บริษัทขนส่ง', 'ผู้ให้บริการขนส่ง', 'ช่องทางจัดส่ง', 'วิธีจัดส่ง', 'courier', 'carrier', 'shipping provider']), carOf = {};
+      if (cc) rows.forEach(r => { const id = String(r[mp.order_id] ?? '').trim(), v = String(r[cc] ?? '').trim(); if (id && v && v !== '-' && !carOf[id]) carOf[id] = v; });
+      const whRows = orders.filter(o => o._child && !seen[o.order_id]).map(o => ({ order_id: o.order_id, page: o.sub_channel, carrier: carOf[o.order_id] || '', order_time: okT(o._t) ? o._t : '', sku: o._child, qty: qtyOf(o._child) }));
       const r = await Auth.rpc('wh_fb_put', { p_date: day, p_rows: whRows, p_file: fname });
       const rev = orders.reduce((a, o) => a + (o.revenue || 0), 0);
       try { await DB().from('upload_logs').insert({ upload_type: 'order', channel: 'Facebook', sub_channel: orders[0]?.sub_channel || null, file_name: fname, total_rows: orders.length, success_count: orders.length, not_matched_count: null, total_revenue: rev, status: 'success' }); } catch (e) { /* บันทึกประวัติไม่ได้ ไม่กระทบข้อมูล */ }
@@ -316,9 +328,9 @@
   // เมนูออเดอร์วันนี้ (Platform: Facebook) · shop = ชื่อเพจ
   async function orders(d, force) {
     const [j] = await Promise.all([get(d, force), products()]);
-    return { names: { ...F.names }, orders: (j.orders || []).map(o => ({ id: o.id, shop: o.page || 'Facebook', st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: 'Facebook', cod: false, lines: [{ sku: o.sku, pname: o.page || 'Facebook' }] })) };
+    return { names: { ...F.names }, orders: (j.orders || []).map(o => ({ id: o.id, shop: o.page || 'Facebook', st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: o.car || 'Facebook (ไม่ระบุขนส่ง)', cod: false, lines: [{ sku: o.sku, pname: o.page || 'Facebook' }] })) };
   }
   // หน้าสต็อกวันนี้ / สรุปการจัดส่ง
-  async function day(d) { const j = await get(d); return (j.orders || []).map(o => ({ id: o.id, shop: o.page || 'Facebook', st: '', lines: [{ sku: o.sku }] })); }
+  async function day(d) { const [j, ns] = await Promise.all([get(d), nonSale().catch(() => ({}))]); return (j.orders || []).map(o => ({ id: o.id, shop: o.page || 'Facebook', car: o.car || '', ns: ns[o.page] || '', st: '', lines: [{ sku: o.sku }] })); }   // ns = เพจที่ไม่ใช่ยอดขาย (เหตุผล)
   window.FBW = { del, show: () => { if (!F.bound) { bind(); F.bound = true; } load(false); }, day, orders, log };
 })();
