@@ -205,7 +205,7 @@
   // ───── อัปไฟล์ ─────
   async function upload(shop, file) {
     if (L.busy) return; L.busy = true;
-    const day = $('lzDate').value || ymd(new Date());
+    const day = $('upDate').value || ymd(new Date());
     const st = $('lzUpSt'); st.textContent = `กำลังอ่านไฟล์ ${shop}…`; st.className = 'wh-sub';
     try {
       const [{ headers, rows }, prods] = await Promise.all([readExcel(file), products()]);
@@ -235,7 +235,8 @@
     } finally { L.busy = false; }
   }
 
-  // ───── โหลด / แสดง ─────
+  // ───── โหลด / แสดง (เมนู Upload) ─────
+  // (2026-12-01 รอบ 2) รายการออเดอร์ + รายการเตรียมสินค้าย้ายไปเมนู "ออเดอร์วันนี้" (Platform: Lazada) · เมนู Upload เหลือแค่อัปไฟล์ + สถานะของแต่ละร้าน
   async function get(day, force) {
     const c = L.cache[day];
     if (!force && c && Date.now() - c.got < 60000) return c.j;
@@ -244,52 +245,39 @@
     return j;
   }
   async function load(force) {
-    const day = $('lzDate').value || ymd(new Date()); L.day = day;
-    $('stLz').textContent = 'กำลังโหลด'; $('stLz').classList.remove('bad');
+    const day = $('upDate').value || ymd(new Date()); L.day = day;
+    $('stUp').textContent = 'กำลังโหลด'; $('stUp').classList.remove('bad');
     try {
-      const [j] = await Promise.all([get(day, force), products()]);
+      const j = await get(day, force);
       if (L.day !== day) return;
-      L.data = j; L.page = 1; render();
-      $('stLz').textContent = 'Updated ' + new Date().toTimeString().slice(0, 5);
-    } catch (e) { $('stLz').textContent = '1 alert'; $('stLz').classList.add('bad'); $('stLz').title = e.message; $('lzEmpty').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; $('lzEmpty').style.display = ''; }
+      L.data = j; render();
+      $('stUp').textContent = 'Updated ' + new Date().toTimeString().slice(0, 5);
+    } catch (e) { $('stUp').textContent = '1 alert'; $('stUp').classList.add('bad'); $('stUp').title = e.message; $('lzUpSt').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; $('lzUpSt').className = 'wh-sub bad'; }
+    if (typeof window.whAfterLz === 'function') window.whAfterLz();   // ให้เมนูออเดอร์วันนี้ (Lazada) โหลดใหม่
   }
   const fmtT = v => { if (!v) return '—'; const d = new Date(String(v).replace(' ', 'T')); return isNaN(d) ? '—' : `${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const UPI = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>';
   function render() {
-    const j = L.data || { orders: [], shops: {} }, os = j.orders || [];
-    // สถานะการอัปของแต่ละร้าน
+    const j = L.data || { orders: [], shops: {} }, per = {};
+    (j.orders || []).forEach(o => { const p = per[o.shop] || (per[o.shop] = { n: 0, q: 0 }); p.n++; splitSku(o.sku).forEach(t => { p.q += t.qty; }); });
     $('lzShops').innerHTML = SHOPS.map(s => {
-      const x = (j.shops || {})[s];
-      return `<div class="lz-shop"><div><b>${s}</b><div class="wh-sub">${x ? `อัปแล้ว ${fmtT(x.at)} · ${num(x.n)} ออเดอร์${x.by ? ' · ' + esc(String(x.by).split('@')[0]) : ''}` : '<span class="lz-none">ยังไม่อัปไฟล์ของวันนี้</span>'}</div></div>
-        <label class="wh-btn ${x ? '' : 'pri'}">${x ? 'อัปใหม่ (แทนที่)' : 'อัปไฟล์'}<input type="file" accept=".xlsx,.xls,.csv" data-shop="${s}" hidden></label></div>`;
+      const x = (j.shops || {})[s], p = per[s] || { n: 0, q: 0 };
+      return `<div class="lz-shop ${x ? 'done' : ''}"><div class="lz-h"><span class="lz-dot"></span><b>${s}</b></div>
+        <div class="lz-st">${x ? `<b>${num(p.n)}</b> ออเดอร์ · <b>${num(p.q)}</b> ชิ้น<div class="wh-sub">อัปเมื่อ ${fmtT(x.at)}${x.by ? ' · ' + esc(String(x.by).split('@')[0]) : ''}</div>` : '<span class="lz-none">ยังไม่อัปไฟล์ของวันนี้</span>'}</div>
+        <label class="wh-btn ${x ? '' : 'pri'}">${UPI}${x ? 'Upload ใหม่ (แทนที่)' : 'Upload'}<input type="file" accept=".xlsx,.xls,.csv" data-shop="${s}" hidden></label></div>`;
     }).join('');
-    // การ์ด
-    const per = { 'Lazada Mall': { n: 0, q: 0 }, 'Lazada 24hr': { n: 0, q: 0 } }, pick = {};
-    os.forEach(o => { const p = per[o.shop] || (per[o.shop] = { n: 0, q: 0 }); p.n++; splitSku(o.sku).forEach(t => { p.q += t.qty; (pick[t.code] ||= { 'Lazada Mall': 0, 'Lazada 24hr': 0 })[o.shop] = (pick[t.code][o.shop] || 0) + t.qty; }); });
-    const tn = os.length, tq = per['Lazada Mall'].q + per['Lazada 24hr'].q;
-    $('lzKo').textContent = num(tn); $('lzKoS').textContent = `Mall ${num(per['Lazada Mall'].n)} · 24hr ${num(per['Lazada 24hr'].n)}`;
-    $('lzKq').textContent = num(tq); $('lzKqS').textContent = `Mall ${num(per['Lazada Mall'].q)} · 24hr ${num(per['Lazada 24hr'].q)}`;
-    // รายการเตรียมสินค้า
-    const pr = Object.keys(pick).sort();
-    $('lzPick').innerHTML = pr.map(c => { const r = pick[c], a = r['Lazada Mall'] || 0, b = r['Lazada 24hr'] || 0; return `<tr><td class="l"><b>${esc(c)}</b></td><td class="l">${esc(L.names[c] || '—')}</td><td>${a ? num(a) : '<span class="pc0">0</span>'}</td><td>${b ? num(b) : '<span class="pc0">0</span>'}</td><td><b>${num(a + b)}</b></td></tr>`; }).join('');
-    $('lzPickFoot').innerHTML = pr.length ? `<tr><td class="l" colspan="2">รวม</td><td>${num(per['Lazada Mall'].q)}</td><td>${num(per['Lazada 24hr'].q)}</td><td>${num(tq)}</td></tr>` : '';
-    // รายการออเดอร์ (แบ่งหน้า)
-    const pages = Math.max(1, Math.ceil(os.length / L.size)); L.page = Math.min(L.page, pages);
-    const sl = os.slice((L.page - 1) * L.size, L.page * L.size);
-    $('lzOrd').innerHTML = sl.map(o => `<tr><td class="l"><button type="button" class="wh-oid" data-copy="${esc(o.id)}" title="กดเพื่อคัดลอกเลขคำสั่งซื้อ">${esc(o.id)}</button></td><td>${SHORT[o.shop] || esc(o.shop)}</td><td>${fmtT(o.t)}</td><td class="l">${splitSku(o.sku).map(t => `${esc(t.code)} × ${t.qty}`).join(' + ') || '—'}</td><td>${num(o.qty)}</td></tr>`).join('');
-    $('lzOrdInfo').textContent = os.length ? `แสดง ${num((L.page - 1) * L.size + 1)}–${num(Math.min(L.page * L.size, os.length))} จาก ${num(os.length)} ออเดอร์` : '';
-    $('lzOrdBtns').innerHTML = pages > 1 ? `<button type="button" data-p="${L.page - 1}" ${L.page <= 1 ? 'disabled' : ''}>‹</button><span>${L.page} / ${pages}</span><button type="button" data-p="${L.page + 1}" ${L.page >= pages ? 'disabled' : ''}>›</button>` : '';
-    const empty = !os.length;
-    $('lzEmpty').style.display = empty ? '' : 'none'; $('lzEmpty').textContent = empty ? 'ยังไม่มีออเดอร์ Lazada ของวันนี้ — อัปไฟล์ของแต่ละร้านด้านบน' : '';
-    $('lzBody').style.display = empty ? 'none' : '';
   }
   function bind() {
-    $('lzDate').value = ymd(new Date()); if (typeof tpEnhance === 'function') { try { tpEnhance($('lzDate')); } catch (e) { /* */ } }
-    $('lzBtn').onclick = () => load(true);
+    $('upBtn').onclick = () => load(true);
     $('lzShops').addEventListener('change', e => { const f = e.target.closest('input[type=file]'); if (!f || !f.files[0]) return; const file = f.files[0]; f.value = ''; upload(f.dataset.shop, file); });
-    $('lzOrdBtns').onclick = e => { const b = e.target.closest('button[data-p]'); if (!b || b.disabled) return; L.page = Number(b.dataset.p); render(); };
-    $('lzOrd').onclick = e => { const b = e.target.closest('[data-copy]'); if (!b) return; const t = b.dataset.copy; (navigator.clipboard?.writeText(t) || Promise.reject()).catch(() => {}).finally(() => { const w = $('whToast'); if (w) { w.textContent = 'คัดลอก ' + t + ' แล้ว'; w.classList.add('on'); clearTimeout(w._h); w._h = setTimeout(() => w.classList.remove('on'), 2600); } }); };
   }
-  // หน้าสต็อกวันนี้: ออเดอร์ Lazada ของวันนั้นในรูปแบบเดียวกับ TikTok / Shopee (lines[].sku)
+  const tsec = v => { if (!v) return 0; const d = new Date(String(v).replace(' ', 'T')); return isNaN(d) ? 0 : Math.floor(d.getTime() / 1000); };
+  // เมนูออเดอร์วันนี้ (Platform: Lazada): ออเดอร์ของวันนั้นในรูปแบบเดียวกับ TikTok / Shopee
+  async function orders(d, force) {
+    const [j] = await Promise.all([get(d, force), products()]);
+    return { names: { ...L.names }, orders: (j.orders || []).map(o => ({ id: o.id, shop: o.shop, st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: 'Lazada', cod: false, lines: [{ sku: o.sku, pname: o.shop }] })) };
+  }
+  // หน้าสต็อกวันนี้
   async function day(d) { const j = await get(d); return (j.orders || []).map(o => ({ id: o.id, shop: o.shop, st: '', lines: [{ sku: o.sku }] })); }
-  window.LZ = { show: () => { if (!L.bound) { bind(); L.bound = true; } load(false); }, day };
+  window.LZ = { show: () => { if (!L.bound) { bind(); L.bound = true; } load(false); }, day, orders };
 })();
