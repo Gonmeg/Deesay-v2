@@ -17,7 +17,8 @@
   const ST = { NPD: ['สินค้าใหม่', 'npd'], Existing: ['ขายปกติ', 'ok'], Discontinued: ['เลิกผลิต', 'eol'], Inactive: ['หยุดขาย', 'off'], GWP: ['ของแถม', 'gwp'] };
   const ST_TIP = 'สินค้าใหม่ = เพิ่งออก\nขายปกติ = ขายอยู่ ผลิตต่อ\nเลิกผลิต = ยังขายของที่เหลือ ไม่สั่งเพิ่ม\nหยุดขาย = ขายหมดแล้ว ไม่ขายแล้ว (เลือกในหน้าขอโปรไม่ได้)\nของแถม = ไม่ถูกแบ่งยอดขายเมื่ออยู่ในออเดอร์เดียวกับสินค้าอื่น';
   const PLAN = { plan: ['วางแผนปกติ', 'p1'], watch: ['ดูเฉย ๆ', 'p2'], hidden: ['ซ่อน', 'p3'] };
-  const S = { data: null, chip: 'all', plan: '', q: '' };
+  const S = { data: null, chip: 'all', plan: '', q: '', brand: '' };
+  const BRANDS = ['Deesay', 'Fasai', 'ETC'];   // (2026-12-02) แบรนด์: Deesay = ยอดขายทุกหน้า · Fasai / ETC = สต็อกคลังเท่านั้น
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const num = v => v == null || v === '' || isNaN(+v) ? null : +v;
   const n0 = v => v == null ? '' : (+v).toLocaleString('th-TH', { maximumFractionDigits: 2 });
@@ -53,6 +54,7 @@
       .pp-t .gl { border-left:1px solid var(--border); } .pp-t td.rk { font-weight:500; min-width:50px; }
       .pp-sku { font-weight:700; font-size:13.5px; } .pp-nm { font-size:12.5px; color:var(--text2); margin-top:1px; } .pp-mu { color:var(--text3); }
       .pp-st, .pp-pl, .pp-wb { display:inline-block; font-size:11.5px; font-weight:600; padding:2px 10px; border-radius:99px; white-space:nowrap; }
+      .pp-br { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; background:var(--bg3); color:var(--text2); } .pp-br.b-fasai { background:rgba(236,72,153,.12); color:#be185d; } body:not(.light-theme) .pp-br.b-fasai { color:#f9a8d4; } .pp-br.b-etc { background:transparent; border:1px dashed var(--border); color:var(--text3); }
       .pp-st.ok, .pp-pl.p1 { background:rgba(34,197,94,.13); color:#15803d; } .pp-st.npd { background:rgba(59,130,246,.12); color:#1d4ed8; }
       .pp-st.gwp { background:rgba(168,85,247,.12); color:#7e22ce; } .pp-st.off, .pp-pl.p3 { background:var(--bg3); color:var(--text3); }
       .pp-st.eol { background:rgba(234,88,12,.11); color:#c2410c; } body:not(.light-theme) .pp-st.eol { color:#fdba74; }
@@ -157,6 +159,7 @@
       if (S.chip === 'norank' && p.hasRank) return false;
       if (ST[S.chip] && S.chip !== 'Inactive' && p.status !== S.chip) return false;
       if (S.plan && (p.plan || 'plan') !== S.plan) return false;
+      if (S.brand && (p.brand || 'Deesay') !== S.brand) return false;
       if (q && !(p.sku.toLowerCase().includes(q) || (p.name || '').toLowerCase().includes(q) || (p.kids || []).some(k => k.toLowerCase().includes(q)))) return false;
       return true;
     });
@@ -195,7 +198,7 @@
       return `<td class="rk${i === 1 ? ' gl' : ''}">${!v ? dash : d ? `<button type="button" class="pp-dv" data-dv="${esc(p.sku)}|${cat}|${i}">${n0(v)}</button>` : n0(v)}</td>`; };
     const st = ST[p.status] || [p.status || '—', 'off'], pl = PLAN[p.plan || 'plan'] || PLAN.plan;
     return `<tr data-sku="${esc(p.sku)}"><td><div class="pp-sku">${esc(p.sku)}${(() => { const w = [p.noPrice ? 'ยังไม่มี RSP / Mock' : '', p.hasRank ? '' : 'ยังไม่มีราคา Rank'].filter(Boolean); return w.length ? `<span class="pp-dotw" title="${w.join(' · ')}">●</span>` : ''; })()}</div><div class="pp-nm">${esc(p.name || '')}</div></td>
-      <td><span class="pp-st ${st[1]}">${st[0]}</span></td><td>${+p.mock > 0 ? n0(p.mock) : dash}</td><td>${+p.rsp > 0 ? n0(p.rsp) : dash}</td>
+      <td><span class="pp-br b-${esc((p.brand || 'Deesay').toLowerCase())}">${esc(p.brand || 'Deesay')}</span></td><td><span class="pp-st ${st[1]}">${st[0]}</span></td><td>${+p.mock > 0 ? n0(p.mock) : dash}</td><td>${+p.rsp > 0 ? n0(p.rsp) : dash}</td>
       ${[1, 2, 3].map(i => rk('สินค้าเดี่ยว', i)).join('')}${[1, 2, 3].map(i => rk('สินค้าเซ็ต', i)).join('')}
       <td><span class="pp-pl ${pl[1]}">${pl[0]}</span></td><td>${p.lead == null ? dash : p.lead}</td></tr>`;
   }
@@ -203,7 +206,7 @@
     const box = document.getElementById('ppList'); if (!box) return;
     const L = visible();
     box.innerHTML = L.length ? `<table class="pp-t" data-no-sort data-no-page>
-      <thead><tr><th rowspan="2">สินค้า</th><th rowspan="2">สถานะ</th><th rowspan="2">Mock</th><th rowspan="2">RSP</th><th colspan="3" class="grp gl">Rank เดี่ยว ${typeof fbeInfoIcon === 'function' ? fbeInfoIcon('pp-i-rk1', 'ราคากลางทุกช่องทาง ต่อ 1 ชิ้น<br>ตัวเลขขีดเส้นประ = บางช่องทางตั้งราคาต่าง · กดเพื่อดูว่าช่องทางไหนราคาเท่าไร') : ''}</th><th colspan="3" class="grp gl">Rank เซ็ต ${typeof fbeInfoIcon === 'function' ? fbeInfoIcon('pp-i-rk2', 'ราคาต่อชิ้นเมื่อซื้อมากกว่า 1 ชิ้น (เซ็ต)<br>ตัวเลขขีดเส้นประ = บางช่องทางตั้งราคาต่าง · กดเพื่อดู') : ''}</th><th rowspan="2">การวางแผน</th><th rowspan="2">Lead time</th></tr>
+      <thead><tr><th rowspan="2">สินค้า</th><th rowspan="2">แบรนด์ ${typeof fbeInfoIcon === 'function' ? fbeInfoIcon('pp-i-br', '<b>Deesay</b> = นับยอดขายทุกหน้า<br><b>Fasai</b> / <b>ETC</b> (ของทั่วไป) = ใช้ในสต็อกคลัง (Warehouse) เท่านั้น ไม่นับยอดขาย') : ''}</th><th rowspan="2">สถานะ</th><th rowspan="2">Mock</th><th rowspan="2">RSP</th><th colspan="3" class="grp gl">Rank เดี่ยว ${typeof fbeInfoIcon === 'function' ? fbeInfoIcon('pp-i-rk1', 'ราคากลางทุกช่องทาง ต่อ 1 ชิ้น<br>ตัวเลขขีดเส้นประ = บางช่องทางตั้งราคาต่าง · กดเพื่อดูว่าช่องทางไหนราคาเท่าไร') : ''}</th><th colspan="3" class="grp gl">Rank เซ็ต ${typeof fbeInfoIcon === 'function' ? fbeInfoIcon('pp-i-rk2', 'ราคาต่อชิ้นเมื่อซื้อมากกว่า 1 ชิ้น (เซ็ต)<br>ตัวเลขขีดเส้นประ = บางช่องทางตั้งราคาต่าง · กดเพื่อดู') : ''}</th><th rowspan="2">การวางแผน</th><th rowspan="2">Lead time</th></tr>
       <tr><th class="sub gl">R1</th><th class="sub">R2</th><th class="sub">R3</th><th class="sub gl">R1</th><th class="sub">R2</th><th class="sub">R3</th></tr></thead>
       <tbody>${L.map(rowHtml).join('')}</tbody></table>` : '<div class="pp-empty">ไม่มีสินค้าที่ตรงกับตัวกรอง</div>';
     box.querySelectorAll('tr[data-sku]').forEach(tr => tr.onclick = e => { const dv = e.target.closest('.pp-dv'); if (dv) { e.stopPropagation(); showDiff(dv); return; } closeDiff(); openEdit(tr.dataset.sku); });
@@ -222,12 +225,14 @@
     top.style.display = (typeof currentPage === 'undefined' || currentPage === 'products') ? '' : 'none';
     top.innerHTML = `<div class="filter-group pp-q"><span class="filter-label">ค้นหา</span><input id="ppQ" placeholder="SKU รหัสลูก หรือชื่อสินค้า" value="${esc(S.q)}"></div>
       <div class="filter-group"><span class="filter-label">สถานะ</span><select id="ppChip">${chips.map(([k, t, n]) => `<option value="${k}"${S.chip === k ? ' selected' : ''}>${t} (${n})</option>`).join('')}</select></div>
+      <div class="filter-group"><span class="filter-label">แบรนด์</span><select id="ppBrand"><option value="">ทั้งหมด</option>${BRANDS.map(b => `<option value="${b}" ${S.brand === b ? 'selected' : ''}>${b} (${P.filter(p => (p.brand || 'Deesay') === b).length})</option>`).join('')}</select></div>
       <div class="filter-group"><span class="filter-label">การวางแผน</span><select id="ppPlan"><option value="">ทั้งหมด</option>${Object.entries(PLAN).filter(([k]) => k !== 'hidden').map(([k, v]) => `<option value="${k}" ${S.plan === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div>
       ${S.data.can_edit ? '<button type="button" class="pp-addb" id="ppAdd">＋ เพิ่มสินค้า</button>' : ''}`;
     el.innerHTML = `<div class="pp-card" id="ppList"></div>`;
     top.querySelector('#ppChip').onchange = e => { S.chip = e.target.value; closeDiff(); renderList(); };
     top.querySelector('#ppQ').oninput = e => { S.q = e.target.value; renderList(); };
     top.querySelector('#ppPlan').onchange = e => { S.plan = e.target.value; renderList(); };
+    top.querySelector('#ppBrand').onchange = e => { S.brand = e.target.value; renderList(); };
     const add = top.querySelector('#ppAdd'); if (add) add.onclick = () => openEdit(null);
     renderList();
   }
@@ -239,10 +244,10 @@
   function openEdit(sku, after) {
     S.after = after || null;
     const D = S.data, can = !!D.can_edit, isNew = !sku;
-    const p = isNew ? { sku: '', name: '', status: 'NPD', mock: null, rsp: null, kids: [], plan: 'plan', lead: 60 } : D.products.find(x => x.sku === sku);
+    const p = isNew ? { sku: '', name: '', status: 'NPD', brand: S.brand || 'Deesay', mock: null, rsp: null, kids: [], plan: 'plan', lead: 60 } : D.products.find(x => x.sku === sku);
     if (!p) return;
     const b0 = JSON.parse(JSON.stringify(D._base[p.sku] || {})), o0 = JSON.parse(JSON.stringify(D._ovr[p.sku] || {}));
-    const E = { sku: p.sku, name: p.name || '', status: p.status || 'Existing', mock: p.mock, rsp: p.rsp, kids: [...(p.kids || [])], kn: { ...(p.kn || {}) }, plan: p.plan || 'plan', lead: p.lead == null ? 60 : p.lead,
+    const E = { sku: p.sku, name: p.name || '', status: p.status || 'Existing', brand: p.brand || 'Deesay', mock: p.mock, rsp: p.rsp, kids: [...(p.kids || [])], kn: { ...(p.kn || {}) }, plan: p.plan || 'plan', lead: p.lead == null ? 60 : p.lead,
       base: b0, ovr: o0, off: new Set(D._off[p.sku] || []), pop: null };
     window.trOpenShell(isNew ? 'สินค้า · เพิ่มใหม่' : 'สินค้า · รายละเอียด');
     const body = () => document.getElementById('trBody');
@@ -260,6 +265,8 @@
         <div class="pp-sec"><div class="pp-sh">ข้อมูลสินค้า</div>
           ${isNew ? `<div style="margin-bottom:12px;"><div class="pp-lb">รหัสสินค้า (SKU)</div><input class="pp-f" id="ppSku" placeholder="เช่น DSP" style="text-transform:uppercase;"></div>` : ''}
           <div class="pp-g2"><div style="grid-column:1 / -1;"><div class="pp-lb">ชื่อสินค้า</div><input class="pp-f" id="ppName" value="${esc(E.name)}" ${dis}></div>
+            <div style="grid-column:1 / -1;"><div class="pp-lb">แบรนด์${tip('Deesay = นับยอดขายทุกหน้า · Fasai / ETC (ของทั่วไป) = ใช้ในสต็อกคลังเท่านั้น ไม่นับยอดขาย')}</div>
+              <div class="pp-seg" id="ppBr">${BRANDS.map(b => `<button type="button" data-v="${b}" aria-pressed="${E.brand === b}" ${dis}>${b}</button>`).join('')}</div></div>
             <div style="grid-column:1 / -1;"><div class="pp-lb">สถานะ${tip(ST_TIP)}</div>
               <div class="pp-seg" id="ppSt">${Object.entries(ST).map(([k, v]) => `<button type="button" data-v="${k}" aria-pressed="${E.status === k}" ${dis}>${v[0]}</button>`).join('')}</div></div></div>
           <div class="pp-lb" style="margin-top:12px;">รหัสลูก (สี / เบอร์) และชื่อย่อย${tip('รหัสลูก = รหัสที่อยู่ในไฟล์ออเดอร์ของแต่ละสี / เบอร์ · ลบแล้วยอดขายเก่าไม่หาย แต่ไฟล์ออเดอร์ใหม่ที่ใช้รหัสนั้นจะจับคู่ไม่เจอ\nชื่อย่อย = ชื่อที่แสดงในหน้า Supply Chain, Warehouse (รายการเตรียมสินค้า) และหน้าอื่น ควรมีเบอร์ / สี เช่น แป้งดำมินิ 02\nเพิ่มรหัสใหม่ ระบบตั้งชื่อย่อย = ชื่อสินค้า + เบอร์ท้ายรหัสให้ แก้ได้ · กรอบสีส้ม = รหัสมีเบอร์แต่ชื่อย่อยยังไม่มีเบอร์')}</div>
@@ -318,6 +325,7 @@
     const wire = () => {
       const B = body();
       B.querySelectorAll('#ppSt [data-v]').forEach(x => x.onclick = () => { keep(); E.status = x.dataset.v; draw(); });
+      B.querySelectorAll('#ppBr [data-v]').forEach(x => x.onclick = () => { keep(); E.brand = x.dataset.v; draw(); });
       B.querySelectorAll('#ppPlanSeg [data-v]').forEach(x => x.onclick = () => { keep(); E.plan = x.dataset.v; draw(); });
       B.querySelectorAll('[data-rmk]').forEach(x => x.onclick = () => { keep(); E.kids.splice(+x.dataset.rmk, 1); draw(); });
       const ki = document.getElementById('ppKidIn');
@@ -345,7 +353,9 @@
         await rpc('product_save', { p: { sku: E.sku, is_new: isNew, name: E.name.trim(), status: E.status, mock: E.mock, rsp: E.rsp, kids: E.kids, plan: E.plan, lead: E.lead,
           kid_names: Object.fromEntries(E.kids.map(k => [k, (E.kn[k] || '').trim() || defKn(E.name, k)])),
           base, ovr, off: [...E.off] } });
-        toastMsg('บันทึกแล้ว'); window.trClose(); await load(); renderPage();
+        let brErr = '';
+        if (E.brand !== 'Deesay' || E.brand !== (p.brand || 'Deesay')) await rpc('product_brand_set', { p_sku: E.sku.toUpperCase(), p_brand: E.brand }).catch(e => { brErr = e.message; });   // แบรนด์บันทึกแยก (ใช้ร่วมกับรหัสลูกทุกตัว)
+        if (brErr) uiAlert('บันทึกสินค้าแล้ว แต่ตั้งแบรนด์ไม่สำเร็จ', { text: 'เปิดสินค้านี้แล้วเลือกแบรนด์ใหม่อีกครั้ง · ' + brErr, tone: 'bad' }); else toastMsg('บันทึกแล้ว'); window.trClose(); await load(); renderPage();
         if (S.after) { const f = S.after; S.after = null; f(); }   // เปิดจากหน้าอื่น (Supply Chain) → ให้หน้านั้นโหลดใหม่
       } catch (e) { btn.disabled = false; btn.textContent = 'บันทึก'; uiAlert('บันทึกไม่สำเร็จ', { text: e.message, tone: 'bad' }); }
     };

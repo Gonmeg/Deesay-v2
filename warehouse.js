@@ -691,7 +691,8 @@
   //   ใหญ่ คงเหลือ = เหลือเมื่อวาน + รับเข้า − เบิกไปเล็ก · ยังไม่เคยนับ = — (นับครั้งแรกในหน้านี้ = ยอดตั้งต้น)
   async function stockSkus() {
     if (STK.plist) return STK.plist;
-    const { data } = await Auth.client.from('products').select('child_sku,product_name,product_name_child,status');
+    const { data } = await Auth.client.from('products').select('child_sku,product_name,product_name_child,status,brand');
+    STK.brandOf = {}; (data || []).forEach(p => { if (p.child_sku) STK.brandOf[String(p.child_sku).toUpperCase()] = p.brand || 'Deesay'; });   // (2026-12-02) แบรนด์ (ตั้งในหน้า สินค้า & ราคา)
     (data || []).forEach(p => { if (p.child_sku && !S.names[String(p.child_sku).toUpperCase()]) S.names[String(p.child_sku).toUpperCase()] = p.product_name_child || p.product_name || ''; });
     STK.allSkus = [...new Set((data || []).filter(p => p.child_sku).map(p => String(p.child_sku).toUpperCase()))];   // (2026-12-02) ช่องค้นหาในฟอร์ม = ทุกสินค้า (รวมเลิกขาย ที่ยังมีของออก / ตีกลับ)
     return (STK.plist = (data || []).filter(p => p.child_sku && !/discontinued|inactive/i.test(p.status || '')).map(p => String(p.child_sku).toUpperCase()));
@@ -722,9 +723,10 @@
     const inp = (f, s, v, ph) => `<input class="wh-in cnt${v != null && String(v).trim() !== '' && !isN(v) ? ' bad' : ''}" type="text" inputmode="numeric" data-k="${f}|${esc(s)}" value="${v != null && v !== '' ? esc(v) : ''}" placeholder="${ph || ''}">`;
     const T = { open: 0, w: 0, r: 0, out: 0, need: 0, bad: 0, bopen: 0, rc: 0, big: 0, badb: 0 }; let noBase = 0;
     const rf = STK.rf || '', rq = (STK.rq || '').trim().toUpperCase(); let shown = 0, nNeed = 0, nBad = 0, nTodo = 0;
-    const hs = new Set(R.hid || []), nHid = skus.filter(s => hs.has(s)).length;   // (2026-12-02) SKU ที่กดซ่อน (ไม่มีสต๊อกแล้ว) ไม่แสดง / ไม่นับในการ์ด · ดูได้ที่ตัวกรอง "ซ่อนไว้"
+    const hs = new Set(R.hid || []), nHid = skus.filter(s => hs.has(s) && (!STK.br || brOf(s) === STK.br)).length;   // (2026-12-02) SKU ที่กดซ่อน (ไม่มีสต๊อกแล้ว) ไม่แสดง / ไม่นับในการ์ด · ดูได้ที่ตัวกรอง "ซ่อนไว้"
     const body = skus.map(s => {
       if ((rf === 'hid') !== hs.has(s)) return '';
+      if (STK.br && brOf(s) !== STK.br) return '';
       const x = row[s] || { open: null, big: null, w: 0, r: 0, rc: 0, dealer: 0 }, o = on[s] || { TikTok: 0, Marketplace: 0, Online: 0 };
       const cnt = val('cnt', s, x.cnt), cntb = val('cntb', s, x.cntb), w = x.w || 0, r = x.r || 0, rc = x.rc || 0;
       const out = R.noLive ? null : o.TikTok + o.Marketplace + o.Online + (x.dealer || 0), base = x.open != null, exp = base && out != null ? x.open + w + r - out : null;   // (2026-12-02) ยอดออกวันนี้โหลดไม่ครบ = ไม่คิดต้องเหลือ (เดิมใช้ 0 ตัวเลขผิดทั้งตาราง)
@@ -764,6 +766,7 @@
   const MK = { return: 'ตีกลับ / คืนเข้าเล็ก', withdraw: 'เบิกจากใหญ่ → เล็ก', receive: 'รับเข้าสต๊อกใหญ่' };
   function mvKindDraw() { dd('mvKind', Object.entries(MK), STK.mvKind, v => { STK.mvKind = v; mvKindDraw(); }); }
   // (2026-12-02) รายการให้เลือกในฟอร์ม = ทุกสินค้า (รวมเลิกขาย) + SKU ที่มียอดนับ / ยอดออก (เช่น LIPMASK ที่ไม่มีในตารางสินค้า)
+  const brOf = s => (STK.brandOf || {})[s] || 'ETC';   // ไม่มีในตารางสินค้า = ETC
   const mvSkus = () => { const R = STK.real || {}; return [...new Set([...(STK.allSkus || []), ...(R.pl || []), ...((R.g && R.g.rows) || []).map(r => r.sku), ...(R.live || []).map(r => r.sku)])].filter(Boolean).sort(); };
   function mvPop(show) {
     const q = $('mvSku').value.trim().toUpperCase(), pl = mvSkus(), pop = $('mvPop');
@@ -831,6 +834,7 @@
   async function loadStock(force) {
     const day = $('stkDate').value; if (!day) return;
     if (force !== true && (STK.pend === day || (STK.d === day && Date.now() - STK.got < FRESH))) return;
+    if (force === true) STK.plist = null;   // (2026-12-02) กดค้นหา = อ่านแบรนด์ / สินค้าใหม่
     const my = ++STK.seq; STK.pend = day; $('stStk').textContent = 'กำลังโหลด…'; $('stStk').classList.remove('bad'); const pop = S.view === 'stock' && (force === true || STK.d !== day) ? ldPop('กำลังโหลดสต็อกวันนี้', day, ['TikTok', 'Shopee', 'Lazada', 'Facebook', 'สต๊อกจริง']) : null;   // กดค้นหาซ้ำระหว่างโหลด = ใช้ผลของครั้งล่าสุด
     try {
       const d0 = Math.floor(new Date(day + 'T00:00:00').getTime() / 1000);
@@ -863,12 +867,16 @@
     $('kOut').textContent = num(k.oq); $('kOutS').textContent = STK.err ? `${num(k.on)} คำสั่งซื้อ · TikTok ${num(k.tq)} · Lazada ${num(k.lq)} · Facebook ${num(k.fq)} · ตัวแทน / MT / อื่น ๆ ${num(k.gq)} · Shopee โหลดไม่ได้` : `${num(k.on)} คำสั่งซื้อ · TikTok ${num(k.tq)} · Shopee ${num(k.pq)} · Lazada ${num(k.lq)} · Facebook ${num(k.fq)} · ตัวแทน / MT / อื่น ๆ ${num(k.gq)}`;
     $('kCx').textContent = num(k.cq); $('kCxS').textContent = `${num(k.cn)} คำสั่งซื้อ · TikTok ${num(k.tcq)} · Shopee ${STK.err ? '—' : num(k.pcq)}`;
     const pages = Math.max(1, Math.ceil(rows.length / size)); if (STK.page > pages) STK.page = pages;
-    $('stkBody').innerHTML = rows.slice((STK.page - 1) * size, STK.page * size).map(([c, r]) => { const z = v => v ? num(v) : '<span class="pc0">0</span>';
+    $('stkBody').innerHTML = rows.filter(([c]) => !STK.br || brOf(c) === STK.br).slice((STK.page - 1) * size, STK.page * size).map(([c, r]) => { const z = v => v ? num(v) : '<span class="pc0">0</span>';
       return `<tr><td class="l"><b>${esc(c)}</b></td><td class="l">${esc(S.names[c] || '—')}</td><td class="gs">${z(r.tt)}</td><td>${STK.err ? '—' : z(r.sp)}</td><td>${z(r.lz)}</td><td>${z(r.fb)}</td><td>${z(r.fo)}</td><td><b>${STK.err ? '—' : num(r.tt + r.sp + r.lz + r.fb + r.fo)}</b></td><td class="gs gx">${z(r.ctt)}</td><td class="gx">${STK.err ? '—' : z(r.csp)}</td></tr>`; }).join('');
+    if (STK.br) { const F = rows.filter(([c]) => brOf(c) === STK.br).reduce((a, [, r]) => { ['tt', 'sp', 'lz', 'fb', 'fo', 'ctt', 'csp'].forEach(x => { a[x] += r[x] || 0; }); return a; }, { tt: 0, sp: 0, lz: 0, fb: 0, fo: 0, ctt: 0, csp: 0 });   // (2026-12-02) แถวรวมตามแบรนด์ที่เลือก
+      $('stkFoot').innerHTML = `<tr><td class="l" colspan="2">รวม ${esc(STK.br)}</td><td class="gs">${num(F.tt)}</td><td>${STK.err ? '—' : num(F.sp)}</td><td>${num(F.lz)}</td><td>${num(F.fb)}</td><td>${num(F.fo)}</td><td>${STK.err ? '—' : num(F.tt + F.sp + F.lz + F.fb + F.fo)}</td><td class="gs gx">${num(F.ctt)}</td><td class="gx">${STK.err ? '—' : num(F.csp)}</td></tr>`;
+    } else
     $('stkFoot').innerHTML = rows.length ? `<tr><td class="l" colspan="2">รวม</td><td class="gs">${num(k.tq)}</td><td>${STK.err ? '—' : num(k.pq)}</td><td>${num(k.lq)}</td><td>${num(k.fq)}</td><td>${num(k.gq)}</td><td>${STK.err ? '—' : num(k.oq)}</td><td class="gs gx">${num(k.tcq)}</td><td class="gx">${STK.err ? '—' : num(k.pcq)}</td></tr>` : '';
     $('stkTbl').classList.toggle('nosh', !hasSheet);   // ยังไม่มีชีทของวันนั้น: ซ่อนคอลัมน์ชีท / ต่าง (การ์ดบนบอกแล้วว่ายังไม่มี)
-    $('stkEmpty').style.display = rows.length ? 'none' : 'block'; $('stkEmpty').textContent = 'ไม่มีสินค้าออกในวันที่เลือก';
-    $('stkPgInfo').textContent = rows.length ? `แสดง ${num((STK.page - 1) * size + 1)}–${num(Math.min(STK.page * size, rows.length))} จาก ${num(rows.length)} SKU` : '';
+    const nV = STK.br ? rows.filter(([c]) => brOf(c) === STK.br).length : rows.length;
+    $('stkEmpty').style.display = nV ? 'none' : 'block'; $('stkEmpty').textContent = STK.br ? `ไม่มีสินค้า ${STK.br} ออกในวันที่เลือก` : 'ไม่มีสินค้าออกในวันที่เลือก';
+    $('stkPgInfo').textContent = nV ? `${num(nV)} SKU` : '';
     $('stkPgBtns').innerHTML = pages > 1 ? `<button class="wh-btn sm" data-p="-1" ${STK.page <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${STK.page} / ${pages}</span><button class="wh-btn sm" data-p="1" ${STK.page >= pages ? 'disabled' : ''}>ถัดไป ›</button>` : '';
   }
 
@@ -1054,6 +1062,7 @@
     const perm = await Auth.require('warehouse');   // (2026-11-23) ผู้ดูแลระบบ หรือคนที่ติ๊กช่อง Warehouse ในหน้าตั้งค่า
     S.admin = !!perm.is_admin;
     xInit();   // (2026-12-02) ปุ่ม Export ทุกตาราง
+    const brd = () => dd('stkBr', [['', 'ทุกแบรนด์'], ['Deesay', 'แบรนด์: Deesay'], ['Fasai', 'แบรนด์: Fasai'], ['ETC', 'แบรนด์: ETC']], STK.br || '', v => { STK.br = v; brd(); if (STK.k) renderStock(); drawReal(); }); brd();   // (2026-12-02) กรองแบรนด์ทั้งหน้าสต็อก
     // มีแค่สิทธิ์ Warehouse (ไม่มีหน้าอื่น) = ซ่อนปุ่มกลับหน้าหลัก เพราะหน้าหลักจะพากลับมาที่นี่อยู่ดี
     if (!(perm.is_admin || perm.pages.some(x => x !== 'warehouse') || perm.can_upload || perm.can_admin || perm.can_edit_kpi)) document.querySelector('.wh-side .home')?.remove();
     $('whoMail').textContent = perm.email || '';
