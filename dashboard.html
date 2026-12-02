@@ -875,7 +875,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.02-b"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1300,7 +1300,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
           <div class="kpi-sub">เฉลี่ยจากทุกช่วงที่ลูกค้ากลับมาซื้อซ้ำจริง — ใช้กำหนดรอบโทรตาม</div>
         </div>
         <div class="card">
-          <div class="card-title">ลูกค้าที่ซื้อสินค้านี้</div>
+          <div class="card-title">ลูกค้าที่ซื้อสินค้านี้ในช่วงที่เลือก <span class="pr-i" data-tip="นับเฉพาะลูกค้าที่มีออเดอร์ที่มีสินค้าที่เลือกในช่วงวันที่นี้ (เลือกหลายสินค้า = มีตัวใดตัวหนึ่ง) · ซื้อหลายออเดอร์ในวันเดียวกันนับเป็น 1 ครั้ง · ไม่รวมออเดอร์ยกเลิก / ตีกลับ · ตัวเลขด้านบนนับลูกค้าที่เคยซื้อสินค้านี้แล้วมีออเดอร์ใดก็ได้ในช่วงนี้ จึงอาจมากกว่า" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div>
           <div class="kpi-value" id="crm-product-customers">—</div>
           <div class="kpi-sub" id="crm-product-repeat-pct">— ซื้อซ้ำ 2+ ครั้ง</div>
         </div>
@@ -6090,9 +6090,13 @@ function renderCRM() {
   window._crmAvgGap = null;
   if (crmSelectedSKUs.length) {
     avgRow.style.display = 'grid';
+    // (2026-12-03) การ์ด "สินค้านี้" นับเฉพาะออเดอร์ที่มีสินค้าที่เลือก (เดิมนับทุกออเดอร์ของลูกค้าคนนั้น)
+    const selU = new Set(crmSelectedSKUs.map(s => s.toUpperCase()));
+    const hasSel = o => (o.sku_promotion || '').split('+').some(x => selU.has(x.trim().replace(/x\d+$/i, '').trim().toUpperCase()));
+    const selDates = c => [...new Set(c.orders.filter(hasSel).map(o => o.date).filter(Boolean))].sort();   // นับวันละ 1 ครั้ง
     let gaps = [];
-    Object.values(byPhoneAll).forEach(c => {
-      const dates = c.orders.map(o => o.date).filter(Boolean).sort();
+    Object.values(byPhone).forEach(c => {
+      const dates = selDates(c);
       for (let i = 1; i < dates.length; i++) {
         gaps.push((new Date(dates[i]) - new Date(dates[i-1])) / 86400000);
       }
@@ -6100,8 +6104,9 @@ function renderCRM() {
     const avgGap = gaps.length ? (gaps.reduce((s,v)=>s+v,0) / gaps.length) : null;
     window._crmAvgGap = avgGap;
     document.getElementById('crm-avg-repurchase').textContent = avgGap !== null ? avgGap.toFixed(1) + ' วัน' : 'ยังไม่มีลูกค้าซื้อซ้ำ';
-    document.getElementById('crm-product-customers').textContent = fmt(totalCustomers);
-    document.getElementById('crm-product-repeat-pct').textContent = `${fmt(repeatCustomers)} คน ซื้อซ้ำ 2+ ครั้ง (${fmtPct(repeatCustomers, totalCustomers)})`;
+    const pc = Object.values(byPhone).map(v => selDates(v).length).filter(n => n > 0), pRep = pc.filter(n => n >= 2).length;
+    document.getElementById('crm-product-customers').textContent = fmt(pc.length);
+    document.getElementById('crm-product-repeat-pct').textContent = `${fmt(pRep)} คน ซื้อสินค้านี้ซ้ำ 2+ ครั้ง (${fmtPct(pRep, pc.length)})`;
   } else {
     avgRow.style.display = 'none';
   }
