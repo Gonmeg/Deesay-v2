@@ -17,9 +17,12 @@
   const yTh = s => (pD(s).getFullYear() + 543);
   // ช่วงเทียบ = วันเดียวกันของเดือนก่อน (กติกาเดียวกับ dashboard.html getPrevPeriodRange)
   const shiftM = (s, n) => { const d = pD(s), t = new Date(d.getFullYear(), d.getMonth() + n, 1), last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); t.setDate(Math.min(d.getDate(), last)); return iso(t); };
-  const prevRange = (from, to) => { const f = pD(from), t = pD(to), n = (t.getFullYear() - f.getFullYear()) * 12 + t.getMonth() - f.getMonth() + 1, nx = new Date(t); nx.setDate(t.getDate() + 1);
-    if (f.getDate() === 1 && nx.getDate() === 1) return { from: iso(new Date(f.getFullYear(), f.getMonth() - n, 1)), to: iso(new Date(f.getFullYear(), f.getMonth(), 0)) };
-    return { from: shiftM(from, -n), to: shiftM(to, -n) }; };
+  const prevRange = (from, to) => { const f = pD(from), t = pD(to), nx = new Date(t); nx.setDate(t.getDate() + 1);
+    if (f.getDate() === 1 && nx.getDate() === 1) { const n = (t.getFullYear() - f.getFullYear()) * 12 + t.getMonth() - f.getMonth() + 1; return { from: iso(new Date(f.getFullYear(), f.getMonth() - n, 1)), to: iso(new Date(f.getFullYear(), f.getMonth(), 0)) }; }
+    let n = 1; while (n < 240 && shiftM(to, -n) >= from) n++;   // (2026-12-02) เลื่อนน้อยสุดที่ไม่ทับช่วงที่เลือก
+    const pf = shiftM(from, -n), pt = shiftM(to, -n), len = Math.round((t - f) / 864e5);
+    if (Math.round((pD(pt) - pD(pf)) / 864e5) !== len) { const e = pD(pt); e.setDate(e.getDate() - len); return { from: iso(e), to: pt }; }
+    return { from: pf, to: pt }; };
   const toast = t => { const e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 2600); };
 
   // ---------- เรียกข้อมูล (ส่ง token ของคนที่ login · แบ่งหน้าทีละ 1,000 แถว) ----------

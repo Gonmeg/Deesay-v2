@@ -120,7 +120,10 @@ body.light-theme .ap .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     (D.daily || []).forEach(r => { if (selCh && r.ch !== selCh) return; const k = monthly ? String(r.d).slice(0, 7) : String(r.d).slice(0, 10); const o = (m[k] = m[k] || { gmv: 0, ads: 0 }); o.gmv += num(r.gmv); o.ads += num(r.ads); });
     const keys = Object.keys(m).sort();
     const labels = keys.map(k => monthly ? PL_TH_M(k) : k.slice(8, 10) + '/' + k.slice(5, 7));
-    const g = keys.map(k => m[k].gmv), a = keys.map(k => m[k].ads), p = keys.map(k => m[k].gmv > 0 ? m[k].ads / m[k].gmv * 100 : 0);
+    // (2026-12-02) รายวัน: ตัดวันท้ายที่ยอดขาย / ค่า Ads ยังเข้าไม่ครบ (ตาม ⓘ) — ใช้วันครบล่าสุดของช่องทางที่ช้าที่สุด
+    const RO = roasOf(), caps = (selCh ? [selCh] : CHS).map(c => RO[c] && RO[c].cap).filter(Boolean), cap = !monthly && caps.length ? caps.sort()[0] : '';
+    const cut = k => cap && k > cap;
+    const g = keys.map(k => cut(k) ? null : m[k].gmv), a = keys.map(k => cut(k) ? null : m[k].ads), p = keys.map(k => cut(k) ? null : m[k].gmv > 0 ? m[k].ads / m[k].gmv * 100 : 0);
     $('apChartTtl').innerHTML = `ยอดขาย vs ค่า Ads ${monthly ? 'รายเดือน' : 'รายวัน'}${selCh ? ` · <span style="color:var(${CV[selCh]})">${esc(selCh)}</span>` : ' · ทุกช่องทาง'} ${info('ap-i-chart', 'เส้นทึบ = ยอดขาย / ค่า Ads · เส้นประ = % ค่า Ads (แกนขวา)<br>ช่วงไม่เกิน 1 เดือน = รายวัน · เกิน 1 เดือน = รายเดือน<br>วันท้ายที่มีค่า Ads แต่ยอดขายยังไม่เข้า จะไม่แสดง (กัน % ค่า Ads พุ่งผิดปกติ)<br>กดแถวในตารางด้านล่างเพื่อดูทีละช่องทาง')}`;
     $('apChartR').innerHTML = selCh ? '<button type="button" class="ap-clear">ดูทุกช่องทาง</button>' : '';
     if (typeof makeAdChart === 'function') makeAdChart('apChart', labels, g, a, p, { daily: !monthly });

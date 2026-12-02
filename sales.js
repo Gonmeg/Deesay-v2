@@ -152,7 +152,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
   const tot = rows => { const x = rows.filter(r => !isBulkChannel(r.channel));
     const rev = sumOf(rows, 'net_revenue'), ord = sumOf(rows, 'net_orders'), cr = sumOf(rows, 'cancelled_revenue'), co = sumOf(rows, 'cancelled_orders');
     const rx = sumOf(x, 'net_revenue'), ox = sumOf(x, 'net_orders');
-    return { rev, ord, cr, co, aov: ox ? rx / ox : 0, cpct: rev + cr ? cr / (rev + cr) : 0 }; };
+    return { rev, ord, cr, co, aov: ox ? rx / ox : 0, cpct: rx + cr ? cr / (rx + cr) : 0 }; };   // (2026-12-02) % ยกเลิก: ตัวหาร = ยอดไม่รวมตัวแทน / MT (ไม่มียอดยกเลิก) ตาม ⓘ
   // ค่า Ads ที่ยังเข้าไม่ครบ: วันล่าสุดของแต่ละแหล่ง (ไม่นับแหล่งที่เลิกใช้แล้ว = ไม่มีข้อมูลเกิน 30 วันก่อนวันสุดท้ายของช่วง)
   const SRC_LABEL = { meta: 'Meta', tiktok: 'TikTok Ads', shopee: 'Product / Shop Ads', shopee_manual: 'Brand / Live / Coins', shopee_sheet: 'ชีท Ads', lazada_sheet: 'ชีท Ads' };
   function adsCapOf(adsAll, to) {

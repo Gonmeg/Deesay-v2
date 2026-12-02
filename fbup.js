@@ -6,6 +6,7 @@
 //      ลบทีละไฟล์ได้ (wh_fb_del) — ลบเฉพาะรายการของคลัง ไม่ลบยอดขาย
 // ไม่มีสถานะ / ยังไม่พิมพ์ใบปะหน้า (รอเชื่อมขนส่ง) · พิมพ์ได้แค่รายการเตรียมสินค้า
 (function () {
+  const normPh = p => { let d = String(p == null ? '' : p).replace(/\D/g, ''); if (d.length === 11 && d.startsWith('66')) d = '0' + d.slice(2); else if (d.length === 9 && /^[2-9]/.test(d)) d = '0' + d; return d || (p == null ? p : String(p)); };   // (2026-12-02) เบอร์โทรแบบเดียว (ไฟล์ Excel ชอบตัด 0 นำหน้า)
   'use strict';
   const $ = id => document.getElementById(id);
   const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -130,7 +131,7 @@
       if (sub && !chMap[sub]) newSubs.add(sub);
       const revenueRaw = (() => { const v = mp.rev_subtotal ? row[mp.rev_subtotal] : null; return v ? parseFloat(String(v).replace(/,/g, '')) || 0 : 0; })();
       return { order_id: gs('order_id'), date, created_at_precise: parseDateTime(g('date')), channel: chMap[sub] || 'Facebook', sub_channel: sub || 'Facebook', sku_promotion_part: tfFB(rawSku, skuMap), sku_promotion_raw: rawSku,
-        revenue: calcRevenue(mp, row), revenue_raw: revenueRaw, province: normalizeProvince(gs('province')), district: normalizeDistrict(gs('district')), postcode: gs('postcode'), customer_name: gs('customer_name'), phone: gs('phone'),
+        revenue: calcRevenue(mp, row), revenue_raw: revenueRaw, province: normalizeProvince(gs('province')), district: normalizeDistrict(gs('district')), postcode: gs('postcode'), customer_name: gs('customer_name'), phone: normPh(gs('phone')),
         payment_method: gs('payment_method'), delivery_date: mp.delivery_date ? parseDate(g('delivery_date')) : null, sales_admin: mp.sales_admin ? normSalesAdmin(gs('sales_admin')) : null, _t: parseDateTime(g('date')) };
     }).filter(r => r.order_id && r.date);
     const G = new Map();

@@ -203,9 +203,9 @@
       const AD = {}; (adRows || []).forEach(a => { const k = AD_KEY[a.label]; if (k) AD[k] = { cost: num(a.ad_cost), rev: a.ad_rev == null ? null : num(a.ad_rev) }; });
       const dash = '<span style="color:var(--text3);">—</span>';
       const money = v => tk ? fmt2(v) : baht(v);
-      const adCells = (sales, a) => {
+      const adCells = (sales, a, lim) => {   // lim = เกณฑ์ % ค่า Ads (Live 7% · อื่น 18% ตามหน้า TikTok Ads)
         if (!a || !(a.cost > 0)) return `<td class="tt-gl">${dash}</td><td>${dash}</td><td>${dash}</td><td class="tt-gl">${a && a.rev ? baht(a.rev) : dash}</td><td>${dash}</td>`;
-        return `<td class="tt-gl">${baht(a.cost)}</td><td>${sales > 0 ? `<span class="ui-roas-sm">${(sales / a.cost).toFixed(2)}x</span>` : dash}</td><td>${sales > 0 ? `<span class="ui-chip ${a.cost / sales <= 0.15 ? 'up' : a.cost / sales > 0.25 ? 'dn' : ''}">${pctTxt(a.cost, sales)}</span>` : dash}</td><td class="tt-gl">${a.rev == null ? dash : baht(a.rev)}</td><td>${a.rev == null || !(a.rev > 0) ? dash : window.adPctR(a.rev / a.cost, null, 'ROI')}</td>`;
+        return `<td class="tt-gl">${baht(a.cost)}</td><td>${sales > 0 ? `<span class="ui-roas-sm">${(sales / a.cost).toFixed(2)}x</span>` : dash}</td><td>${sales > 0 ? `<span class="ui-chip ${a.cost / sales <= (lim || 0.18) ? 'up' : 'dn'}">${pctTxt(a.cost, sales)}</span>` : dash}</td><td class="tt-gl">${a.rev == null ? dash : baht(a.rev)}</td><td>${a.rev == null || !(a.rev > 0) ? dash : window.adPctR(a.rev / a.cost, null, 'ROI')}</td>`;
       };
       const sumAd = keys => keys.reduce((o, k) => { const a = AD[k]; if (a) { o.cost += a.cost; if (a.rev != null) o.rev = (o.rev || 0) + a.rev; } return o; }, { cost: 0, rev: null });
       const cn = num(C['cn.cn']);
@@ -234,7 +234,7 @@
           const k = g + '.' + ty, v = num(C[k]), e = !tk && est[k];
           const c2 = tk ? (ind[k] == null ? dash : fmt2(ind[k])) : (ord[k] ? fmt(ord[k]) : dash);
           const sk = g === 'sel' ? 'sel_' + ty : null;
-          h += `<tr><td class="l tt-sub">${tname}${e ? ` <span data-tip="${esc(estTip)}" style="color:var(--text3);">≈</span>` : ''}</td>${tk ? (sk ? tCell(tgOf(sk), v, sk) : `<td>${dash}</td>`) : ''}<td>${money(v)}</td><td>${c2}</td><td>${pctTxt(v, tot)}</td>${adCells(v, AD[k])}</tr>`;
+          h += `<tr><td class="l tt-sub">${tname}${e ? ` <span data-tip="${esc(estTip)}" style="color:var(--text3);">≈</span>` : ''}</td>${tk ? (sk ? tCell(tgOf(sk), v, sk) : `<td>${dash}</td>`) : ''}<td>${money(v)}</td><td>${c2}</td><td>${pctTxt(v, tot)}</td>${adCells(v, AD[k], ty === 'live' ? (g === 'sel' ? 0.07 : 0.05) : 0.18)}</tr>`;
         });
       });
       if (!tk && cn) h += `<tr style="color:var(--text3);"><td class="l">ลดหนี้ (CN)</td><td>${baht(cn)}</td><td>${dash}</td><td>${pctTxt(cn, tot)}</td>${adCells(0, null)}</tr>`;

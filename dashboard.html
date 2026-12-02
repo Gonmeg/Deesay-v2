@@ -875,7 +875,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.02-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.02-b"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -2618,13 +2618,17 @@ function getMonthsInRange(from, to) {
 
 // (2026-11-20) ช่วงเทียบ = "วันเดียวกันของเดือนก่อน" ทุกหน้า (เดิม = ช่วงก่อนหน้าติดกันที่ยาวเท่ากัน เช่น ย้อนไป 30 วัน — เทียบเทรนด์ช่วงเดียวกันของเดือนไม่ได้)
 //   1–20 พ.ย. → 1–20 ต.ค. · ทั้งเดือน พ.ย. → ทั้งเดือน ต.ค. · ช่วงคร่อม n เดือน → ถอย n เดือน · วันที่ไม่มีในเดือนก่อน (เช่น 31) ใช้วันสุดท้ายของเดือนนั้น
-function prevShiftN(from, to) { const f = parseDateLocal(from), t = parseDateLocal(to); return (t.getFullYear() - f.getFullYear()) * 12 + t.getMonth() - f.getMonth() + 1; }
+// (2026-12-02) เลื่อนกี่เดือน = น้อยที่สุดที่ช่วงเทียบไม่ทับช่วงที่เลือก (เดิมนับจำนวนเดือนที่ช่วงคร่อม → 26 พ.ย.–2 ธ.ค. ไปเทียบ 26 ก.ย.–2 ต.ค.)
+function prevShiftN(from, to) { let n = 1; while (n < 240 && shiftMonthISO(to, -n) >= from) n++; return n; }
 function shiftMonthISO(s, n) { const d = parseDateLocal(s), t = new Date(d.getFullYear(), d.getMonth() + n, 1), last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); t.setDate(Math.min(d.getDate(), last)); return fmtDateISO(t); }
 function getPrevPeriodRange(from, to) {
   if (!from || !to) return { from: null, to: null };
   const f = parseDateLocal(from), t = parseDateLocal(to), n = prevShiftN(from, to), nx = new Date(t); nx.setDate(t.getDate() + 1);
   if (f.getDate() === 1 && nx.getDate() === 1) return { from: fmtDateISO(new Date(f.getFullYear(), f.getMonth() - n, 1)), to: fmtDateISO(new Date(f.getFullYear(), f.getMonth(), 0)) };   // เต็มเดือน → เต็มเดือนก่อน
-  return { from: shiftMonthISO(from, -n), to: shiftMonthISO(to, -n) };
+  const pf = shiftMonthISO(from, -n), pt = shiftMonthISO(to, -n), len = Math.round((t - f) / 86400000);
+  // เดือนก่อนสั้นกว่า (เช่น 29–31 มี.ค. → ก.พ. มีถึง 28) = เอาจำนวนวันเท่ากัน นับถอยจากวันสุดท้ายที่มี
+  if (Math.round((parseDateLocal(pt) - parseDateLocal(pf)) / 86400000) !== len) return { from: dayAdd(pt, -len), to: pt };
+  return { from: pf, to: pt };
 }
 // วันที่ของช่วงเทียบ เรียงคู่กับวันของช่วงที่เลือกทีละวัน (ใช้วาดเส้นประในกราฟ) · null = เดือนก่อนไม่มีวันนั้น
 function prevDayList(from, to) { const n = prevShiftN(from, to), out = []; let d = from; while (d <= to) { const p = shiftMonthISO(d, -n); out.push(p.slice(8) === d.slice(8) ? p : null); d = dayAdd(d, 1); } return out; }
@@ -4725,6 +4729,13 @@ let _skuAllLoading = null;
 let fbOrders = [];           // ออเดอร์ Facebook ทั้งประวัติ (ตัด excluded sub-channel แล้ว) — ต้องทั้งประวัติเพื่อรู้ลูกค้าใหม่/เก่า
 let _fbOrdersLoaded = false, _fbOrdersLoading = null;
 const FB_ORDERS_CACHE_KEY = 'fb_orders_v3';   // v3 (2026-10-09): คืนออเดอร์เพจ 05 ย้อนหลัง ส.ค.–ต.ค. + เติมชื่อพนักงานขาย → ให้ทุกเครื่องโหลดใหม่ทั้งชุด 1 ครั้ง
+function normThPhone(p) {
+  if (p == null) return p;
+  let d = String(p).replace(/\D/g, '');
+  if (d.length === 11 && d.startsWith('66')) d = '0' + d.slice(2);
+  else if (d.length === 9 && /^[2-9]/.test(d)) d = '0' + d;
+  return d || String(p);
+}
 async function ensureFbOrders() {
   if (_fbOrdersLoaded) return;
   if (_fbOrdersLoading) return _fbOrdersLoading;
@@ -4739,6 +4750,8 @@ async function ensureFbOrders() {
       subs.forEach(s => { if (!EXCLUDED_FB_SUBCHANNELS.includes(s)) EXCLUDED_FB_SUBCHANNELS.push(s); });
       fbOrders = fbOrders.filter(r => !subs.has(r.sub_channel) && !rets.has(r.order_id));
     } catch (e) { console.warn('fb_crm_exclusions', e.message); }
+    // (2026-12-02) เบอร์โทรในไฟล์มี 2 แบบ (มี / ไม่มี 0 นำหน้า) → ทำเป็นแบบเดียว ลูกค้าคนเดียวไม่ถูกนับเป็น 2 คน (CRM / ซื้อซ้ำ / ลูกค้าไม่ซื้อซ้ำ)
+    fbOrders.forEach(r => { r.phone = normThPhone(r.phone); });
     _fbOrdersLoaded = true; _fbCustomerCache = null;
   })();
   try { await _fbOrdersLoading; } finally { _fbOrdersLoading = null; }
@@ -5132,7 +5145,7 @@ function lsAdUsed(R) {
   if (R && R.pick) { const a = +R.pick.ads_cost || 0; return a > 0 ? { ad: a, src: 'จาก TikTok' } : { ad: 0, src: '' }; }
   const A = R && R.adAuto; return A && A.ad > 0 ? { ad: A.ad, src: `จาก TikTok · ${fmt(A.n)} รอบ Live` } : { ad: 0, src: '' };
 }
-function lsRoasColor(r) { return r === null ? 'var(--text3)' : r >= 3 ? 'var(--green)' : r >= 1 ? 'var(--accent)' : 'var(--red)'; }
+function lsRoasColor(r) { return r === null ? 'var(--text3)' : Math.round(100 / r * 10) / 10 <= (typeof TDR_LIVE_OK !== 'undefined' ? TDR_LIVE_OK.in : 7) ? 'var(--green)' : 'var(--red)'; }   // (2026-12-02) เกณฑ์เดียวกับหน้า TikTok Ads: % ค่า Ads Live ไม่เกิน 7% = เขียว
 const _lsAdCache = {};
 async function lsAutoAds(creators, fromV, toV, oc) {
   if (oc && oc !== 'LIVE') return { ad: 0, n: 0, na: true };   // ค่า Ads รายรอบมีเฉพาะ Live
@@ -5159,7 +5172,7 @@ function lsRenderHero() {
     cell('GMV ตาม TikTok', P ? fmt(P.gmv) : '—', P ? `<span>${P.mins > 0 ? fmt(P.gmv / P.mins * 60) + ' ต่อชั่วโมง · ' : ''}ลูกค้า ${lsNum(P.customers)}</span>` : '<span>เลือกรอบ Live เพื่อดู</span>',
       fbeInfoIcon('ls-h-gmv', 'ยอดที่ TikTok นับให้ Live รอบนี้ (ตัวเลขเดียวกับ TikTok LIVE Center)<br>นับคนละแบบกับยอดขายจริงของระบบ จึงไม่เท่ากัน<br>แสดงเมื่อค้นตรงกับรอบ Live ที่เลือก (Creator · เวลา · Order Channel = LIVE)')) +
     cell('% ค่า Ads Live นี้', roas !== null ? window.adPctR(roas) : '—', ad > 0 ? `<span>Ads ${fmt(ad)} ${AU.src}</span>` : `<span>${R.adAuto && R.adAuto.na ? 'ค่า Ads มีเฉพาะ Order Channel LIVE' : P ? 'รอบนี้ไม่ได้ยิง Ads' : 'ไม่มีค่า Ads Live ในช่วงนี้'}</span>`,
-      fbeInfoIcon('ls-h-roas', 'ยอดขายจริง ÷ ค่า Ads<br>ค่า Ads = ค่า Ads LIVE GMV Max จาก TikTok · เลือกรอบ Live = ของรอบนั้น · กำหนดเอง = รวมทุกรอบ Live ของ Creator ที่เลือกที่เริ่มในช่วงเวลานั้น (TikTok มีข้อมูล Live ตั้งแต่ 9 เม.ย. 69)' + (cpo !== null ? '<br>ค่า Ads ต่อออเดอร์ที่ขายได้ = ' + fmt(cpo) : '') + '<br>เขียว ≥ 3x · ทอง 1–3x · แดง &lt; 1x'), roas !== null ? lsRoasColor(roas) : '');
+      fbeInfoIcon('ls-h-roas', 'ยอดขายจริง ÷ ค่า Ads · เขียว = % ค่า Ads ไม่เกิน 7% (เกณฑ์เดียวกับ LIVE · In House หน้า TikTok Ads)<br>ค่า Ads = ค่า Ads LIVE GMV Max จาก TikTok · เลือกรอบ Live = ของรอบนั้น · กำหนดเอง = รวมทุกรอบ Live ของ Creator ที่เลือกที่เริ่มในช่วงเวลานั้น (TikTok มีข้อมูล Live ตั้งแต่ 9 เม.ย. 69)' + (cpo !== null ? '<br>ค่า Ads ต่อออเดอร์ที่ขายได้ = ' + fmt(cpo) : '') + '<br>'), roas !== null ? lsRoasColor(roas) : '');
   if (window.UI && UI.fit) UI.fit();
 }
 // แถวคนดู Live: เฉพาะตอนค้นตรงกับรอบที่เลือก และ TikTok ส่งตัวเลขคนดูมา (Live ของบัญชีร้าน) · แยกจากตัวเลขเงิน
@@ -8351,7 +8364,7 @@ async function renderHome() {
       <td class="l"><span class="hm-bar"><b style="width:${Math.min(100, share).toFixed(1)}%;background:${HM_CH[c][0]};"></b></span>${share.toFixed(0)}%</td>
       <td class="num">${g.rev ? `<span class="pl-trace" data-tsales="${c}|${A}|${B}">${money(g.rev)}</span>` : money(g.rev)}</td>
       <td class="num ui-muted">${cum ? dash : money(pp)}</td>
-      <td class="num">${cum || (st && one) ? dash : chip(pct(g.rev, pp))}</td>
+      <td class="num">${cum || st ? dash : chip(pct(g.rev, pp))}</td>
       <td class="num">${g.ads ? `<span class="pl-trace" data-tads="${c}|${A}|${B}">${money(g.ads)}</span>` : dash}</td>
       <td class="num">${g.ads && g.rev ? roasTxt(g.roas) : dash}</td>
       <td class="num">${fmt(g.ord)}</td></tr>` + (c === 'Facebook' && prAds ? `<tr class="hm-sub-row"><td class="l"><span class="hm-ch-name">${dot('Facebook')}Facebook PR / KOL</span><span class="ui-badge" data-tip="ค่า Ads ที่ไม่ได้ขายของโดยตรง (PR / boost โพสต์ KOL) แสดงให้เห็นค่าใช้จ่าย แต่ไม่นับใน ROAS">ไม่นับ ROAS</span></td>

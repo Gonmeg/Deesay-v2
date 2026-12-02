@@ -265,6 +265,7 @@
     const rev = dailyRows().reduce((s, r) => s + +r.revenue, 0);
     const conv = dailyRows().reduce((s, r) => s + (+r.spend_conv || 0), 0);
     const bk = {}; (d.by_bucket || []).forEach(b => { bk[b.bucket] = +b.spend; });
+    if (filtered) { const fs = dailyRows().reduce((s, r) => s + (+r.spend || 0), 0); bk.Conversion = conv; bk.PR = Math.max(0, fs - conv); }   // (2026-12-02) กรองเพจ / Objective = การ์ดค่า Ads รวมตามตัวกรอง (เดิมเป็นยอดทุกเพจเสมอ)
     const fbSpend = (bk.Conversion || 0) + (bk.PR || 0);
     // (2026-10-02) Ads ที่ผูกกับงานในไฟล์ทีม KOL (แผนที่เดียวกับหน้า KOL → ตัวเลขเท่ากัน) + boost บัญชี/เพจ KOL ที่ยังผูกงานไม่ได้
     const KOLP = 'KOL (boost โพสต์ KOL)', kjPage = (d.kol_job && d.kol_job.by_page) || {}, kjSpend = +((d.kol_job || {}).spend) || 0;
