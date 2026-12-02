@@ -90,6 +90,8 @@ table.wh-t{width:100%;border-collapse:collapse;font-size:13px}
 #lzUpSt:not(:empty){margin-top:12px}#lzUpSt.ok{color:var(--green)}#lzUpSt.bad{color:var(--red)}
 #v-print.is-lz .lz-hide{display:none!important}
 .lz-logo.fb{background:var(--ch-facebook,#1877F2)}#fbUpSt:not(:empty){margin-top:12px}#fbUpSt.ok{color:var(--green)}#fbUpSt.bad{color:var(--red)}.lz-shops .lz-logo{font-size:11px}
+#realBody input.cnt.bad{border-color:var(--bad,#dc2626);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad,#dc2626) 20%,transparent)}
+.wh-hide{border:0;background:none;color:var(--text3);font:inherit;font-size:12px;cursor:pointer;padding:2px 6px;border-radius:6px}.wh-hide:hover{color:var(--text);background:var(--bg3)}
 /* (2026-12-01) ตัวเลือกวันที่แบบ Dashboard: ปุ่มเดียว → แผง ซ้าย = ช่วงลัด · ขวา = เลือกวัน (ปฏิทินกลาง ui.js) */
 .wh-day .drp-btn{min-width:190px;height:34px}.wh-day .drp-btn svg{flex:none;color:var(--text3)}.wh-day .drp-menu{left:auto;right:0;padding:8px;min-width:0}.ui-dd.wh-day.is-open .drp-menu{display:flex;gap:8px}
 .wh-day .drp-l{display:flex;flex-direction:column;min-width:150px;padding-right:8px;border-right:1px solid var(--border)}.wh-day .drp-r{width:240px;display:flex;flex-direction:column}.wh-day .drp-custom{padding:0 6px}.wh-day .drp-custom .ui-datebtn{width:100%;justify-content:flex-start}.wh-day .drp-ok{margin:10px 6px 2px auto}.wh-day .ui-dd-item:disabled{opacity:.35;cursor:default}
@@ -273,7 +275,7 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
     <div class="wh-card" id="realCard" style="margin-bottom:14px"><div class="lz-head"><b>สต๊อกจริง (สต๊อกเล็ก + สต๊อกใหญ่)</b> <span class="wh-pill cod">ทดลอง</span> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>สต๊อกจริง</b><br>สต๊อกเล็ก ต้องเหลือ = เหลือเมื่อวาน + เบิกเข้า + ตีกลับ − ออกวันนี้ (เบิก / ตีกลับ / รับเข้า มาจากรายการที่บันทึกด้านบน)<br>ออกวันนี้ = ทุกช่องทาง: TikTok / Shopee (ใบปะหน้า) + Lazada / Facebook (ไฟล์ Upload · ไฟล์ Facebook รวมเพจตัวแทน / MT / เคลม / รีวิว) · ชี้ที่ตัวเลขเพื่อดูแยก<br>ต้องเบิก = ของในสต๊อกเล็กไม่พอ ให้เบิกจากสต๊อกใหญ่แล้วบันทึกรายการเบิก<br>สต๊อกใหญ่ คงเหลือ = เหลือเมื่อวาน + รับเข้า − เบิกไปเล็ก<br>นับได้จริง = นับหลังรอบพิมพ์สุดท้าย (ยอดปิดวัน) · ผลนับเป็นยอดตั้งต้นของวันถัดไป · ครั้งแรกให้นับทุก SKU เป็นยอดตั้งต้น<br>ทดลองใช้ในหน้าคลังเท่านั้น <b>ไม่</b> ใช้กับ Dashboard / Supply Chain</span></span>
         <span class="sp"></span>
         <input class="wh-in" id="realQ" placeholder="ค้นหา SKU / ชื่อสินค้า" style="width:220px;height:34px" autocomplete="off">
-        <span class="wh-seg" id="realF"><button data-v="" type="button">ทั้งหมด</button><button data-v="mv" type="button">มีความเคลื่อนไหว</button><button data-v="need" type="button">ต้องเบิก</button><button data-v="bad" type="button">นับไม่ตรง</button><button data-v="todo" type="button">ยังไม่นับ</button></span>
+        <span class="wh-seg" id="realF"><button data-v="" type="button">ทั้งหมด</button><button data-v="mv" type="button">มีความเคลื่อนไหว</button><button data-v="need" type="button">ต้องเบิก</button><button data-v="bad" type="button">นับไม่ตรง</button><button data-v="todo" type="button">ยังไม่นับ</button><button data-v="hid" type="button">ซ่อนไว้</button></span>
         <button class="wh-btn pri" id="cntSave" type="button">บันทึกผลนับ</button></div>
       <div id="stkSt" class="wh-sub" style="margin-bottom:8px"></div>
       <table class="wh-t" id="realTbl"><thead id="realHead"></thead><tbody id="realBody"></tbody><tfoot id="realFoot"></tfoot></table></div>
