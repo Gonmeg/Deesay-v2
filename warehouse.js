@@ -46,7 +46,8 @@
     inp._daySync = () => { if (inp._applied === undefined) inp._applied = inp.value; sync(); }; sync();
   }
   document.addEventListener('click', e => { document.querySelectorAll('.wh-day.is-open').forEach(dd => { if (!dd.contains(e.target) && !e.target.closest('.ui-cal')) dd.classList.remove('is-open'); }); });
-  [['sumDate', 'sumBtn'], ['stkDate', 'stkBtn'], ['upDate', 'upBtn']].forEach(([i, b]) => mkDay(i, b));
+  if (!$('hisDate').value) $('hisDate').value = ymdL(new Date());
+  [['sumDate', 'sumBtn'], ['stkDate', 'stkBtn'], ['upDate', 'upBtn'], ['hisDate', 'hisBtn']].forEach(([i, b]) => mkDay(i, b));
 
   const S = { platform: 'tiktok', shop: 'all', admin: false, view: 'print', tab: 'ship', raw: [], rows: [], printed: {}, names: {}, sel: new Set(), page: 1, size: 500, round: '1', pat: new Set(), pats: [], patAll: 0, basket: '', car: '', prf: '', busy: false, pickTab: 'sku', counts: {} };
   S.q = []; S.pf = ''; S.pt = '';   // (2026-11-30) ค้นเลขคำสั่งซื้อ · ช่วงเวลาพิมพ์
@@ -175,7 +176,8 @@
     PK[plat] = { map, got: Date.now() };
   }
   // (2026-11-30) เวลาพิมพ์ล่าสุดต่อคำสั่งซื้อ (พิมพ์จากหน้านี้ 14 วันล่าสุด) · TikTok ที่จัดส่งจาก Seller Center ใช้เวลากดจัดส่ง (rts) แทน
-  async function loadPT(plat) { const j = await Auth.rpc('wh_print_times', { p_platform: plat }); PT[plat] = { map: j || {}, got: Date.now() }; }
+  async function loadPT(plat) { const [j, t] = await Promise.all([Auth.rpc('wh_print_times', { p_platform: plat }), Auth.rpc('wh_print_trk', { p_platform: plat }).catch(() => ({}))]); PT[plat] = { map: j || {}, trk: t || {}, got: Date.now() }; }   // (2026-12-02) + เลขพัสดุจากประวัติพิมพ์
+  const trkOf = o => o.tracking || ((PT[S.platform] || {}).trk || {})[o.id] || '';
   function printedAt(o) {
     const v = ((PT[S.platform] || {}).map || {})[o.id] || o.printed_at;
     if (v) return new Date(v).getTime();
@@ -363,7 +365,7 @@
     if (b && !skip.basket && !(o.bnames || []).includes(b)) return false;
     if (S.car && !skip.car && carOf(o) !== S.car) return false;
     if (S.shop !== 'all' && !skip.shop && String(o.shop) !== S.shop) return false;
-    if (S.q.length && !S.q.some(q => String(o.id).toUpperCase().includes(q) || (o.tracking && String(o.tracking).toUpperCase().includes(q)))) return false;
+    if (S.q.length && !S.q.some(q => String(o.id).toUpperCase().includes(q) || (trkOf(o) && String(trkOf(o)).toUpperCase().includes(q)))) return false;
     if (!FP() && (S.pf || S.pt)) { const t = printedAt(o); if (!t || (S.pf && t < new Date(S.pf).getTime()) || (S.pt && t >= new Date(S.pt).getTime())) return false; }
     const n = printed[o.id] || 0;
     if (FP()) return true;
@@ -412,16 +414,16 @@
     const infoSrc = `<span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>พิมพ์จาก</b><br>หน้านี้ = พิมพ์จากหน้า Warehouse (ตัวเลข = จำนวนครั้งที่พิมพ์)<br>Seller Center = กดจัดส่ง / พิมพ์ใบปะหน้าจาก Seller Center</span></span>`;
     const infoSt = `<span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>สถานะ</b><br>พิมพ์แล้ว · ยกเลิกแล้ว = ลูกค้ายกเลิกหลังพิมพ์ใบปะหน้า ขนส่งยังไม่มารับ พัสดุยังอยู่ในคลัง<br>พิมพ์แล้ว · ลูกค้าขอยกเลิก = มีคำขอยกเลิกค้างอยู่ อย่าเพิ่งส่งให้ขนส่ง</span></span>`;
     const lz = FP();
-    $('thead').innerHTML = lz ? `<tr><th style="width:36px"><input type="checkbox" id="chkAll" title="เลือกทั้งหมดที่ค้นเจอ (ทุกหน้า)"></th><th>เวลาสั่ง</th><th>เลขคำสั่งซื้อ</th><th class="l">สินค้า (SKU × จำนวน)</th><th>จำนวนชิ้น</th><th>${FBP() ? 'เพจ' : 'ร้าน'}</th></tr>` : cancel
+    $('thead').innerHTML = lz ? `<tr><th style="width:36px"><input type="checkbox" id="chkAll" title="เลือกทั้งหมดที่ค้นเจอ (ทุกหน้า)"></th><th>เวลาสั่ง</th><th>เลขคำสั่งซื้อ</th><th class="l">สินค้า (SKU × จำนวน)</th><th>จำนวนชิ้น</th><th>${FBP() ? 'เพจ' : 'ร้าน'}</th><th>ขนส่ง / เลขพัสดุ</th></tr>` : cancel
       ? `<tr><th>พิมพ์ใบปะหน้าเมื่อ</th><th>ยกเลิกเมื่อ</th><th>เลขคำสั่งซื้อ</th><th class="l">สินค้าที่ต้องรับคืน (SKU × จำนวน)</th><th>จำนวนชิ้น</th><th>สถานะ ${infoSt}</th><th class="l">เหตุผลที่ยกเลิก</th><th>พิมพ์จาก ${infoSrc}</th></tr>`
-      : `<tr><th style="width:36px"><input type="checkbox" id="chkAll" title="เลือกทั้งหมดที่ค้นเจอ (ทุกหน้า)"></th><th>เวลา${TW()}${S.platform === 'shopee' ? ' ' + infoCt : ''}</th><th>เลขคำสั่งซื้อ</th><th class="l">ตะกร้า</th><th class="l">สินค้า (SKU × จำนวน)</th><th>จำนวนชิ้น</th><th>การชำระ</th><th>ขนส่ง</th><th>${pack ? 'ย้ายมาเมื่อ ' + infoPk : 'พิมพ์แล้ว (ครั้ง) ' + info}</th></tr>`;
+      : `<tr><th style="width:36px"><input type="checkbox" id="chkAll" title="เลือกทั้งหมดที่ค้นเจอ (ทุกหน้า)"></th><th>เวลา${TW()}${S.platform === 'shopee' ? ' ' + infoCt : ''}</th><th>เลขคำสั่งซื้อ</th><th class="l">ตะกร้า</th><th class="l">สินค้า (SKU × จำนวน)</th><th>จำนวนชิ้น</th><th>การชำระ</th><th>ขนส่ง / เลขพัสดุ</th><th>${pack ? 'ย้ายมาเมื่อ ' + infoPk : 'พิมพ์แล้ว (ครั้ง) ' + info}</th></tr>`;
     const pages = Math.max(1, Math.ceil(S.rows.length / S.size)); if (S.page > pages) S.page = pages;
     const view = S.rows.slice((S.page - 1) * S.size, S.page * S.size);
     $('tbody').innerHTML = view.map(o => lz
-      ? `<tr class="pick ${S.sel.has(o.id) ? 'sel' : ''}" data-id="${esc(o.id)}"><td><input type="checkbox" ${S.sel.has(o.id) ? 'checked' : ''}></td><td>${o.t ? fmtDT(new Date(o.t * 1000)) : '—'}</td><td>${oidHtml(o.id)}</td><td class="l">${itemsHtml(o)}</td><td>${o.qty}</td><td${FBP() ? ' class="l"' : ''}>${esc(FBP() ? o.shop : String(o.shop || '').replace('Lazada ', ''))}</td></tr>`
+      ? `<tr class="pick ${S.sel.has(o.id) ? 'sel' : ''}" data-id="${esc(o.id)}"><td><input type="checkbox" ${S.sel.has(o.id) ? 'checked' : ''}></td><td>${o.t ? fmtDT(new Date(o.t * 1000)) : '—'}</td><td>${oidHtml(o.id)}</td><td class="l">${itemsHtml(o)}</td><td>${o.qty}</td><td${FBP() ? ' class="l"' : ''}>${esc(FBP() ? o.shop : String(o.shop || '').replace('Lazada ', ''))}</td><td>${esc(o.carrier || '—')}${trkOf(o) ? `<div class="wh-sub mono">${esc(trkOf(o))}</div>` : ''}</td></tr>`
       : cancel
       ? `<tr><td>${o.printed_at ? fmtDT(new Date(o.printed_at)) : '—'}</td><td>${o.cancel_time ? fmtDT(new Date(o.cancel_time * 1000)) + `<div class="wh-sub">${afterTxt(o)}</div>` : '—'}</td><td>${oidHtml(o.id)}${shopSub(o)}</td><td class="l">${itemsHtml(o)}</td><td>${o.qty}</td><td>${o.st === 'CANCELLED' ? '<span class="wh-pill bad">พิมพ์แล้ว · ยกเลิกแล้ว</span>' : '<span class="wh-pill cod">พิมพ์แล้ว · ลูกค้าขอยกเลิก</span>'}</td><td class="l">${esc(o.cancel_reason || (o.st === 'CANCELLED' ? 'ยกเลิกแล้ว' : 'มีคำขอยกเลิก'))}</td><td>${o.src === 'sc' ? 'Seller Center' : `หน้านี้ (${num(S.printed[o.id] || 1)} ครั้ง)`}</td></tr>`
-      : `<tr class="${o.gone ? 'gone' : 'pick'} ${S.sel.has(o.id) ? 'sel' : ''}" data-id="${esc(o.id)}"><td>${o.gone ? '' : `<input type="checkbox" ${S.sel.has(o.id) ? 'checked' : ''}>`}</td><td>${fmtDT(new Date(tOf(o) * 1000))}${tOf(o) - o.t > 60 ? `<div class="wh-sub">สั่ง ${fmtDT(new Date(o.t * 1000))}</div>` : ''}</td><td>${oidHtml(o.id)}${shopSub(o)}</td><td class="l"><span class="wh-bk" title="${esc(o.bnames.join(' + '))}">${esc(o.bnames.join(' + '))}</span></td><td class="l">${itemsHtml(o)}</td><td>${o.qty}</td><td>${o.cod ? '<span class="wh-pill cod">COD</span>' : '<span class="wh-pill">ชำระแล้ว</span>'}</td><td>${esc(o.carrier || '—')}</td><td>${lastCell(o)}</td></tr>`).join('');
+      : `<tr class="${o.gone ? 'gone' : 'pick'} ${S.sel.has(o.id) ? 'sel' : ''}" data-id="${esc(o.id)}"><td>${o.gone ? '' : `<input type="checkbox" ${S.sel.has(o.id) ? 'checked' : ''}>`}</td><td>${fmtDT(new Date(tOf(o) * 1000))}${tOf(o) - o.t > 60 ? `<div class="wh-sub">สั่ง ${fmtDT(new Date(o.t * 1000))}</div>` : ''}</td><td>${oidHtml(o.id)}${shopSub(o)}</td><td class="l"><span class="wh-bk" title="${esc(o.bnames.join(' + '))}">${esc(o.bnames.join(' + '))}</span></td><td class="l">${itemsHtml(o)}</td><td>${o.qty}</td><td>${o.cod ? '<span class="wh-pill cod">COD</span>' : '<span class="wh-pill">ชำระแล้ว</span>'}</td><td>${esc(o.carrier || '—')}${trkOf(o) ? `<div class="wh-sub mono">${esc(trkOf(o))}</div>` : ''}</td><td>${lastCell(o)}</td></tr>`).join('');
     const empty = !S.rows.length;
     $('empty').style.display = empty ? 'block' : 'none';
     if (empty) $('empty').textContent = lz ? (S.lzBusy ? 'กำลังโหลด…' : S.raw.length ? 'ไม่มีออเดอร์ตามตัวกรองที่เลือก' : 'ยังไม่มีออเดอร์ ' + PL() + ' ของวันนี้ — Upload ไฟล์ที่เมนู Upload') : cancel ? 'ไม่มีคำสั่งซื้อที่ถูกยกเลิกหลังจัดส่ง / พิมพ์ (ย้อนหลัง 7 วัน)' : pack && !Object.keys(P).length ? 'ยังไม่มีคำสั่งซื้อในกำลังแพ็ค — เลือกคำสั่งซื้อในแท็บรอจัดส่ง แล้วกด "ย้ายไปกำลังแพ็ค"' : 'ไม่มีคำสั่งซื้อตามเงื่อนไขที่เลือก';
@@ -581,11 +583,11 @@
   const SC = {};   // ผลสรุปล่าสุด { d: วันที่, j, got }
   // (2026-11-26) ตารางสรุปตารางเดียว: แถว = บริษัทขนส่ง (ชื่อเดียวกันข้าม Platform รวมแถวเดียว · ตัดคำว่า Thailand ท้ายชื่อ)
   //   คอลัมน์ = จำนวนต่อช่องทาง / ร้าน (ชี้ดูแยกสถานะ) + แยกตามสถานะ + รวม · ตัวเลขชุดเดียวกับการ์ดด้านบน
-  const carKey = c => String(c || 'ไม่ระบุ').replace(/\s*thailand\s*$/i, '').trim().toLowerCase();
+  const carKey = c => { const s = String(c || 'ไม่ระบุ').replace(/\s*thailand\s*$/i, '').trim().toLowerCase(); return /^flash\b/.test(s) ? 'flash express' : s; };   // (2026-12-02) Lazada เขียน "Flash TH TAP" = Flash Express
   function drawSummary() {   // (2026-12-01) เอาส่วน "ตามสถานะ" ออกจากตาราง
     const chans = SC.chans || [], tri = v => ({ w: v.wait_collect || 0, p: v.picked || 0, x: v.cancelled || 0, u: v.lz || 0 }), tot = r => r.w + r.p + r.x + r.u, add = (a, b) => { a.w += b.w; a.p += b.p; a.x += b.x; a.u += b.u; };   // u = Lazada (ไม่มีสถานะ)
     const m = new Map(), Z = () => ({ w: 0, p: 0, x: 0, u: 0 }), sv = (g, v) => g.u && !(g.w + g.p + g.x) ? '<span style="color:var(--text3)">—</span>' : num(v);
-    chans.forEach((ch, ci) => Object.entries(ch.carriers || {}).forEach(([c, v]) => { const k = carKey(c); const g = m.get(k) || { name: c, by: chans.map(Z), t: Z() }; if (c.length < g.name.length) g.name = c; const r = tri(v); add(g.by[ci], r); add(g.t, r); m.set(k, g); }));
+    chans.forEach((ch, ci) => Object.entries(ch.carriers || {}).forEach(([c, v]) => { const k = carKey(c); const g = m.get(k) || { name: c, by: chans.map(Z), t: Z() }; if (c.length < g.name.length) g.name = c; if (k === 'flash express') g.name = 'Flash Express'; const r = tri(v); add(g.by[ci], r); add(g.t, r); m.set(k, g); }));
     const rows = [...m.values()].sort((a, b) => tot(b.t) - tot(a.t)), T = Z(), TC = chans.map(Z);
     rows.forEach(g => { add(T, g.t); g.by.forEach((v, ci) => add(TC[ci], v)); });
     const cell = v => `<td title="${v.u ? 'ตามไฟล์ Upload ' + num(v.u) + ' (ไม่มีสถานะ)' : `รอขนส่งเข้ารับ ${num(v.w)} · ขนส่งรับแล้ว ${num(v.p)} · ยกเลิกหลังพิมพ์ ${num(v.x)}`}">${tot(v) ? num(tot(v)) : '<span style="color:var(--text3)">—</span>'}</td>`;
@@ -625,15 +627,15 @@
       // Lazada: ไม่มีขนส่ง / สถานะ (ไฟล์ Upload) → แถว "Lazada · ตามไฟล์ Upload" นับในช่องทาง + รวม · ช่องสถานะเป็น —
       SC.lzErr = [lz && lz.error ? 'Lazada โหลดไม่ได้: ' + lz.error : '', fb && fb.error ? 'Facebook โหลดไม่ได้: ' + fb.error : ''].filter(Boolean).join(' · ');
       // (2026-12-01) Lazada / Facebook แยกตามขนส่งในไฟล์ Upload (ไฟล์เก่าที่ยังไม่มีขนส่ง = "ไม่ระบุขนส่ง") · Facebook แยกเพจที่ไม่ใช่ยอดขาย (ตัวแทน / MT / เคลม / รีวิว) ออกอีกช่อง
-      const byCar = (list, keep) => { const c = {}; list.filter(keep).forEach(o => { const k = o.car || 'ไม่ระบุขนส่ง (ไฟล์ Upload)'; (c[k] ||= { lz: 0 }).lz++; }); return c; };
+      const byCar = (list, keep) => { const c = {}; list.filter(keep).filter(o => o.st2 !== 'สำเร็จ').forEach(o => { const k = o.car || 'ไม่ระบุขนส่ง (ไฟล์ Upload)'; (c[k] ||= { lz: 0 }).lz++; }); return c; };
       const LZL = Array.isArray(lz) ? lz : [], FBL = Array.isArray(fb) ? fb : [];
       ['Lazada Mall', 'Lazada 24hr'].forEach(sh => SC.chans.push({ name: sh, carriers: byCar(LZL, o => o.shop === sh), wait: 0 }));
       SC.chans.push({ name: 'Facebook', carriers: byCar(FBL, o => !o.ns), wait: 0 });
       SC.chans.push({ name: 'ตัวแทน / MT / อื่น ๆ', sub: 'จากไฟล์ Facebook · ไม่ใช่ยอดขาย', carriers: byCar(FBL, o => !!o.ns), wait: 0 });
-      SC.lzTotal = LZL.length; SC.fbTotal = FBL.length;
+      SC.lzTotal = LZL.length; SC.fbTotal = FBL.length; SC.fbSelf = FBL.filter(o => o.st2 === 'สำเร็จ').length;
       const { A, B, X, W, U } = drawSummary();
       $('sumEmpty').style.display = js.error ? 'block' : 'none'; $('sumEmpty').textContent = js.error ? 'Shopee โหลดไม่ได้: ' + js.error : '';
-      $('sP').textContent = num(A + B + X); $('sPs').textContent = U ? '+ ' + [SC.lzTotal ? `Lazada ${num(SC.lzTotal)}` : '', SC.fbTotal ? `Facebook ${num(SC.fbTotal)}` : ''].filter(Boolean).join(' · ') + ' ออเดอร์ (ตามไฟล์ Upload · ไม่มีสถานะ)' : ''; $('sA').textContent = num(A); $('sB').textContent = num(B); $('sD').textContent = num(X); $('sC').textContent = num(W);
+      $('sP').textContent = num(A + B + X); $('sPs').textContent = U ? '+ ' + [SC.lzTotal ? `Lazada ${num(SC.lzTotal)}` : '', SC.fbTotal ? `Facebook ${num(SC.fbTotal)}${SC.fbSelf ? ` (รับเอง / Lalamove ${num(SC.fbSelf)} ไม่อยู่ในตาราง)` : ''}` : ''].filter(Boolean).join(' · ') + ' ออเดอร์ (ตามไฟล์ Upload · ไม่มีสถานะ)' : ''; $('sA').textContent = num(A); $('sB').textContent = num(B); $('sD').textContent = num(X); $('sC').textContent = num(W);
       const se = [js.error ? 'Shopee โหลดไม่ได้: ' + js.error : '', SC.lzErr].filter(Boolean).join(' · '); $('stSum').textContent = se ? '1 alert' : 'Updated ' + fmtT(new Date(j.at || Date.now())); $('stSum').classList.toggle('bad', !!se); $('stSum').title = se;
       note('summary', [['TikTok', 'tiktok', fmtT(new Date(j.at || Date.now())), 'ทุก 5 นาที'], ['Shopee', 'shopee', js.at ? fmtT(new Date(js.at)) : '—', 'ทุก 5 นาที']], 'วันนี้: คิดไว้ล่วงหน้า 07:00–21:55 · กดจัดส่งจากหน้าพิมพ์แล้วอัปเดตทันที<br>วันอื่น / นอกเวลา: ดึงตอนกดค้นหา');
     } catch (e) { if (pop) pop.close(); if (my !== SC.seq) return; SC.pend = null; $('stSum').textContent = '1 alert'; $('stSum').classList.add('bad'); $('sumBody').innerHTML = ''; $('sumFoot').innerHTML = ''; $('sumEmpty').style.display = 'block'; $('sumEmpty').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; }
@@ -851,12 +853,29 @@
 
   // ───── ประวัติการพิมพ์ ─────
   let HIS = [];
+  // (2026-12-02) ตัวกรอง วันที่พิมพ์ / Platform / เลขคำสั่งซื้อ (เดิมแสดงทุกรอบยาวเกินไป)
+  const hisPlatOf = b => b.platform === 'shopee' ? 'shopee' : 'tiktok';
+  function drawHistory() {
+    const day = $('hisDate').value, pf = S.hisPlat || '', qs = ($('hisQ').value || '').toUpperCase().split(/[\s,;]+/).filter(x => x.length >= 3);
+    const keep = HIS.map((b, i) => [b, i]).filter(([b]) => (!day || ymdL(new Date(b.at)) === day) && (!pf || hisPlatOf(b) === pf) && (!qs.length || qs.some(q => (b.order_ids || []).some(id => String(id).toUpperCase().includes(q)))));
+    $('hisBody').innerHTML = keep.map(([b, i]) => `<tr><td>${fmtDT(new Date(b.at))}</td><td>${b.platform === 'shopee' ? 'Shopee ' + [...new Set(Object.values(b.shop_of || {}).map(x => SHOPNAME[x]))].join(' + ') : 'TikTok'}</td><td class="l">${esc(b.by || '—')}</td><td>${num(b.ship)}</td><td>${num(b.reprint)}</td><td>${b.fail ? `<span class="pc2" title="${esc((b.fails || []).map(f => f.id + ' — ' + (f.error || '')).join('\n'))}">${num(b.fail)}</span>` : '0'}</td><td style="white-space:nowrap">${b.order_ids.length ? `<button class="wh-btn sm" data-i="${i}" data-a="all" type="button">พิมพ์ซ้ำทั้งรอบ</button> <button class="wh-btn sm" data-i="${i}" data-a="pick" type="button">เลือกบางรายการ</button>` : ''}</td></tr>`).join('');
+    $('hisEmpty').style.display = keep.length ? 'none' : 'block';
+    $('hisEmpty').textContent = HIS.length ? 'ไม่มีรอบพิมพ์ตามตัวกรอง' : 'ยังไม่มีประวัติการพิมพ์';
+    $('hisDate')._applied = $('hisDate').value; $('hisBtn').classList.remove('dirty');
+  }
+  function hisInit() {
+    if (S.hisInit) return; S.hisInit = true;
+    if (!$('hisDate').value) $('hisDate').value = ymdL(new Date());
+    const pd = () => dd('hisPlat', [['', 'ทุก Platform'], ['tiktok', 'TikTok'], ['shopee', 'Shopee']], S.hisPlat || '', v => { S.hisPlat = v; pd(); drawHistory(); }); pd();
+    $('hisBtn').addEventListener('click', drawHistory);
+    let t; $('hisQ').addEventListener('input', () => { clearTimeout(t); t = setTimeout(drawHistory, 200); });
+    $('hisQ').addEventListener('paste', e => { const x = (e.clipboardData || window.clipboardData).getData('text'); if (!/[\r\n\t]/.test(x)) return; e.preventDefault(); const i = e.target; i.value = (i.value + ' ' + x.replace(/[\r\n\t]+/g, ' ')).trim(); drawHistory(); });
+  }
   async function loadHistory() {
     $('stHis').textContent = 'กำลังโหลด…'; $('stHis').classList.remove('bad');
     try {
       const j = await api({ action: 'history' }); HIS = j.batches || [];
-      $('hisBody').innerHTML = HIS.map((b, i) => `<tr><td>${fmtDT(new Date(b.at))}</td><td>${b.platform === 'shopee' ? 'Shopee ' + [...new Set(Object.values(b.shop_of || {}).map(x => SHOPNAME[x]))].join(' + ') : 'TikTok'}</td><td class="l">${esc(b.by || '—')}</td><td>${num(b.ship)}</td><td>${num(b.reprint)}</td><td>${b.fail ? `<span class="pc2" title="${esc((b.fails || []).map(f => f.id + ' — ' + (f.error || '')).join('\n'))}">${num(b.fail)}</span>` : '0'}</td><td style="white-space:nowrap">${b.order_ids.length ? `<button class="wh-btn sm" data-i="${i}" data-a="all" type="button">พิมพ์ซ้ำทั้งรอบ</button> <button class="wh-btn sm" data-i="${i}" data-a="pick" type="button">เลือกบางรายการ</button>` : ''}</td></tr>`).join('');
-      $('hisEmpty').style.display = HIS.length ? 'none' : 'block'; $('hisEmpty').textContent = 'ยังไม่มีประวัติการพิมพ์';
+      hisInit(); drawHistory();
       $('stHis').textContent = 'Updated ' + fmtT(new Date());
       note('history', [['ประวัติการพิมพ์', '', fmtT(new Date()), 'ทันทีที่พิมพ์']], 'บันทึกทุกครั้งที่กดพิมพ์จากหน้านี้ · ดึงใหม่ทุกครั้งที่เปิดหน้า');
     } catch (e) { $('stHis').textContent = '1 alert'; $('stHis').classList.add('bad'); $('hisBody').innerHTML = ''; $('hisEmpty').style.display = 'block'; $('hisEmpty').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; }
@@ -916,6 +935,7 @@
     };
     document.addEventListener('click', e => { if (!e.target.closest('#fPat')) $('fPat').classList.remove('on'); });
     // (2026-11-30) ค้นเลขคำสั่งซื้อ: วางได้หลายเลข (เว้นวรรค / ขึ้นบรรทัด / จุลภาค) · ค้นบางส่วนของเลขได้ · รวมเลขพัสดุ · กรองทันทีจากที่โหลดไว้
+    $('fQ').addEventListener('paste', e => { const t = (e.clipboardData || window.clipboardData).getData('text'); if (!/[\r\n\t]/.test(t)) return; e.preventDefault(); const i = e.target, s = i.selectionStart, en = i.selectionEnd; i.value = i.value.slice(0, s) + t.replace(/[\r\n\t]+/g, ' ').trim() + ' ' + i.value.slice(en); i.dispatchEvent(new Event('input')); });   // วางหลายเลขจาก Excel / บรรทัดใหม่ → เว้นวรรค
     let qT; $('fQ').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { S.q = [...new Set($('fQ').value.toUpperCase().split(/[\s,;]+/).filter(x => x.length >= 3))]; $('fQClr').style.display = $('fQ').value ? '' : 'none'; S.sel.clear(); fillOptions(); applyFilters(); }, 200); });
     $('fQClr').onclick = () => { $('fQ').value = ''; $('fQ').dispatchEvent(new Event('input')); $('fQ').focus(); };
     // (2026-11-30) เวลาพิมพ์: ช่วงเวลาที่พิมพ์ใบปะหน้าล่าสุด · กรองทันที

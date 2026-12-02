@@ -233,7 +233,9 @@
       const skuRows = await calcSkuRevenue(orders, prods);
       const cc = carCol(headers, ['shippingProvider', 'shipping provider', 'ขนส่ง', 'courier', 'carrier']), carOf = {};
       if (cc) rows.forEach(r => { const id = String(r[mp.order_id] ?? '').trim(), v = String(r[cc] ?? '').trim(); if (id && v && v !== '-' && !carOf[id]) carOf[id] = v; });
-      const whRows = orders.filter(o => !o.cancel_return_type && o._child).map(o => ({ order_id: o.order_id, order_time: o._t || '', sku: o._child, carrier: carOf[o.order_id] || '', qty: splitSku(o._child).reduce((x, p) => x + p.qty, 0) }));
+      const tc = headers.find(h => /^trackingcode$/i.test(String(h).trim())), trkOf = {};
+      if (tc) rows.forEach(r => { const id = String(r[mp.order_id] ?? '').trim(), v = String(r[tc] ?? '').trim(); if (id && v && v !== '-' && !trkOf[id]) trkOf[id] = v; });
+      const whRows = orders.filter(o => !o.cancel_return_type && o._child).map(o => ({ order_id: o.order_id, order_time: o._t || '', sku: o._child, carrier: carOf[o.order_id] || '', tracking: trkOf[o.order_id] || '', qty: splitSku(o._child).reduce((x, p) => x + p.qty, 0) }));
       const n = await Auth.rpc('wh_lazada_put', { p_date: day, p_shop: shop, p_rows: whRows, p_file: file.name || null });
       const rev = orders.reduce((a, o) => a + (o.revenue || 0), 0);
       try { await DB().from('upload_logs').insert({ upload_type: 'order', channel: 'Lazada', sub_channel: shop, file_name: file.name || null, total_rows: orders.length, success_count: orders.length, not_matched_count: null, total_revenue: rev, status: 'success' }); } catch (e) { /* บันทึกประวัติไม่ได้ ไม่กระทบข้อมูล */ }
@@ -310,7 +312,7 @@
   // เมนูออเดอร์วันนี้ (Platform: Lazada): ออเดอร์ของวันนั้นในรูปแบบเดียวกับ TikTok / Shopee
   async function orders(d, force) {
     const [j] = await Promise.all([get(d, force), products()]);
-    return { names: { ...L.names }, orders: (j.orders || []).map(o => ({ id: o.id, shop: o.shop, st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: o.car || 'Lazada (ไม่ระบุขนส่ง)', cod: false, lines: [{ sku: o.sku, pname: o.shop }] })) };
+    return { names: { ...L.names }, orders: (j.orders || []).map(o => ({ id: o.id, shop: o.shop, st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: o.car || 'Lazada (ไม่ระบุขนส่ง)', tracking: o.trk || '', cod: false, lines: [{ sku: o.sku, pname: o.shop }] })) };
   }
   // หน้าสต็อกวันนี้
   async function day(d) { const j = await get(d); return (j.orders || []).map(o => ({ id: o.id, shop: o.shop, car: o.car || '', st: '', lines: [{ sku: o.sku }] })); }
