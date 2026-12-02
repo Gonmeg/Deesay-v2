@@ -875,7 +875,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.11.30-b"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.02-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1533,7 +1533,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
         tfoot tr.tta-rec-tot td { font-weight:700; box-shadow:none; border-top:1px dashed var(--border); }
       </style>
       <div class="card" id="ttaDrCard" style="margin-bottom:20px;"><div class="section-header">
-          <div class="section-title">รายงานรายวัน — ค่า Ads เทียบยอดขายจริง TikTok <span id="tta-dr-count" class="sa-note"></span> <span class="pr-i" data-tip="แยกค่า Ads ตามประเภท แล้วจับคู่กับยอดขายจริงของช่องทางที่ Ads นั้นดัน · ROAS = ยอดขายจริง ÷ ค่า Ads · % Ads = ค่า Ads ÷ ยอดขายจริง · เขียว = % Ads ไม่เกิน 18% (ROAS 5.56x ขึ้นไป) · LIVE · In House เป้าไม่เกิน 7% · LIVE · Affiliate / Presenter เป้าไม่เกิน 5% · กดตัวเลขที่มีเส้นประเพื่อดูที่มา">ⓘ</span></div>
+          <div class="section-title">รายงานรายวัน — ค่า Ads เทียบยอดขายจริง TikTok <span id="tta-dr-count" class="sa-note"></span> <span class="pr-i" data-tip="แยกค่า Ads ตามประเภท แล้วจับคู่กับยอดขายจริงของช่องทางที่ Ads นั้นดัน · ROAS = ยอดขายจริง ÷ ค่า Ads · % Ads = ค่า Ads ÷ ยอดขายจริง · เขียว = % Ads ไม่เกิน 18% (ROAS 5.56x ขึ้นไป) · LIVE GMV Max รวม และ LIVE · In House เป้าไม่เกิน 7% · LIVE · Affiliate / Presenter เป้าไม่เกิน 5% · กดตัวเลขที่มีเส้นประเพื่อดูที่มา">ⓘ</span></div>
           <div style="display:flex;gap:8px;align-items:center;">
             <div style="position:relative;"><button class="btn btn-ghost" id="ttaDailyRepMetricsBtn" onclick="toggleMetricsPanel('ttaDailyRep')">⚙ Metrics <span id="ttaDailyRep-metric-count" style="color:var(--accent);"></span></button>
               <div id="ttaDailyRep-metrics-panel" class="metrics-panel" style="display:none;"><div style="font-size:9.5px;color:var(--text3);margin-bottom:8px;font-family:'Sarabun',sans-serif;">ลาก ⠿ เพื่อสลับลำดับ · ติ๊กเพื่อเปิด/ปิด</div><div id="ttaDailyRep-metrics-checks"></div>
@@ -9613,7 +9613,7 @@ async function renderTtaDailyReport() {
   if (Math.round(typeTot['Product GMV Max'] || 0) || Math.round(tdrPgmSales(T)))
     body += row('tdr-parent', 'Product GMV Max', typeTot['Product GMV Max'] || 0, tdrPgmSales(T), T.pgm_tt, 'เทียบกับยอดขายจากหน้าสินค้า + คลิป (ร้านและ Affiliate)', 1, pctOf(pgmS, baseS));
   if (Math.round(typeTot['LIVE GMV Max'] || 0) || Math.round(tdrLiveAds(T)))
-    body += row('tdr-parent', 'LIVE GMV Max', typeTot['LIVE GMV Max'] || 0, tdrLiveAds(T), T.lgm_tt, 'เทียบกับยอด Live ทั้งหมด (ร้าน + Affiliate + Presenter) · วันที่กลุ่มไหนไม่มีค่า Ads ยอด Live ของกลุ่มนั้นยังนับรวมอยู่', 1, pctOf(liveS, baseS))
+    body += row('tdr-parent', 'LIVE GMV Max', typeTot['LIVE GMV Max'] || 0, tdrLiveAds(T), T.lgm_tt, 'เทียบกับยอด Live ทั้งหมด (ร้าน + Affiliate + Presenter) · % จึงต่างจากแถว In House ที่เทียบเฉพาะ Live ของบัญชีร้าน · เป้า % Ads ไม่เกิน 7% (เกิน = แดง)', 1, pctOf(liveS, baseS), TDR_LIVE_OK.in)
       + row('tdr-child', TDR_LG.in, tdrLgC(T, 'in'), tdrLiveShop(T), tdrLgT(T, 'in'), 'แคมเปญที่ชื่อมีคำว่า In House · เทียบกับยอด Live ของบัญชีร้าน · เป้า % Ads ไม่เกิน 7% (เกิน = แดง)', 0, pctOf(tdrLiveShop(T), liveS), TDR_LIVE_OK.in)
       + row('tdr-child', TDR_LG.aff, tdrLgC(T, 'aff'), tdrAffAds(T), tdrLgT(T, 'aff'), 'แคมเปญที่ชื่อมีคำว่า Affiliate · เทียบกับยอด Live ของ Affiliate ทั้งหมด · เป้า % Ads ไม่เกิน 5% (เกิน = แดง)', 0, pctOf(tdrAffAds(T), liveS), TDR_LIVE_OK.aff)
       + row('tdr-child', TDR_LG.pre, tdrLgC(T, 'pre'), tdrPreAds(T), tdrLgT(T, 'pre'), 'แคมเปญที่ชื่อมีคำว่า Kambum · เทียบกับยอด Live ของ kambum_live ทั้งหมด · เป้า % Ads ไม่เกิน 5% (เกิน = แดง)', 0, pctOf(tdrPreAds(T), liveS), TDR_LIVE_OK.pre)
@@ -9629,7 +9629,7 @@ async function renderTtaDailyReport() {
       <th class="l">ประเภท</th><th class="num">ค่า Ads</th><th class="num">สัดส่วนค่า Ads</th>
       <th class="num">ยอดขายจริง${tdrTip('ยอดขายจริงของช่องทางที่ Ads กลุ่มนั้นดัน (ชี้ ⓘ ข้างชื่อแถวเพื่อดูว่าเทียบกับยอดไหน) · รวมยอดที่ไม่ได้มาจาก Ads ด้วย')}</th>
       <th class="num">สัดส่วนยอดขาย${tdrTip('Product GMV Max กับ LIVE GMV Max = แต่ละกลุ่มเป็นกี่ % ของยอดขาย 2 กลุ่มนี้รวมกัน · แถวย่อย LIVE = เป็นกี่ % ของยอด Live')}</th>
-      <th class="num">% ค่า Ads${tdrTip('ค่า Ads ÷ ยอดขายจริง · เขียว = ไม่เกิน 18% (LIVE · In House ไม่เกิน 7% · LIVE · Affiliate / Presenter ไม่เกิน 5%) · ตัวเล็ก = ROAS (ยอดขายจริง ÷ ค่า Ads)')}</th>
+      <th class="num">% ค่า Ads${tdrTip('ค่า Ads ÷ ยอดขายจริง · เขียว = ไม่เกิน 18% (LIVE GMV Max รวม และ LIVE · In House ไม่เกิน 7% · LIVE · Affiliate / Presenter ไม่เกิน 5%) · ตัวเล็ก = ROAS (ยอดขายจริง ÷ ค่า Ads)')}</th>
       <th class="num">TikTok นับยอดให้${tdrTip('ยอดขายที่ TikTok นับให้ Ads (GMV Max) ตาม TikTok Ads Manager')}</th>
       <th class="num">% ค่า Ads (TikTok นับ)${tdrTip('ค่า Ads ÷ ยอดที่ TikTok นับให้ · ตัวเล็ก = ROAS ตาม TikTok')}</th></tr></thead><tbody>${body}</tbody>
     <tfoot><tr><td class="l">รวมทั้งร้าน</td><td class="num">${fmt(Math.round(spend))}</td><td class="num">${spend > 0 ? '100%' : '—'}</td><td class="num">${fmt(Math.round(sales))}</td><td class="num">${na}</td><td class="num">${tdrPct(spend, sales)}</td><td class="num">${tdrF(T.pgm_tt + T.lgm_tt)}</td><td class="num">${tdrRoas(T.pgm_tt + T.lgm_tt, spend)}</td></tr></tfoot></table>`;
@@ -9641,7 +9641,7 @@ async function renderTtaDailyReport() {
   const G = [
     { k: 'g_all', c: 'var(--text2)', h: 'ทั้งร้าน', tip: 'ยอดขายจริงทั้งร้าน TikTok · ค่า Ads รวมทุกประเภททุกบัญชี', sub: [['ยอดขาย', r => tdrClk(r.sales, 'sales', D(r))], ['ค่า Ads', r => tdrClk(r.spend, 'spend', D(r))], ['% Ads', r => tdrPct(tdrN(r, 'spend'), tdrN(r, 'sales'))]] },
     { k: 'g_pgm', c: 'var(--ch-tiktok, #fe2c55)', h: 'Product GMV Max', tip: 'ค่า Ads Product GMV Max คู่กับยอดขายจริงจากหน้าสินค้า + คลิป', sub: [['ค่า Ads', r => tdrF(tdrN(r, 'pgm'))], ['ยอดขาย', r => tdrClk(tdrPgmSales(r), 'pgm_sales', D(r))], ['% Ads', r => tdrPct(tdrN(r, 'pgm'), tdrPgmSales(r))]] },
-    { k: 'g_lgm', c: '#7c3aed', h: 'LIVE GMV Max รวม', tip: 'ค่า Ads LIVE GMV Max ทุกแคมเปญ เทียบกับยอด Live ทั้งหมด (ร้าน + Affiliate + Presenter)', sub: [['ค่า Ads', r => tdrClk(r.lgm, 'lgm_spend', D(r))], ['ยอดขาย', r => tdrClk(tdrLiveAds(r), 'lgm_sales', D(r))], ['% Ads', r => tdrPct(tdrN(r, 'lgm'), tdrLiveAds(r))]] },
+    { k: 'g_lgm', c: '#7c3aed', h: 'LIVE GMV Max รวม', tip: 'ค่า Ads LIVE GMV Max ทุกแคมเปญ เทียบกับยอด Live ทั้งหมด (ร้าน + Affiliate + Presenter) · เป้า % Ads ไม่เกิน 7% (เกิน = แดง)', sub: [['ค่า Ads', r => tdrClk(r.lgm, 'lgm_spend', D(r))], ['ยอดขาย', r => tdrClk(tdrLiveAds(r), 'lgm_sales', D(r))], ['% Ads', r => tdrPct(tdrN(r, 'lgm'), tdrLiveAds(r), TDR_LIVE_OK.in)]] },
     { k: 'g_lin', c: '#a78bfa', h: TDR_LG.in, tip: 'แคมเปญที่ชื่อมีคำว่า In House คู่กับยอด Live ของบัญชีร้าน · เป้า % Ads ไม่เกิน 7% (เกิน = แดง)', sub: [['ค่า Ads', r => tdrClk(tdrLgC(r, 'in'), 'lin_spend', D(r))], ['ยอดขาย', r => tdrF(tdrLiveShop(r))], ['% Ads', r => tdrPct(tdrLgC(r, 'in'), tdrLiveShop(r), TDR_LIVE_OK.in)]] },
     { k: 'g_laff', c: '#a78bfa', h: TDR_LG.aff, tip: 'แคมเปญที่ชื่อมีคำว่า Affiliate · ยอดขาย = Live ของ Affiliate ทั้งหมด (ไม่รวม Presenter) · เป้า % Ads ไม่เกิน 5% (เกิน = แดง)', sub: [['ค่า Ads', r => tdrClk(tdrLgC(r, 'aff'), 'laff_spend', D(r))], ['ยอดขาย', r => tdrClk(tdrLiveAff(r), 'laff_sales', D(r))], ['% Ads', r => tdrPct(tdrLgC(r, 'aff'), tdrAffAds(r), TDR_LIVE_OK.aff)]] },
     { k: 'g_lpre', c: '#a78bfa', h: TDR_LG.pre, tip: 'แคมเปญที่ชื่อมีคำว่า Kambum · ยอดขาย = Live ของ kambum_live · เป้า % Ads ไม่เกิน 5% (เกิน = แดง)', sub: [['ค่า Ads', r => tdrClk(tdrLgC(r, 'pre'), 'lpre_spend', D(r))], ['ยอดขาย', r => tdrF(tdrLivePre(r))], ['% Ads', r => tdrPct(tdrLgC(r, 'pre'), tdrPreAds(r), TDR_LIVE_OK.pre)]] },

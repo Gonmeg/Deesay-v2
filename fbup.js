@@ -331,9 +331,10 @@
   // เมนูออเดอร์วันนี้ (Platform: Facebook) · shop = ชื่อเพจ
   async function orders(d, force) {
     const [j] = await Promise.all([get(d, force), products()]);
-    return { names: { ...F.names }, orders: (j.orders || []).map(o => ({ id: o.id, shop: o.page || 'Facebook', st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: o.car || 'Facebook (ไม่ระบุขนส่ง)', tracking: o.trk || '', cod: false, lines: [{ sku: o.sku, pname: o.page || 'Facebook' }] })) };
+    return { names: { ...F.names }, orders: (j.orders || []).map(o => ({ id: o.id, shop: o.page || 'Facebook', st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: carFix(o.car) || 'Facebook (ไม่ระบุขนส่ง)', tracking: o.trk || '', cod: false, lines: [{ sku: o.sku, pname: o.page || 'Facebook' }] })) };
   }
   // หน้าสต็อกวันนี้ / สรุปการจัดส่ง
-  async function day(d) { const [j, ns] = await Promise.all([get(d), nonSale().catch(() => ({}))]); return (j.orders || []).map(o => ({ id: o.id, shop: o.page || 'Facebook', car: o.car || '', ns: ns[o.page] || '', st2: o.st || '', st: '', lines: [{ sku: o.sku }] })); }   // ns = เพจที่ไม่ใช่ยอดขาย (เหตุผล)
+  const carFix = c => /thailand\s*post/i.test(String(c || '')) ? 'ส่งเอง' : c;   // (2026-12-02) Facebook: Thailand Post = ส่งเอง (คลังส่งเอง)
+  async function day(d) { const [j, ns] = await Promise.all([get(d), nonSale().catch(() => ({}))]); return (j.orders || []).map(o => ({ id: o.id, shop: o.page || 'Facebook', car: carFix(o.car) || '', ns: ns[o.page] || '', st2: o.st || '', st: '', lines: [{ sku: o.sku }] })); }   // ns = เพจที่ไม่ใช่ยอดขาย (เหตุผล)
   window.FBW = { del, show: () => { if (!F.bound) { bind(); F.bound = true; } load(false); }, day, orders, log };
 })();

@@ -127,12 +127,16 @@
     if (!root()) return;
     root().innerHTML = '<div class="card"><div class="empty">กำลังโหลดข้อมูลคอนเทนต์...</div></div>';
     days = daysFromFilter();
+    loadedKey = rangeKey();
     try {
       const fresh = loadFreshness();
-      DATA = await supaRpc('tiktok_content_page', { p_days: Number(days) });
+      const myKey = loadedKey, res = await supaRpc('tiktok_content_page', { p_days: Number(days) });
       await fresh;
+      if (myKey !== rangeKey()) return;                               // (2026-12-02) เปลี่ยนวันที่ระหว่างโหลด → ทิ้งผลเก่า
+      DATA = res;
       if (Array.isArray(DATA)) DATA = DATA[0] ?? {};                 // เผื่อ PostgREST ห่อมาเป็น array
       if (DATA && DATA.tiktok_content_page) DATA = DATA.tiktok_content_page;  // เผื่อห่อด้วยชื่อฟังก์ชัน
+      clipRange();
       window._ttcRaw = DATA;
       await fillMissingCovers();
     } catch (e) {
@@ -141,6 +145,22 @@
     }
     render();
   }
+
+  // (2026-12-02) ตัดข้อมูลให้ตรงช่วงวันที่ที่เลือก (เดิมดึงจากวันเริ่มถึงวันนี้เสมอ ไม่สนวันสิ้นสุด) แล้วคิดตัวเลขรวมใหม่จากคลิปในช่วง
+  function clipRange() {
+    if (!DATA) return;
+    const from = document.getElementById('dateFrom')?.value || '', to = document.getElementById('dateTo')?.value || '';
+    const inR = x => x && (!from || x >= from) && (!to || x <= to);
+    DATA.daily = (DATA.daily || []).filter(x => inR(x.stat_date));
+    DATA.videos = (DATA.videos || []).filter(v => inR(v.post_date));
+    const V = DATA.videos, sum = k => V.reduce((s2, v) => s2 + (+v[k] || 0), 0);
+    const avg = k => { const a2 = V.map(v => v[k]).filter(x => x != null && x !== '').map(Number); return a2.length ? a2.reduce((s2, x) => s2 + x, 0) / a2.length : null; };
+    DATA.totals = { clips: V.length, views: sum('video_views'), likes: sum('likes'), comments: sum('comments'), shares: sum('shares'),
+      avg_watched_rate: avg('full_video_watched_rate'), avg_time: avg('average_time_watched'),
+      foryou: avg('src_foryou'), search: avg('src_search'), follow: avg('src_follow'), profile: avg('src_profile') };
+  }
+  const rangeKey = () => (document.getElementById('dateFrom')?.value || '') + '|' + (document.getElementById('dateTo')?.value || '');
+  let loadedKey = null;
 
   // คลิปที่ยังไม่มีรูป (ลิงก์รูปจาก API หมดอายุก่อนรอบ sync ใหม่) → หยิบรูปสำรองจากตาราง tiktok_ad_covers (เชื่อมด้วยเลขคลิป)
   async function fillMissingCovers() {
@@ -294,7 +314,7 @@
       </style>`;
 
     // แถบตรวจสอบ — โชว์เฉพาะตอนข้อมูลหลักว่าง จะได้รู้ว่าขาดตรงไหน
-    if (!t.clips || !p.followers_count) {
+    if ((!t.clips && !(d.daily || []).length) || !p.followers_count) {   // (2026-12-02) ช่วงที่ไม่มีคลิปโพสต์เป็นเรื่องปกติ — โชว์แถบเฉพาะตอนไม่มีข้อมูลเลย
       const dbg = document.getElementById('ttcDebug');
       if (dbg) {
         dbg.style.display = 'block';
@@ -561,5 +581,5 @@
     }
   }
 
-  window.renderTtContentPage = function () { if (DATA) render(); else load(); };
+  window.renderTtContentPage = function () { if (DATA && loadedKey === rangeKey()) render(); else load(); };   // (2026-12-02) เปลี่ยนวันที่ = ดึงใหม่
 })();

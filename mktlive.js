@@ -27,6 +27,7 @@
   const chipP = (a, b) => !(b > 0) || !isFinite(a) ? '' : (v => `<span class="ui-chip ${Math.abs(v) < 3 ? '' : v > 0 ? 'up' : 'dn'}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%</span>`)((a - b) / b * 100);
   const chipPt = (a, b) => !isFinite(a) || !isFinite(b) ? '' : (v => `<span class="ui-chip ${Math.abs(v) < 0.5 ? '' : v > 0 ? 'up' : 'dn'}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)} pt</span>`)(a - b);
 
+  const chipPtInv = (a, b) => !isFinite(a) || !isFinite(b) ? '' : (v => `<span class="ui-chip ${Math.abs(v) < 0.5 ? '' : v > 0 ? 'dn' : 'up'}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)} pt</span>`)(a - b);   // (2026-12-02) % ค่าใช้จ่าย: เพิ่ม = แดง · ลด = เขียว
   function injectCss() {
     if ($('mk-css')) return;
     const s = document.createElement('style'); s.id = 'mk-css';
@@ -38,6 +39,7 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .mk .ui-metric:last-child{box-shadow:none}
 .mk .ui-metric-v{font-size:clamp(22px,2vw,30px)}
 .mk .ui-metric-d{margin-top:6px;font-size:12.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk .ui-metric-d .mk-pc{font-size:15px;font-weight:700;color:var(--accent-text,var(--accent));margin-right:2px}
 .mk-note{margin:-6px 2px 0;font-size:12.5px;color:var(--text3)}
 .mk-card{background:var(--bg2);border:1px solid var(--panel-line,var(--border));border-radius:var(--r-md,12px);padding:16px 18px;box-shadow:var(--sh,none);min-width:0}
 .mk-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
@@ -79,8 +81,8 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     root.innerHTML = `<div class="mk">
       <section class="ui-metrics" id="mkTiles" aria-label="ตัวเลขหลัก">
         ${tile('rev', 'ยอดขาย (ถอด VAT)', '<b>นับ: ออนไลน์</b> = TikTok / Shopee / Facebook (รวม Line) / Lazada · <b>ทุกช่องทาง</b> = รวมตัวแทน / Modern Trade<br>' + (typeof ML_REV_TIP === 'string' ? ML_REV_TIP : 'ยอดขาย ÷ 1.07'))}
-        ${tile('kol', 'ค่า KOL', 'งบในไฟล์ทีม KOL (Conversion + PR) ตามเดือนที่โพสต์ — ตรงกับหน้า KOL<br>รวมงานที่ไฟล์ทีม KOL ยังไม่ระบุสินค้า<br>Business Insight ใช้ยอดบัญชี จึงอาจต่างกัน')}
-        ${tile('ads', 'ค่า Ads', 'ยอดใช้จ่ายจริง ไม่รวม VAT<br><b>Product Ads</b> = ยิงสินค้านี้ตรง ๆ<br><b>Shared Ads</b> = Ads ที่ไม่ผูกสินค้า ปันตามยอดขายในช่องทาง · Ads PR ปันตามยอดขายทุกช่องทาง<br>นับแบบออนไลน์ ไม่รวมส่วนแบ่ง Ads PR ที่ปันให้ตัวแทน / Modern Trade (ประมาณ 0.5% ของค่า Ads)')}
+        ${tile('kol', 'ค่า KOL', '% = ค่า KOL ÷ ยอดขาย (ถอด VAT) <br>ป้าย = เปลี่ยนกี่ pt จากช่วงก่อนหน้าที่ยาวเท่ากัน (เพิ่ม = แดง · ลด = เขียว)<br>ชี้เมาส์ที่ตัวเลข = แยก Conversion / PR<br>งบในไฟล์ทีม KOL (Conversion + PR) ตามเดือนที่โพสต์ — ตรงกับหน้า KOL<br>รวมงานที่ไฟล์ทีม KOL ยังไม่ระบุสินค้า<br>Business Insight ใช้ยอดบัญชี จึงอาจต่างกัน')}
+        ${tile('ads', 'ค่า Ads', '% = ค่า Ads ÷ ยอดขาย (ถอด VAT) <br>ป้าย = เปลี่ยนกี่ pt จากช่วงก่อนหน้าที่ยาวเท่ากัน (เพิ่ม = แดง · ลด = เขียว)<br>ชี้เมาส์ที่ตัวเลข = แยก Product / Shared<br>ยอดใช้จ่ายจริง ไม่รวม VAT<br><b>Product Ads</b> = ยิงสินค้านี้ตรง ๆ<br><b>Shared Ads</b> = Ads ที่ไม่ผูกสินค้า ปันตามยอดขายในช่องทาง · Ads PR ปันตามยอดขายทุกช่องทาง<br>นับแบบออนไลน์ ไม่รวมส่วนแบ่ง Ads PR ที่ปันให้ตัวแทน / Modern Trade (ประมาณ 0.5% ของค่า Ads)')}
         ${tile('cm1', 'CM1', '<b>CM1 · Contribution Margin 1</b><br>ยอดขาย − ค่า KOL − ค่า Ads<br>เงินที่เหลือหลังจ่ายค่าการตลาด (ตัวเลขใหญ่ = % ของยอดขาย · ชี้เมาส์ดูเป็นบาท)<br>ป้าย = เปลี่ยนกี่ pt (จุด %) จากช่วงก่อนหน้าที่ยาวเท่ากัน')}
         ${tile('mer', 'MER', '<b>MER · Marketing Efficiency Ratio</b><br>ยอดขาย ÷ (ค่า KOL + ค่า Ads)<br>ลงการตลาด 1 บาท ได้ยอดขายกี่บาท<br>ป้าย = เปลี่ยนกี่ % จากช่วงก่อนหน้าที่ยาวเท่ากัน')}
       </section>
@@ -120,8 +122,9 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     const P = Object.values(PV).reduce((t, p) => { t.rev += p.rev; t.cost += p.cost; return t; }, { rev: 0, cost: 0 }), has = D.prev_has && P.rev > 0;
     const cm1p = T.rev > 0 ? T.cm1 / T.rev * 100 : NaN, pCm1p = P.rev > 0 ? (P.rev - P.cost) / P.rev * 100 : NaN, mer = T.cost > 0 ? T.rev / T.cost : 0, pMer = P.cost > 0 ? P.rev / P.cost : 0;
     set('rev', fmt(Math.round(T.rev)), !has ? esc(rangeTxt()) : D.open ? `<span>ยังไม่จบเดือน · ${prevLbl()} ${fmt(Math.round(P.rev))}</span>` : `${chipP(T.rev, P.rev)}<span>${prevLbl()} ${fmt(Math.round(P.rev))}</span>`);
-    set('kol', fmt(Math.round(T.kol)), `Conversion ${fmt(Math.round(T.kc))} · PR ${fmt(Math.round(T.kp))}${T.ko >= 0.5 ? ` · อื่น ๆ ${fmt(Math.round(T.ko))}` : ''}`);
-    set('ads', fmt(Math.round(T.ads)), `Product ${fmt(Math.round(T.ad))} · Shared ${fmt(Math.round(T.aa))}`);
+    const PK = (D.prev || []).reduce((t, p) => { t.kol += num(p.kol); t.ads += num(p.ads); return t; }, { kol: 0, ads: 0 }), pp = (cur, v) => has ? ` ${chipPtInv(T.rev > 0 ? cur / T.rev * 100 : NaN, v / P.rev * 100)}<span>ก่อน ${pc(v, P.rev)}</span>` : '';   // (2026-12-02) % ของยอดขาย + ช่วงก่อน · ยอดแยกย้ายไปชี้เมาส์
+    set('kol', fmt(Math.round(T.kol)), `<b class="mk-pc">${pc(T.kol, T.rev)}</b>${has ? "" : " ของยอดขาย"}${pp(T.kol, PK.kol)}`, `Conversion ${fmt(Math.round(T.kc))} · PR ${fmt(Math.round(T.kp))}${T.ko >= 0.5 ? ` · อื่น ๆ ${fmt(Math.round(T.ko))}` : ''}`);
+    set('ads', fmt(Math.round(T.ads)), `<b class="mk-pc">${pc(T.ads, T.rev)}</b>${has ? "" : " ของยอดขาย"}${pp(T.ads, PK.ads)}`, `Product ${fmt(Math.round(T.ad))} · Shared ${fmt(Math.round(T.aa))}`);
     set('cm1', isFinite(cm1p) ? cm1p.toFixed(1) + '%' : '—', has ? `${chipPt(cm1p, pCm1p)}<span>ก่อน ${pCm1p.toFixed(1)}%</span>` : `<span${T.cm1 < 0 ? ' class="mk-neg"' : ''}>${fmt(Math.round(T.cm1))}</span>`, `CM1 ${fmt(Math.round(T.cm1))} บาท`);
     set('mer', xx(mer), has ? `${chipP(mer, pMer)}<span>ก่อน ${xx(pMer)}</span>` : `ค่าการตลาด ${pc(T.cost, T.rev)} ของยอดขาย`, `ค่าการตลาด ${pc(T.cost, T.rev)} ของยอดขาย`);
     $('mkNote').textContent = `${D.scope === 'online' ? 'นับเฉพาะช่องทางออนไลน์ (ไม่รวมตัวแทน / Modern Trade) · ' : 'นับทุกช่องทาง · '}${rangeTxt()}${has ? ` เทียบกับ ${prevTxt()}` : ''}${D.open ? ' · เดือนนี้ยังไม่จบ ยอดเงินจึงไม่ขึ้นป้าย % (CM1 / MER ยังเทียบได้)' : ''}`;   // รายละเอียดแหล่งข้อมูลอยู่ใน ⓘ
