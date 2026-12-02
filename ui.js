@@ -401,8 +401,8 @@
         const z = parseInt(cs.zIndex) || 0, lft = cs.position === 'sticky' && cs.left !== 'auto' && !c.dataset.stz;   // ช่องหัวที่ค้างซ้ายอยู่แล้ว (เช่นคอลัมน์วันที่) ต้องอยู่บนช่องอื่นเสมอ
         if (lft || c.dataset.stz === 'L') { c.dataset.stz = 'L'; c.style.zIndex = String(Math.max(z, 5)); } else { c.dataset.stz = 'N'; if (z < 3) c.style.zIndex = '3'; }
         const bg = cs.backgroundColor, a = (bg.match(/rgba\([^)]*,\s*([\d.]+)\)/) || [])[1];
-        if (bg === 'transparent' || a === '0') c.style.backgroundColor = 'var(--bg2, #fff)';
-        else if (a != null && +a < 1 && cs.backgroundImage === 'none') { c.style.backgroundImage = `linear-gradient(${bg},${bg})`; c.style.backgroundColor = 'var(--bg2, #fff)'; }   // สีกลุ่มโปร่งแสง → ซ้อนบนพื้นทึบ ตัวเลขข้างหลังไม่โผล่
+        if (bg === 'transparent' || a === '0') c.style.setProperty('background-color', 'var(--bg2, #fff)', 'important');
+        else if (a != null && +a < 1 && cs.backgroundImage === 'none') { c.style.setProperty('background-image', `linear-gradient(${bg},${bg})`, 'important'); c.style.setProperty('background-color', 'var(--bg2, #fff)', 'important'); }   // important = ชนะ CSS ที่ตั้ง !important ไว้ (เช่น หัวคอลัมน์ที่แก้ได้)   // สีกลุ่มโปร่งแสง → ซ้อนบนพื้นทึบ ตัวเลขข้างหลังไม่โผล่
       });
       if (row === t.tHead.rows[t.tHead.rows.length - 1]) [...row.cells].forEach(c => { if (!c.style.boxShadow) c.style.boxShadow = 'inset 0 -1px 0 var(--border)'; });   // เส้นใต้หัว (border-collapse หายตอนค้าง)
       y += row.offsetHeight;
