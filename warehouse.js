@@ -494,11 +494,12 @@
       <div class="wh-tabs" id="pkTabs"><button data-k="sku" type="button">สินค้าที่ต้องหยิบ<small>${t.nSku}</small></button><button data-k="pat" type="button">รูปแบบคำสั่งซื้อ<small>${t.nPat}</small></button></div>
       <div id="pkBody"></div>
       <div class="wh-note" id="pkNote">${toPack ? `ย้ายไปแท็บกำลังแพ็ค เพื่อแพ็คและพิมพ์ใบปะหน้ากลุ่มนี้ · สถานะใน ${PL()} ยังไม่เปลี่ยน ย้ายกลับได้` : reprint ? `พิมพ์ซ้ำ: สถานะใน ${PL()} ไม่เปลี่ยน ระบบจะนับจำนวนครั้งที่พิมพ์เพิ่ม` : `เมื่อกด "ยืนยันจัดส่ง" คำสั่งซื้อทั้งหมดที่เลือกจะย้ายไปสถานะรอเข้ารับใน ${PL()} ทันที${S.platform === 'shopee' ? ' และนัดขนส่งเข้ารับที่คลังรอบเวลาแรกที่มี' : ''} และยกเลิกย้อนกลับไม่ได้`}</div>
-      <div class="wh-act"><button class="wh-btn" id="pkClose" type="button">ยกเลิก</button><button class="wh-btn" id="pkPrint" type="button">พิมพ์รายการในแท็บนี้</button><button class="wh-btn pri" id="pkGo" type="button">${toPack ? 'ย้ายไปกำลังแพ็ค' : reprint ? 'พิมพ์ใบปะหน้าซ้ำ' : 'ยืนยันจัดส่ง + พิมพ์ใบปะหน้า'}</button></div>`;
+      <div class="wh-act"><button class="wh-btn" id="pkClose" type="button">ยกเลิก</button><button class="wh-btn" id="pkX" type="button">⬇ Export</button><button class="wh-btn" id="pkPrint" type="button">พิมพ์รายการในแท็บนี้</button><button class="wh-btn pri" id="pkGo" type="button">${toPack ? 'ย้ายไปกำลังแพ็ค' : reprint ? 'พิมพ์ใบปะหน้าซ้ำ' : 'ยืนยันจัดส่ง + พิมพ์ใบปะหน้า'}</button></div>`;
     const show = k => { S.pickTab = k; [...$('pkTabs').children].forEach(b => b.classList.toggle('on', b.dataset.k === k)); $('pkBody').innerHTML = t[k]; };
     show(t[S.pickTab] ? S.pickTab : 'sku');
     $('pkTabs').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.k); };
     $('pkClose').onclick = closeDlg;
+    $('pkX').onclick = () => { const tb = $('pkBody').querySelector('table'); if (tb) xTable(tb, (S.pickTab === 'pat' ? 'รูปแบบคำสั่งซื้อ_' : 'สินค้าที่ต้องหยิบ_') + PL()); };
     $('pkPrint').onclick = () => {
       const title = S.pickTab === 'sku' ? 'รายการเตรียมสินค้า — สินค้าที่ต้องหยิบ' : 'รายการเตรียมสินค้า — รูปแบบคำสั่งซื้อ';
       $('printArea').innerHTML = `<div class="shop">${esc(shopLabel(list))}</div><h2>${title}</h2><div class="s">${when} · ${num(s.n)} คำสั่งซื้อ · ${num(s.qty)} ชิ้น · ${esc(rangeText())}</div>${t[S.pickTab]}`;
@@ -1003,10 +1004,56 @@
     $('hisBody').onclick = e => { const b = e.target.closest('button'); if (b) { const h = HIS[Number(b.dataset.i)]; if (b.dataset.a === 'pick') openReprintPick(h); else runPrint('reprint', h.order_ids, h.platform, h.shop_of); } };
   }
 
+  // ───── (2026-12-02) Export ทุกตาราง → ไฟล์ Excel (ข้อมูลตามตัวกรองที่แสดงอยู่) ─────
+  const xDay = () => ymdL(new Date());
+  function xSave(rows, name) {
+    const ws = XLSX.utils.aoa_to_sheet(rows), wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'data'); XLSX.writeFile(wb, `${/\d{4}-\d\d-\d\d$/.test(name) ? name : name + '_' + xDay()}.xlsx`);   // ชื่อไฟล์ลงท้ายด้วยวันของข้อมูล (ไม่มี = วันนี้)
+  }
+  const xNum = t => { const v = String(t).replace(/\s+/g, ' ').trim(); if (v === '—') return ''; if (/^0\d/.test(v) || v.replace(/\D/g, '').length >= 12) return v;   // เลขยาว (เลขคำสั่งซื้อ / พัสดุ) / ขึ้นต้น 0 = เก็บเป็นข้อความ
+    return /^[+−-]?[\d,]+(\.\d+)?$/.test(v) && /\d/.test(v) ? Number(v.replace(/[,+]/g, '').replace('−', '-')) : v; };
+  function xTable(tbl, name) {   // ตาราง → แถว (หัวหลายชั้นต่อชื่อกลุ่มให้ · ช่องกรอก = ค่าที่พิมพ์ · ไม่เอา ⓘ / ปุ่ม)
+    const c = tbl.cloneNode(true);
+    c.querySelectorAll('.ads-info-wrap, .ads-info-popover, button:not(.wh-oid), svg').forEach(e => e.remove());
+    c.querySelectorAll('tbody tr').forEach(tr => { if (tr.cells.length === 1 && tr.cells[0].colSpan > 1) tr.remove(); });   // แถว "ไม่มีรายการ" ไม่ใช่ข้อมูล
+    c.querySelectorAll('input').forEach(i => { const sp = document.createElement('span'); sp.textContent = i.type === 'checkbox' ? '' : i.value; i.replaceWith(sp); });
+    c.querySelectorAll('.wh-sub').forEach(e => { e.textContent = ' ' + e.textContent; });
+    const grid = [], put = (r, col, v) => { (grid[r] ||= []); while (grid[r][col] !== undefined) col++; grid[r][col] = v; return col; };
+    const groupRows = [...c.querySelectorAll('thead tr')].length;
+    [...c.querySelectorAll('tr')].forEach((tr, r) => { let col = 0; [...tr.cells].forEach(td => {
+      const rs = +td.rowSpan || 1, cs = +td.colSpan || 1, v = r < groupRows ? td.textContent.replace(/\s+/g, ' ').trim() : xNum(td.textContent);
+      col = put(r, col, v); for (let i = 0; i < rs; i++) for (let j = 0; j < cs; j++) if (i || j) put(r + i, col + j, r < groupRows && cs > 1 ? v : ''); col += cs; }); });
+    if (groupRows > 1) {   // หัว 2 ชั้น → แถวเดียว "กลุ่ม · คอลัมน์"
+      const top = grid[0], low = grid[groupRows - 1]; grid.splice(0, groupRows, low.map((v, i) => top[i] && top[i] !== v && v !== '' ? `${top[i]} · ${v}` : (v || top[i] || '')));
+    }
+    let rows = grid.map(r => Array.from(r || [], v => v ?? '')).filter(r => r.some(v => v !== ''));
+    const used = (rows[0] || []).map((_, i) => rows.some(r => r[i] !== '' && r[i] != null)); rows = rows.map(r => r.filter((_, i) => used[i]));   // ตัดคอลัมน์ว่าง (เช่นคอลัมน์ปุ่มซ่อน)
+    if (rows.length < 2) { toast('ไม่มีข้อมูลให้ Export'); return; }
+    xSave(rows, name);
+  }
+  function xOrders() {   // ออเดอร์วันนี้: ทุกแถวตามตัวกรอง (ไม่ใช่แค่หน้าที่แสดง)
+    if (!S.rows.length) { toast('ไม่มีข้อมูลให้ Export'); return; }
+    const txt = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
+    const rows = [['เวลาสั่ง', 'เลขคำสั่งซื้อ', 'Platform', 'ร้าน / เพจ', 'สินค้า (SKU × จำนวน)', 'จำนวนชิ้น', 'ขนส่ง', 'เลขพัสดุ']];
+    S.rows.forEach(o => rows.push([o.t ? fmtDT(new Date(o.t * 1000)) : '', o.id, PL(), S.platform === 'shopee' ? ((SHOPS.find(x => x[0] === String(o.shop)) || [0, 'Shopee ' + (o.shop || '')])[1]) : String(o.shop || ''), txt(itemsHtml(o)), o.qty, o.carrier || '', trkOf(o) || '']));
+    xSave(rows, 'ออเดอร์_' + PL());
+  }
+  function xInit() {
+    const add = (tbl, name, fn) => { if (!tbl || tbl._x) return; tbl._x = 1; const d = document.createElement('div'); d.className = 'wh-xbar';
+      d.innerHTML = '<button class="wh-btn sm" type="button">⬇ Export</button>'; d.firstChild.onclick = () => fn ? fn() : xTable(tbl, typeof name === 'function' ? name() : name);
+      (tbl.closest('.wh-tw') || tbl).before(d); };
+    add($('sumTbl'), () => 'สรุปการจัดส่ง_' + ($('sumDate').value || ''));
+    add($('realTbl'), () => 'สต๊อกจริง' + (STK.d ? '_' + STK.d : ''));
+    add($('stkTbl'), () => 'สินค้าออกแยกช่องทาง' + (STK.d ? '_' + STK.d : ''));
+    document.querySelectorAll('#v-stock table.wh-t, #v-history table.wh-t, #v-upload table.wh-t').forEach(t => add(t, () => (t.closest('.wh-page') || {}).id === 'v-history' ? 'ประวัติการพิมพ์' + (($('hisDate') || {}).value ? '_' + $('hisDate').value : '') : (t.closest('.wh-page') || {}).id === 'v-upload' ? 'ประวัติ Upload' : 'รายการเบิก_ตีกลับ' + (STK.d ? '_' + STK.d : '')));
+    const pb = $('pickBtn'); if (pb && !$('xOrd')) { const b = document.createElement('button'); b.className = 'wh-btn'; b.id = 'xOrd'; b.type = 'button'; b.textContent = '⬇ Export'; b.onclick = xOrders; pb.before(b); }
+  }
+
   async function start() {
     try { if (localStorage.getItem('deesay_theme') === 'light') document.body.classList.add('light-theme'); } catch (e) {}
     const perm = await Auth.require('warehouse');   // (2026-11-23) ผู้ดูแลระบบ หรือคนที่ติ๊กช่อง Warehouse ในหน้าตั้งค่า
     S.admin = !!perm.is_admin;
+    xInit();   // (2026-12-02) ปุ่ม Export ทุกตาราง
     // มีแค่สิทธิ์ Warehouse (ไม่มีหน้าอื่น) = ซ่อนปุ่มกลับหน้าหลัก เพราะหน้าหลักจะพากลับมาที่นี่อยู่ดี
     if (!(perm.is_admin || perm.pages.some(x => x !== 'warehouse') || perm.can_upload || perm.can_admin || perm.can_edit_kpi)) document.querySelector('.wh-side .home')?.remove();
     $('whoMail').textContent = perm.email || '';
