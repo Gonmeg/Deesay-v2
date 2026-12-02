@@ -39,7 +39,10 @@
     };
     const pick = v => { if (v === inp.value) { dd.classList.remove('is-open'); return; } inp.value = v; inp.dispatchEvent(new Event('change', { bubbles: true })); dd.classList.remove('is-open'); };
     inp.addEventListener('change', () => { sync(); const b = sb(); if (b) b.classList.toggle('dirty', inp.value !== inp._applied); });   // เลือกกลับเป็นวันที่แสดงอยู่ = จุดแดงหาย
-    dd.querySelector('.drp-btn').onclick = () => { const open = !dd.classList.contains('is-open'); document.querySelectorAll('.wh-day.is-open').forEach(x => x.classList.remove('is-open')); dd.classList.toggle('is-open', open); if (open) sync(); };
+    dd.querySelector('.drp-btn').onclick = () => { const open = !dd.classList.contains('is-open'); document.querySelectorAll('.wh-day.is-open').forEach(x => x.classList.remove('is-open')); dd.classList.toggle('is-open', open); if (open) { sync(); fitMenu(); } };
+    // (2026-12-02) เมนูชิดขวาปุ่มเป็นค่าเริ่ม · ถ้าล้นซ้ายเลยขอบเนื้อหา (ตัวกรองแรกของแถว) ให้ชิดซ้ายแทน
+    const fitMenu = () => { const m = dd.querySelector('.drp-menu'); m.style.left = ''; m.style.right = ''; const r = dd.getBoundingClientRect(), main = dd.closest('.wh-main') || document.body, ml = main.getBoundingClientRect().left;
+      if (r.right - m.offsetWidth < ml + 8) { m.style.left = '0'; m.style.right = 'auto'; } };
     dd.querySelector('.drp-l').onclick = e => { const b = e.target.closest('[data-n]'); if (b && !b.disabled) pick(daysAgo(+b.dataset.n)); };
     dd.querySelector('.drp-ok').onclick = () => dd.classList.remove('is-open');
     const b0 = sb(); if (b0) b0.addEventListener('click', () => { b0.classList.remove('dirty'); inp._applied = inp.value; });

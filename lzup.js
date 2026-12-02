@@ -62,11 +62,12 @@
       r.onload = e => {
         try {
           const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', cellDates: true });
-          const json = XLSX.utils.sheet_to_json(pickOrderSheet(wb), { defval: '' });
+          const ws = pickOrderSheet(wb), json = XLSX.utils.sheet_to_json(ws, { defval: '' });
           if (!json.length) throw new Error('ไฟล์ว่างเปล่า');
           const headers = Object.keys(json[0]);
+          const c0 = ws['!ref'] ? XLSX.utils.decode_range(ws['!ref']).s.c : 0, bj = headers[61 - c0] || null;   // (2026-12-02) ขนส่ง = คอลัมน์ BJ ของไฟล์ Lazada (คอลัมน์ที่ 62)
           const rows = json.filter((row, idx) => { if (idx !== 0) return true; const sv = headers.slice(0, 5).map(h => String(row[h] ?? '').trim()); return !(sv.filter(v => v.length > 20 && /[.?!]$/.test(v)).length >= 2); });
-          res({ headers, rows });
+          res({ headers, rows, bj });
         } catch (err) { rej(err); }
       };
       r.onerror = () => rej(new Error('อ่านไฟล์ไม่ได้'));
@@ -216,7 +217,7 @@
     const day = $('upDate').value || ymd(new Date());
     const st = $('lzUpSt'); st.textContent = `กำลังอ่านไฟล์ ${shop}…`; st.className = 'wh-sub';
     try {
-      const [{ headers, rows }, prods] = await Promise.all([readExcel(file), products()]);
+      const [{ headers, rows, bj }, prods] = await Promise.all([readExcel(file), products()]);
       const mp = {}; Object.entries(BASE_KW).forEach(([k, kws]) => { const h = autoMatch(kws, headers); if (h) mp[k] = h; });
       const miss = REQUIRED.filter(k => !mp[k]);
       if (miss.length) throw new Error('ไฟล์นี้ไม่มีคอลัมน์ ' + miss.map(k => LABEL[k]).join(', ') + ' — ใช้ไฟล์ export ออเดอร์จาก Lazada');
@@ -231,7 +232,7 @@
       const up = orders.map(o => { const r = { ...o }; delete r._child; delete r._t; dropKeys.forEach(k => delete r[k]); return r; });
       for (let i = 0; i < up.length; i += 500) { const { error } = await withRetry(() => DB().from('orders').upsert(up.slice(i, i + 500), { onConflict: 'order_id' })); if (error) throw error; }
       const skuRows = await calcSkuRevenue(orders, prods);
-      const cc = carCol(headers, ['shippingProvider', 'shipping provider', 'ขนส่ง', 'courier', 'carrier']), carOf = {};
+      const cc = headers.find(h => /^shipping\s*provider\s*fm$/i.test(String(h).trim())) || bj || carCol(headers, ['shippingProvider', 'shipping provider', 'ขนส่ง', 'courier', 'carrier']), carOf = {};   // (2026-12-02) ยึดคอลัมน์ shippingProviderFM (คอลัมน์ BJ) · ไม่เจอชื่อ = ใช้คอลัมน์ BJ
       if (cc) rows.forEach(r => { const id = String(r[mp.order_id] ?? '').trim(), v = String(r[cc] ?? '').trim(); if (id && v && v !== '-' && !carOf[id]) carOf[id] = v; });
       const tc = headers.find(h => /^trackingcode$/i.test(String(h).trim())), trkOf = {};
       if (tc) rows.forEach(r => { const id = String(r[mp.order_id] ?? '').trim(), v = String(r[tc] ?? '').trim(); if (id && v && v !== '-' && !trkOf[id]) trkOf[id] = v; });

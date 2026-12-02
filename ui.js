@@ -364,3 +364,66 @@
     }
   });
 })();
+
+// (2026-12-02) ล็อกหัวตารางทุกหน้า: เลื่อนลงแล้วหัวคอลัมน์ค้างใต้แถบบน (ไม่ต้องใส่อะไรในหน้า)
+//   ตารางที่อยู่ในกล่องเลื่อนซ้ายขวา (overflow) ทำให้หัวค้างไม่ได้ → ตารางกว้างพอดีกล่อง = เปลี่ยนกล่องเป็น overflow:clip (หน้าตาเหมือนเดิม)
+//   ตารางกว้างกว่ากล่อง = กล่องสูงไม่เกินจอ เลื่อนในกล่อง หัวค้างบนกล่อง · หัว 2 ชั้นซ้อนกันถูก
+//   ข้าม: ตารางสั้น (ไม่เกินจอ) · ในแผงข้าง / กล่องป๊อปอัป / ที่พิมพ์ · ตารางที่ใส่ data-no-stick
+(function () {
+  'use strict';
+  const BAR = '.topbar, .wh-top, .up-topbar, body > nav, .page-header';
+  const SKIP = '[data-no-stick], .mk-tbl, .tr-dw, #trDw, .ui-modal, dialog, .wh-dlg, #dlg, #printArea, .ads-info-popover, .ui-dd-menu';
+  const isScroll = v => /auto|scroll|hidden/.test(v);
+  function barH() {
+    let h = 0;
+    document.querySelectorAll(BAR).forEach(e => { const cs = getComputedStyle(e); if ((cs.position === 'sticky' || cs.position === 'fixed') && e.offsetHeight && e.offsetHeight < innerHeight / 3) h = Math.max(h, (parseFloat(cs.top) || 0) + e.offsetHeight); });
+    return h;
+  }
+  function fix(t, top) {
+    let base = top;
+    for (let p = t.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+      const cs = getComputedStyle(p); if (!p.dataset.stk && !isScroll(cs.overflowX) && !isScroll(cs.overflowY)) continue;
+      if (!p.dataset.stk && /auto|scroll/.test(cs.overflowY) && (cs.maxHeight !== 'none' || p.scrollHeight > p.clientHeight + 2)) {          // กล่อง / พื้นที่ที่ตั้งใจให้เลื่อนขึ้นลงอยู่แล้ว → ไม่แตะ หัวค้างบนกล่อง
+        const r = p.getBoundingClientRect(); base = p.clientHeight >= innerHeight - 8 ? Math.max(0, top - Math.max(0, r.top)) : 0; break;   // พื้นที่เลื่อนทั้งหน้า = เว้นแถบบน
+      }
+      if (!p.dataset.stk) { p.dataset.ox = p.style.overflowX; p.dataset.oy = p.style.overflowY; }   // จำค่าเดิมไว้คืน
+      const back = () => { p.style.overflowX = p.dataset.ox || ''; p.style.overflowY = p.dataset.oy || ''; p.style.maxHeight = ''; };
+      const wide = t.scrollWidth > p.clientWidth + 1;
+      if (!wide) { if (p.dataset.stk === 'box') back(); p.style.overflowX = 'clip'; if (/hidden|clip/.test(getComputedStyle(p).overflowY)) p.style.overflowY = 'clip'; p.dataset.stk = 'clip'; continue; }
+      back();
+      p.style.overflowX = 'auto'; p.style.overflowY = 'auto'; p.style.maxHeight = `calc(100vh - ${Math.round(top) + 16}px)`; p.dataset.stk = 'box'; base = 0; break;   // ตารางกว้าง → เลื่อนในกล่อง
+    }
+    let y = base;
+    [...t.tHead.rows].forEach(row => {
+      [...row.cells].forEach(c => {
+        c.style.position = 'sticky'; c.style.top = y + 'px';
+        const cs = getComputedStyle(c);
+        const z = parseInt(cs.zIndex) || 0, lft = cs.position === 'sticky' && cs.left !== 'auto' && !c.dataset.stz;   // ช่องหัวที่ค้างซ้ายอยู่แล้ว (เช่นคอลัมน์วันที่) ต้องอยู่บนช่องอื่นเสมอ
+        if (lft || c.dataset.stz === 'L') { c.dataset.stz = 'L'; c.style.zIndex = String(Math.max(z, 5)); } else { c.dataset.stz = 'N'; if (z < 3) c.style.zIndex = '3'; }
+        const bg = cs.backgroundColor, a = (bg.match(/rgba\([^)]*,\s*([\d.]+)\)/) || [])[1];
+        if (bg === 'transparent' || a === '0') c.style.backgroundColor = 'var(--bg2, #fff)';
+        else if (a != null && +a < 1 && cs.backgroundImage === 'none') { c.style.backgroundImage = `linear-gradient(${bg},${bg})`; c.style.backgroundColor = 'var(--bg2, #fff)'; }   // สีกลุ่มโปร่งแสง → ซ้อนบนพื้นทึบ ตัวเลขข้างหลังไม่โผล่
+      });
+      if (row === t.tHead.rows[t.tHead.rows.length - 1]) [...row.cells].forEach(c => { if (!c.style.boxShadow) c.style.boxShadow = 'inset 0 -1px 0 var(--border)'; });   // เส้นใต้หัว (border-collapse หายตอนค้าง)
+      y += row.offsetHeight;
+    });
+    t.dataset.stuck = '1';
+  }
+  let timer = 0;
+  function run() {
+    timer = 0;
+    const top = barH(), H = innerHeight;
+    document.querySelectorAll('table').forEach(t => {
+      if (!t.tHead || !t.tHead.rows.length || !t.offsetParent || t.closest(SKIP)) return;
+      if (!t.dataset.stuck && t.offsetHeight < H - top - 60) return;    // ตารางสั้น ไม่ต้องล็อก
+      try { fix(t, top); } catch (e) { /* ข้ามตารางที่มีปัญหา ไม่ให้ทั้งหน้าพัง */ }
+    });
+  }
+  const later = () => { if (!timer) timer = setTimeout(run, 200); };
+  function start() {
+    run();
+    new MutationObserver(later).observe(document.body, { childList: true, subtree: true });
+    addEventListener('resize', later);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
