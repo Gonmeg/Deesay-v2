@@ -386,7 +386,6 @@
               <option value="TikTok">TikTok</option>
               <option value="Shopee">Shopee</option>
               <option value="Lazada">Lazada</option>
-              <option value="ตัวแทน/MT">🏪 ตัวแทน / Modern Trade</option>
             </select>
           </div>
           <div id="storeWrap" style="display:none">
@@ -1632,7 +1631,7 @@ let uploadMode = 'order'
 const CHANNEL_OPTIONS_ORDER = [
   { value:'Facebook', label:'Facebook' }, { value:'TikTok', label:'TikTok' },
   { value:'Shopee', label:'Shopee' }, { value:'Lazada', label:'Lazada' },
-  { value:'ตัวแทน/MT', label:'🏪 ตัวแทน / Modern Trade' },
+  // (2026-12-02) ตัวแทน / Modern Trade เอาออก — ระบบดึงจากชีทเอง (ปุ่มเดิมลบข้อมูลก่อนแล้วค่อยใส่ พังกลางทาง = ข้อมูลหาย)
 ]
 const CHANNEL_OPTIONS_SETTLEMENT = [
   { value:'TikTok', label:'TikTok' }, { value:'Shopee', label:'Shopee' }, { value:'Lazada', label:'Lazada' },
@@ -2745,6 +2744,14 @@ async function calcSkuRevenue(orders) {
   if (!skuRows.length) return 0
   const orderIds = [...new Set(orders.map(o => o.order_id))]
   const DELETE_BATCH = 200
+  // (2026-12-02) อัปไฟล์ซ้ำ: สถานะได้เงินที่ระบบรู้แล้ว (ไฟล์รับเงิน / API) ต้องไม่ถูกรีเซ็ตเป็น "ยังไม่ได้เงิน"
+  const paid = {}
+  for (let i = 0; i < orderIds.length; i += DELETE_BATCH) {
+    const { data: ps, error: pe } = await withRetry(() => DB.from('orders').select('order_id,settled,settled_date').in('order_id', orderIds.slice(i, i + DELETE_BATCH)))
+    if (pe) throw pe
+    ;(ps || []).forEach(o => { if (o.settled === true || o.settled === 'True') paid[o.order_id] = o.settled_date || null })
+  }
+  skuRows.forEach(r => { if (r.order_id in paid && r.settled !== 'True') { r.settled = 'True'; r.settled_date = r.settled_date || paid[r.order_id] } })
   for (let i = 0; i < orderIds.length; i += DELETE_BATCH) { const {error:delError} = await withRetry(() => DB.from('sku_revenue').delete().in('order_id', orderIds.slice(i,i+DELETE_BATCH))); if (delError) throw delError }
   const BATCH = 500
   for (let i = 0; i < skuRows.length; i += BATCH) { const {error} = await withRetry(() => DB.from('sku_revenue').insert(skuRows.slice(i,i+BATCH))); if (error) throw error }
