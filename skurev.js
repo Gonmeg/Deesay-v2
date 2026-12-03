@@ -107,7 +107,7 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .sr-seg button[aria-pressed="true"]{background:var(--bg2);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .sr-q{height:32px;width:210px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text);font:inherit;font-size:13px}
 .sr-tw{overflow-x:clip}
-.sr-tw.box{overflow:auto;max-height:calc(100vh - 140px)}
+.sr-tw.box{overflow-x:auto}   /* (2026-12-03) จอแคบ = เลื่อนซ้ายขวาเฉพาะตาราง ไม่มีกล่องเลื่อนขึ้นลง (แบ่งหน้าแทน) */
 .sr-tbl thead th{position:sticky;top:var(--sr-top,0px);z-index:3;background:var(--bg2);box-shadow:inset 0 -1px 0 var(--border)}
 .sr-tbl thead tr:nth-child(2) th{top:calc(var(--sr-top,0px) + var(--sr-h1,0px))}
 .sr-tw.box .sr-tbl thead th{top:0}.sr-tw.box .sr-tbl thead tr:nth-child(2) th{top:var(--sr-h1,0px)}
