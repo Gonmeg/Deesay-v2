@@ -322,9 +322,7 @@ tr.fbe-on > td { background:color-mix(in srgb, var(--ch-facebook, #1877F2) 10%, 
 
   .sticky-head-table thead th { position: sticky; top: 0; background: var(--bg2); z-index: 5; box-shadow: 0 1px 0 var(--border); }
   .sortable-th { cursor: pointer; user-select: none; white-space: nowrap; }
-  /* จอแคบ (MacBook 13–14") — ย่อทั้งหน้าอัตโนมัติให้ตารางพอดีจอ ไม่ต้องกดซูมเอง · จอ 1,920 px ไม่กระทบ */
-  @media (max-width: 1500px) { body { zoom: 0.9; } }
-  @media (max-width: 1300px) { body { zoom: 0.82; } }
+  /* (2026-12-03) เลิกย่อทั้งหน้า (zoom 0.9 / 0.82) — บน Mac จอเล็กตัวหนังสือเล็กเกินไป · ใช้เมนูย่อ (sidebar.js) + ตารางปรับตามจอแทน */
   /* ===== มีอะไรใหม่ (release notes) ===== */
   .wn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: auto; box-shadow: 0 0 0 3px rgba(200,169,110,0.25); }
   .wn-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(3px); z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -601,6 +599,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
   .hm-ch-name { display:inline-flex; align-items:center; font-weight:600; color:var(--text); }
   .hm-ch-name.is-link { cursor:pointer; } .hm-ch-name.is-link:hover { text-decoration:underline; }
   .hm-bar { display:inline-block; width:52px; height:6px; border-radius:3px; background:var(--bg3); vertical-align:middle; margin-right:8px; overflow:hidden; } .hm-bar b { display:block; height:100%; border-radius:3px; }
+  @media (max-width:1500px) { .hm-bar { display:none; } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก: ซ่อนแถบสัดส่วน (เหลือ %) ตารางพอดีกล่อง */
   .hm-roas { font-weight:700; font-variant-numeric:tabular-nums; }
   .hm-roas.good { color:var(--good); } .hm-roas.mid { color:var(--warn); } .hm-roas.bad { color:var(--bad); }
   .hm-rank { width:22px; color:var(--text3); }
@@ -9777,8 +9776,8 @@ function renderTtaTypes() {
       <td class="l"><span class="sa-bar"><b style="width:${Math.min(100, sh).toFixed(1)}%;background:${TTA_TYPE_COLOR[k] || '#94A3B8'};"></b></span>${Math.round(sh)}%</td>
       <td class="num">${x.rev && x.spend ? window.adPctR(x.rev / x.spend) : '<span class="ui-muted">—</span>'}</td></tr>`; }).join('') || '<tr><td colspan="4" class="empty">ไม่มีค่า Ads ในช่วงนี้</td></tr>';
   if (tf) tf.innerHTML = keys.length ? `<tr><td class="l">รวมทุกประเภท</td><td class="num">${fmt(tot)}</td><td class="l">100%</td><td class="num">${tot && totRev ? window.adPctR(totRev / tot) : '—'}</td></tr>` : '';
-  const ti = document.getElementById('tta-type-info'); if (ti) ti.innerHTML = fbeInfoIcon('tta-type', 'ค่า Ads ของช่วงที่เลือก แยกตามประเภท Ads จริงของ TikTok · แถวรวมเท่ากับค่า Ads รวมในแถบด้านบน<br><b>ROAS Ads</b> = ยอดที่ TikTok นับให้ Ads ประเภทนั้น ÷ ค่า Ads ("—" = ประเภทที่ไม่ได้วัดยอดขาย เช่น Video views)');
-  const oi = document.getElementById('tta-obj-info'); if (oi) oi.innerHTML = fbeInfoIcon('tta-obj', 'แท่งซ้อนตามประเภท Ads สีเดียวกับตารางด้านข้าง · เอาเมาส์วางที่แท่งเพื่อดูยอดทุกประเภทของวันนั้น');
+  const ti = document.getElementById('tta-type-info'); if (ti) ti.innerHTML = fbeInfoIcon('tta-type', 'ค่า Ads ของช่วงที่เลือก แยกตามประเภท Ads จริงของ TikTok · แถวรวมเท่ากับค่า Ads รวมในแถบด้านบน<br><b>ROAS Ads</b> = ยอดที่ TikTok นับให้ Ads ประเภทนั้น ÷ ค่า Ads ("—" = ประเภทที่ไม่ได้วัดยอดขาย เช่น Video views)<br><b>Traditional Ads (ไม่ระบุ)</b> = ส่วนต่างระหว่างยอดรวมของบัญชี Ads กับยอดรายคลิป · ติดลบได้ในวันที่ TikTok รายงานยอดรายคลิปเกินยอดจริง (เช่น ม.ค. 69) — ยอดรวมยังตรงกับบัญชี Ads');
+  const oi = document.getElementById('tta-obj-info'); if (oi) oi.innerHTML = fbeInfoIcon('tta-obj', 'แท่งซ้อนตามประเภท Ads สีเดียวกับตารางด้านข้าง · เอาเมาส์วางที่แท่งเพื่อดูยอดทุกประเภทของวันนั้น<br><b>Traditional Ads (ไม่ระบุ)</b> = ส่วนต่างระหว่างยอดรวมของบัญชี Ads กับยอดรายคลิป · ติดลบได้ในวันที่ TikTok รายงานยอดรายคลิปเกินยอดจริง (เช่น ม.ค. 69) — ยอดรวมยังตรงกับบัญชี Ads');
 }
 async function fetchTtaDaily(fromDate, toDate) {
   const rangeKey = (fromDate||'') + '|' + (toDate||'');

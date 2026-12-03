@@ -238,7 +238,7 @@
       #page-ordprofit .op-card { background:var(--bg2); border:1px solid var(--op-line); border-radius:12px; padding:12px 14px; min-width:0; }
       #page-ordprofit .op-s td:not(:first-child), #page-ordprofit .op-s th:not(:first-child) { white-space:nowrap; }
       #page-ordprofit .op-tools { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
-      #page-ordprofit .op-scroll { overflow:auto; max-height:max(420px, calc(100vh - 230px)); }
+      #page-ordprofit .op-scroll { overflow-x:auto; }   /* (2026-12-03) ไม่ทำกล่องเลื่อนแนวตั้ง — ตารางยาวแบ่งหน้าแทน */
       #page-ordprofit .op-t thead th { position:sticky; top:0; z-index:3; background-color:var(--bg2) !important; }   /* พื้นทึบเสมอ ไม่ให้แถวที่เลื่อนผ่านโผล่ทะลุ (สีหมวดใช้ box-shadow ด้านล่าง) */
       #page-ordprofit .op-t .q { color:var(--text3); }
       #page-ordprofit .op-kp, #page-ordprofit .op-sumg, #page-ordprofit .op-scroll { transition:opacity .15s; }
@@ -379,18 +379,23 @@
     loss: x => (+x.n ? (+x.loss || 0) / +x.n : 0) + (+x.loss || 0) * 1e-9 };
   function drawProducts() {
     const s = S.both[S.ch] || {}, box = shell().querySelector('#opBody'), k = PSORT[S.psort] ? S.psort : 'rev', dir = S.pdir === 'asc' ? 1 : -1, f = PSORT[k];
-    const P = (s.products || []).slice().sort((a, b) => { const va = f(a), vb = f(b); return (k === 'name' ? String(va).localeCompare(String(vb), 'th') : va - vb) * dir; });
+    const PA = (s.products || []).slice().sort((a, b) => { const va = f(a), vb = f(b); return (k === 'name' ? String(va).localeCompare(String(vb), 'th') : va - vb) * dir; });
+    SETS.ppg = Math.min(SETS.ppg, Math.max(0, Math.ceil(PA.length / PSZ()) - 1)); const P = PA.slice(SETS.ppg * PSZ(), (SETS.ppg + 1) * PSZ());
     const ph = (key, l, t, cls) => `<th class="srt${cls ? ' ' + cls : ''}${k === key ? ' on' : ''}" onclick="OrdProfit.sortProd('${key}')">${l}${t ? ' ' + tip(t) : ''}<span class="ar">${k === key ? (dir > 0 ? '▲' : '▼') : ''}</span></th>`;
     box.innerHTML = `<div class="op-scroll"><table class="op-t" data-no-sort data-no-page><thead><tr>${ph('name', 'สินค้า', 'จัดกลุ่มตามสินค้าหลัก (ไม่นับของแถม) · กดแถวเพื่อดูคำสั่งซื้อ', 'l')}
       ${ph('n', 'คำสั่งซื้อ')}${ph('rev', 'ยอดขาย')}${ph('profit', 'กำไร', 'หลังหัก Ads + Coins · ไม่รวมค่าการตลาดอื่นและค่าใช้จ่ายบริหาร')}${ph('margin', 'อัตรากำไร')}${ph('ppo', 'กำไรต่อคำสั่งซื้อ')}${ph('loss', 'คำสั่งซื้อที่ขาดทุน', 'สัดส่วนคำสั่งซื้อที่กำไรติดลบ (จำนวน)')}</tr></thead><tbody>`
       + (P.length ? P.map(x => `<tr onclick="OrdProfit.pickProduct('${esc(x.p === 'หลายสินค้า' ? '__multi' : x.p)}')"><td class="l">${x.p === 'หลายสินค้า' ? 'คำสั่งซื้อที่มีหลายสินค้า ' + tip('มีสินค้ามากกว่า 1 ชนิด (ไม่นับของแถม)') : esc(x.name || x.p) + ` <span class="sub mono">${esc(x.p)}</span>`}</td>
           <td>${n0(x.n)}</td><td>${n0(x.rev)}</td><td class="pf ${+x.profit < 0 ? 'neg' : ''}">${n0(x.profit)}</td><td class="${+x.profit < 0 ? 'neg' : ''}">${pc(+x.profit, +x.prev || +x.rev)}</td>
           <td class="${+x.profit < 0 ? 'neg' : ''}">${x.n ? n2(x.profit / x.n) : '—'}</td><td>${pc(+x.loss, +x.n)} <span class="sub">(${n0(x.loss)})</span></td></tr>`).join('')
-        : '<tr><td colspan="7" class="l z">ไม่มีข้อมูล</td></tr>') + '</tbody></table></div>';
+        : '<tr><td colspan="7" class="l z">ไม่มีข้อมูล</td></tr>') + `</tbody></table></div><div class="op-pg">${pagerOf(PA.length, SETS.ppg, 'สินค้า', 'prodGo')}</div>`;
   }
   // (2026-11-10) มุมมอง "ตามสินค้า / โปร": สินค้าหลัก → กางดูทุกเซ็ต / ราคาที่ขาย · กำไรก่อน / หลังค่า Ads ต่อออเดอร์ · ใช้ดูว่าราคา / โปรไหนเหลือกำไร
   //   ข้อมูล: RPC order_profit_by_set (รวมในฐานข้อมูล) · เซ็ตที่มีออเดอร์น้อยกว่า 5 รวมเป็น "เซ็ต / ราคาอื่น ๆ"
-  const SETS = { key: '', data: null, p: null, pk: '', open: new Set(), min: 5 };
+  const SETS = { key: '', data: null, p: null, pk: '', open: new Set(), min: 5, pg: 0, ppg: 0 };
+  // (2026-12-03) แบ่งหน้าตาราง "ตามสินค้า / Promotion" (นับตามสินค้าหลัก) และ "ตามสินค้า" — จำนวนต่อหน้าใช้ค่ากลาง pgSize()
+  const PSZ = () => (typeof pgSize === 'function' ? pgSize() : 20);
+  const pagerOf = (total, page, unit, fn) => { const pages = Math.max(1, Math.ceil(total / PSZ())); if (pages <= 1) return '';
+    return `<span>${n0(total)} ${unit} · หน้า ${page + 1} / ${n0(pages)}</span><button type="button" ${page <= 0 ? 'disabled' : ''} onclick="OrdProfit.${fn}(-1)">‹ ก่อนหน้า</button><button type="button" ${page >= pages - 1 ? 'disabled' : ''} onclick="OrdProfit.${fn}(1)">ถัดไป ›</button>`; };
   const setsKey = () => [S.ch, S.from, S.to, S.ch === 'Shopee' ? S.shop : ''].join('|');
   // (2026-11-10 b) ดึงข้อมูลมุมมองนี้พร้อมกับตัวเลขสรุป (ไม่รอคิว) และจำไว้ในหน้า · เปิดเมนูซ้ำ / สลับแท็บไม่ต้องโหลดใหม่
   function fetchSets() { const key = setsKey(); if (SETS.key === key && SETS.data) return Promise.resolve(SETS.data); if (SETS.pk === key && SETS.p) return SETS.p;
@@ -410,7 +415,9 @@
     // ราคาเซ็ต = ราคาสินค้า (ไม่รวมค่าส่งที่ผู้ซื้อจ่าย) · % ทุกตัวคิดจากยอดขายสินค้า (ps = ยอดขาย − ค่าส่งผู้ซื้อ) ตามกติกาหน้านี้
     rows.forEach(r => { const [main, name, sig, price, n, rev, profit, ads, loss, bship] = r; const g = by.get(main) || { main, name, sets: [], n: 0, rev: 0, ps: 0, profit: 0, ads: 0, loss: 0 };
       g.sets.push({ sig, price: +price, n: +n, rev: +rev, ps: +rev - (+bship || 0), profit: +profit, ads: +ads, loss: +loss }); g.n += +n; g.rev += +rev; g.ps += +rev - (+bship || 0); g.profit += +profit; g.ads += +ads; g.loss += +loss; by.set(main, g); });
-    const P = [...by.values()].sort((a, b) => b.n - a.n);
+    const PA = [...by.values()].sort((a, b) => b.n - a.n);
+    if (SETS.pgKey !== key) { SETS.pgKey = key; SETS.pg = 0; }
+    SETS.pg = Math.min(SETS.pg, Math.max(0, Math.ceil(PA.length / PSZ()) - 1)); const P = PA.slice(SETS.pg * PSZ(), (SETS.pg + 1) * PSZ());
     const cells = (x, cls) => { const pre = x.profit + x.ads;
       return `<td class="n">${x.n ? n0(x.n) : '—'}</td><td class="n">${n0(x.ps)}</td><td class="n">${n2(pre / x.n)}</td><td class="n op-m">${pc(x.ads, x.ps)}</td>
         <td class="n"><b class="${x.profit < 0 ? 'neg' : ''}">${n2(x.profit / x.n)}</b></td><td class="n"><span class="${x.profit < 0 ? 'neg' : x.profit / x.ps < 0.2 ? 'op-low' : ''}">${pc(x.profit, x.ps)}</span></td>
@@ -425,7 +432,7 @@
     box.innerHTML = `<div class="op-sets"><div class="op-sh"><b>กำไรตามสินค้า / เซ็ต / ราคา</b><span>กด ▸ ดูทุกเซ็ต / ราคาที่ขาย · กดแถวเซ็ต = ดูคำสั่งซื้อของสินค้านั้น</span>
         <span class="op-sh-r">${tip('กำไรก่อน Ads = ยอดขาย − ค่าธรรมเนียมแพลตฟอร์ม − VAT − ต้นทุนสินค้า (บอกว่าราคา / Promotion นี้แข็งแรงไหม)<br>กำไรหลัง Ads = หักค่า Ads + Coins แล้ว (บอกว่ายิง Ads แล้วยังเหลือกำไรไหม)<br>ค่า Ads ต่อออเดอร์ = Ads ที่ยิงให้สินค้านั้นจริงในวันที่ขาย + ส่วนแบ่ง Ads ส่วนกลาง (Live · Coins · PR) ตามยอดขาย · ยอดรวมทั้งเดือนเท่าค่า Ads จริง<br>ไม่หักค่าบริหาร / การตลาดอื่น · ไม่นับคำสั่งซื้อที่คืนเงินเต็ม')}</span></div>
       <div class="op-scroll"><table class="op-t op-set-t" data-no-sort data-no-page><colgroup><col><col style="width:96px"><col style="width:82px"><col style="width:110px"><col style="width:132px"><col style="width:84px"><col style="width:132px"><col style="width:80px"><col style="width:118px"></colgroup><thead><tr><th class="l">สินค้า / เซ็ตที่ขาย</th><th>ราคาขาย</th><th>คำสั่งซื้อ</th><th>ยอดขาย ${tip('ยอดขายสินค้า (ไม่รวมค่าส่งที่ผู้ซื้อจ่าย)')}</th><th>กำไรก่อน Ads / ออเดอร์</th><th>% ค่า Ads</th><th>กำไรหลัง Ads / ออเดอร์</th><th>% กำไร</th><th>คำสั่งซื้อขาดทุน</th></tr></thead>
-      <tbody>${body || '<tr><td colspan="9" class="l z">ไม่มีข้อมูล</td></tr>'}</tbody></table></div></div>`;
+      <tbody>${body || '<tr><td colspan="9" class="l z">ไม่มีข้อมูล</td></tr>'}</tbody></table></div><div class="op-pg">${pagerOf(PA.length, SETS.pg, 'สินค้า', 'setGo')}</div></div>`;
     box.querySelectorAll('tr.op-gp').forEach(tr => tr.onclick = () => { const k = tr.dataset.g; SETS.open.has(k) ? SETS.open.delete(k) : SETS.open.add(k); drawSets(); });
     box.querySelectorAll('tr.op-st[data-sig]').forEach(tr => tr.onclick = () => openSet([[tr.dataset.sig, +tr.dataset.price]], tr.querySelector('td.l').innerHTML.replace(/<span class="op-go">.*?<\/span>/, ''), tr.dataset.st.split(',').map(Number), `ราคา ${n0(+tr.dataset.price)}`));
     box.querySelectorAll('tr.op-st[data-multi]').forEach(tr => tr.onclick = () => { const L = JSON.parse(tr.dataset.multi), g = by.get(tr.dataset.main);
@@ -450,7 +457,7 @@
       <div class="op-sd-n">กดคำสั่งซื้อเพื่อดูรายละเอียดทุกบรรทัด</div></div>`;
     b().querySelectorAll('tr[data-oid]').forEach(tr => tr.onclick = () => openOrder(tr.dataset.oid));
   }
-  function sortProd(key) { if (!PSORT[key]) return; if (S.psort === key) S.pdir = S.pdir === 'asc' ? 'desc' : 'asc'; else { S.psort = key; S.pdir = key === 'name' ? 'asc' : 'desc'; } drawProducts(); }
+  function sortProd(key) { if (!PSORT[key]) return; SETS.ppg = 0; if (S.psort === key) S.pdir = S.pdir === 'asc' ? 'desc' : 'asc'; else { S.psort = key; S.pdir = key === 'name' ? 'asc' : 'desc'; } drawProducts(); }
 
   async function drawOrders() {
     // ตารางเดิมยังแสดงระหว่างโหลด (ถ้ามุมมองเดียวกัน) และล็อกความสูงไว้ แทนการล้างเป็นแถว "กำลังโหลด…" ที่ทำให้หน้าเด้ง
@@ -698,9 +705,11 @@
 
   window.OrdProfit = {
     render, adsPane, sortProd,
-    pickCh(c) { if (c === S.ch) return; S.ch = c; S.page = 0; S.q = ''; S.sku = ''; drawTop(); drawTab(); },
+    pickCh(c) { if (c === S.ch) return; S.ch = c; S.page = 0; SETS.ppg = 0; S.q = ''; S.sku = ''; drawTop(); drawTab(); },
     sortBy(k) { if (S.sort === k) S.dir = S.dir === 'asc' ? 'desc' : 'asc'; else { S.sort = k; S.dir = k === 'order_date' ? 'desc' : 'asc'; } S.page = 0; drawOrders(); },
     go(d) { S.page = Math.max(0, S.page + d); loadRows(); },
+    setGo(d) { SETS.pg = Math.max(0, SETS.pg + d); drawSets(); },
+    prodGo(d) { SETS.ppg = Math.max(0, SETS.ppg + d); drawProducts(); },
     setSize(n) { S.size = Math.min(100, Math.max(25, +n || 50)); S.page = 0; loadRows(); },
     pickProduct(p) { S.sku = p; S.q = ''; S.page = 0; S.tab = 'orders'; drawTab(); },
     openOrder, openCell,

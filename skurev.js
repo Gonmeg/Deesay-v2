@@ -128,7 +128,8 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .sr-st{display:inline-block;padding:1px 8px;border-radius:6px;font-size:12px;font-weight:700;background:var(--bg3);color:var(--text2)}
 .sr-st.up{background:var(--up-bg);color:var(--good)}.sr-st.dn{background:var(--dn-bg);color:var(--bad)}.sr-st.nw{background:var(--accent-soft);color:var(--accent-text)}
 .sr-why{display:block;margin-top:3px;font-size:12px;color:var(--text3);white-space:normal;max-width:165px;line-height:1.4}
-@media (max-width:1100px){.sr-two{grid-template-columns:1fr}}`;
+@media (max-width:1100px){.sr-two{grid-template-columns:1fr}}
+@media (max-width:1500px){.sr-tbl th.hc{min-width:58px}}`;   /* (2026-12-03) โน้ตบุ๊กจอเล็ก: คอลัมน์ช่องทางแคบลง ตารางพอดีจอ */
     document.head.appendChild(s);
   }
 

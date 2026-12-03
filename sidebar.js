@@ -200,10 +200,13 @@
   const st = document.createElement('style'); st.id = 'sbStyle'; st.textContent = css; document.head.appendChild(st);
   M.outerHTML = html;
   const B = document.body, mq = window.matchMedia ? matchMedia('(max-width: 760px)') : null;
+  // (2026-12-03) โน้ตบุ๊กจอเล็ก (กว้าง ≤ 1366px เช่น MacBook 13") เริ่มแบบเมนูย่อเหลือไอคอน ให้ตาราง / กราฟมีที่พอโดยไม่ต้องย่อตัวหนังสือ · ถ้าเคยกดขยายเองจะจำตามที่เลือก
+  const nq = window.matchMedia ? matchMedia('(max-width: 1366px)') : null;
   B.classList.add('has-sb'); if (DASH) B.classList.add('sb-dash');
   const setMini = on => { B.classList.toggle('sb-mini', !!on); };
-  try { setMini(localStorage.getItem('sbMini') === '1' || (mq && mq.matches)); } catch (e) {}
-  if (mq && mq.addEventListener) mq.addEventListener('change', e => { let pref = false; try { pref = localStorage.getItem('sbMini') === '1'; } catch (x) {} setMini(e.matches || pref); });
+  const autoMini = () => { let pref = null; try { pref = localStorage.getItem('sbMini'); } catch (x) {} return (mq && mq.matches) || pref === '1' || (pref == null && nq && nq.matches); };
+  try { setMini(autoMini()); } catch (e) {}
+  [mq, nq].forEach(q => { if (q && q.addEventListener) q.addEventListener('change', () => setMini(autoMini())); });
   const fly = document.getElementById('sbFly'); let flyT = null;
   const hideFly = () => { fly.style.display = 'none'; };
   document.getElementById('sbToggle').onclick = () => {
