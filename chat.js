@@ -292,7 +292,7 @@
     $('cmpFile').onchange = () => { const f = $('cmpFile').files[0]; $('cmpFile').value = ''; if (f) pickImage(f); };
     $('cmpAtt').onclick = e => { if (e.target.closest('#attDel')) { delete S.cmpImg[keyOf()]; syncComposer(false); } else if (e.target.closest('#qrDel')) { delete S.qrImgs[keyOf()]; syncComposer(false); } else { const im = e.target.closest('img'); if (im) showImg(im.src); } };
     $('noteBtn').onclick = () => { S.noteMode = !S.noteMode; syncComposer(false); tx.focus(); };   // กดซ้ำ = กลับไปตอบลูกค้า
-    $('qrBtn').onclick = () => openQuickManager();
+    $('qrBtn').onclick = () => loadQuick().then(openQuickManager);
     $('cmpBtn').onclick = sendMsg;
   })();
   function pickImage(file) {
@@ -848,7 +848,8 @@
   }
 
   // ───── (2026-12-03) คีย์ลัด: พิมพ์ / ในช่องพิมพ์ → เลือกข้อความ + รูปที่ตั้งไว้ ─────
-  function loadQuick() { return Auth.rpc('chat_quick_list').then(r => { S.qr = r || []; }).catch(() => {}); }
+  let qrAt = 0;   // คีย์ลัดที่คนอื่นเพิ่งตั้ง → โหลดใหม่เมื่อเกิน 1 นาที
+  function loadQuick() { qrAt = Date.now(); return Auth.rpc('chat_quick_list').then(r => { S.qr = r || []; }).catch(() => {}); }
   let qrSel = 0, qrList = [];
   function qrClose() { const p = $('qrPop'); if (p) p.classList.remove('on'); qrList = []; }
   function qrDraw() {
@@ -870,6 +871,7 @@
       const m = !S.noteMode && tx.value.match(/^\/(\S*)$/);
       if (!m) { qrClose(); return; }
       const w = m[1].toLowerCase();
+      if (Date.now() - qrAt > 60000) { loadQuick().then(() => { if ($('qrPop').classList.contains('on') || /^\/\S*$/.test(tx.value)) tx.dispatchEvent(new Event('input')); }); }
       qrList = S.qr.filter(q => q.keyword.includes(w)).sort((a, b) => (b.keyword.startsWith(w) ? 1 : 0) - (a.keyword.startsWith(w) ? 1 : 0)).slice(0, 30);
       qrSel = 0; qrDraw();
     });
