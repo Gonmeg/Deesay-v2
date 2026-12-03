@@ -45,7 +45,7 @@
   (async function init() {
     try { S.perm = await Auth.require('chat'); } catch (e) { return; }
     bindViews(); bindInbox(); bindOrders();
-    loadAddr(); loadAllTags();
+    loadAddr(); loadAllTags(); loadQuick(); bindResize();
     Promise.all([Auth.rpc('chat_products'), Auth.rpc('chat_combo_prices')]).then(([p, c]) => {
       S.products = p || []; S.prodBy = {}; S.parentName = {};
       for (const x of S.products) { S.prodBy[x.sku] = x; if (!S.parentName[x.parent]) S.parentName[x.parent] = x.pname || x.name; }
@@ -135,6 +135,10 @@
       if (keepScroll) box.scrollTop = top;
     } catch (e) { if (my === listSeq) box.innerHTML = `<div class="empty">โหลดรายการแชทไม่ได้<br>${esc(e.message)}</div>`; }
   }
+  // (2026-12-03) สถานะแชท (คิดจากฐานข้อมูล chat_inbox_list): ยังไม่เคยตอบ / ลูกค้าทักล่าสุด / เพจตอบล่าสุด / มีบิลใน 7 วัน
+  const STT = { new: 'แชทใหม่', wait_admin: 'รอแอดมิน', wait_cust: 'รอลูกค้า', closed: 'ปิดการขายแล้ว' };
+  // ลิงก์ Ads Manager ของ Ads ตัวนั้น (บัญชี act_xxx → ตัวเลข)
+  const amUrl = (acct, ad) => acct && ad ? `https://adsmanager.facebook.com/adsmanager/manage/ads?act=${encodeURIComponent(String(acct).replace(/^act_/, ''))}&selected_ad_ids=${encodeURIComponent(ad)}` : '';
   function renderList() {
     const box = $('lst');
     if (!S.list.length) { box.innerHTML = `<div class="empty">${S.q ? 'ไม่พบแชทที่ตรงกับคำค้น' : S.tab === 'waiting' ? 'ไม่มีแชทที่รอตอบ' : 'ยังไม่มีแชท'}</div>`; return; }
@@ -142,10 +146,11 @@
       const on = S.sel && S.sel.page_id === t.page_id && S.sel.psid === t.psid;
       const tm = t.waiting ? `<span class="tm wt">รอ ${mins(t.last_in_at)} นาที</span>` : `<span class="tm">${esc(fmtWhen(t.last_at))}</span>`;
       const ad = t.ad_id ? `<span class="tag ad" title="${esc((t.ad_title || '') + (t.ad_product ? ' · ' + t.ad_product : ''))}"><b>Ads</b> ${esc(t.ad_product || t.ad_title || '')}</span>` : '';
+      const stt = t.state && STT[t.state] ? `<span class="stt ${t.state}">${STT[t.state]}</span>` : '';
       return `<div class="it${t.waiting ? ' wait' : ''}${on ? ' on' : ''}" data-page="${esc(t.page_id)}" data-psid="${esc(t.psid)}">
         <div class="av">${esc(initials(t.name))}</div>
         <div class="bd"><div class="r1"><span class="nm">${esc(t.name || 'ลูกค้า ··' + String(t.psid).slice(-4))}</span>${tm}</div>
-          <div class="r2"><span class="tag pg" style="--c:${esc(t.page_color || 'var(--ch-facebook)')}" title="${esc(pgName(t.page_id) || t.page_label || '')}"><span>${esc(pgName(t.page_id) || t.page_label || t.page_id)}</span></span>${ad}</div>
+          <div class="r2">${stt}<span class="tag pg" style="--c:${esc(t.page_color || 'var(--ch-facebook)')}" title="${esc(pgName(t.page_id) || t.page_label || '')}"><span>${esc(pgName(t.page_id) || t.page_label || t.page_id)}</span></span>${ad}</div>
           <div class="pv">${esc(t.preview || '')}</div>${(t.tags || []).length ? `<div class="r3">${t.tags.slice(0, 3).map(g => `<button type="button" class="tgs" data-tq="${esc(g)}" title="ค้นหาแท็กนี้">#${esc(g)}</button>`).join('')}${t.tags.length > 3 ? `<span class="tgs more">+${t.tags.length - 3}</span>` : ''}</div>` : ''}</div></div>`;
     }).join('') + (S.more ? `<div class="lst-more"><button class="wh-btn" id="lstMore">โหลดแชทเก่าเพิ่ม</button></div>` : '');
   }
@@ -159,7 +164,7 @@
     try {
       const d = await Auth.rpc('chat_thread', { p_page: page, p_psid: psid });
       if (!S.sel || S.sel.page_id !== page || S.sel.psid !== psid) return;
-      const last = d.messages.length ? d.messages[d.messages.length - 1].id : null;
+      const last = (d.messages.length ? d.messages[d.messages.length - 1].id : '') + ':' + (d.notes || []).length;   // (2026-12-03) Note ใหม่ = วาดใหม่
       const changed = !silent || last !== S.lastMsgId, was = curThread();   // was = แชทที่โหลดไว้ตรงกับที่เลือกอยู่แล้ว (ถ้าครั้งแรกโหลดพลาด รอบเงียบต้องวาดฟอร์มให้)
       S.thread = d; S.lastMsgId = last;
       const full = !silent || !same || !was;
@@ -172,7 +177,10 @@
   // บิลที่เปิดในโปรแกรมเปิดบิลแล้ว (ส่งสรุปคำสั่งซื้อเข้าแชท "เลขที่คำสั่งซื้อ: OD…") → เตือนก่อนสร้างซ้ำ
   const billsOf = msgs => [...new Set(msgs.filter(m => m.dir === 'out' && m.text).map(m => (m.text.match(/เลขที่คำสั่งซื้อ\s*[:：]\s*([A-Z]{2}\d{8,})/) || [])[1]).filter(Boolean))];
   function renderThread(scrollBottom) {
-    const { thread: t, ad, messages } = S.thread;
+    const { thread: t, ad } = S.thread;
+    // (2026-12-03) Note ภายใน แทรกตามเวลา (ทีมเห็น ลูกค้าไม่เห็น)
+    const messages = S.thread.messages.concat((S.thread.notes || []).map(n => ({ id: 'n' + n.id, kind: 'note', dir: 'note', at: n.at, text: n.text, by: n.by })))
+      .sort((a, b) => new Date(a.at) - new Date(b.at));
     const ords = S.thread.orders || [];
     S.thread.bills = billsOf(messages);
     $('cvH').innerHTML = `<div class="av">${esc(initials(t.name))}</div>
@@ -182,7 +190,7 @@
     let html = '';
     if (ad) {
       html += `<div class="adcard"><div class="th">${ad.thumb ? `<img src="${esc(ad.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : '▶'}</div>
-        <div class="x">ลูกค้าทักมาจาก Ads <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>Ads ที่พาลูกค้ามาแชท</b><br>Meta ส่งรหัส Ads มากับแชทตอนลูกค้ากดจาก Ads · สินค้าจับคู่จากชื่อคอนเทนต์ในชีททีม Ads (แบบเดียวกับหน้า Facebook Ads)</span></span><br><b>${esc(ad.title || ad.name || ad.ad_id)}</b>${ad.campaign ? ` · ${esc(ad.campaign)}` : ''}<br>สินค้า (ชีททีม Ads): <span class="p">${esc(ad.product || 'ยังไม่ได้จับคู่')}</span></div></div>`;
+        <div class="x">ลูกค้าทักมาจาก Ads <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>Ads ที่พาลูกค้ามาแชท</b><br>Meta ส่งรหัส Ads มากับแชทตอนลูกค้ากดจาก Ads · สินค้าจับคู่จากชื่อคอนเทนต์ในชีททีม Ads (แบบเดียวกับหน้า Facebook Ads)</span></span><br><b>${esc(ad.title || ad.name || ad.ad_id)}</b>${ad.campaign ? ` · ${esc(ad.campaign)}` : ''}<br>สินค้า (ชีททีม Ads): <span class="p">${esc(ad.product || 'ยังไม่ได้จับคู่')}</span>${ad.account ? `<br><a class="amlink" href="${esc(amUrl(ad.account, ad.ad_id))}" target="_blank" rel="noopener">เปิด Ads นี้ใน Ads Manager ↗</a>` : ''}</div></div>`;
     }
     let lastDay = '', i = 0;
     const found = [];
@@ -190,9 +198,10 @@
       const m = messages[i], d = new Date(m.at), dk = dayKey(d);
       if (dk !== lastDay) { html += `<div class="day">${esc(fmtDay(d))}</div>`; lastDay = dk; }
       if (m.kind === 'referral') { html += `<div class="note-c">ลูกค้ากดมาจาก Ads · ${esc(fmtT(d))}</div>`; i++; continue; }
+      if (m.kind === 'note') { html += `<div class="b nt"><span class="nb">Note ภายใน · ${esc(m.by || '')} · ${esc(fmtT(d))}</span>${esc(m.text)}</div>`; i++; continue; }
       // กลุ่มข้อความติดกันจากฝั่งเดียวกัน ภายใน 5 นาที → เวลาใต้กลุ่ม
       let j = i; const grp = [];
-      while (j < messages.length && messages[j].kind !== 'referral' && messages[j].dir === m.dir && dayKey(new Date(messages[j].at)) === dk
+      while (j < messages.length && messages[j].kind !== 'referral' && messages[j].kind !== 'note' && messages[j].dir === m.dir && dayKey(new Date(messages[j].at)) === dk
              && new Date(messages[j].at) - new Date(messages[Math.max(i, j - 1)].at) < 300000) { grp.push(messages[j]); j++; }
       let cards = 0;   // การ์ดข้อความ (ปุ่ม / สินค้า / สรุปคำสั่งซื้อ) ติดกัน → รวมเป็นบรรทัดเดียว
       const flush = dir => { if (cards) html += `<div class="b ${dir} cardm">การ์ดข้อความ${cards > 1 ? ' ' + cards + ' รายการ' : ''} · ดูใน Facebook</div>`; cards = 0; };
@@ -235,7 +244,7 @@
   // ───── ตอบแชท (Edge Function fb-inbox-send) ─────
   // Meta: ตอบจากระบบได้ภายใน 24 ชม. หลังลูกค้าทักล่าสุด · แชทที่เริ่มจากกด Ads อาจได้ถึง 7 วัน (Meta ตัดสินสุดท้าย ส่งไม่ได้จะแจ้งกลับ)
   // (2026-11-27) แนบรูป (jpg / png / gif ไม่เกิน 5 MB) + อีโมจิ (เมฆขอ)
-  S.cmp = {}; S.cmpImg = {}; S.sending = false;
+  S.cmp = {}; S.cmpImg = {}; S.sending = false; S.noteMode = false; S.qrImgs = {}; S.qr = [];
   const EMO = ['🙏', '😊', '🥰', '😍', '😘', '🤗', '😄', '😂', '😅', '🥺', '🙇‍♀️', '👍', '👌', '👇', '👉', '💖', '💕', '💜', '💙', '❤️', '✨', '🌸', '🎁', '🎉', '🔥', '⭐', '💯', '✅', '‼️', '❗', '🚚', '📦', '🛒', '💰', '💳', '📍', '📞', '⏰', '💄', '🧴'];
   function winOf(t, ad) {
     const now = Date.now(), lastIn = t.last_in_at ? new Date(t.last_in_at).getTime() : 0, left = lastIn + 864e5 - now;
@@ -246,17 +255,20 @@
   }
   function syncComposer(reset) {
     const tx = $('cmpTx'), bt = $('cmpBtn'), nt = $('cmpNote'); if (!tx || !S.thread) return;
-    const k = keyOf(), w = winOf(S.thread.thread, S.thread.ad), img = S.cmpImg[k];
-    if (reset) { tx.value = S.cmp[k] || ''; $('emoPop').classList.remove('on'); }
+    const k = keyOf(), w0 = winOf(S.thread.thread, S.thread.ad), img = S.cmpImg[k], qi = S.qrImgs[k] || [], nm = S.noteMode;
+    const w = nm ? { open: true, cls: 'warn', txt: 'โหมด Note ภายใน — ข้อความนี้ทีมเห็น ไม่ส่งถึงลูกค้า' } : w0;
+    if (reset) { tx.value = S.cmp[k] || ''; $('emoPop').classList.remove('on'); qrClose(); }
+    tx.closest('.cmp').classList.toggle('notemode', nm); $('noteBtn').classList.toggle('on', nm); $('noteBtn').disabled = S.sending;
     tx.disabled = !w.open || S.sending;
-    $('emoBtn').disabled = $('imgBtn').disabled = !w.open || S.sending;
-    tx.placeholder = w.open ? 'พิมพ์ข้อความตอบลูกค้า · Enter ส่ง' : 'ตอบจากหน้านี้ไม่ได้แล้ว — กด "เปิดใน Facebook" ด้านบน';
-    bt.disabled = !w.open || S.sending || (!tx.value.trim() && !img);
-    bt.textContent = S.sending ? 'กำลังส่ง…' : 'ส่ง';
+    $('emoBtn').disabled = !w.open || S.sending; $('imgBtn').disabled = nm || !w.open || S.sending;
+    tx.placeholder = nm ? 'Note ภายใน — ทีมเห็น ลูกค้าไม่เห็น · Enter บันทึก' : w.open ? 'พิมพ์ข้อความตอบลูกค้า · พิมพ์ / เพื่อใช้คีย์ลัด · Enter ส่ง' : 'ตอบจากหน้านี้ไม่ได้แล้ว — กด "เปิดใน Facebook" ด้านบน';
+    bt.disabled = !w.open || S.sending || (!tx.value.trim() && (nm || (!img && !qi.length)));
+    bt.textContent = S.sending ? 'กำลังส่ง…' : nm ? 'บันทึก Note' : 'ส่ง';
     nt.className = w.cls; nt.textContent = w.txt;
     const n = tx.value.length; $('cmpCnt').textContent = n > 1500 ? `${num(n)} / 2,000` : '';
     const att = $('cmpAtt');
-    att.innerHTML = img && w.open ? `<div class="att-chip"><img src="${esc(img.data)}" alt=""><span>${esc(img.name)}<small>รูปจะส่งก่อนข้อความ</small></span><button type="button" id="attDel" title="เอาออก" aria-label="เอารูปออก">×</button></div>` : '';
+    att.innerHTML = nm || !w.open ? '' : (qi.length ? `<div class="att-chip"><span class="att-imgs">${qi.map(u => `<img src="${esc(u)}" alt="">`).join('')}</span><span>รูปจากคีย์ลัด ${qi.length} รูป<small>รูปจะส่งก่อนข้อความ</small></span><button type="button" id="qrDel" title="เอาออก" aria-label="เอารูปคีย์ลัดออก">×</button></div>` : '')
+      + (img ? `<div class="att-chip"><img src="${esc(img.data)}" alt=""><span>${esc(img.name)}<small>รูปจะส่งก่อนข้อความ</small></span><button type="button" id="attDel" title="เอาออก" aria-label="เอารูปออก">×</button></div>` : '');
     att.style.display = att.innerHTML ? '' : 'none';
   }
   function insertAtCursor(tx, s) {
@@ -278,7 +290,9 @@
     document.addEventListener('click', e => { if (!e.target.closest('#emoPop, #emoBtn')) pop.classList.remove('on'); });
     $('imgBtn').onclick = () => $('cmpFile').click();
     $('cmpFile').onchange = () => { const f = $('cmpFile').files[0]; $('cmpFile').value = ''; if (f) pickImage(f); };
-    $('cmpAtt').onclick = e => { if (e.target.closest('#attDel')) { delete S.cmpImg[keyOf()]; syncComposer(false); } else if (e.target.closest('img')) showImg(S.cmpImg[keyOf()].data); };
+    $('cmpAtt').onclick = e => { if (e.target.closest('#attDel')) { delete S.cmpImg[keyOf()]; syncComposer(false); } else if (e.target.closest('#qrDel')) { delete S.qrImgs[keyOf()]; syncComposer(false); } else { const im = e.target.closest('img'); if (im) showImg(im.src); } };
+    $('noteBtn').onclick = () => { S.noteMode = !S.noteMode; syncComposer(false); tx.focus(); };   // กดซ้ำ = กลับไปตอบลูกค้า
+    $('qrBtn').onclick = () => openQuickManager();
     $('cmpBtn').onclick = sendMsg;
   })();
   function pickImage(file) {
@@ -289,23 +303,39 @@
     rd.onload = () => { S.cmpImg[k] = { data: rd.result, name: file.name || 'รูปจากคลิปบอร์ด' }; if (keyOf() === k) { syncComposer(false); $('cmpTx').focus(); } };
     rd.readAsDataURL(file);
   }
+  async function sendNote() {
+    const tx = $('cmpTx'), text = tx.value.trim(), k = keyOf();
+    if (!curThread() || S.sending || !text) return;
+    const { page_id, psid } = S.thread.thread;
+    S.sending = true; syncComposer(false);
+    try {
+      await Auth.rpc('chat_notes_add', { p_page: page_id, p_psid: psid, p_body: text });
+      S.cmp[k] = ''; if (keyOf() === k) tx.value = '';
+      S.sending = false; S.lastMsgId = null; if (S.sel && S.sel.psid === psid) await openThread(page_id, psid, true);
+    } catch (e) { uiAlert('บันทึก Note ไม่สำเร็จ', { text: e.message, tone: 'bad' }); }
+    finally { S.sending = false; syncComposer(false); if (keyOf() === k) tx.focus(); }
+  }
   async function sendMsg() {
-    const tx = $('cmpTx'), text = tx.value.trim(), k = keyOf(), img = S.cmpImg[k];
-    if (!curThread() || S.sending || (!text && !img) || !winOf(S.thread.thread, S.thread.ad).open) return;
+    if (S.noteMode) return sendNote();
+    const tx = $('cmpTx'), text = tx.value.trim(), k = keyOf(), img = S.cmpImg[k], qi = S.qrImgs[k] || [];
+    if (!curThread() || S.sending || (!text && !img && !qi.length) || !winOf(S.thread.thread, S.thread.ad).open) return;
     const { page_id, psid } = S.thread.thread;
     S.sending = true; syncComposer(false); $('emoPop').classList.remove('on');
     const box = $('msgs'), tmps = [];
     const bubble = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; box.appendChild(d); tmps.push(d); box.scrollTop = box.scrollHeight; return d; };
+    qi.forEach(u => bubble('b att out sending', `<img src="${esc(u)}" alt="">`));
     if (img) bubble('b att out sending', `<img src="${esc(img.data)}" alt="">`);
     if (text) bubble('b out sending', esc(text));
     let sentImg = false;
     try {
+      for (let x = 0; x < qi.length; x++) { await fnCall('fb-inbox-send', { page_id, psid, image: qi[x] }); sentImg = true; S.qrImgs[k] = qi.slice(x + 1); }   // รูปจากคีย์ลัด ทีละรูป
+      delete S.qrImgs[k];
       if (img) { await fnCall('fb-inbox-send', { page_id, psid, image: img.data }); sentImg = true; delete S.cmpImg[k]; }
       if (text) { await fnCall('fb-inbox-send', { page_id, psid, text }); S.cmp[k] = ''; if (keyOf() === k) tx.value = ''; }
       S.sending = false; tmps.forEach(t => t.classList.remove('sending'));
       if (S.sel && S.sel.page_id === page_id && S.sel.psid === psid) {   // วาดแชทใหม่จากฐานข้อมูล (รูปรอข้อความสะท้อนจาก Meta ~1–2 วิ)
         S.lastMsgId = null; await openThread(page_id, psid, true);
-        if (img) setTimeout(() => { if (S.sel && S.sel.psid === psid) { S.lastMsgId = null; openThread(page_id, psid, true); } }, 2500);
+        if (img || qi.length) setTimeout(() => { if (S.sel && S.sel.psid === psid) { S.lastMsgId = null; openThread(page_id, psid, true); } }, 2500);
       }
       loadList(true, true);
     } catch (e) {
@@ -817,6 +847,126 @@
     finally { S.busy = false; $('btnCreate').textContent = 'สร้างคำสั่งซื้อ'; renderForm(); if (f.done) $('of').scrollTop = 0; }
   }
 
+  // ───── (2026-12-03) คีย์ลัด: พิมพ์ / ในช่องพิมพ์ → เลือกข้อความ + รูปที่ตั้งไว้ ─────
+  function loadQuick() { return Auth.rpc('chat_quick_list').then(r => { S.qr = r || []; }).catch(() => {}); }
+  let qrSel = 0, qrList = [];
+  function qrClose() { const p = $('qrPop'); if (p) p.classList.remove('on'); qrList = []; }
+  function qrDraw() {
+    const p = $('qrPop');
+    p.innerHTML = `<div class="qh">คีย์ลัด · ↑ ↓ เลือก · Enter ใช้ · Esc ปิด</div>` + (qrList.length ? qrList.map((q, i) => `<div class="qi${i === qrSel ? ' on' : ''}" data-qi="${i}"><b>/${esc(q.keyword)}</b><span>${esc(q.body || '(รูปอย่างเดียว)')}</span>${(q.images || []).slice(0, 1).map(u => `<img src="${esc(u)}" alt="">`).join('')}</div>`).join('')
+      : `<div class="qe">${S.qr.length ? 'ไม่พบคีย์ลัดที่ตรงกัน' : 'ยังไม่มีคีย์ลัด — กดปุ่ม ⚡ ข้างช่องพิมพ์เพื่อตั้ง'}</div>`);
+    p.classList.add('on');
+    const on = p.querySelector('.qi.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  }
+  function qrUse(q) {
+    const tx = $('cmpTx'), k = keyOf(); if (!q || !k) return;
+    tx.value = q.body || ''; S.cmp[k] = tx.value;
+    if ((q.images || []).length) S.qrImgs[k] = q.images.slice(0, 3); else delete S.qrImgs[k];
+    qrClose(); syncComposer(false); tx.focus(); tx.setSelectionRange(tx.value.length, tx.value.length);
+  }
+  (function bindQuick() {
+    const tx = $('cmpTx');
+    tx.addEventListener('input', () => {
+      const m = !S.noteMode && tx.value.match(/^\/(\S*)$/);
+      if (!m) { qrClose(); return; }
+      const w = m[1].toLowerCase();
+      qrList = S.qr.filter(q => q.keyword.includes(w)).sort((a, b) => (b.keyword.startsWith(w) ? 1 : 0) - (a.keyword.startsWith(w) ? 1 : 0)).slice(0, 30);
+      qrSel = 0; qrDraw();
+    });
+    tx.addEventListener('keydown', e => {   // ทำงานก่อนตัวส่งข้อความ (capture) เฉพาะตอนเปิดรายการคีย์ลัด
+      if (!$('qrPop').classList.contains('on')) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); if (qrList.length) { qrSel = (qrSel + (e.key === 'ArrowDown' ? 1 : -1) + qrList.length) % qrList.length; qrDraw(); } }
+      else if ((e.key === 'Enter' || e.key === 'Tab') && !e.isComposing && e.keyCode !== 229) { if (qrList.length) { e.preventDefault(); e.stopImmediatePropagation(); qrUse(qrList[qrSel]); } }
+      else if (e.key === 'Escape') { e.stopImmediatePropagation(); qrClose(); }
+    }, true);
+    $('qrPop').addEventListener('mousedown', e => { const it = e.target.closest('[data-qi]'); if (it) { e.preventDefault(); qrUse(qrList[Number(it.dataset.qi)]); } });
+    document.addEventListener('click', e => { if (!e.target.closest('#qrPop, #cmpTx')) qrClose(); });
+  })();
+  // ย่อรูปก่อนเก็บ (ด้านยาวไม่เกิน 1280 px · jpg) — รูปคีย์ลัดเก็บในฐานข้อมูล
+  function shrinkImg(file) {
+    return new Promise((res, rej) => {
+      const rd = new FileReader();
+      rd.onerror = () => rej(new Error('อ่านรูปไม่ได้'));
+      rd.onload = () => { const im = new Image(); im.onerror = () => rej(new Error('อ่านรูปไม่ได้'));
+        im.onload = () => { const r = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+          c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+          const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+          res(c.toDataURL('image/jpeg', 0.85)); };
+        im.src = rd.result; };
+      rd.readAsDataURL(file);
+    });
+  }
+  // หน้าต่างตั้งคีย์ลัด (ทุกคนที่ใช้หน้าแชทตั้งได้ · ใช้ร่วมกันทั้งทีม)
+  function openQuickManager() {
+    const bg = document.createElement('div'); bg.className = 'qm-bg';
+    let ed = null;   // null = รายการ · {} = ฟอร์ม
+    const close = () => { bg.remove(); document.removeEventListener('keydown', onKey, true); $('cmpTx').focus(); };
+    const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (ed) { ed = null; draw(); } else close(); } };
+    function draw() {
+      if (!ed) {
+        bg.innerHTML = `<div class="qm" role="dialog" aria-modal="true"><div class="qm-h">คีย์ลัด (${S.qr.length})<button type="button" data-x title="ปิด">✕</button></div><div class="qm-b">
+          <div class="qm-sec" style="font-weight:400;color:var(--text3)">พิมพ์ <b>/</b> ตามด้วยคำในช่องพิมพ์ข้อความ แล้วเลือก — ข้อความและรูปจะเตรียมไว้ให้กดส่ง · ทั้งทีมใช้ชุดเดียวกัน</div>
+          ${S.qr.length ? S.qr.map(q => `<div class="qm-row"><b>/${esc(q.keyword)}</b><span class="tx">${esc(q.body || '(รูปอย่างเดียว)')}</span>${(q.images || []).length ? `<small style="color:var(--text3)">รูป ${q.images.length}</small>` : ''}<button type="button" class="wh-btn sm" data-ed="${q.id}">แก้</button><button type="button" class="wh-btn sm" data-del="${q.id}">ลบ</button></div>`).join('') : '<div class="empty" style="padding:24px 0">ยังไม่มีคีย์ลัด</div>'}
+          </div><div class="qm-f"><button type="button" class="wh-btn" data-x>ปิด</button><button type="button" class="wh-btn pri" data-new>+ เพิ่มคีย์ลัด</button></div></div>`;
+      } else {
+        bg.innerHTML = `<div class="qm" role="dialog" aria-modal="true"><div class="qm-h">${ed.id ? 'แก้คีย์ลัด' : 'เพิ่มคีย์ลัด'}<button type="button" data-back title="กลับ">✕</button></div><div class="qm-b">
+          <div class="qm-lb">คีย์ลัด (คำเดียว ไม่มีเว้นวรรค)</div><input class="wh-in" id="qmK" maxlength="30" placeholder="เช่น ราคา, โปร, ที่อยู่" value="${esc(ed.keyword || '')}">
+          <div class="qm-lb">ข้อความ</div><textarea id="qmB" maxlength="2000" placeholder="ข้อความที่จะใส่ในช่องพิมพ์ (แก้ก่อนส่งได้)">${esc(ed.body || '')}</textarea>
+          <div class="qm-lb">รูป (ไม่เกิน 3 รูป · ส่งก่อนข้อความ)</div>
+          <div class="qm-imgs">${(ed.images || []).map((u, i) => `<div class="im"><img src="${esc(u)}" alt=""><button type="button" data-rm="${i}" title="เอาออก">×</button></div>`).join('')}${(ed.images || []).length < 3 ? '<button type="button" class="qm-add" data-addimg title="เพิ่มรูป">+</button>' : ''}</div>
+          <input type="file" id="qmF" accept="image/jpeg,image/png,image/gif" hidden>
+          </div><div class="qm-f"><button type="button" class="wh-btn" data-back>ยกเลิก</button><button type="button" class="wh-btn pri" data-save>บันทึก</button></div></div>`;
+        const f = bg.querySelector('#qmF');
+        f.onchange = async () => { const fl = f.files[0]; f.value = ''; if (!fl) return; if (!/^image\//.test(fl.type)) { uiAlert('ใช้ได้เฉพาะไฟล์รูป', { tone: 'bad' }); return; }
+          keep(); try { ed.images = (ed.images || []).concat(await shrinkImg(fl)).slice(0, 3); draw(); } catch (x) { uiAlert('เพิ่มรูปไม่ได้', { text: x.message, tone: 'bad' }); } };
+        setTimeout(() => bg.querySelector('#qmK').focus(), 0);
+      }
+    }
+    const keep = () => { if (!ed) return; const k = bg.querySelector('#qmK'), b = bg.querySelector('#qmB'); if (k) ed.keyword = k.value; if (b) ed.body = b.value; };
+    bg.addEventListener('mousedown', e => { if (e.target === bg) close(); });
+    bg.addEventListener('click', async e => {
+      const t = e.target;
+      if (t.closest('[data-x]')) return close();
+      if (t.closest('[data-back]')) { ed = null; return draw(); }
+      if (t.closest('[data-new]')) { ed = { keyword: '', body: '', images: [] }; return draw(); }
+      const eb = t.closest('[data-ed]'); if (eb) { const q = S.qr.find(x => String(x.id) === eb.dataset.ed); ed = { ...q, images: [...(q.images || [])] }; return draw(); }
+      const db = t.closest('[data-del]'); if (db) { const q = S.qr.find(x => String(x.id) === db.dataset.del);
+        if (!(await uiConfirm('ลบคีย์ลัด /' + q.keyword + ' ?', { text: 'ทั้งทีมจะใช้คีย์ลัดนี้ไม่ได้อีก', ok: 'ลบ', tone: 'bad' }))) return;
+        try { await Auth.rpc('chat_quick_delete', { p_id: q.id }); await loadQuick(); draw(); } catch (x) { uiAlert('ลบไม่สำเร็จ', { text: x.message, tone: 'bad' }); } return; }
+      if (t.closest('[data-addimg]')) { keep(); return bg.querySelector('#qmF').click(); }
+      const rm = t.closest('[data-rm]'); if (rm) { keep(); ed.images.splice(Number(rm.dataset.rm), 1); return draw(); }
+      const sv = t.closest('[data-save]'); if (sv) { keep(); sv.disabled = true;
+        try { await Auth.rpc('chat_quick_save', { p_id: ed.id || null, p_keyword: ed.keyword, p_body: ed.body, p_images: ed.images || [] }); await loadQuick(); ed = null; draw(); toastMsg && toastMsg('บันทึกคีย์ลัดแล้ว'); }
+        catch (x) { sv.disabled = false; uiAlert('บันทึกไม่สำเร็จ', { text: x.message, tone: 'bad' }); } }
+    });
+    document.addEventListener('keydown', onKey, true);
+    document.body.appendChild(bg); draw();
+  }
+  const toastMsg = window.toastMsg || null;
+
+  // ───── (2026-12-03) ลากเส้นแบ่งปรับความกว้าง รายการแชท / ช่องสร้างคำสั่งซื้อ · ความสูงช่องพิมพ์ (จำต่อเครื่อง) ─────
+  function bindResize() {
+    const g = document.querySelector('.ch-grid'); if (!g) return;
+    let W = {}; try { W = JSON.parse(localStorage.getItem('chat_cols') || '{}') || {}; } catch (e) {}
+    const apply = () => { g.style.setProperty('--cl', W.l ? W.l + 'px' : ''); g.style.setProperty('--cr', W.r ? W.r + 'px' : ''); if (!W.l) g.style.removeProperty('--cl'); if (!W.r) g.style.removeProperty('--cr'); };
+    const save = () => { try { localStorage.setItem('chat_cols', JSON.stringify(W)); } catch (e) {} };
+    apply();
+    g.querySelectorAll('.ch-rs').forEach(h => {
+      const side = h.dataset.rs, col = side === 'l' ? g.children[0] : $('ordCard');
+      h.addEventListener('pointerdown', e => {
+        e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add('on'); document.body.classList.add('ch-rsz');
+        const x0 = e.clientX, w0 = col.getBoundingClientRect().width, max = g.getBoundingClientRect().width * 0.42;
+        const mv = ev => { const w = Math.round(Math.max(side === 'l' ? 260 : 300, Math.min(max, w0 + (side === 'l' ? 1 : -1) * (ev.clientX - x0)))); W[side] = w; apply(); };
+        const up = () => { h.classList.remove('on'); document.body.classList.remove('ch-rsz'); h.removeEventListener('pointermove', mv); save(); };
+        h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up, { once: true }); h.addEventListener('pointercancel', up, { once: true });
+      });
+      h.addEventListener('dblclick', () => { delete W[side]; apply(); save(); });   // ดับเบิลคลิก = ค่าเริ่มต้น
+    });
+    const tx = $('cmpTx');
+    try { const hh = Number(localStorage.getItem('chat_tx_h')); if (hh >= 44 && hh <= 280) tx.style.height = hh + 'px'; } catch (e) {}
+    tx.addEventListener('pointerup', () => { const hh = Math.round(tx.getBoundingClientRect().height); if (hh >= 44) try { localStorage.setItem('chat_tx_h', String(hh)); } catch (e) {} });
+  }
+
   // ───── ออเดอร์จากแชท ─────
   const isoDate = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   function bindOrders() {
@@ -826,15 +976,21 @@
     $('oFrom').addEventListener('change', dirty); $('oTo').addEventListener('change', dirty);
     $('oGo').onclick = () => { if ($('oFrom').value > $('oTo').value) { uiAlert('ช่วงวันที่ไม่ถูกต้อง', { text: 'วันเริ่มต้องไม่เกินวันสุดท้าย' }); return; } S.oPage = 1; loadOrders(); };
     $('oXls').onclick = exportXls;
-    $('oWrap').onclick = async e => { const b = e.target.closest('[data-slip]'); if (!b) return; try { showImg((await fnCall('chat-slip', { action: 'view', path: b.dataset.slip })).url); } catch (x) { uiAlert('เปิดสลิปไม่ได้', { text: x.message, tone: 'bad' }); } };
+    $('oQ').addEventListener('keydown', e => { if (e.key === 'Enter') { S.oPage = 1; loadOrders(); } });   // (2026-12-03) ค้นหาออเดอร์: Enter = ค้นหา (ทุกวันที่)
+    $('oQ').addEventListener('input', () => { $('oGo').classList.add('dirty'); });
+    $('oWrap').onclick = async e => {
+      const te = e.target.closest('[data-tedit]'); if (te) return editTracking(S.orders.find(o => String(o.id) === te.dataset.tedit));
+      const ts = e.target.closest('[data-tsend]'); if (ts) return sendTracking(S.orders.find(o => String(o.id) === ts.dataset.tsend));
+      const b = e.target.closest('[data-slip]'); if (!b) return; try { showImg((await fnCall('chat-slip', { action: 'view', path: b.dataset.slip })).url); } catch (x) { uiAlert('เปิดสลิปไม่ได้', { text: x.message, tone: 'bad' }); } };
     $('oPgBtns').onclick = e => { const b = e.target.closest('button[data-p]'); if (b) { S.oPage += Number(b.dataset.p); renderOrders(); window.scrollTo(0, 0); } };
     $('oPgSize').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; S.oSize = Number(b.dataset.v); try { localStorage.setItem('chat_page_size', String(S.oSize)); } catch (e2) {} S.oPage = 1; renderOrders(); };
   }
   async function loadOrders() {
     setStatus('stOrders', 'กำลังโหลด…', 'ld');
     try {
-      const from = $('oFrom').value, to = $('oTo').value;
-      S.orders = await Auth.rpc('chat_orders_list', { p_from: from, p_to: to }) || [];
+      const from = $('oFrom').value, to = $('oTo').value, q = $('oQ').value.trim();
+      S.orders = await Auth.rpc('chat_orders_list', { p_from: from, p_to: to, p_q: q || null }) || [];
+      S.oQuery = q;
       S.ordersRange = [from, to];
       $('oGo').classList.remove('dirty');
       setStatus('stOrders', 'Updated ' + fmtT(new Date())); renderOrders();
@@ -842,20 +998,63 @@
   }
   function renderOrders() {
     const rows = S.orders, pages = Math.max(1, Math.ceil(rows.length / S.oSize)); S.oPage = Math.min(S.oPage, pages);
-    if (!rows.length) { $('oWrap').innerHTML = '<div class="empty">ยังไม่มีคำสั่งซื้อจากแชทในช่วงวันที่นี้</div>'; $('oPagerBox').style.display = 'none'; return; }
+    if (!rows.length) { $('oWrap').innerHTML = `<div class="empty">${S.oQuery ? 'ไม่พบคำสั่งซื้อที่ตรงกับคำค้น (ค้นทุกวันที่)' : 'ยังไม่มีคำสั่งซื้อจากแชทในช่วงวันที่นี้'}</div>`; $('oPagerBox').style.display = 'none'; return; }
     const part = rows.slice((S.oPage - 1) * S.oSize, S.oPage * S.oSize);
     const sum = rows.reduce((s, o) => s + Number(o.total || 0), 0);
     const pgLabel = sub => { const p = S.pages.find(x => x.sub === sub); return p ? (p.name || p.label) : sub; };
     const items = c => String(c || '').split('+').map(x => { const m = x.match(/^(.*)x(\d+)$/); return m ? `${(S.prodBy[m[1]] || {}).name || m[1]} ×${m[2]}` : x; }).join(' · ');
     const payShort = p => p === PAYS[0] ? 'เก็บปลายทาง' : p === PAYS[1] ? 'โอนเงิน' : p;
-    $('oWrap').innerHTML = `<table class="or-t"><thead><tr><th>เลขที่ / เวลา</th><th>เพจ</th><th>ผู้รับ</th><th>สินค้า</th><th>ยอดรวมสินค้า</th><th>ส่วนลดท้ายบิล</th><th>ค่าส่ง</th><th>รวมทั้งสิ้น</th><th>ชำระเงิน</th><th>พนักงานขาย</th></tr></thead><tbody>${part.map(o => `<tr>
-      <td class="nw">${esc(o.order_no)}<small>${esc(fmtWhen(o.created_at))}</small></td><td class="nw" title="${esc(o.sub_channel)}">${esc(pgLabel(o.sub_channel))}</td><td class="l nw">${esc(o.recipient_name)}<small>${esc(o.phone)} · ${esc(o.province)}</small></td><td class="l it2" title="${esc(o.sku_promotion_child)}">${esc(items(o.sku_promotion_child))}</td>
-      <td>${num(o.subtotal)}</td><td>${num(o.bill_discount)}</td><td>${num(o.shipping)}</td><td><b>${num(o.total)}</b></td><td class="nw">${esc(payShort(o.payment_method))}${o.slip_path ? `<small><button type="button" class="lnk" data-slip="${esc(o.slip_path)}">ดูสลิป</button></small>` : ''}</td><td class="nw">${esc(o.sales_admin || '')}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td>รวม</td><td colspan="6" style="text-align:left">${num(rows.length)} คำสั่งซื้อ</td><td>${num(sum)}</td><td colspan="2"></td></tr></tfoot></table>`;
+    $('oWrap').innerHTML = `<table class="or-t"><thead><tr><th>เลขที่ / เวลา</th><th>เพจ</th><th>ผู้รับ</th><th>สินค้า</th><th>ยอดรวมสินค้า</th><th>ส่วนลดท้ายบิล</th><th>ค่าส่ง</th><th>รวมทั้งสิ้น</th><th>ชำระเงิน</th><th>เลขพัสดุ</th><th>พนักงานขาย</th></tr></thead><tbody>${part.map(o => `<tr>
+      <td class="nw">${esc(o.order_no)}<small>${esc(fmtWhen(o.created_at))}</small>${o.ad_id && o.ad_account ? `<small><a class="amlink" href="${esc(amUrl(o.ad_account, o.ad_id))}" target="_blank" rel="noopener" title="เปิด Ads ที่ลูกค้ากดมา">Ads Manager ↗</a></small>` : ''}</td><td class="nw" title="${esc(o.sub_channel)}">${esc(pgLabel(o.sub_channel))}</td><td class="l nw">${esc(o.recipient_name)}<small>${esc(o.phone)} · ${esc(o.province)}</small></td><td class="l it2" title="${esc(o.sku_promotion_child)}">${esc(items(o.sku_promotion_child))}</td>
+      <td>${num(o.subtotal)}</td><td>${num(o.bill_discount)}</td><td>${num(o.shipping)}</td><td><b>${num(o.total)}</b></td><td class="nw">${esc(payShort(o.payment_method))}${o.slip_path ? `<small><button type="button" class="lnk" data-slip="${esc(o.slip_path)}">ดูสลิป</button></small>` : ''}</td><td class="trk">${trkCell(o)}</td><td class="nw">${esc(o.sales_admin || '')}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td>รวม</td><td colspan="6" style="text-align:left">${num(rows.length)} คำสั่งซื้อ</td><td>${num(sum)}</td><td colspan="3"></td></tr></tfoot></table>`;
     $('oPagerBox').style.display = '';
     $('oPgInfo').textContent = `แสดง ${num((S.oPage - 1) * S.oSize + 1)}–${num(Math.min(S.oPage * S.oSize, rows.length))} จาก ${num(rows.length)} คำสั่งซื้อ`;
     $('oPgBtns').innerHTML = pages > 1 ? `<button class="wh-btn sm" data-p="-1" ${S.oPage <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${S.oPage} / ${pages}</span><button class="wh-btn sm" data-p="1" ${S.oPage >= pages ? 'disabled' : ''}>ถัดไป ›</button>` : '';
     [...$('oPgSize').children].forEach(b => b.classList.toggle('on', Number(b.dataset.v) === S.oSize));
+  }
+  // ───── (2026-12-03) เลขพัสดุ: แอดมินวางเลขเอง (ระหว่างรอระบบขนส่ง) แล้วกดส่งให้ลูกค้าในแชท ─────
+  // ส่งแบบ "อัปเดตหลังการขาย" ของ Meta (POST_PURCHASE_UPDATE) → ส่งได้แม้เกิน 24 ชม. หลังลูกค้าทักล่าสุด
+  const COURIERS = [['Flash Express', 'https://www.flashexpress.co.th/fle/tracking'], ['Kerry Express', 'https://th.kex-express.com/th/track/'], ['J&T Express', 'https://www.jtexpress.co.th/service/track'], ['ไปรษณีย์ไทย', 'https://track.thailandpost.co.th/'], ['อื่น ๆ', '']];
+  const trackUrl = c => (COURIERS.find(x => x[0] === c) || [])[1] || '';
+  function trkCell(o) {
+    if (!o.tracking_no) return `<button type="button" class="lnk" data-tedit="${o.id}">+ ใส่เลขพัสดุ</button>`;
+    return `${esc(o.courier || '')}<small>${esc(o.tracking_no)}</small><small>${o.tracking_sent_at ? `แจ้งลูกค้าแล้ว ${esc(fmtWhen(o.tracking_sent_at))}` : `<button type="button" class="lnk" data-tsend="${o.id}">ส่งให้ลูกค้า</button>`} · <button type="button" class="lnk" data-tedit="${o.id}">แก้</button></small>`;
+  }
+  const trackText = o => `แจ้งเลขพัสดุ คำสั่งซื้อ ${o.order_no}\nขนส่ง: ${o.courier || '-'}\nเลขพัสดุ: ${o.tracking_no}${trackUrl(o.courier) ? `\nเช็คสถานะพัสดุ: ${trackUrl(o.courier)}` : ''}\nขอบคุณที่สั่งซื้อค่ะ 🙏`;
+  function editTracking(o) {
+    if (!o) return;
+    const bg = document.createElement('div'); bg.className = 'qm-bg';
+    bg.innerHTML = `<div class="qm" style="width:min(460px,100%)" role="dialog" aria-modal="true"><div class="qm-h">เลขพัสดุ · ${esc(o.order_no)}<button type="button" data-x title="ปิด">✕</button></div><div class="qm-b">
+      <div class="qm-lb">ขนส่ง</div><select class="wh-in" id="tkC">${COURIERS.map(([c]) => `<option${(o.courier || 'Flash Express') === c ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <div class="qm-lb">เลขพัสดุ</div><input class="wh-in" id="tkN" value="${esc(o.tracking_no || '')}" placeholder="วางเลขพัสดุ" autocomplete="off">
+      <div style="font-size:12px;color:var(--text3);margin-top:10px">ผู้รับ ${esc(o.recipient_name)} · ${esc(o.phone)}</div></div>
+      <div class="qm-f"><button type="button" class="wh-btn" data-x>ยกเลิก</button><button type="button" class="wh-btn" data-sv="0">บันทึก</button><button type="button" class="wh-btn pri" data-sv="1">บันทึก + ส่งให้ลูกค้า</button></div></div>`;
+    const close = () => bg.remove();
+    bg.addEventListener('mousedown', e => { if (e.target === bg) close(); });
+    bg.addEventListener('click', async e => {
+      if (e.target.closest('[data-x]')) return close();
+      const b = e.target.closest('[data-sv]'); if (!b) return;
+      const c = bg.querySelector('#tkC').value, n = bg.querySelector('#tkN').value.replace(/\s/g, '').toUpperCase();
+      if (!n) { bg.querySelector('#tkN').classList.add('bad'); return; }
+      b.disabled = true;
+      try {
+        await Auth.rpc('chat_order_tracking_set', { p_id: o.id, p_courier: c, p_tracking: n });
+        const changed = o.tracking_no !== n; o.courier = c; o.tracking_no = n; if (changed) o.tracking_sent_at = null;
+        close(); renderOrders();
+        if (b.dataset.sv === '1') sendTracking(o);
+      } catch (x) { b.disabled = false; uiAlert('บันทึกไม่สำเร็จ', { text: x.message, tone: 'bad' }); }
+    });
+    document.body.appendChild(bg); setTimeout(() => bg.querySelector('#tkN').focus(), 0);
+  }
+  async function sendTracking(o) {
+    if (!o || !o.tracking_no) return;
+    const text = trackText(o);
+    if (!(await uiConfirm('ส่งเลขพัสดุให้ ' + (o.customer_fb_name || o.recipient_name) + ' ?', { text, ok: 'ส่ง' }))) return;
+    try {
+      await fnCall('fb-inbox-send', { page_id: o.page_id, psid: o.psid, text, shipping: true, order_id: o.id });
+      o.tracking_sent_at = new Date().toISOString(); renderOrders();
+    } catch (x) { uiAlert('ส่งไม่สำเร็จ', { text: x.message, tone: 'bad' }); }
   }
   function exportXls() {
     if (!S.orders.length) { uiAlert('ยังไม่มีข้อมูล', { text: 'ไม่มีคำสั่งซื้อจากแชทในช่วงวันที่ที่เลือก' }); return; }
