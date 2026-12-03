@@ -327,7 +327,7 @@
         </div>`;
       }
     }
-    drawCharts(chartGrain(daily));
+    drawCharts(chartGrain(daily)); monthlyPost();
     renderTab();
 
 
@@ -349,6 +349,15 @@
     daily.forEach(x => { const m = String(x.stat_date).slice(0, 7), o = by[m] || (by[m] = { stat_date: m });
       sum.forEach(k => { o[k] = (+o[k] || 0) + (+x[k] || 0); }); if (+x.followers_count) o.followers_count = +x.followers_count; });
     return Object.values(by).sort((a, b) => a.stat_date < b.stat_date ? -1 : 1);
+  }
+  // รายเดือน: จุดทุกเดือน · เดือนสุดท้ายที่ยังไม่จบ = ช่วงสุดท้ายเป็นเส้นประ · คำว่า "วัน" ในหัว / คำอธิบาย → "เดือน"
+  function monthlyPost() {
+    const f = getDateValue('From'), t = getDateValue('To'); if (!(Math.round((new Date(t) - new Date(f)) / 864e5) + 1 > 31)) return;
+    const [yy, mm] = t.slice(0, 7).split('-').map(Number), endM = `${t.slice(0, 7)}-${String(new Date(yy, mm, 0).getDate()).padStart(2, '0')}`, part = t < endM || t >= fmtDateISO(new Date());
+    Object.values(charts).forEach(c => { if (!c || !c.data) return; const n = c.data.labels.length - 1;
+      c.data.datasets.forEach(d => { if ((d.type || c.config.type) !== 'line') return; if (!d.pointRadius) d.pointRadius = 3; if (part && n > 0) d.segment = { borderDash: x => x.p1DataIndex === n ? [5, 4] : undefined }; });
+      c.update('none'); });
+    document.querySelectorAll('#page-ttcontent .section-header > span, #lgEngage, #lgFollow').forEach(el => { el.innerHTML = el.innerHTML.replace('Engagement rate รายวัน', 'Engagement rate รายเดือน').replace('โตสุทธิต่อวัน', 'โตสุทธิต่อเดือน').replace(/วันที่(ถึง|ต่ำ)/g, 'เดือนที่$1'); });
   }
   function drawCharts(daily) {
     const labels = daily.map(x => x.stat_date);
