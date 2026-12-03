@@ -300,7 +300,7 @@
   const rLabel = () => S.from === S.to ? `${dLabel(S.from)} ${yy(S.from)}` : `${dLabel(S.from)}${yy(S.from) !== yy(S.to) ? ' ' + yy(S.from) : ''} – ${dLabel(S.to)} ${yy(S.to)}`;
 
   async function render() {
-    shell(); readTop(); S.page = 0;
+    shell(); readTop(); S.page = 0; SETS.ppg = 0;
     load();
   }
 
