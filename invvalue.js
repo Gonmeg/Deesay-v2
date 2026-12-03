@@ -25,6 +25,7 @@
       #page-invvalue .iv-card h3 { margin:0 0 10px; font-size:14px; font-weight:700; color:var(--text); }
       #page-invvalue .iv-wrap { overflow:visible; }   /* (2026-11-23) ตารางแสดงเต็มทุกแถว ไม่มีกล่องเลื่อน · หัวตารางค้างใต้แถบบนตอนเลื่อนหน้า (แบบ Business Insight) */
       #page-invvalue table.iv { width:100%; border-collapse:separate; border-spacing:0; font-size:12.5px; min-width:1180px; table-layout:fixed; }
+      @media (max-width:1500px) { #page-invvalue .shr i { width:24px; } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก: แถบสัดส่วนสั้นลง % ไม่โดนตัด */
       @media (max-width:1366px) { #page-invvalue table.iv { min-width:1080px; } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก (เมนูย่อ) ตารางพอดีจอ ไม่ล้นทั้งหน้า */
       #page-invvalue table.iv th { position:sticky; z-index:2; background:var(--bg2); font-size:11.5px; font-weight:600; color:var(--text3); padding:7px 6px; text-align:center; border-bottom:1px solid var(--border); white-space:normal; line-height:1.35; vertical-align:middle; }
       #page-invvalue table.iv thead tr.h1 th { top:var(--iv-top, 0px); } #page-invvalue table.iv thead tr.h2 th { top:calc(var(--iv-top, 0px) + var(--ivh1, 33px)); }
