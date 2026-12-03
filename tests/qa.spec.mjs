@@ -4,6 +4,7 @@
 //   3) ข้อความล้นหรือถูกตัดในการ์ด / ตาราง     4) ตารางที่มีแถวรวม: ผลรวมแต่ละคอลัมน์ = แถวรวม
 //   5) กดตัวเลขแล้วแผงเปิดได้และมีข้อมูล       6) เวลาโหลดแต่ละหน้า + ภาพหน้าจอทุกหน้า (ไว้ตรวจหน้าตา)
 // ผลอยู่ที่ tests/qa-out/ (README.md + report.json + shots/*.png) → GitHub Actions เก็บไว้ที่ branch qa-report
+// (2026-12-03) repo เปิดสาธารณะ: รายงานไม่มีตัวเลขจริง · รูปหน้าจอ (shots/) ลบก่อนส่งขึ้น GitHub ทุกที่ (ใช้ดูในเครื่องเท่านั้น)
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -163,17 +164,22 @@ test('จำลองการใช้งานทุกหน้า', async ({
     const vals = list.map(([id, l]) => ({ id, v: kv(id, l) })).filter(x => x.v !== null);
     if (vals.length < 2) { cross.rows.push(`| ${what} | — | อ่านตัวเลขได้ไม่ครบ 2 หน้า |`); continue; }
     const mx = Math.max(...vals.map(x => x.v)), mn = Math.min(...vals.map(x => x.v)), d = mx - mn, tol = mx < 1000 ? 0.011 : 2;
-    const txt = vals.map(x => `${nm(x.id)} ${x.v.toLocaleString('en-US')}`).join(' · ');
-    const res = d <= tol ? 'ตรง' : d / mx <= 0.005 ? `ต่าง ${+d.toFixed(2)} (ข้อมูลเข้าเพิ่มระหว่างทดสอบ)` : `ต่าง ${+d.toFixed(2)}`;
-    if (d > tol && d / mx > 0.005) cross.warn.push(`${what} ไม่เท่ากัน: ${txt}`);
+    // (2026-12-03) repo เปิดสาธารณะ → ไม่เขียนตัวเลขจริงลงรายงาน บอกแค่หน้าไหน + ต่างกันกี่ %
+    const pct = mx ? (d / mx * 100).toFixed(2) + '%' : '—', txt = vals.map(x => nm(x.id)).join(' · ');
+    const res = d <= tol ? 'ตรง' : d / mx <= 0.005 ? `ต่าง ${pct} (ข้อมูลเข้าเพิ่มระหว่างทดสอบ)` : `ต่าง ${pct}`;
+    if (d > tol && d / mx > 0.005) cross.warn.push(`${what} ไม่เท่ากัน (ต่าง ${pct}): ${txt}`);
     cross.rows.push(`| ${what} | ${res} | ${txt} |`);
   }
   const tk = kv('tthub', 'ยอดขาย'), fb = kv('fbhub', 'ยอดขาย'), sp = kv('shhub', 'ยอดขาย'), lz = kv('lzhub', 'ยอดขาย'), all = kv('skurev', 'ยอดขาย');
   if ([tk, fb, sp, lz, all].every(x => x !== null)) { const sum = tk + fb + sp + lz, d = Math.abs(sum - all);
-    cross.rows.push(`| ยอดขาย 4 Platform รวมกัน เทียบ แนวโน้มสินค้า | ${d <= 4 ? 'ตรง' : d / all <= 0.005 ? `ต่าง ${d} (ข้อมูลเข้าเพิ่มระหว่างทดสอบ)` : `ต่าง ${d}`} | รวม 4 หน้า ${sum.toLocaleString('en-US')} · แนวโน้มสินค้า ${all.toLocaleString('en-US')} |`);
-    if (d > 4 && d / all > 0.005) cross.warn.push(`ยอดขาย 4 Platform รวมกัน ${sum} ไม่เท่าแนวโน้มสินค้า ${all}`); }
+    const pc = all ? (d / all * 100).toFixed(2) + '%' : '—';
+    cross.rows.push(`| ยอดขาย 4 Platform รวมกัน เทียบ แนวโน้มสินค้า | ${d <= 4 ? 'ตรง' : d / all <= 0.005 ? `ต่าง ${pc} (ข้อมูลเข้าเพิ่มระหว่างทดสอบ)` : `ต่าง ${pc}`} | รวม 4 หน้า · แนวโน้มสินค้า |`);
+    if (d > 4 && d / all > 0.005) cross.warn.push(`ยอดขาย 4 Platform รวมกัน ไม่เท่าแนวโน้มสินค้า (ต่าง ${pc})`); }
   report.push(cross);
 
+  // (2026-12-03) repo เปิดสาธารณะ → ตัดตัวเลขจริงออกจากรายงานก่อนเขียนไฟล์: ไม่เก็บค่าการ์ด (kpis) · ตัวเลข ≥ 4 หลักในข้อความ = "#"
+  const mask = t => String(t).replace(/\d{1,3}(,\d{3})+(\.\d+)?|\d{4,}(\.\d+)?/g, '#');
+  for (const r of report) { delete r.kpis; for (const k of ['issues', 'warn', 'errors']) if (Array.isArray(r[k])) r[k] = r[k].map(mask); }
   // รายงาน
   const bad = report.filter(r => r.issues.length), warn = report.filter(r => !r.issues.length && r.warn.length);
   const md = [`# ผลทดสอบหน้าเว็บ — ${new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })}`, '',
@@ -181,7 +187,7 @@ test('จำลองการใช้งานทุกหน้า', async ({
     '| หน้า | ผล | โหลด (วิ) | เด้งตอนโหลด | เด้งหลังค้นหา | กดตัวเลข | รายละเอียด |', '|---|---|---|---|---|---|---|',
     ...report.map(r => `| ${r.name} | ${r.issues.length ? '❌' : r.warn.length ? '⚠️' : '✅'} | ${r.load_s ?? '—'} | ${r.cls_load ?? '—'} | ${r.cls_search ?? '—'} | ${r.clicks ? `${r.clicks.ok}/${Math.min(r.clicks.found, SAFE_CLICK_MAX)}` : '—'} | ${[...r.issues, ...r.warn].join('<br>').replace(/\|/g, '/') || '—'} |`),
     '', '## เทียบตัวเลขข้ามหน้า', '', '| ตัวเลข | ผล | แต่ละหน้า |', '|---|---|---|', ...cross.rows,
-    '', 'ภาพหน้าจอทุกหน้าอยู่ในโฟลเดอร์ shots/'].join('\n');
+    '', 'ภาพหน้าจอไม่เก็บไว้ในรายงาน (มีข้อมูลบริษัท)'].join('\n');
   fs.writeFileSync(`${OUT}/README.md`, md); fs.writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2));
   console.log(md);
   expect(bad.map(r => `${r.name}: ${r.issues[0]}`), 'หน้าที่ต้องแก้').toEqual([]);
