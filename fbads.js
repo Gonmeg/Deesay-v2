@@ -329,7 +329,7 @@
   }
   window.fbaCmpRedraw = () => { renderMoneyChart(); renderTrafficChart(); };
   function renderMoneyChart() {
-    const cd0 = completeDaily(dailyRows()), cd = Object.assign({}, cd0, { rows: chartRows(cd0.rows) });   // (2026-12-03) ตัดวันท้ายที่ยอดขายยังไม่เข้าก่อน แล้วค่อยรวมรายเดือน (กัน % ค่า Ads เดือนล่าสุดเพี้ยน) const PP = prevPairs(cd.rows);
+    const cd0 = completeDaily(dailyRows()), cd = Object.assign({}, cd0, { rows: chartRows(cd0.rows) }); const PP = prevPairs(cd.rows);   // (2026-12-03) ตัดวันท้ายที่ยอดขายยังไม่เข้าก่อน แล้วค่อยรวมรายเดือน (กัน % ค่า Ads เดือนล่าสุดเพี้ยน) const PP = prevPairs(cd.rows);
     const withPrev = (ds, specs) => { if (PP) specs.forEach(([i, f, k, inv]) => ds.push(prevLine(ds[i], PP.rows.map(r => r ? f(r) : null), PP.dates, k, inv))); return ds; };
     const daily = cd.rows; const labels = daily.map(r => lbl(r.d)); const la = adsLastIdx(daily);
     const note = document.getElementById('fbaDailyTailNote');
