@@ -359,15 +359,15 @@
     const can = { dash: ap.withTools || ap.dash, mgmt: ap.mgmt, wh: ap.wh, chat: ap.chat };
     if (!ap.dash) { const d = document.querySelector('.sb-app[data-app="dash"]'); if (d) d.href = p.is_admin || p.can_upload ? 'upload.html' : 'admin.html'; }   // ไม่มีหน้า Dashboard (มีแต่อัปโหลด / ตั้งค่า)
     let n = 0; document.querySelectorAll('.sb-app').forEach(a => { const ok = !!can[a.dataset.app]; a.style.display = ok ? '' : 'none'; if (ok) n++; });
-    if (n < 2 && CTX !== 'set') document.getElementById('sbSw').classList.add('solo');
+    { const sw = document.getElementById('sbSw'); if (sw && n < 2 && CTX !== 'set') sw.classList.add('solo'); }   // (2026-12-03) บางหน้าไม่มีหัวสลับแอป
     // สิทธิ์ของเมนูระบบ: admin = ผู้ดูแลระบบ · cfg = ผู้ดูแล / จัดการสินค้า · upload = ผู้ดูแล / อัปโหลด
     const need = { admin: !!p.is_admin, cfg: !!(p.is_admin || p.can_admin), upload: !!(p.is_admin || p.can_upload) };
     document.querySelectorAll('.sb-nav [data-need]').forEach(el => { if (!need[el.dataset.need]) el.remove(); });
     document.querySelectorAll('.sb-nav [data-sys="upload"]').forEach(el => { if (!need.upload) el.remove(); });
     if (!need.upload) document.querySelectorAll('.sb-nav .sb-proxy-up').forEach(el => el.remove());
-    { const st = document.getElementById('sbSet'); if (need.admin || need.upload) { st.style.display = ''; st.onclick = () => { if (need.admin) location.href = 'admin.html'; else if (PAGE === 'upload') { location.hash = '#delete'; location.reload(); } else location.href = 'upload.html#delete'; }; } }
-    if (need.admin) document.getElementById('sbHealth').style.display = '';
-    if (DASH) document.getElementById('sbWn').style.display = '';
+    { const st = document.getElementById('sbSet'); if (st && (need.admin || need.upload)) { st.style.display = ''; st.onclick = () => { if (need.admin) location.href = 'admin.html'; else if (PAGE === 'upload') { location.hash = '#delete'; location.reload(); } else location.href = 'upload.html#delete'; }; } }
+    { const h = document.getElementById('sbHealth'); if (h && need.admin) h.style.display = ''; }
+    { const w = document.getElementById('sbWn'); if (w && DASH) w.style.display = ''; }
     if (!DASH) {
       document.querySelectorAll('.sb-nav [data-page]').forEach(el => { if (Auth.canPage && !Auth.canPage(el.dataset.page)) el.remove(); });
       document.querySelectorAll('.sb-nav .sb-subs').forEach(g => { if (!g.querySelector('.nav-item')) { g.previousElementSibling && g.previousElementSibling.remove(); g.remove(); } });
