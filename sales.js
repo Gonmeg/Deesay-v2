@@ -157,7 +157,8 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
   const SRC_LABEL = { meta: 'Meta', tiktok: 'TikTok Ads', shopee: 'Product / Shop Ads', shopee_manual: 'Brand / Live / Coins', shopee_sheet: 'ชีท Ads', lazada_sheet: 'ชีท Ads' };
   function adsCapOf(adsAll, to) {
     const last = {};
-    adsAll.forEach(a => { if (!last[a.source] || a.date > last[a.source]) last[a.source] = a.date; });
+    // (2026-12-03) ชีท Shopee (shopee_sheet) มีข้อมูลแค่บางวัน (ส.ค. 69) — ไม่ใช้ตัดสินว่าวันไหนค่า Ads ครบ (กติกาเดียวกับหน้า Ad Performance / Shopee Ads)
+    adsAll.forEach(a => { if (a.source === 'shopee_sheet') return; if (!last[a.source] || a.date > last[a.source]) last[a.source] = a.date; });
     const lim = dayAdd(to, -30);
     const act = Object.entries(last).filter(([, d]) => d >= lim);
     const late = act.filter(([, d]) => d < to).sort((a, b) => a[1] < b[1] ? -1 : 1);
