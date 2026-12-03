@@ -878,7 +878,7 @@
     tx.addEventListener('keydown', e => {   // ทำงานก่อนตัวส่งข้อความ (capture) เฉพาะตอนเปิดรายการคีย์ลัด
       if (!$('qrPop').classList.contains('on')) return;
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopImmediatePropagation(); if (qrList.length) { qrSel = (qrSel + (e.key === 'ArrowDown' ? 1 : -1) + qrList.length) % qrList.length; qrDraw(); } }
-      else if ((e.key === 'Enter' || e.key === 'Tab') && !e.isComposing && e.keyCode !== 229) { if (qrList.length) { e.preventDefault(); e.stopImmediatePropagation(); qrUse(qrList[qrSel]); } }
+      else if ((e.key === 'Enter' || e.key === 'Tab') && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); e.stopImmediatePropagation(); if (qrList.length) qrUse(qrList[qrSel]); }   // ไม่มีคีย์ลัดที่ตรง = ไม่ส่ง "/คำ" ไปหาลูกค้า
       else if (e.key === 'Escape') { e.stopImmediatePropagation(); qrClose(); }
     }, true);
     $('qrPop').addEventListener('mousedown', e => { const it = e.target.closest('[data-qi]'); if (it) { e.preventDefault(); qrUse(qrList[Number(it.dataset.qi)]); } });
@@ -903,7 +903,7 @@
     const bg = document.createElement('div'); bg.className = 'qm-bg';
     let ed = null;   // null = รายการ · {} = ฟอร์ม
     const close = () => { bg.remove(); document.removeEventListener('keydown', onKey, true); $('cmpTx').focus(); };
-    const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (ed) { ed = null; draw(); } else close(); } };
+    const onKey = e => { if (e.key !== 'Escape' || document.querySelector('.ui-dlg-bg')) return; e.preventDefault(); e.stopPropagation(); if (ed) { ed = null; draw(); } else close(); };   // กล่องยืนยันเปิดอยู่ = ให้กล่องนั้นจัดการเอง
     function draw() {
       if (!ed) {
         bg.innerHTML = `<div class="qm" role="dialog" aria-modal="true"><div class="qm-h">คีย์ลัด (${S.qr.length})<button type="button" data-x title="ปิด">✕</button></div><div class="qm-b">
@@ -950,7 +950,9 @@
   function bindResize() {
     const g = document.querySelector('.ch-grid'); if (!g) return;
     let W = {}; try { W = JSON.parse(localStorage.getItem('chat_cols') || '{}') || {}; } catch (e) {}
-    const apply = () => { g.style.setProperty('--cl', W.l ? W.l + 'px' : ''); g.style.setProperty('--cr', W.r ? W.r + 'px' : ''); if (!W.l) g.style.removeProperty('--cl'); if (!W.r) g.style.removeProperty('--cr'); };
+    const apply = () => { const mx = Math.max(300, g.getBoundingClientRect().width * 0.42);   // จอเล็กลง = ไม่ให้ช่องแชทตรงกลางแคบจนใช้ไม่ได้
+      ['l', 'r'].forEach(k => { const v = W[k] ? Math.min(W[k], mx) : 0; if (v) g.style.setProperty(k === 'l' ? '--cl' : '--cr', v + 'px'); else g.style.removeProperty(k === 'l' ? '--cl' : '--cr'); }); };
+    window.addEventListener('resize', apply);
     const save = () => { try { localStorage.setItem('chat_cols', JSON.stringify(W)); } catch (e) {} };
     apply();
     g.querySelectorAll('.ch-rs').forEach(h => {
@@ -959,8 +961,8 @@
         e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add('on'); document.body.classList.add('ch-rsz');
         const x0 = e.clientX, w0 = col.getBoundingClientRect().width, max = g.getBoundingClientRect().width * 0.42;
         const mv = ev => { const w = Math.round(Math.max(side === 'l' ? 260 : 300, Math.min(max, w0 + (side === 'l' ? 1 : -1) * (ev.clientX - x0)))); W[side] = w; apply(); };
-        const up = () => { h.classList.remove('on'); document.body.classList.remove('ch-rsz'); h.removeEventListener('pointermove', mv); save(); };
-        h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up, { once: true }); h.addEventListener('pointercancel', up, { once: true });
+        const up = () => { h.classList.remove('on'); document.body.classList.remove('ch-rsz'); h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); save(); };
+        h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
       });
       h.addEventListener('dblclick', () => { delete W[side]; apply(); save(); });   // ดับเบิลคลิก = ค่าเริ่มต้น
     });
@@ -1054,7 +1056,7 @@
     const text = trackText(o);
     if (!(await uiConfirm('ส่งเลขพัสดุให้ ' + (o.customer_fb_name || o.recipient_name) + ' ?', { text, ok: 'ส่ง' }))) return;
     try {
-      await fnCall('fb-inbox-send', { page_id: o.page_id, psid: o.psid, text, shipping: true, order_id: o.id });
+      await fnCall('fb-inbox-send', { page_id: o.page_id, psid: o.psid, shipping: true, order_id: o.id });   // ข้อความสร้างที่ระบบหลังบ้านจากคำสั่งซื้อ (แบบเดียวกับที่แสดงให้ยืนยัน)
       o.tracking_sent_at = new Date().toISOString(); renderOrders();
     } catch (x) { uiAlert('ส่งไม่สำเร็จ', { text: x.message, tone: 'bad' }); }
   }
