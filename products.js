@@ -127,7 +127,7 @@
       body:not(.light-theme) .pp-mg .pp-f.dv { background:rgba(245,158,11,.14); border-color:rgba(245,158,11,.45); color:#fbbf24; }
       .pp-pf { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
       .pp-lk { border:0; background:none; font:inherit; font-size:11.5px; color:var(--text2); text-decoration:underline; cursor:pointer; padding:0; }
-      .pp-ft { display:flex; justify-content:flex-end; gap:8px; position:sticky; bottom:0; z-index:2; margin:16px -20px -32px; padding:12px 20px; background:var(--bg); border-top:1px solid var(--border); }   /* (2026-12-03) แถบปุ่มติดขอบล่างของแผง เต็มความกว้าง ไม่ลอยทับช่องกรอก */
+      .pp-ft { display:flex; justify-content:flex-end; gap:8px; position:sticky; bottom:-32px; z-index:2; margin:16px -20px -32px; padding:12px 20px; background:var(--bg); border-top:1px solid var(--border); }   /* (2026-12-03) แถบปุ่มติดขอบล่างของแผง เต็มความกว้าง ไม่ลอยทับช่องกรอก */
       .pp-ro { font-size:12px; color:var(--text3); margin:0 0 12px; }
     `;
     document.head.appendChild(st);
