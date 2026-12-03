@@ -399,3 +399,16 @@ button { font-family: inherit; }
 .tdr-tbl .ui-adp-w, #tblTtOrderChannel .ui-adp-w, #tblShSys .ui-adp-w, .mkt-tbl .ui-adp-w, #tblTtProduct .ui-adp-w { display: none; }
 /* (2026-11-18) จอโน้ตบุ๊ก: แถบการ์ดของหน้าภาพรวมช่องทางมี 7–8 ใบ การ์ดแคบ — ROAS ลงบรรทัดล่างใต้ % ไม่ให้ล้นการ์ด */
 @media (max-width: 1500px) { [id$="ovTiles"] .ui-metric-v .ui-adp { display: inline-block; line-height: 1.15; } [id$="ovTiles"] .ui-metric-v .ui-adp small { display: block; margin-left: 0; font-size: 12px; } }
+/* (2026-12-03) โน้ตบุ๊กจอเล็ก (≤ 1500px เช่น MacBook 13–14") — เลิกย่อทั้งหน้าแล้ว จึงลดขอบหน้า + ช่องว่างซ้าย-ขวาในตารางแทน ให้ตารางพอดีจอโดยตัวหนังสือขนาดเท่าเดิม
+   (คอลัมน์แรกคงระยะเดิม เพราะบางตารางใช้ระยะซ้ายทำแถวย่อย / เส้นกลุ่ม) */
+@media (max-width: 1500px) {
+  body .content { padding-left: 18px; padding-right: 18px; }
+  .ui-table td:not(:first-child), .ui-table th:not(:first-child),
+  .table-wrap table td:not(:first-child), .table-wrap table th:not(:first-child) { padding-left: 8px !important; padding-right: 8px !important; }
+  .sa-grid2 > .card { min-width: 0; }
+}
+/* (2026-12-03) โน้ตบุ๊กจอเล็ก: บรรทัดเทียบใต้ตัวเลขในแถบสรุป (ป้าย % + ค่าปกติ) ขึ้นบรรทัดใหม่ได้ ไม่โดนตัด */
+@media (max-width: 1500px) {
+  .hm-md, .sa-md { flex-wrap: wrap; row-gap: 3px; white-space: normal; }
+  .hm-md > *, .sa-md > * { white-space: nowrap; }
+}

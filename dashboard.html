@@ -176,6 +176,7 @@ body.light-theme .sa-hero .ui-metric, body.light-theme .sa-strip2 .ui-metric { b
 @media (min-width:1800px) { #fbhub-ovTiles { grid-template-columns:repeat(8, minmax(0, 1fr)); } }
 /* (2026-11-18) แถบ 3 การ์ด: % ค่า Ads กับ ROAS รวมเป็นการ์ดเดียว */
 .sa-hero.sa-hero3 { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; }
+@media (max-width:1366px) { .sa-grid2 { grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก: กล่องขวาได้ที่มากขึ้น ตารางไม่ล้นกล่อง */
 @media (max-width:1200px) { .sa-grid2 { grid-template-columns:1fr; } .sa-hero, .sa-strip2 { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; } }
 .sa-ph { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
 .sa-ph h2 { margin:0; font-size:15px; font-weight:700; color:var(--text); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
@@ -322,9 +323,7 @@ tr.fbe-on > td { background:color-mix(in srgb, var(--ch-facebook, #1877F2) 10%, 
 
   .sticky-head-table thead th { position: sticky; top: 0; background: var(--bg2); z-index: 5; box-shadow: 0 1px 0 var(--border); }
   .sortable-th { cursor: pointer; user-select: none; white-space: nowrap; }
-  /* จอแคบ (MacBook 13–14") — ย่อทั้งหน้าอัตโนมัติให้ตารางพอดีจอ ไม่ต้องกดซูมเอง · จอ 1,920 px ไม่กระทบ */
-  @media (max-width: 1500px) { body { zoom: 0.9; } }
-  @media (max-width: 1300px) { body { zoom: 0.82; } }
+  /* (2026-12-03) เลิกย่อทั้งหน้า (zoom 0.9 / 0.82) — บน Mac จอเล็กตัวหนังสือเล็กเกินไป · ใช้เมนูย่อ (sidebar.js) + ตารางปรับตามจอแทน */
   /* ===== มีอะไรใหม่ (release notes) ===== */
   .wn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: auto; box-shadow: 0 0 0 3px rgba(200,169,110,0.25); }
   .wn-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); backdrop-filter: blur(3px); z-index: 9000; display: flex; align-items: center; justify-content: center; padding: 20px; }
@@ -540,6 +539,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
   #tblKj tr.pl-detail > td, #tblKj tr.pl-detail:hover > td { background:transparent !important; }
   .kj-ic { display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 4px; border-radius:5px; font:700 10.5px/1 'Sarabun', sans-serif; margin-right:3px; vertical-align:middle; }
   #tblKj td { overflow:hidden; text-overflow:ellipsis; } #tblKj td.kj-icons { white-space:nowrap; overflow:visible; text-overflow:clip; }
+  @media (max-width:1500px) { #tblKj th, #tblKj td:not(.c-left):not(.kj-icons) { white-space:normal; } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก: หัวคอลัมน์ / ข้อความยาวขึ้นบรรทัดใหม่แทนโดนตัด */
   .kj-cal { width:100%; border-collapse:separate; border-spacing:3px; font-family:'Sarabun',sans-serif; }
   .kj-cal th { font-size:11.5px; color:var(--text2); font-weight:600; padding:6px 4px; text-align:center; white-space:nowrap; }
   .kj-cal td { text-align:center; padding:8px 4px; border-radius:7px; font-size:12px; min-width:78px; background:var(--h, transparent); cursor:default; }
@@ -601,6 +601,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
   .hm-ch-name { display:inline-flex; align-items:center; font-weight:600; color:var(--text); }
   .hm-ch-name.is-link { cursor:pointer; } .hm-ch-name.is-link:hover { text-decoration:underline; }
   .hm-bar { display:inline-block; width:52px; height:6px; border-radius:3px; background:var(--bg3); vertical-align:middle; margin-right:8px; overflow:hidden; } .hm-bar b { display:block; height:100%; border-radius:3px; }
+  @media (max-width:1500px) { .hm-bar { display:none; } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก: ซ่อนแถบสัดส่วน (เหลือ %) ตารางพอดีกล่อง */
   .hm-roas { font-weight:700; font-variant-numeric:tabular-nums; }
   .hm-roas.good { color:var(--good); } .hm-roas.mid { color:var(--warn); } .hm-roas.bad { color:var(--bad); }
   .hm-rank { width:22px; color:var(--text3); }
@@ -877,7 +878,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-h"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-i"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -6958,7 +6959,7 @@ const DG_MV_PAGE = { home: ['mv_sales_daily', 'mv_ad_spend_daily', 'mv_sku_daily
 const DG_FEE = ['ค่าธรรมเนียมจริง 30 วัน', '--text3', '07:40'];
 const DG_EXTRA = {
   skuanalysis: [['แผนสั่งซื้อ (คำนวณ)', '--text3', '04:00']],
-  supply: [['ไฟล์ PO', '--text3', '03:40 / 13:40'], ['แผนสั่งซื้อ (คำนวณ)', '--text3', '04:00']],
+  supply: [['ไฟล์ PO', '--text3', '03:40 · ทุกชม. 08:40–20:40'], ['log น้องแพ็ค', '--text3', '03:30 · ทุกชม. 08:30–20:30'], ['แผนสั่งซื้อ (คำนวณ)', '--text3', '04:00 · ทุกชม. 08:55–20:55']],   // (2026-12-03) ดึงทุกชั่วโมงช่วงทำงาน แทนปุ่มรีเฟรชในหน้า
   fbengage: [['Engagement เพจ Facebook', '--ch-facebook', '07:30']],
   ttcontent: [['ยอดคลิป TikTok', '--ch-tiktok', '07:30 / 19:30']],
   mthub: [['ไฟล์ยอดขายห้าง (sell-out)', '--ch-mt', '09:30 / 17:30']],
@@ -9777,8 +9778,8 @@ function renderTtaTypes() {
       <td class="l"><span class="sa-bar"><b style="width:${Math.min(100, sh).toFixed(1)}%;background:${TTA_TYPE_COLOR[k] || '#94A3B8'};"></b></span>${Math.round(sh)}%</td>
       <td class="num">${x.rev && x.spend ? window.adPctR(x.rev / x.spend) : '<span class="ui-muted">—</span>'}</td></tr>`; }).join('') || '<tr><td colspan="4" class="empty">ไม่มีค่า Ads ในช่วงนี้</td></tr>';
   if (tf) tf.innerHTML = keys.length ? `<tr><td class="l">รวมทุกประเภท</td><td class="num">${fmt(tot)}</td><td class="l">100%</td><td class="num">${tot && totRev ? window.adPctR(totRev / tot) : '—'}</td></tr>` : '';
-  const ti = document.getElementById('tta-type-info'); if (ti) ti.innerHTML = fbeInfoIcon('tta-type', 'ค่า Ads ของช่วงที่เลือก แยกตามประเภท Ads จริงของ TikTok · แถวรวมเท่ากับค่า Ads รวมในแถบด้านบน<br><b>ROAS Ads</b> = ยอดที่ TikTok นับให้ Ads ประเภทนั้น ÷ ค่า Ads ("—" = ประเภทที่ไม่ได้วัดยอดขาย เช่น Video views)');
-  const oi = document.getElementById('tta-obj-info'); if (oi) oi.innerHTML = fbeInfoIcon('tta-obj', 'แท่งซ้อนตามประเภท Ads สีเดียวกับตารางด้านข้าง · เอาเมาส์วางที่แท่งเพื่อดูยอดทุกประเภทของวันนั้น');
+  const ti = document.getElementById('tta-type-info'); if (ti) ti.innerHTML = fbeInfoIcon('tta-type', 'ค่า Ads ของช่วงที่เลือก แยกตามประเภท Ads จริงของ TikTok · แถวรวมเท่ากับค่า Ads รวมในแถบด้านบน<br><b>ROAS Ads</b> = ยอดที่ TikTok นับให้ Ads ประเภทนั้น ÷ ค่า Ads ("—" = ประเภทที่ไม่ได้วัดยอดขาย เช่น Video views)<br><b>Traditional Ads (ไม่ระบุ)</b> = ส่วนต่างระหว่างยอดรวมของบัญชี Ads กับยอดรายคลิป · ติดลบได้ในวันที่ TikTok รายงานยอดรายคลิปเกินยอดจริง (เช่น ม.ค. 69) — ยอดรวมยังตรงกับบัญชี Ads');
+  const oi = document.getElementById('tta-obj-info'); if (oi) oi.innerHTML = fbeInfoIcon('tta-obj', 'แท่งซ้อนตามประเภท Ads สีเดียวกับตารางด้านข้าง · เอาเมาส์วางที่แท่งเพื่อดูยอดทุกประเภทของวันนั้น<br><b>Traditional Ads (ไม่ระบุ)</b> = ส่วนต่างระหว่างยอดรวมของบัญชี Ads กับยอดรายคลิป · ติดลบได้ในวันที่ TikTok รายงานยอดรายคลิปเกินยอดจริง (เช่น ม.ค. 69) — ยอดรวมยังตรงกับบัญชี Ads');
 }
 async function fetchTtaDaily(fromDate, toDate) {
   const rangeKey = (fromDate||'') + '|' + (toDate||'');

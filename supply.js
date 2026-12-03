@@ -182,10 +182,6 @@
       </div>`;
     const locs = locList();
     root().innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
-        <div></div>
-        <button class="btn btn-ghost" id="supRefresh" title="ดึง log ทีมแพ็ค + ไฟล์ PO ของจัดซื้อใหม่ทันที แล้วคำนวณใหม่ทั้งหน้า (ราว 10–60 วินาที) · แผน ณ ${dTH(d.as_of)} · log ล่าสุด ${dTH(d.ledger_last)} · ยอดขายล่าสุด ${dTH(d.sales_last)} · ไฟล์ PO ดึงล่าสุด ${PO_SYNCED ? new Date(PO_SYNCED).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}">↻ รีเฟรช (ดึงข้อมูลล่าสุด)</button>
-      </div>
       
 
       <div class="sup-top">
@@ -367,29 +363,7 @@
     }
     document.getElementById('supLocQ').oninput = e => { locQ = e.target.value; renderLocTable(); };
     document.getElementById('supLocLow').onclick = () => { locOnlyLow = !locOnlyLow; renderAll(); };
-    document.getElementById('supRefresh').onclick = async () => {
-      const btn = document.getElementById('supRefresh');
-      const t0 = Date.now();
-      btn.disabled = true;
-      const tick = () => { btn.textContent = `⏳ กำลังดึงไฟล์ PO + log ทีมแพ็ค… ${Math.round((Date.now() - t0) / 1000)} วิ`; };
-      tick(); const iv = setInterval(tick, 1000);
-      let done = false;
-      try {
-        const r = await supaRpc('supply_sync_now', {});
-        // (2026-09-30) รอจนแถว PO จากชีทถูกเขียนใหม่จริง (ปกติ 10–60 วิ แล้วแต่คิวของระบบ) สูงสุด 3 นาที
-        const since = new Date((r && r.skipped && r.last_run ? new Date(r.last_run).getTime() : t0) - 5000);
-        for (let i = 0; i < 60 && !done; i++) {
-          await new Promise(res => setTimeout(res, 3000));
-          const x = await fetch(`${window.SUPABASE_URL}/rest/v1/purchase_orders?note=like.sheet:*&select=created_at&order=created_at.desc&limit=1`, { headers: H() })
-            .then(q => q.ok ? q.json() : []).catch(() => []);
-          if (x[0] && new Date(x[0].created_at) >= since) done = true;
-        }
-        if (done) await new Promise(res => setTimeout(res, 2500));   // รอคำนวณตัวเลขใหม่ต่อจาก sync
-      } catch (e) { console.warn('supply_sync_now', e.message); }
-      clearInterval(iv);
-      DATA = null; LOC_USE = null; await load();
-      if (!done) uiAlert('ดึงไฟล์ PO ยังไม่เสร็จ', { text: 'ลองกดรีเฟรชอีกครั้งภายหลัง · รอบดึงอัตโนมัติดูได้ที่ปุ่มสถานะข้างชื่อหน้า' });
-    };
+    // (2026-12-03) เอาปุ่มรีเฟรชออก (กติกาไม่มีปุ่มรีเฟรชรายหน้า) — ระบบดึง log น้องแพ็ค + ไฟล์ PO เองทุกชั่วโมงช่วง 08:30–20:55
     document.getElementById('supQ').oninput = e => { filt.q = e.target.value; renderTable(); };
     document.getElementById('supClear').onclick = () => { filt = { status: '', abc: '', xyz: '', q: '' }; renderAll(); };
     document.getElementById('supExport').onclick = exportCsv;

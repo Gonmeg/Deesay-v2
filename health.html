@@ -225,7 +225,9 @@ const JOB_DESC = {
   'check-shopee-escrow': 'Data Guard: ตัวดึงวันที่ปล่อยเงินทำงานอยู่ไหม + ยอดคืน API เทียบไฟล์รับเงินในช่วงที่มีไฟล์',
   'tiktok-lives-hourly': 'รอบ LIVE TikTok (ทุกบัญชี) รายชั่วโมง — ใช้บอกว่าออเดอร์ซื้อในไลฟ์รอบไหนของใคร',
   'tiktok-live-room-ads-sync': 'ค่า Ads LIVE GMV Max แยกตามห้อง Live (14 วันล่าสุด) → tiktok_live_room_ads_daily — หน้า ค้นหา Live ใช้คิด ROAS ต่อรอบ (ผลรวมทุกห้อง = ค่า Ads LIVE รายวัน)',
-  'refresh-supply-views-day': 'คำนวณสต็อก / แผนเติมสต็อกรอบกลางวัน หลังดึง log น้องแพ็ครอบกลางวัน (sync-inventory-log-day)',
+  'refresh-supply-views-day': 'คำนวณสต็อก / แผนเติมสต็อกทุกชั่วโมง 08:55–20:55 หลังดึง log น้องแพ็ค + ไฟล์ PO (แทนปุ่มรีเฟรชในหน้า Supply Chain)',
+  'sync-inventory-log-day': 'log น้องแพ็ค ทุกชั่วโมง 08:30–20:30',
+  'sync-po-sheet': 'ไฟล์ PO ของจัดซื้อ → purchase_orders · 03:40 + ทุกชั่วโมง 08:40–20:40',
   'refresh-biz-views': 'คำนวณ Business Insight รายสินค้าใหม่ (mv_biz_product_lines) หลังไฟล์บัญชีหรือยอดขายเปลี่ยน',
   'refresh-fb-returns': 'คำนวณยอดตีกลับ Facebook รายสินค้าใหม่ (ใช้ในหน้า MKT Tracking) เฉพาะเมื่อชีทตีกลับ / ออเดอร์เปลี่ยน',
   'refresh-kol-boost': 'คำนวณค่า boost KOL รายเดือนใหม่ (หน้า KOL) เฉพาะเมื่อข้อมูล Ads เปลี่ยน',
@@ -478,7 +480,7 @@ async function render(d, unknown, extra) {
     ['Business Insight', 'ไฟล์ต้นฉบับบัญชี (Google Sheet เผยแพร่) → acct_src_lines ทุกแท็บเดือน (ม.ค.–เม.ย. จับคู่ชื่อรายการ · พ.ค.+ เลขบัญชี PEAK) · ตัดช่อง MO · ยอดบริษัทใช้คอลัมน์ "ใช้ช่องนี้ หัก MO" ตรงถึงสตางค์ · RPC biz_insight_data / biz_insight_issues · รายสินค้า: mv_biz_product_lines (ทุกบรรทัดบัญชีแบ่งลงสินค้าตามกติกา CM รวมแล้วเท่าบัญชี) + biz_product_data · ต้นทุนรายสินค้ารอ product_unit_costs', 'acct-src-sync ทุก 15 นาที (แต่ละแท็บดึงใหม่ทุก 6 ชม.) · refresh-biz-views ทุกชั่วโมงนาทีที่ 20'],
     ['KOL', 'ค่าจ้าง: ไฟล์งานทีม KOL แท็บ Conversion + PR (kol_posts, งบตามวันโพสต์) · ค่า Ads/ยอดขายของคลิป: TikTok Ads API + Meta Ads API · ค่า Ads รายวัน: mv_kol_job_ads_daily + Ads FB→งาน mv_kol_fb_ad_job + boost ที่ยังผูกงานไม่ได้ mv_kol_boost_unmatched_daily (RPC kol_ads_range) · สถานะเบิกจ่าย: ฟอร์มเบิกเงิน (kol_claims) — รวมใน mv_kol_plan_jobs · ยอด Commission ของ KOL: creator_summary_api (TikTok Affiliate API) จับคู่ tt_handle — แสดงแยก · ยอดคลิป TikTok: kol_clip_stats (Apify ผ่าน Edge Function kol-clip-stats) อ่านผ่าน RPC kol_clip_page · ยอดโพสต์ Facebook: kol_fb_stats (Apify ผ่าน Edge Function kol-fb-stats รายวัน 14 วันนับจากวันโพสต์) อ่านผ่าน RPC kol_fb_page', 'sync-kol-posts 5 รอบ/วัน → refresh-kol-plan · kol-cost-sync 4 รอบ/วัน · kol-clip-start 05:13 + kol-clip-collect ทุกชม. (ยอดคลิปเข้าประมาณ 06:40)'],
     ['เป้าหมาย KPI', 'RPC kpi_page: ยอดจริง = mv_sku_daily (แหล่งเดียวกับเจาะสินค้า / แนวโน้มสินค้า) นับถึงเมื่อวาน · เป้า = kpi_product_targets (กรอกชิ้นในหน้า → RPC kpi_set_targets เก็บประวัติใน kpi_target_history) · เป้าเงิน = ชิ้น × ราคาเฉลี่ยต่อชิ้น 3 เดือนก่อน (ล็อกเมื่อเดือนจบ kpi_price_lock)', 'ยอด: ตาม mv_sku_daily ทุก 30 นาที · ล็อกราคา kpi-lock-prices 04:30'],
-    ['Supply Chain', 'log น้องแพ็ค (inventory_movements 03:30) + sku_revenue + supply_params (Admin)', 'refresh-supply-views 04:00'],
+    ['Supply Chain', 'log น้องแพ็ค (inventory_movements 03:30 + ทุกชม. 08:30–20:30) + ไฟล์ PO (03:40 + ทุกชม. 08:40–20:40) + sku_revenue + supply_params (Admin)', 'refresh-supply-views 04:00 + ทุกชม. 08:55–20:55'],
     ['ชีท MKT Tracking (ขากลับ)', 'Apps Script เติม Mall K/Q/T/Y/AM + Data TT L/R/U จาก v_ads_sheet_daily', 'ทุกวัน 10:00–11:00']
   ]
   html += `<div class="card"><div class="card-head"><h2>แหล่งข้อมูลของแต่ละหน้า</h2><span>แต่ละหน้าใช้ข้อมูลจากแหล่งใด และอัปเดตโดยงานใด</span></div><div class="tbl-wrap"><table>
