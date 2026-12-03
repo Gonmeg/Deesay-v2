@@ -214,7 +214,7 @@
             <button class="btn btn-ghost" id="supExport">⬇ Export CSV</button>
           </div>
         </div>
-        <div class="table-wrap" id="supTbl" style="max-height:calc(100vh - 160px);overflow:auto;"></div>
+        <div class="table-wrap" id="supTbl"></div><!-- (2026-12-03) ไม่ทำกล่องเลื่อน · หัวตารางล็อกตอนเลื่อนทั้งหน้า (ui.js) -->
         <div id="supFoot" style="font-size:10.5px;color:var(--text3);margin-top:10px;"></div>
       </div>
 
@@ -226,7 +226,7 @@
             <button class="btn btn-ghost" id="supLocLow" style="${locOnlyLow ? 'background:var(--accent);color:#0a0a0f;border-color:var(--accent);' : ''}">เฉพาะคลังย่อยที่พอขายไม่ถึง 14 วัน</button>
           </div>
         </div>
-        <div class="table-wrap" id="supLocTbl" style="max-height:calc(100vh - 160px);overflow:auto;"></div>
+        <div class="table-wrap" id="supLocTbl"></div><!-- (2026-12-03) ไม่ทำกล่องเลื่อน · หัวตารางล็อกตอนเลื่อนทั้งหน้า (ui.js) -->
       </div>
 
       <div class="card" id="supYoyCard">

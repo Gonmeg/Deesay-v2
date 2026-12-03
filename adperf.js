@@ -148,7 +148,7 @@ body.light-theme .ap .ui-metric{box-shadow:1px 0 0 #EDF0F4}
   function drawAll() {
     drawTiles(); drawChart(); drawTable();
     const r = D.from === D.to ? thShort(D.from) : `${thShort(D.from)} – ${thShort(D.to)}`;
-    $('apRange').textContent = `${r} · เทียบ ${thShort(D.prev_from)} – ${thShort(D.prev_to)}`;
+    $('apRange').textContent = D.noPrev ? `${r} · ไม่เทียบช่วงก่อน (ระบบมีข้อมูลตั้งแต่ 1 ม.ค. 69)` : `${r} · เทียบ ${thShort(D.prev_from)} – ${thShort(D.prev_to)}`;
     // ยอดขายช่องทางไหนยังเข้าไม่ถึงวันสุดท้ายของช่วง → ปุ่มสถานะข้อมูล (บอกแค่ล่าสุดถึงวันไหน)
     if (window.pageNote) {
       const late = CHS.filter(c => D.last_sales && D.last_sales[c] && D.last_sales[c] < D.to && totals()[c].ads > 0).map(c => `${c} ล่าสุดถึง ${thShort(D.last_sales[c])}`);
@@ -168,6 +168,8 @@ body.light-theme .ap .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       const d = await supaRpc('adperf_page', { p_from: from, p_to: to, p_prev_from: pr.from, p_prev_to: pr.to });
       if (my !== seq) return;
       D = d; D.prevLbl = pr.label; KEY = key;
+      // (2026-12-03) ช่วงก่อนอยู่ก่อนวันที่ระบบเริ่มมีข้อมูล (1 ม.ค. 69) → ไม่เทียบ (เดิมขึ้น +23,313%)
+      D.noPrev = typeof SALES_DATA_START !== 'undefined' && pr.from < SALES_DATA_START; if (D.noPrev) D.prev = {};
       drawAll();
     } catch (e) {
       if (my !== seq) return;
