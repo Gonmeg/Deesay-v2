@@ -16,7 +16,11 @@
   const tip = t => ` <span class="ui-i" data-tip="${esc(t)}">ⓘ</span>`;
   const rpc = (n, a) => (window.Auth && typeof Auth.rpc === 'function') ? Auth.rpc(n, a) : supaRpc(n, a, true);
   const thisYear = () => new Date(Date.now() + 7 * 3600000).getUTCFullYear();
-  let S = { ch: 'TikTok', year: null, data: null, seq: 0, showNo: false };
+  // (2026-12-03) ตั้งเป้าในหน้านี้ได้เลย (ย้ายมาจากหน้าตั้งค่า) — ปุ่ม "ตั้งเป้า" เปิดตารางแก้เป้า (admtargets.js) เหนือการ์ด · ลิงก์เก่า ?edit=1&ch=&y= เปิดให้เลย
+  const QP = new URLSearchParams(location.search);
+  let S = { ch: ['TikTok', 'Facebook', 'Shopee', 'Lazada'].includes(QP.get('ch')) ? QP.get('ch') : 'TikTok', year: +QP.get('y') > 2000 ? +QP.get('y') : null, data: null, seq: 0, showNo: false, edit: QP.get('edit') === '1' };
+  const loadAt = () => window.openTargetsFor ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'admtargets.js?v=20261203a'; sc.onload = ok; sc.onerror = () => no(new Error('โหลดตารางตั้งเป้าไม่สำเร็จ')); document.head.appendChild(sc); });
+  window.ksEdit = () => { S.edit = !S.edit; if (!S.edit && S.dirty) { S.dirty = false; load(); } else draw(); };   // ปิดตาราง → โหลดผลใหม่ถ้ามีการแก้
 
   async function load() {
     const my = ++S.seq, box = $('kpPaneTt'); if (!box) return;
@@ -79,17 +83,19 @@
     const withT = rows.filter(r => r.annual != null && +r.annual > 0), noT = rows.filter(r => !(r.annual != null && +r.annual > 0));
     const pills = CHS.map(([c, v]) => `<button type="button" class="ks-pill${c === S.ch ? ' on' : ''}" onclick="ksCh('${c}')"><i style="background:var(${v});"></i>${c}</button>`).join('');
     const yrs = [y - 1, y, y + 1].map(v => `<option value="${v}"${v === y ? ' selected' : ''}>ปี ${v + 543}</option>`).join('');
-    const setBtn = D.can_edit ? `<a class="btn btn-ghost btn-sm" href="admin.html#targets?ch=${encodeURIComponent(S.ch)}&y=${y}" style="text-decoration:none;">⚙ ตั้งเป้า</a>` : '';
+    const setBtn = D.can_edit ? `<button type="button" class="btn btn-ghost btn-sm${S.edit ? ' active' : ''}" onclick="ksEdit()">${S.edit ? 'ปิดตั้งเป้า' : 'ตั้งเป้า'}</button>` : '';
     const basis = { tiktok_gmv: 'GMV ตามระบบ TikTok (ตรงกับ Seller Center › ตามแหล่งที่มาของคำสั่งซื้อ · รวมยกเลิก / คืน)',
       shopee_system: 'ยอดขายตามระบบ Shopee (แบบหน้า Business Insights · รวมออเดอร์ที่ยกเลิก / คืนทีหลัง) — คำนวณจากออเดอร์ API อาจต่างจากหน้า Shopee เล็กน้อย (ราว 0.3%)' }[D.basis]
       || 'ยอดขายจริง หักยกเลิก / คืนแล้ว (ชุดเดียวกับการ์ดยอดขาย)';
     const lt = latest ? new Date(latest + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }) : '';
     let h = `<div class="ks-top"><div class="ks-pills">${pills}</div><span class="ks-meta">ทำได้ถึง ${lt}${tip('ทำได้ = ' + basis + '\n% ทั้งปี: ขีดดำบนแถบ = ควรถึงตรงนี้แล้วตามจำนวนวัน · สี: เขียว ทัน · ส้ม ช้าไม่เกิน 10% · แดง ช้ามาก\nกราฟ: แท่ง = ทำได้รายเดือน (เขียว = ถึงเป้า · สีทอง = เดือนนี้) · เส้น = เป้าของเดือนนั้นที่รวมยอดยกมาแล้ว\nเป้าเดือน = แผน (เป้าทั้งปีแบ่งตามจำนวนวัน หรือที่แก้เองในหน้า Admin) + ส่วนที่ขาดยกมา\nเดือนไหนทำไม่ถึง ส่วนที่ขาดยกไปเพิ่มเดือนถัดไปจนกว่าจะทำได้ · เดือนที่ทำเกิน ไม่ไปลดเป้าเดือนอื่น')}</span>
       <span style="flex:1;"></span><select class="ks-yr" onchange="ksYear(this.value)">${yrs}</select>${setBtn}</div>`;
-    if (!withT.length) h += `<div class="card"><div class="empty" style="padding:28px;">ยังไม่ได้ตั้งเป้า ${esc(S.ch)} ปี ${y + 543}${D.can_edit ? ' — กด ⚙ ตั้งเป้า มุมขวาบน' : ''}</div></div>`;
+    if (!withT.length) h += `<div class="card"><div class="empty" style="padding:28px;">ยังไม่ได้ตั้งเป้า ${esc(S.ch)} ปี ${y + 543}${D.can_edit ? ' — กด ตั้งเป้า มุมขวาบน' : ''}</div></div>`;
     else h += `<div class="ks-grid">${withT.length > 1 ? card(totalOf(withT), latest) : ''}${withT.map(r => card(r, latest)).join('')}</div>`;
     if (noT.length) h += `<div class="ks-no"><button type="button" class="ks-nob" onclick="ksNo()">${S.showNo ? '▾' : '▸'} ยังไม่ได้ตั้งเป้า ${noT.length} ${S.ch === 'Facebook' ? 'เพจ' : 'แถว'}</button>${S.showNo ? `<div class="ks-nol">${noT.map(r => `<div><span>${esc(r.label)}</span><b>${n0(r.ytd)}</b></div>`).join('')}</div>` : ''}</div>`;
+    if (S.edit && D.can_edit) h = h.replace(setBtn + '</div>', setBtn + '</div><div class="card" style="margin-bottom:16px;"><div id="atBody"><div class="empty">กำลังโหลด…</div></div></div>');   // ตารางแก้เป้าต่อจากแถบบน
     box.innerHTML = h;
+    if (S.edit && D.can_edit) loadAt().then(() => window.openTargetsFor(S.ch, y, () => { S.dirty = true; })).catch(e => { const b = $('atBody'); if (b) b.innerHTML = `<div class="empty">${esc(e.message)}</div>`; });
   }
 
   window.renderKpiSales = () => { if (!S.year) S.year = thisYear(); load(); };

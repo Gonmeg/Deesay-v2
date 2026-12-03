@@ -463,7 +463,7 @@
 
   <div class="page-header">
     <div>
-      <h1>📦 สินค้า & Supply Chain</h1>
+      <h1>ผู้ใช้ & สิทธิ์</h1>
       <p>แก้ไขชื่อสินค้า, RSP (ราคาขายแนะนำ) และสถานะสินค้า — ใช้สำหรับแบ่ง revenue รายชิ้นให้ถูกต้อง</p>
     </div>
     <button class="btn-primary" id="btnShowNewRow">+ เพิ่มสินค้าใหม่</button>
@@ -643,7 +643,7 @@
       <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:14px;">
         <div><label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">เดือนที่สั่งซื้อ</label>
           <input type="month" id="axMonth" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);padding:8px 12px;font-size:14px;font-family:inherit;"></div>
-        <button class="btn-primary" id="axBtnQty" type="button" style="padding:9px 20px;white-space:nowrap;">📥 Export Excel</button>
+        <button class="btn-primary" id="axBtnQty" type="button" style="padding:9px 20px;white-space:nowrap;">Export Excel</button>
       </div>
       <div id="axAlert" style="display:none;margin-bottom:12px;padding:10px 12px;border-radius:8px;background:rgba(248,113,113,.12);color:var(--danger);font-size:13px;"></div>
       <div id="axOut" style="display:none;"></div>
@@ -656,7 +656,7 @@
 
   <div id="tab-fbads" class="tabpane" style="display:none;">
     <div class="card" style="margin-bottom:18px;">
-      <div class="pm-head">🏷 คำในชื่อแคมเปญ → สินค้า <span class="pm-sub">ระบบอ่านชื่อแคมเปญใน Meta แล้วเทียบกับคำในตารางนี้ · เจอหลายคำ = ใช้แถวที่ "ลำดับ" น้อยสุด · SKU หลายตัวคั่นด้วย , = เฉลี่ยในกลุ่ม · บันทึกทันที</span></div>
+      <div class="pm-head">คำในชื่อแคมเปญ → สินค้า <span class="pm-sub">ระบบอ่านชื่อแคมเปญใน Meta แล้วเทียบกับคำในตารางนี้ · เจอหลายคำ = ใช้แถวที่ "ลำดับ" น้อยสุด · SKU หลายตัวคั่นด้วย , = เฉลี่ยในกลุ่ม · บันทึกทันที</span></div>
       <div class="tbl-wrap"><table>
         <colgroup><col style="width:22%"><col style="width:16%"><col style="width:26%"><col style="width:7%"><col style="width:7%"><col style="width:16%"><col style="width:6%"></colgroup>
         <thead><tr><th>ถ้าชื่อแคมเปญมีคำว่า… <span class="fa-info"><span onclick="faInfo('fa-i-kw')">ⓘ</span><div id="fa-i-kw" class="fa-pop">ระบบดูว่าชื่อแคมเปญใน Meta มีคำนี้อยู่ไหม (ไม่สนตัวพิมพ์เล็ก/ใหญ่) เช่น "ลิปฟิกซ์" จะตรงกับ Broad_ลิปฟิกซ์, INT_ลิปฟิกซ์_30+ ทุกตัว</div></span></th><th>SKU</th><th>สินค้า</th><th class="t-center">ใช้ก่อน <span class="fa-info"><span onclick="faInfo('fa-i-sort')">ⓘ</span><div id="fa-i-sort" class="fa-pop right">ถ้าชื่อแคมเปญเดียวมีคำที่ตรงหลายแถว ระบบใช้แถวที่เลขน้อยกว่า<br><br>ตัวอย่าง: "Broad_กันแดดโทนอัพ" ตรงทั้ง "โทนอัพ" (10) และ "กันแดด" (90) → ใช้โทนอัพ<br><br>คำเฉพาะเจาะจงให้เลขน้อย · คำกว้างๆ ให้เลขมาก</div></span></th><th class="t-center">ใช้</th><th>หมายเหตุ</th><th></th></tr></thead>
@@ -672,10 +672,10 @@
       </div>
     </div>
     <div class="card">
-      <div class="pm-head">👤 รหัสแอด → KOL <span class="pm-sub">รหัส = เดือน+เลขในชื่อแอดที่ทีมแอดตั้ง (Sep26_129) · กรอกแค่ลิงก์ Facebook ของ KOL · เว้นว่าง = โพสต์ของเพจเราเอง · ลบลิงก์ = ยกเลิก</span></div>
+      <div class="pm-head">รหัสแอด → KOL <span class="pm-sub">รหัส = เดือน+เลขในชื่อแอดที่ทีมแอดตั้ง (Sep26_129) · กรอกแค่ลิงก์ Facebook ของ KOL · เว้นว่าง = โพสต์ของเพจเราเอง · ลบลิงก์ = ยกเลิก</span></div>
       <div class="fa-filter" style="padding:10px 14px 0;">
         <select class="row-input fa-input" id="faKolFilter" style="width:180px;"><option value="unmapped">ยังไม่ได้จับคู่</option><option value="all">ทั้งหมด</option><option value="mapped">จับคู่แล้ว</option></select>
-        <input class="row-input fa-input" id="faKolQ" placeholder="🔎 รหัส / ชื่อ / เพจ" style="width:220px;">
+        <input class="row-input fa-input" id="faKolQ" placeholder="ค้นหารหัส / ชื่อ / เพจ" style="width:220px;">
         <select class="row-input fa-input" id="faKolSort" style="width:170px;"><option value="last">ล่าสุดก่อน</option><option value="spend">ค่าแอดมากก่อน</option><option value="code">ตามรหัส</option></select>
         <span class="fa-sub" id="faKolCount"></span>
       </div>
@@ -1332,7 +1332,7 @@ function renderFaUnmatched() {
   const list = faUnmatched, st = faPg.un
   document.getElementById('faUnmatchedCount').textContent = list.length ? `(${list.length} ชื่อ · ${Math.round(list.reduce((s, c) => s + +c.spend_90d, 0)).toLocaleString('th-TH')})` : ''
   const start = (st.page - 1) * st.size, page = list.slice(start, start + st.size)
-  document.getElementById('faUnmatchedBody').innerHTML = page.length ? page.map(c => `<tr><td style="white-space:normal;">${faEsc(c.campaign)}</td><td class="fa-sub">${faEsc(c.account || '')}</td><td>${faMoney(c.spend_90d)}</td><td class="t-center fa-sub">${c.campaigns}</td></tr>`).join('') : '<tr><td colspan="4" class="pm-empty">ทุกแคมเปญที่มีค่าแอด 90 วันตรงกฎแล้ว 🎉</td></tr>'
+  document.getElementById('faUnmatchedBody').innerHTML = page.length ? page.map(c => `<tr><td style="white-space:normal;">${faEsc(c.campaign)}</td><td class="fa-sub">${faEsc(c.account || '')}</td><td>${faMoney(c.spend_90d)}</td><td class="t-center fa-sub">${c.campaigns}</td></tr>`).join('') : '<tr><td colspan="4" class="pm-empty">ทุกแคมเปญที่มีค่าแอด 90 วันตรงกฎแล้ว</td></tr>'
   faPager('faUnmatchedPager', list.length, st, renderFaUnmatched)
 }
 const faParseSkus = v => [...new Set(String(v || '').split(/[,\s/]+/).map(x => x.trim().toUpperCase()).filter(Boolean))]
@@ -1680,21 +1680,26 @@ async function init() {
 }
 // (2026-10-22) คนที่มีแค่สิทธิ์แก้ KPI (ไม่ใช่ผู้ดูแล / จัดการสินค้า) → เห็นเฉพาะแท็บตั้งเป้ายอดขาย · ลิงก์ #targets เปิดแท็บนี้ตรง
 const _fullAdmin = !!(Auth.perm?.is_admin || Auth.perm?.can_admin)
-if (!_fullAdmin) {
-  document.querySelectorAll('.side-item[data-tab]').forEach(el => { if (el.dataset.tab !== 'targets') el.style.display = 'none' })
-  document.querySelector('.side-item[data-tab="targets"]')?.click()
-} else init().then(() => { document.querySelector(`.side-item[data-tab="${/^#targets/.test(location.hash) ? 'targets' : 'fbads'}"]`)?.click(); })   // (2026-10-20) แท็บสินค้าย้ายไป dashboard → เปิดมาเจอแอด Facebook
+// (2026-12-03) ตั้งเป้ายอดขายย้ายไปหน้าเป้าหมาย KPI (ปุ่ม "ตั้งเป้า") · ส่งออกให้บัญชีย้ายไปเมนูนำเข้าข้อมูล (upload.html#export) — ลิงก์เก่ายังพาไปที่ใหม่
+{ const m = /^#targets\??(.*)$/.exec(location.hash || '')
+  if (!_fullAdmin && !Auth.canPage('kpi')) { document.querySelectorAll('.side-item[data-tab]').forEach(el => { if (el.dataset.tab !== 'targets') el.style.display = 'none' }); document.querySelector('.side-item[data-tab="targets"]')?.click() }   // แก้ KPI ได้แต่ไม่เห็นหน้าเป้าหมาย KPI → ตั้งเป้าที่นี่ (แบบเดิม)
+  else if (m || !_fullAdmin) { const q = new URLSearchParams(m ? m[1] : ''); location.replace(`dashboard.html?page=kpi&tab=sales&edit=1${q.get('ch') ? '&ch=' + encodeURIComponent(q.get('ch')) : ''}${q.get('y') ? '&y=' + q.get('y') : ''}`) }
+  else if (location.hash === '#export' && (Auth.perm?.is_admin || Auth.perm?.can_upload)) location.replace('upload.html#close')   // ส่งออกให้บัญชี = ขั้นในหน้าปิดเดือน
+  else if (location.hash === '#export') init().then(() => document.querySelector('.side-item[data-tab="export"]')?.click())   // จัดการสินค้าแต่อัปโหลดไม่ได้ → ส่งออกที่หน้านี้
+  else if (!Auth.perm?.is_admin && Auth.canPage('products')) location.replace('dashboard.html?page=products')
+  else if (!Auth.perm?.is_admin) document.querySelector('.main, main, body').insertAdjacentHTML('afterbegin', '<div class="card" style="margin:24px;padding:24px;">หน้าตั้งค่าเหลือเฉพาะผู้ดูแลระบบ — สิทธิ์จัดการสินค้าใช้ที่หน้าสินค้า & ราคา (ให้ผู้ดูแลระบบติ๊กหน้านี้ให้)</div>')   // (2026-12-03) หน้าตั้งค่าเหลือแค่ของผู้ดูแลระบบ · จัดการสินค้า → หน้าสินค้า & ราคา
+  else init().then(() => { document.querySelector('.side-item[data-tab="perms"]')?.click(); }) }   // (2026-12-03) เอาแท็บ Ads Facebook → สินค้า ออกจากเว็บ (ไม่ถูกใช้คิดเลขแล้ว)   // (2026-10-20) แท็บสินค้าย้ายไป dashboard → เปิดมาเจอแอด Facebook
 </script>
 <script>
   // เมนูซ้ายกดแล้วไปกดปุ่มแท็บเดิม (ซ่อนไว้) — logic การสลับแท็บเดิมทำงานต่อได้ทั้งหมด
   (function () {
     const HEAD = {
-      products: ['📦 สินค้า & Supply Chain', 'ชื่อ · รหัสสี/เบอร์ · ราคา · สถานะ · การวางแผนสั่งของ · Lead time — จำนวนที่จะสั่งกรอกในหน้า Supply Chain ของ Dashboard'],
-      supply: ['🚚 Supply Chain', 'ตั้ง Lead time และเลือกว่าสินค้าไหนต้องวางแผนสั่งของ — จำนวนที่จะสั่งกรอกในหน้า Supply Chain ของ Dashboard'],
-      fbads: ['📣 แอด Facebook', 'กฎอ่านชื่อแคมเปญ → สินค้า (ต้นทุนแอดต่อสินค้าในหน้า Facebook Ads / MKT Tracking) · จับคู่รหัสแอด → KOL ด้วยลิงก์ Facebook'],
-      targets: ['🎯 ตั้งเป้ายอดขาย', 'เป้าทั้งปีต่อช่องทางย่อย (TikTok · เพจ Facebook · ร้าน Shopee / Lazada) → แบ่งรายเดือนตามจำนวนวัน แก้รายเดือนได้ · ส่วนที่ขาดยกไปเดือนถัดไป · ดูผลที่หน้าเป้าหมาย KPI'],
-      export: ['📤 Export', 'ไฟล์สำหรับส่งบัญชี — ดึงจากระบบได้เองทุกเมื่อ หน้าตาไฟล์เหมือนที่ส่งทุกเดือน'],
-      perms: ['🔐 สิทธิ์ผู้ใช้', 'ติ๊กว่าใครเห็นหน้าไหน อัปโหลดได้ไหม จัดการสินค้าได้ไหม · ตั้งรหัสผ่านใหม่ให้คนที่ลืม · ปิด/ลบบัญชี']
+      products: ['สินค้า & Supply Chain', 'ชื่อ · รหัสสี/เบอร์ · ราคา · สถานะ · การวางแผนสั่งของ · Lead time — จำนวนที่จะสั่งกรอกในหน้า Supply Chain ของ Dashboard'],
+      supply: ['Supply Chain', 'ตั้ง Lead time และเลือกว่าสินค้าไหนต้องวางแผนสั่งของ — จำนวนที่จะสั่งกรอกในหน้า Supply Chain ของ Dashboard'],
+      fbads: ['Ads Facebook → สินค้า', 'กฎอ่านชื่อแคมเปญ → สินค้า (ต้นทุนแอดต่อสินค้าในหน้า Facebook Ads / MKT Tracking) · จับคู่รหัสแอด → KOL ด้วยลิงก์ Facebook'],
+      targets: ['ตั้งเป้ายอดขาย', 'เป้าทั้งปีต่อช่องทางย่อย (TikTok · เพจ Facebook · ร้าน Shopee / Lazada) → แบ่งรายเดือนตามจำนวนวัน แก้รายเดือนได้ · ส่วนที่ขาดยกไปเดือนถัดไป · ดูผลที่หน้าเป้าหมาย KPI'],
+      export: ['ส่งออกให้บัญชี', 'ไฟล์สำหรับส่งบัญชี — ดึงจากระบบได้เองทุกเมื่อ หน้าตาไฟล์เหมือนที่ส่งทุกเดือน'],
+      perms: ['ผู้ใช้ & สิทธิ์', 'ติ๊กว่าใครเห็นหน้าไหน อัปโหลดได้ไหม จัดการสินค้าได้ไหม · ตั้งรหัสผ่านใหม่ให้คนที่ลืม · ปิด/ลบบัญชี']
     };
     document.querySelectorAll('.side-item[data-tab]').forEach(el => el.addEventListener('click', () => {
       const t = el.dataset.tab;

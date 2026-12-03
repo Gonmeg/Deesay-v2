@@ -47,94 +47,116 @@
     moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
     logout: '<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/>',
     collapse: '<path d="M11 6l-6 6 6 6"/><path d="M19 6l-6 6 6 6"/>',
+    crown: '<path d="M3 8l4 4 5-7 5 7 4-4-2 11H5L3 8z"/>',
+    truck: '<path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+    chat: '<path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.5-5A8.5 8.5 0 1 1 21 12z"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
   };
   const svg = k => `<svg class="sb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k] || ''}</svg>`;
 
-  // ── เมนู (แหล่งเดียวของทุกหน้า · เพิ่มหน้าใหม่ที่นี่) ──
+  // ── (2026-12-03) เมนูชุดใหม่: 4 ระบบ (Dashboard / Management / Warehouse / แชท Facebook) สลับที่หัวเมนู · เรื่องระบบอยู่ในปุ่มฟันเฟืองข้างชื่อผู้ใช้ ──
+  //   แหล่งเดียวของทุกหน้า · เพิ่มหน้าใหม่ที่นี่ · { sec } = หัวข้อ · { g } = กลุ่มช่องทาง (กางได้) · [id, ชื่อ, ไอคอน, -, โค้ดก่อนเปิดหน้า]
+  const QS = new URLSearchParams(location.search), EXEC = DASH && QS.get('app') === 'exec';
+  const CTX = EXEC ? 'mgmt' : DASH ? 'dash' : PAGE === 'upload' ? (location.hash === '#delete' ? 'set' : 'dash')
+    : (PAGE === 'admin' || PAGE === 'health') ? 'set' : PAGE === 'warehouse' ? 'wh' : PAGE === 'chat' ? 'chat' : 'dash';
   const MENU = [
+    { sec: 'ภาพรวม' },
     ['home', 'หน้าแรก', 'home'], ['overview', 'ภาพรวมยอดขาย', 'chart'], ['kpi', 'เป้าหมาย KPI', 'target'],
+    { sec: 'ช่องทางขาย' },
     { g: 'fb', label: 'Facebook', icon: 'fb', color: 'var(--ch-facebook)', items: [['fbhub', 'ภาพรวม Facebook'], ['crm', 'CRM'], ['flow', 'เส้นทางซื้อซ้ำ'], ['neverbought', 'ลูกค้าที่ยังไม่ซื้อ'], ['fbengage', 'Engagement รายวัน'], ['fbads', 'Facebook Ads']] },
     { g: 'tt', label: 'TikTok', icon: 'tt', color: 'var(--ch-tiktok)', items: [['tthub', 'ภาพรวม TikTok'], ['ttcontent', 'ผลงานคอนเทนต์'], ['ttads', 'TikTok Ads'], ['prtest', 'PR Performance'], ['livesearch', 'ค้นหา Live'], ['creatorperf', 'Creator Performance']] },
     { g: 'sh', label: 'Shopee / Lazada', icon: 'bag', color: 'var(--ch-shopee)', items: [['shhub', 'ภาพรวม Shopee'], ['shads', 'Shopee Ads'], ['lzhub', 'ภาพรวม Lazada']] },
     { g: 'mt', label: 'Modern Trade', icon: 'store', color: 'var(--ch-mt)', items: [['mthub', 'ภาพรวม Modern Trade', "_mtRetailer='';"]] },
-    ['skurev', 'แนวโน้มสินค้า', 'trend'], ['mktlive', 'MKT Tracking', 'pulse'], ['skuanalysis', 'เจาะสินค้า', 'search'], ['adperf', 'Ad Performance', 'mega'],
-    ['kol', 'KOL', 'users'], ['supply', 'Supply Chain', 'box'], ['products', 'สินค้า & ราคา', 'layers'], ['promo', 'ขอ Promotion', 'pct'],
-    { sec: 'ผู้บริหาร', exec: true },
-    ['exec', 'Promotion · อนุมัติ', 'check', true], ['cost', 'Business Insight', 'brief', true], ['ordprofit', 'กำไรต่อคำสั่งซื้อ', 'coin', true], ['invvalue', 'มูลค่าสินค้าคงคลัง', 'box', true], ['execfee', 'ค่าธรรมเนียมช่องทาง', 'receipt', true],
+    { sec: 'สินค้า & การตลาด' },
+    ['skurev', 'แนวโน้มสินค้า', 'trend'], ['skuanalysis', 'เจาะสินค้า', 'search'], ['mktlive', 'MKT Tracking', 'pulse'], ['adperf', 'Ad Performance', 'mega'], ['kol', 'KOL', 'users'],
+    { sec: 'สินค้า & สต็อก' },
+    ['supply', 'Supply Chain', 'box'], ['products', 'สินค้า & ราคา', 'layers'], ['promo', 'ขอ Promotion', 'pct'],
   ];
-  const SYS = [['upload.html', 'อัปโหลดข้อมูล', 'upload', 'upload'], ['upload.html#close', 'บัญชี · ปิดเดือน', 'lock', 'upload'], ['admin.html', 'ตั้งค่า (Admin)', 'sliders', 'admin'], ['health.html', 'สุขภาพระบบ', 'heart', 'health']];
-  // (2026-11-09) หน้าอัปโหลด: งานของหน้า (กดแล้วไปกดปุ่มโหมดเดิมที่ซ่อนไว้)
-  const UP_MENU = [['งานประจำวัน', [['modeBtnOrder', 'อัปคำสั่งซื้อ', 'upload']]],   // (2026-11-10) รับเงิน Lazada อัปเฉพาะตอนปิดเดือน → อยู่ในหน้าปิดเดือน
-    ['บัญชี (สิ้นเดือน)', [['modeBtnClose', 'ปิดเดือน', 'lock']]],   // (2026-11-12) ลิงก์งบบัญชี = ขั้นสุดท้ายในหน้าปิดเดือน · อัปต้นทุนสินค้า = ระบบดึงเองแล้ว → เอาออกจากเมนู
-    ['เครื่องมือ', [['modeBtnDelete', 'ลบข้อมูล', 'trash']]]];
+  const MGMT = [
+    { sec: 'อนุมัติ' },
+    ['exec', 'Promotion · อนุมัติ', 'check'], ['execfee', 'ค่าธรรมเนียมช่องทาง', 'receipt'],
+    { sec: 'กำไร & ต้นทุน' },
+    ['cost', 'Business Insight', 'brief'], ['ordprofit', 'กำไรต่อคำสั่งซื้อ', 'coin'], ['invvalue', 'มูลค่าสินค้าคงคลัง', 'box'],
+  ];
+  // บัญชี (ท้ายเมนู Dashboard) — หน้า upload: กดแล้วไปกดปุ่มโหมดเดิมของหน้า · หน้าอื่น: ลิงก์ไป upload.html#…
+  //   (2026-12-03) อัปไฟล์ออเดอร์รายวัน (Facebook / Lazada) ย้ายไป Warehouse › Upload แล้ว — เมนูนี้เหลือแค่งานบัญชี
+  //   ส่งออกต้นทุนวอลเล็ทให้บัญชี = ขั้นหนึ่งในหน้าปิดเดือนอยู่แล้ว (ไม่ทำเมนูซ้ำ)
+  const IMPORT = [['modeBtnClose', 'upload.html#close', 'ปิดเดือน', 'lock']];
+  // ตั้งค่า (เปิดจากฟันเฟือง) — หน้า admin: แท็บเดิมของหน้า · ที่อื่น: ลิงก์
+  //   (2026-12-03) เอา "Ads Facebook → สินค้า" ออกจากเมนู — ค่า Ads ต่อสินค้าใช้ชีททีม Ads (v_fb_ad_product) แล้ว กฎชื่อแคมเปญไม่ถูกใช้คิดเลข · จับคู่รหัสแอด → KOL ไม่เคยมีคนกรอก (ใช้ไฟล์ทีม KOL) · ตาราง fb_kol_map ยังใช้อยู่ (ระบบเติมจากชีท KOL เอง)
+  const SETTINGS = [['perms', 'admin.html#perms', 'ผู้ใช้ & สิทธิ์', 'lock', 'admin'],
+    ['delete', 'upload.html#delete', 'ลบข้อมูล', 'trash', 'upload'], ['health', 'health.html', 'สถานะระบบ', 'heart', 'admin']];
+  const APPS = [['dash', 'Dashboard', 'chart', 'ยอดขาย · การตลาด · Ads · สินค้า', 'dashboard.html'], ['mgmt', 'Management', 'crown', 'อนุมัติ Promotion · กำไร · Business Insight', 'exec.html'],
+    ['wh', 'Warehouse', 'truck', 'พิมพ์ใบปะหน้า · จัดส่ง · สต็อกคลัง', 'warehouse.html'], ['chat', 'แชท Facebook', 'chat', 'แชททุกเพจ · สร้างคำสั่งซื้อข้างแชท', 'chat.html']];
+  const CTX_NAME = { dash: 'Dashboard', mgmt: 'Management', wh: 'Warehouse', chat: 'แชท Facebook', set: 'ตั้งค่า' };
 
   // ── สร้างรายการ ──
-  const pageItem = (id, label, icon, sub, exec, pre) => {
+  const pageItem = (id, label, icon, sub, pre) => {
     const ic = icon ? `<span class="nav-icon">${svg(icon)}</span>` : '';
-    const cls = `nav-item${sub ? ' nav-sub' : ''}${exec ? ' exec-only' : ''}`;
+    const cls = `nav-item${sub ? ' nav-sub' : ''}`;
     return DASH
-      ? `<div class="${cls}${id === 'overview' ? ' active' : ''}" onclick="${pre || ''}showPage('${id}',null,this)" data-label="${esc(label)}" data-page="${id}">${ic}<span class="sb-tx">${esc(label)}</span></div>`
+      ? `<div class="${cls}" onclick="${pre || ''}showPage('${id}',null,this)" data-label="${esc(label)}" data-page="${id}">${ic}<span class="sb-tx">${esc(label)}</span></div>`
       : `<a class="${cls}" href="dashboard.html?page=${id}" data-label="${esc(label)}" data-page="${id}">${ic}<span class="sb-tx">${esc(label)}</span></a>`;
   };
+  const sec = t => `<div class="nav-group-label sb-sec">${esc(t)}</div>`;
+  const build = L => L.map(m => {
+    if (Array.isArray(m)) return pageItem(m[0], m[1], m[2], false, m[4]);
+    if (m.sec) return sec(m.sec);
+    return `<div class="nav-group-label nav-group-toggle" onclick="${DASH ? `toggleNavGroup('${m.g}')` : `SB.toggle('${m.g}')`}" id="navGroupLabel-${m.g}" data-g="${m.g}" data-label="${esc(m.label)}">`
+      + `<span class="nav-icon" style="color:${m.color}">${svg(m.icon)}</span><span class="sb-tx">${esc(m.label)}</span><span class="nav-group-chevron" id="navGroupChevron-${m.g}">▸</span></div>`
+      + `<div id="navGroup-${m.g}" class="sb-subs" style="display:none;">${m.items.map(x => pageItem(x[0], x[1], null, true, x[2])).join('')}</div>`;
+  }).join('');
   let nav = '';
-  // (2026-11-23) หน้าหลัก (hub.html: เลือก Dashboard / Warehouse) — โชว์เฉพาะคนที่เข้า Warehouse ได้ (ตอนนี้ = ผู้ดูแลระบบ) · เปิดตอนสิทธิ์โหลดเสร็จ (waitPerm)
-  nav += `<a class="nav-item sb-back" id="sbHub" href="hub.html" style="display:none;" data-label="หน้าหลัก"><span class="nav-icon">${svg('grid')}</span><span class="sb-tx">หน้าหลัก</span></a>`;
-  if (!DASH && !WH) nav += `<a class="nav-item sb-back" href="dashboard.html" data-label="กลับ Dashboard"><span class="nav-icon">${svg('back')}</span><span class="sb-tx">กลับ Dashboard</span></a>`;
-  // หน้า admin: แท็บของหน้าอยู่บนสุด (กดแล้วไปกดปุ่มแท็บเดิมของหน้าให้)
-  if (PAGE === 'admin') {
-    const tabs = [...document.querySelectorAll('.side .side-item[data-tab]')];
-    if (tabs.length) {
-      const ic = { fbads: 'mega', targets: 'target', perms: 'lock', export: 'receipt' };
-      const txt = b => [...b.childNodes].filter(n => !(n.classList && n.classList.contains('ico'))).map(n => n.textContent).join('').trim();   // ไม่เอาอีโมจิของปุ่มเดิม
-      nav += `<div class="nav-group-label sb-sec">ตั้งค่า (Admin)</div>` + tabs.map(b => `<button type="button" class="nav-item sb-proxy" data-proxy="${esc(b.dataset.tab)}" data-label="${esc(txt(b))}"><span class="nav-icon">${svg(ic[b.dataset.tab] || 'sliders')}</span><span class="sb-tx">${esc(txt(b))}</span></button>`).join('')
-        ;
-    }
+  if (CTX === 'dash') {
+    nav += build(MENU);
+    nav += `<div class="sb-imp">${sec('บัญชี')}` + IMPORT.map(([btn, h, l, ic]) => PAGE === 'upload'
+      ? `<button type="button" class="nav-item sb-proxy-up" data-btn="${btn}" data-label="${esc(l)}"><span class="nav-icon">${svg(ic)}</span><span class="sb-tx">${esc(l)}</span></button>`
+      : `<a class="nav-item" href="${h}" data-label="${esc(l)}" data-sys="upload"><span class="nav-icon">${svg(ic)}</span><span class="sb-tx">${esc(l)}</span></a>`).join('') + '</div>';
   }
-  // (2026-11-26) หน้า Warehouse: เมนูงานของหน้า → กดเมนูเดิมที่ซ่อนไว้ (.wh-side a[data-view]) · ไม่มีเมนู Dashboard / ระบบ (สลับที่หน้าหลัก)
-  if (WH) {
-    const ic = { print: 'receipt', summary: 'chart', stock: 'box', history: 'layers', inbox: 'fb', orders: 'receipt', upload: 'upload' };   // (2026-12-01) + Upload (หน้าคลัง)   // (2026-11-27) chat.html ใช้เมนูแบบเดียวกับ Warehouse
+  if (CTX === 'mgmt') nav += build(MGMT);
+  // หน้า Warehouse / แชท: เมนูงานของหน้า → กดเมนูเดิมที่ซ่อนไว้ (.wh-side a[data-view])
+  if (CTX === 'wh' || CTX === 'chat') {
+    const ic = { print: 'receipt', summary: 'chart', stock: 'box', history: 'layers', inbox: 'chat', orders: 'receipt', upload: 'upload' };
     const its = [...document.querySelectorAll('.wh-side a[data-view]')];
-    if (its.length) nav += `<div class="nav-group-label sb-sec">งานประจำวัน</div>` + its.map(a => {
+    if (its.length) nav += sec(CTX === 'chat' ? 'งาน' : 'งานประจำวัน') + its.map(a => {
       const l = [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), tag = a.querySelector('.wh-pill');
       return `<button type="button" class="nav-item sb-proxy-wh" data-view="${esc(a.dataset.view)}" data-label="${esc(l)}"><span class="nav-icon">${svg(ic[a.dataset.view] || 'box')}</span><span class="sb-tx">${esc(l)}</span>${tag ? `<span class="sb-tag">${esc(tag.textContent)}</span>` : ''}</button>`;
     }).join('');
   }
-  if (PAGE === 'upload') {   // ปุ่มโหมดเดิมอยู่ใต้เมนูนี้ในหน้า → ผูกปุ่มตอนหน้าโหลดเสร็จ (ด้านล่าง)
-    nav += UP_MENU.map(([sec, items]) => `<div class="nav-group-label sb-sec">${esc(sec)}</div>` + items
-      .map(([id, l, ic]) => `<button type="button" class="nav-item sb-proxy-up" data-btn="${id}" data-label="${esc(l)}"><span class="nav-icon">${svg(ic)}</span><span class="sb-tx">${esc(l)}</span></button>`).join('')).join('')
-      ;
+  if (CTX === 'set') {
+    nav += sec('ตั้งค่า') + SETTINGS.map(([k, h, l, ic, need]) => {
+      const here = (PAGE === 'admin' && k !== 'delete' && k !== 'health') ? `<button type="button" class="nav-item sb-proxy" data-proxy="${k}" data-label="${esc(l)}" data-need="${need}"><span class="nav-icon">${svg(ic)}</span><span class="sb-tx">${esc(l)}</span></button>` : '';
+      return here || `<a class="nav-item${(k === 'health' && PAGE === 'health') || (k === 'delete' && PAGE === 'upload') ? ' active' : ''}" href="${h}" data-label="${esc(l)}" data-need="${need}"><span class="nav-icon">${svg(ic)}</span><span class="sb-tx">${esc(l)}</span></a>`;
+    }).join('');
   }
-  for (const m of (DASH ? MENU : [])) {   // หน้าระบบไม่โชว์เมนู Dashboard (มีปุ่มกลับ Dashboard ด้านบนแทน)
-    if (Array.isArray(m)) { nav += pageItem(m[0], m[1], m[2], false, m[3]); continue; }
-    if (m.sec) { nav += `<div class="nav-group-label sb-sec${m.exec ? ' exec-only' : ''}"${m.exec ? ' id="navExecLabel"' : ''}>${esc(m.sec)}</div>`; continue; }
-    nav += `<div class="nav-group-label nav-group-toggle" onclick="${DASH ? `toggleNavGroup('${m.g}')` : `SB.toggle('${m.g}')`}" id="navGroupLabel-${m.g}" data-g="${m.g}" data-label="${esc(m.label)}">`
-      + `<span class="nav-icon" style="color:${m.color}">${svg(m.icon)}</span><span class="sb-tx">${esc(m.label)}</span><span class="nav-group-chevron" id="navGroupChevron-${m.g}">▸</span></div>`
-      + `<div id="navGroup-${m.g}" class="sb-subs" style="display:none;">${m.items.map(x => pageItem(x[0], x[1], null, true, false, x[2])).join('')}</div>`;
-  }
-  if (!WH) nav += `<div class="nav-group-label sb-sec">ระบบ</div>`;
-  if (DASH) nav += `<a class="nav-item nav-sub" id="navToExec" href="exec.html" target="_blank" rel="noopener" style="display:none;" data-label="Management">${'<span class="nav-icon">' + svg('ext') + '</span>'}<span class="sb-tx">Management ↗</span></a>`
-    + `<a class="nav-item nav-sub" id="navToOps" href="dashboard.html" style="display:none;" data-label="Team View"><span class="nav-icon">${svg('back')}</span><span class="sb-tx">Team View</span></a>`
-    + `<div class="nav-item nav-sub" onclick="openWhatsNew(false)" id="navWhatsNew" data-label="มีอะไรใหม่"><span class="nav-icon">${svg('spark')}</span><span class="sb-tx">มีอะไรใหม่</span><span class="wn-dot" id="wnDot" style="display:none;"></span></div>`;
-  if (!WH) nav += SYS.filter(([h, , , pg]) => DASH || pg !== PAGE).map(([h, l, ic]) => `<a class="nav-item nav-sub${h === PAGE + '.html' && PAGE !== 'upload' ? ' active' : ''}" href="${h}" data-label="${esc(l)}" data-sys="${h.split('#')[0]}"><span class="nav-icon">${svg(ic)}</span><span class="sb-tx">${esc(l)}</span></a>`).join('');
 
-  // ── ส่วนล่าง: ผู้ใช้ · สถานะ · เวอร์ชัน · ปุ่ม ──
+  // ── ส่วนล่าง: ผู้ใช้ + ปุ่มฟันเฟือง (มีอะไรใหม่ · ตั้งค่า · สถานะระบบ · รีเฟรช · โหมดมืด / สว่าง · ออกจากระบบ) · สถานะข้อมูล · เวอร์ชัน ──
   const legacy = DASH ? `<span id="authUser" hidden></span><span id="buildTag" hidden>${esc(BUILD)}</span>
       <button type="button" id="themeToggleBtn" hidden></button><button type="button" id="btnRefreshMV" hidden></button>
       <div class="sb-bar" id="refreshMVBarWrap" style="display:none;"><div id="refreshMVBar"></div></div>
       <div id="refreshMVStatus" class="sb-note"></div>
       <div id="bgSyncWrap" style="display:none;"><div id="bgSyncStatus" class="sb-note"></div><div class="sb-bar"><div id="bgSyncBar" style="background:#a78bfa;"></div></div></div>` : '';
+  const gi = (id, ic, t, d, extra) => `<button type="button" class="sb-gi" id="${id}"${extra || ''}><span class="sb-gic">${svg(ic)}</span><span class="sb-gt"><b>${esc(t)}</b>${d ? `<small>${esc(d)}</small>` : ''}</span></button>`;
   const html = `<aside class="sb" id="sbAside">
-    <div class="sb-h"><div class="sb-mark">D</div><div class="sb-brand"><b>Deesay</b><small>Sales &amp; Marketing</small></div>
+    <div class="sb-h"><button type="button" class="sb-sw" id="sbSw" aria-haspopup="true" aria-expanded="false" data-label="สลับระบบ"><span class="sb-mark">D</span><span class="sb-brand"><small>Deesay</small><b>${esc(CTX_NAME[CTX])}</b></span><span class="sb-cv">▾</span></button>
       <button type="button" class="sb-tg" id="sbToggle" data-label="ย่อ / ขยายเมนู" aria-label="ย่อ / ขยายเมนู">${svg('collapse')}</button></div>
+    <div class="sb-pop sb-swpop" id="sbSwPop" hidden><div class="sb-poph">สลับระบบ</div>${APPS.map(([k, t, ic, d, h]) => `<a class="sb-gi sb-app${k === CTX ? ' cur' : ''}" href="${h}" data-app="${k}" style="display:none;"><span class="sb-gic">${svg(ic)}</span><span class="sb-gt"><b>${esc(t)}</b><small>${esc(d)}</small></span>${k === CTX ? '<span class="sb-ck">✓</span>' : ''}</a>`).join('')}</div>
     <div class="nav sb-nav" role="navigation">${nav}</div>
     <div class="sb-ft">
-      <div class="sb-usr"><div class="sb-av" id="sbAv">·</div><div class="sb-who"><b id="sbName">—</b><small id="sbRole"></small></div></div>
-      <div class="sb-st"><div class="sb-st1"><i class="sb-dot" data-label="เชื่อมต่อฐานข้อมูลแล้ว"></i>${DASH ? '<span class="sb-tx sb-main" id="cacheStatus">เชื่อมต่อแล้ว</span>' : '<span class="sb-tx sb-main" id="lastUpdate">เชื่อมต่อแล้ว</span>'}</div>${DASH ? '<span class="sb-tx sb-st2" id="lastUpdate"></span>' : ''}</div>
+      <div class="sb-usr"><div class="sb-av" id="sbAv">·</div><div class="sb-who"><b id="sbName">—</b><small id="sbRole"></small></div>
+        <button type="button" class="sb-ib sb-gear" id="sbGear" aria-haspopup="true" aria-expanded="false" data-label="ระบบ · ตั้งค่า">${svg('gear')}<i class="sb-gdot" id="sbGearDot" hidden></i></button></div>
+      <div class="sb-st"><div class="sb-st1"><i class="sb-dot" data-label="เชื่อมต่อฐานข้อมูลแล้ว"></i>${DASH ? '<span class="sb-tx sb-main" id="cacheStatus">เชื่อมต่อแล้ว</span>' : '<span class="sb-tx sb-main" id="lastUpdate">เชื่อมต่อแล้ว</span>'}</div><div class="sb-st2w">${DASH ? '<span class="sb-tx sb-st2" id="lastUpdate"></span>' : ''}${BUILD ? `<span class="sb-ver" data-label="เวอร์ชันของหน้าเว็บ">v${esc(BUILD.replace(/^v/, ''))}</span>` : ''}</div></div>
       ${legacy}
-      <div class="sb-acts">${DASH ? `<button type="button" class="sb-ib" onclick="refreshDashboardData()" data-label="รีเฟรชข้อมูล Dashboard">${svg('refresh')}</button>` : ''}
-        <button type="button" class="sb-ib" id="sbTheme" data-label="สลับโหมดมืด / สว่าง">${svg('moon')}</button>
-        <button type="button" class="sb-ib" id="sbLogout" data-label="ออกจากระบบ">${svg('logout')}</button>${BUILD ? `<span class="sb-ver" data-label="เวอร์ชันของหน้าเว็บ">v${esc(BUILD.replace(/^v/, ''))}</span>` : ''}</div>
+    </div>
+    <div class="sb-pop sb-gpop" id="sbGearPop" hidden><div class="sb-poph">ระบบ</div>
+      ${gi('sbWn', 'spark', 'มีอะไรใหม่', 'บันทึกอัปเดตของเว็บ', ' style="display:none;"').replace('</span></button>', '</span><span class="wn-dot" id="wnDot" style="display:none;"></span></button>')}
+      ${gi('sbSet', 'sliders', 'ตั้งค่า', 'ผู้ใช้ & สิทธิ์ · ลบข้อมูล', ' style="display:none;"')}
+      ${gi('sbHealth', 'heart', 'สถานะระบบ', 'รอบดึงข้อมูล · Data Guard', ' style="display:none;"')}
+      <div class="sb-popsep"></div>
+      ${DASH ? gi('sbRefresh', 'refresh', 'รีเฟรชข้อมูล Dashboard', '') : ''}
+      ${gi('sbTheme', 'moon', 'โหมดมืด / สว่าง', '')}
+      ${gi('sbLogout', 'logout', 'ออกจากระบบ', '')}
     </div>
   </aside><div class="sb-fly" id="sbFly"></div>`;
 
@@ -144,9 +166,26 @@
   body.has-sb:not(.sb-dash) { padding-left: var(--sb-w); transition: padding-left .18s ease; }
   body.has-sb > nav, body.has-sb .side, body.has-sb .wh-side { display: none !important; }   /* เมนูเดิมของหน้า upload / health / admin (ซ่อนไว้ ปุ่มเดิมยังทำงานผ่านเมนูนี้) */
   .sb { position: fixed; top: 0; left: 0; bottom: 0; width: var(--sb-w); background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 100; transition: width .18s ease; font-family: 'Sarabun', sans-serif; padding-top: env(safe-area-inset-top, 0px); }
-  .sb-h { display: flex; align-items: center; gap: 10px; padding: 14px 12px 12px 14px; border-bottom: 1px solid var(--border); min-height: 58px; }
-  .sb-mark { width: 32px; height: 32px; border-radius: 9px; background: var(--accent, #b8862f); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 16px; flex: none; }
-  .sb-brand { min-width: 0; overflow: hidden; white-space: nowrap; } .sb-brand b { display: block; font-size: 15px; line-height: 1.1; color: var(--text); } .sb-brand small { font-size: 11px; color: var(--text3); }
+  .sb-h { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 10px; border-bottom: 1px solid var(--border); min-height: 58px; }
+  .sb-mark { width: 28px; height: 28px; border-radius: 9px; background: var(--accent, #b8862f); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 16px; flex: none; }
+  .sb-brand { min-width: 0; overflow: hidden; white-space: nowrap; text-align: left; line-height: 1.35; } .sb-brand b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; color: var(--text); } .sb-brand small { display: block; font-size: 11px; color: var(--text3); }
+  /* (2026-12-03) ปุ่มสลับระบบ (หัวเมนู) + กล่องลอย สลับระบบ / ฟันเฟือง */
+  .sb-sw { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 7px; margin: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--bg2); color: inherit; font: inherit; cursor: pointer; text-align: left; }
+  .sb-sw:hover, .sb-sw[aria-expanded="true"] { border-color: var(--accent); } .sb-sw.solo { cursor: default; } .sb-sw.solo:hover { border-color: var(--border); } .sb-sw.solo .sb-cv { display: none; }
+  .sb-cv { margin-left: auto; font-size: 10px; color: var(--text3); flex: none; }
+  .sb-pop { position: fixed; z-index: 1300; width: 290px; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.2); padding: 6px; font-family: 'Sarabun', sans-serif; color: var(--text); }
+  .sb-pop[hidden] { display: none; }
+  .sb-poph { font-size: 11px; font-weight: 600; color: var(--text3); padding: 6px 10px 4px; }
+  .sb-gi { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+  .sb-gi:hover, .sb-gi.cur { background: var(--bg3); }
+  .sb-gic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text, var(--accent)); flex: none; } .sb-gic .sb-ic { width: 16px; height: 16px; }
+  .sb-gt { min-width: 0; line-height: 1.35; } .sb-gt b { display: block; font-size: 13px; font-weight: 600; } .sb-gt small { display: block; font-size: 11.5px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sb-ck { margin-left: auto; color: var(--accent-text, var(--accent)); font-weight: 700; }
+  .sb-gi .wn-dot { margin-left: auto; }
+  .sb-popsep { height: 1px; background: var(--border); margin: 6px 4px; }
+  .sb-gpop .sb-gi:not([id="sbWn"]):not([id="sbSet"]):not([id="sbHealth"]) .sb-gic { background: none; color: var(--text2); }
+  .sb-gear { position: relative; margin-left: auto; } .sb-gear[aria-expanded="true"] { border-color: var(--accent); color: var(--text); }
+  .sb-gdot { position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--red, #ef4444); border: 2px solid var(--bg2); } .sb-gdot[hidden] { display: none; }
   .sb-tg { margin-left: auto; width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--border); background: transparent; color: var(--text2); display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; }
   .sb-tg:hover { background: var(--bg3); color: var(--text); } .sb-tg .sb-ic { width: 14px; height: 14px; transition: transform .18s; }
   .sb-nav { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 8px 8px 12px; }
@@ -163,7 +202,8 @@
   .sb .nav-group-toggle { cursor: pointer; } .sb .nav-group-toggle:hover { background: var(--bg3); color: var(--text); }
   .sb .nav-group-chevron { margin-left: auto; font-size: 10px; color: var(--text3); transition: transform .15s; } .sb .nav-group-chevron.open { transform: rotate(90deg); }
   .sb .sb-back { color: var(--text2); border: 1px solid var(--border); margin: 2px 0 6px; }   /* หน้าระบบ: ปุ่มกลับ Dashboard */
-  .sb .sb-sec { display: block; margin: 12px 10px 4px; padding: 10px 0 0; border-top: 1px solid var(--border); border-radius: 0; font-size: 11px; font-weight: 600; color: var(--text3); }
+  .sb .sb-sec { display: block; margin: 14px 10px 4px; padding: 0; border-top: 0; border-radius: 0; font-size: 11px; font-weight: 600; color: var(--text3); letter-spacing: .02em; }   /* (2026-12-03) หัวข้อเมนูแบบตัวหนังสือ ไม่มีเส้นคั่น */
+  .sb .sb-nav > .sb-sec:first-child { margin-top: 4px; }
   .sb .wn-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red, #ef4444); margin-left: auto; flex: none; }
   .sb-ft { border-top: 1px solid var(--border); padding: 10px; }
   .sb-usr { display: flex; align-items: center; gap: 10px; padding: 6px; }
@@ -174,6 +214,7 @@
   .sb-st1 { display: flex; align-items: center; gap: 7px; min-width: 0; } .sb-main { font-size: 12.5px; font-weight: 600; color: var(--text2); white-space: nowrap; }
   .sb-st2 { display: block; padding-left: 14px; margin-top: 1px; white-space: nowrap; } .sb-st2:empty { display: none; }
   .sb-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green, #16a34a); flex: none; }
+  .sb-st2w { display: flex; align-items: baseline; gap: 6px; min-width: 0; } .sb-st2w:empty { display: none; }
   .sb-ver { margin-left: auto; align-self: center; font-size: 10.5px; color: var(--text3); white-space: nowrap; }
   .sb-note { display: block; font-size: 10.5px; color: var(--text3); line-height: 1.4; padding: 0 6px; }
   .sb-note:empty { display: none; }
@@ -193,7 +234,8 @@
   body.sb-mini .sb-h { flex-direction: column; padding: 12px 0 10px; gap: 8px; } body.sb-mini .sb-tg { margin: 0; } body.sb-mini .sb-tg .sb-ic { transform: rotate(180deg); }
   body.sb-mini .sb-nav { padding: 8px 10px 12px; } body.sb-mini .sb .nav-item, body.sb-mini .sb .nav-group-label:not(.sb-sec) { justify-content: center; padding: 9px 0; }
   body.sb-mini .sb .sb-sec { font-size: 0; margin: 10px 4px 6px; padding: 0; }
-  body.sb-mini .sb .wn-dot { position: absolute; top: 6px; right: 8px; }
+  body.sb-mini .sb .sb-nav .wn-dot { position: absolute; top: 6px; right: 8px; }
+  body.sb-mini .sb-sw { flex: none; border: 0; padding: 0; background: none; } body.sb-mini .sb-cv { display: none; } body.sb-mini .sb-usr { flex-direction: column; gap: 8px; } body.sb-mini .sb-gear { margin: 0; }
   body.sb-mini .sb-usr { justify-content: center; padding: 6px 0; } body.sb-mini .sb-st { border: 0; background: none; padding: 4px 0 8px; margin: 0; } body.sb-mini .sb-st1 { justify-content: center; } body.sb-mini .sb-ib { width: 100%; } body.sb-mini .sb-acts { flex-direction: column; }
   @media (max-width: 760px) { body.has-sb { --sb-w: 64px; } }`;
 
@@ -220,6 +262,7 @@
   const showFor = el => {
     const mini = B.classList.contains('sb-mini'), isBtn = el.matches('.sb-ib, .sb-tg, .sb-dot');
     if (!mini && !isBtn) return;
+    if (document.querySelector('.sb-pop:not([hidden])')) return;   // กล่องสลับระบบ / ฟันเฟืองเปิดอยู่ → ไม่ขึ้นป้ายชื่อทับ
     clearTimeout(flyT);
     const r = el.getBoundingClientRect(), g = el.matches('.nav-group-toggle') ? document.getElementById('navGroup-' + el.dataset.g) : null;
     if (g && mini) {
@@ -245,9 +288,23 @@
   // ตอนย่อ: กดไอคอนกลุ่ม = เปิดเมนูย่อยลอย (ใช้ได้บนจอสัมผัสที่ไม่มีการชี้) แทนการกางกลุ่มในแถบแคบ
   aside.addEventListener('click', e => { const g = e.target.closest('.nav-group-toggle'); if (B.classList.contains('sb-mini') && g) { e.stopPropagation(); showFor(g); } }, true);
 
-  // ── ปุ่มท้ายเมนู ──
+  // ── กล่องลอย: สลับระบบ (หัวเมนู) / ระบบ (ฟันเฟือง) · กดข้างนอก / Esc = ปิด ──
+  const pops = [['sbSw', 'sbSwPop'], ['sbGear', 'sbGearPop']];
+  const closePops = () => pops.forEach(([b, p]) => { document.getElementById(p).hidden = true; document.getElementById(b).setAttribute('aria-expanded', 'false'); });
+  const openPop = (b, p) => {
+    const btn = document.getElementById(b), pop = document.getElementById(p), was = !pop.hidden;
+    closePops(); hideFly(); if (was || btn.classList.contains('solo')) return;
+    pop.hidden = false; btn.setAttribute('aria-expanded', 'true');
+    const r = btn.getBoundingClientRect(), a = aside.getBoundingClientRect(), mini = B.classList.contains('sb-mini');
+    if (b === 'sbSw') { pop.style.left = (mini ? a.right + 8 : r.left) + 'px'; pop.style.top = (mini ? r.top : r.bottom + 6) + 'px'; pop.style.bottom = ''; }
+    else { pop.style.left = (mini ? a.right + 8 : a.right - 40) + 'px'; pop.style.top = ''; pop.style.bottom = Math.max(8, innerHeight - r.bottom) + 'px'; }
+  };
+  pops.forEach(([b, p]) => { document.getElementById(b).onclick = e => { e.stopPropagation(); openPop(b, p); }; document.getElementById(p).addEventListener('click', e => e.stopPropagation()); });
+  document.addEventListener('click', closePops); document.addEventListener('keydown', e => { if (e.key === 'Escape') closePops(); });
+  window.addEventListener('resize', closePops);
   const pick = ids => ids.map(id => document.getElementById(id)).find(Boolean);
   document.getElementById('sbTheme').onclick = () => {
+    closePops();
     if (DASH && typeof window.toggleTheme === 'function') return window.toggleTheme();
     const b = pick(['themeBtnSide', 'themeBtn', 'themeToggleBtn']);
     if (b) return b.click();
@@ -258,12 +315,17 @@
     if (b) return b.click();
     if (window.Auth && Auth.signOut) Auth.signOut();
   };
+  { const r = document.getElementById('sbRefresh'); if (r) r.onclick = () => { closePops(); if (typeof window.refreshDashboardData === 'function') window.refreshDashboardData(); }; }
+  document.getElementById('sbWn').onclick = () => { closePops(); if (typeof window.openWhatsNew === 'function') window.openWhatsNew(false); };
+  document.getElementById('sbHealth').onclick = () => { location.href = 'health.html'; };
+  // จุดแดง "มีอะไรใหม่" (dashboard ตั้งที่ #wnDot) → แสดงที่ปุ่มฟันเฟืองด้วย
+  { const d = document.getElementById('wnDot'), g = document.getElementById('sbGearDot'); const sync = () => { g.hidden = d.style.display === 'none'; }; new MutationObserver(sync).observe(d, { attributes: true, attributeFilter: ['style'] }); }
 
   // ── upload: เมนูงานของหน้า → กดปุ่มโหมดเดิม · active ตามปุ่มเดิม ──
   const bindUp = () => document.querySelectorAll('.sb-proxy-up').forEach(p => {
     const o = document.getElementById(p.dataset.btn); if (!o) { p.remove(); return; }
     const sync = () => p.classList.toggle('active', o.classList.contains('active'));
-    p.onclick = () => o.click(); sync();
+    p.onclick = () => { o.click(); try { history.replaceState(null, '', location.pathname + location.search + ({ modeBtnClose: '#close' }[p.dataset.btn] || '')); } catch (e) {} }; sync();
     new MutationObserver(sync).observe(o, { attributes: true, attributeFilter: ['class'] });
   });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindUp); else bindUp();
@@ -282,7 +344,7 @@
     new MutationObserver(sync).observe(o, { attributes: true, attributeFilter: ['class', 'style'] });
   });
 
-  // ── ชื่อผู้ใช้ + สิทธิ์ (รอ Auth โหลดสิทธิ์เสร็จ) · หน้าอื่นที่ไม่ใช่ dashboard: ซ่อนเมนูที่ไม่มีสิทธิ์ ──
+  // ── ชื่อผู้ใช้ + สิทธิ์ (รอ Auth โหลดสิทธิ์เสร็จ) — ระบบที่เข้าได้ · เมนูนำเข้าข้อมูล / ตั้งค่า ตามสิทธิ์ · หน้าอื่นที่ไม่ใช่ dashboard: ซ่อนหน้าที่ไม่มีสิทธิ์ ──
   let tries = 0;
   const waitPerm = () => {
     const p = window.Auth && Auth.perm;
@@ -292,16 +354,33 @@
     setT('sbName', name);
     setT('sbRole', p.is_admin ? 'ผู้ดูแลระบบ' : (p.email || 'ผู้ใช้งาน'));
     setT('sbAv', (name.trim()[0] || '·').toUpperCase());
-    { const h = document.getElementById('sbHub'); if (h && Auth.apps && Auth.apps(p).count >= 2) h.style.display = ''; }   // (2026-11-27) เข้าได้ตั้งแต่ 2 ระบบ (Dashboard / Warehouse / แชท Facebook) = มีปุ่มหน้าหลัก · ตรงกับ hub.html   // (2026-11-26) หน้า Warehouse: มีสิทธิ์แค่ Warehouse = ไม่มีปุ่มหน้าหลัก (หน้าหลักพากลับมาที่นี่อยู่แล้ว)   // สิทธิ์ Warehouse = ผู้ดูแลระบบ หรือติ๊กช่อง Warehouse (ตรงกับ auth.js / hub.html)
-    if (DASH) return;   // dashboard กรองเมนูเองใน applyPermissions() (โค้ดเดิม)
-    document.querySelectorAll('.sb-nav [data-page]').forEach(el => { if (Auth.canPage && !Auth.canPage(el.dataset.page)) el.remove(); });
-    document.querySelectorAll('.sb-nav .sb-subs').forEach(g => { if (!g.querySelector('.nav-item')) { g.previousElementSibling && g.previousElementSibling.remove(); g.remove(); } });
-    const sys = { 'upload.html': p.is_admin || p.can_upload, 'admin.html': p.is_admin || p.can_admin, 'health.html': p.is_admin };
-    document.querySelectorAll('.sb-nav [data-sys]').forEach(a => { if (!sys[a.dataset.sys]) a.remove(); });
-    if (!document.querySelector('.sb-nav .exec-only[data-page]')) document.querySelectorAll('.sb-nav .exec-only').forEach(x => x.remove());
+    // ระบบที่เข้าได้ (Auth.apps ตัวเดียวกับหน้าเลือกระบบ) · เข้าได้ระบบเดียว = หัวเมนูเป็นชื่อเฉย ๆ ไม่มีรายการให้สลับ
+    const ap = Auth.apps ? Auth.apps(p) : { dash: true };
+    const can = { dash: ap.withTools || ap.dash, mgmt: ap.mgmt, wh: ap.wh, chat: ap.chat };
+    if (!ap.dash) { const d = document.querySelector('.sb-app[data-app="dash"]'); if (d) d.href = p.is_admin || p.can_upload ? 'upload.html' : 'admin.html'; }   // ไม่มีหน้า Dashboard (มีแต่อัปโหลด / ตั้งค่า)
+    let n = 0; document.querySelectorAll('.sb-app').forEach(a => { const ok = !!can[a.dataset.app]; a.style.display = ok ? '' : 'none'; if (ok) n++; });
+    if (n < 2 && CTX !== 'set') document.getElementById('sbSw').classList.add('solo');
+    // สิทธิ์ของเมนูระบบ: admin = ผู้ดูแลระบบ · cfg = ผู้ดูแล / จัดการสินค้า · upload = ผู้ดูแล / อัปโหลด
+    const need = { admin: !!p.is_admin, cfg: !!(p.is_admin || p.can_admin), upload: !!(p.is_admin || p.can_upload) };
+    document.querySelectorAll('.sb-nav [data-need]').forEach(el => { if (!need[el.dataset.need]) el.remove(); });
+    document.querySelectorAll('.sb-nav [data-sys="upload"]').forEach(el => { if (!need.upload) el.remove(); });
+    if (!need.upload) document.querySelectorAll('.sb-nav .sb-proxy-up').forEach(el => el.remove());
+    { const st = document.getElementById('sbSet'); if (need.admin || need.upload) { st.style.display = ''; st.onclick = () => { if (need.admin) location.href = 'admin.html'; else if (PAGE === 'upload') { location.hash = '#delete'; location.reload(); } else location.href = 'upload.html#delete'; }; } }
+    if (need.admin) document.getElementById('sbHealth').style.display = '';
+    if (DASH) document.getElementById('sbWn').style.display = '';
+    if (!DASH) {
+      document.querySelectorAll('.sb-nav [data-page]').forEach(el => { if (Auth.canPage && !Auth.canPage(el.dataset.page)) el.remove(); });
+      document.querySelectorAll('.sb-nav .sb-subs').forEach(g => { if (!g.querySelector('.nav-item')) { g.previousElementSibling && g.previousElementSibling.remove(); g.remove(); } });
+    }
+    SB.tidy();
   };
   waitPerm();
 
-  // หน้าอื่น: เปิดกลุ่มเมนูย่อย
-  window.SB = { toggle(k) { const g = document.getElementById('navGroup-' + k), c = document.getElementById('navGroupChevron-' + k); if (!g) return; const open = g.style.display === 'none'; g.style.display = open ? 'block' : 'none'; if (c) c.classList.toggle('open', open); } };
+  // หัวข้อที่ไม่เหลือรายการใต้หัวข้อ (ไม่มีสิทธิ์ทุกหน้า) → ซ่อนหัวข้อ · dashboard เรียกหลังกรองเมนูตามสิทธิ์ (applyPermissions)
+  const tidy = () => document.querySelectorAll('.sb-nav .sb-sec').forEach(h => {
+    let el = h.nextElementSibling, has = false;
+    while (el && !el.classList.contains('sb-sec')) { if (el.matches('.nav-item, .nav-group-toggle') && el.style.display !== 'none') { has = true; break; } el = el.nextElementSibling; }
+    h.style.display = has ? '' : 'none';
+  });
+  window.SB = { tidy, toggle(k) { const g = document.getElementById('navGroup-' + k), c = document.getElementById('navGroupChevron-' + k); if (!g) return; const open = g.style.display === 'none'; g.style.display = open ? 'block' : 'none'; if (c) c.classList.toggle('open', open); } };
 })();

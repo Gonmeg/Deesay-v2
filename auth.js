@@ -113,12 +113,18 @@ window.Auth = (function () {
              // (2026-11-27) แชท Facebook (chat.html) = ผู้ดูแลระบบ หรือมี 'chat' ในรายการหน้า (ตรงกับ chat_can_use() ในฐานข้อมูล)
              : where === 'chat' ? (perm.is_admin || perm.pages.includes('chat'))
              : where === 'hub' ? (perm.is_admin || perm.pages.length > 0 || perm.can_upload || perm.can_admin || perm.can_edit_kpi)
-             : apps(perm).dash;   // (2026-11-27) 'warehouse' / 'chat' ในรายการหน้า ไม่นับเป็นหน้า Dashboard
+             : (apps(perm).dash || apps(perm).mgmt);   // (2026-11-27) 'warehouse' / 'chat' ในรายการหน้า ไม่นับเป็นหน้า Dashboard · (2026-12-03) Management เปิดใน dashboard.html?app=exec
     // (2026-11-02) คนที่มีสิทธิ์แค่อัปโหลด / ตั้งค่า (ไม่มีหน้า dashboard) เปิดลิงก์หลักแล้วพาไปหน้าที่ใช้ได้เลย — ไม่ขึ้น "รอเปิดสิทธิ์"
     //   (ลิงก์หลักของเว็บพาไป dashboard ตั้งแต่ 2026-11-02 เดิมเป็นหน้าเมนูให้เลือกเอง)
+    // (2026-12-03) มีแค่สิทธิ์ Management → เปิดโหมด Management (เดิมเห็นเมนู Dashboard ว่าง)
+    if (ok && where === 'dashboard' && /dashboard\.html$/.test(location.pathname)) {   // เฉพาะ dashboard.html (m.html บนมือถือใช้ด่านเดียวกัน — ไม่พาไปมา)
+      const isEx = new URLSearchParams(location.search).get('app') === 'exec', A = apps(perm);
+      if (!isEx && !A.dash && A.mgmt) { location.replace('dashboard.html?app=exec' + location.hash); return new Promise(() => {}); }
+      if (isEx && !A.mgmt) { location.replace('dashboard.html'); return new Promise(() => {}); }   // ไม่มีสิทธิ์ Management → Dashboard
+    }
     if (!ok && where === 'dashboard') {
       if (perm.can_upload) { location.replace('upload.html'); return new Promise(() => {}); }
-      if (perm.can_admin || perm.can_edit_kpi) { location.replace('admin.html'); return new Promise(() => {}); }
+      if (perm.can_admin || perm.can_edit_kpi) { location.replace('admin.html'); return new Promise(() => {}); }   // คนแก้ KPI ที่ไม่เห็นหน้าเป้าหมาย KPI ยังตั้งเป้าที่หน้าตั้งค่าได้
       if (perm.pages.includes('warehouse')) { location.replace('warehouse.html'); return new Promise(() => {}); }
       if (perm.pages.includes('chat')) { location.replace('chat.html'); return new Promise(() => {}); }   // (2026-11-27) มีแค่สิทธิ์แชท Facebook
     }
@@ -132,9 +138,11 @@ window.Auth = (function () {
   //   'warehouse' / 'chat' เก็บในรายการหน้า แต่ไม่ใช่หน้า Dashboard · เข้าได้ตั้งแต่ 2 ระบบ = มีหน้าหลักให้เลือก
   function apps(p) {
     const pg = (p && p.pages) || [], adm = !!(p && p.is_admin);
-    const r = { dash: adm || pg.some(x => x !== 'warehouse' && x !== 'chat'), wh: adm || pg.includes('warehouse'), chat: adm || pg.includes('chat') };
+    // (2026-12-03) Management (หน้าผู้บริหาร: exec / cost) แยกเป็นระบบของตัวเอง — ไม่นับเป็นหน้า Dashboard
+    const MG = ['exec', 'cost'];
+    const r = { dash: adm || pg.some(x => x !== 'warehouse' && x !== 'chat' && !MG.includes(x)), mgmt: adm || pg.includes('*') || pg.some(x => MG.includes(x)), wh: adm || pg.includes('warehouse'), chat: adm || pg.includes('chat') };
     r.withTools = r.dash || !!(p && (p.can_upload || p.can_admin || p.can_edit_kpi));   // อัปโหลด / ตั้งค่า อยู่ฝั่ง Dashboard
-    r.count = (r.withTools ? 1 : 0) + (r.wh ? 1 : 0) + (r.chat ? 1 : 0);
+    r.count = (r.withTools ? 1 : 0) + (r.mgmt ? 1 : 0) + (r.wh ? 1 : 0) + (r.chat ? 1 : 0);
     return r;
   }
 
