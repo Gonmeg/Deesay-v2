@@ -875,7 +875,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-e"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-f"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1314,12 +1314,13 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
       </div>
       <div class="card" id="crmDetailCard" style="display:none;margin-top:20px;">
         <div class="section-header"><div class="section-title" id="crmDetailTitle">รายชื่อลูกค้า</div><button class="btn btn-primary" onclick="exportCRMDetail()">⬇ Export CSV (ทั้งหมด)</button></div>
-        <div class="table-wrap" style="max-height:480px;overflow-y:auto;">
-          <table id="tblCRMDetail">
+        <div class="table-wrap">
+          <table id="tblCRMDetail" data-no-page>
             <thead><tr id="crmDetailHead"><th>#</th><th>เบอร์โทร</th><th>ชื่อลูกค้า</th><th>จำนวนซื้อ</th><th>ประวัติการซื้อ (วันที่ / โปรที่ซื้อ / ยอด)</th><th>ยอดรวมทั้งหมด</th><th>ซื้อล่าสุด</th><th>ห่างมาแล้ว (วัน)</th><th>สถานะรอบซื้อซ้ำ</th></tr></thead>
             <tbody id="tbodyCRMDetail"></tbody>
           </table>
         </div>
+        <div id="crmDetailPager"></div>
       </div>
     </div>
 
@@ -1347,11 +1348,12 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
         </div>
         <div id="nb-display-note" style="font-size:11px;color:var(--text3);margin-bottom:8px;"></div>
         <div class="table-wrap">
-          <table id="tblNb">
+          <table id="tblNb" data-no-page>
             <thead><tr><th>#</th><th>เบอร์โทร</th><th>ชื่อลูกค้า</th><th>จำนวนออเดอร์ (ทั้งหมด)</th><th>ยอดซื้อสะสม</th><th>ซื้อล่าสุด</th></tr></thead>
             <tbody id="tbodyNb"></tbody>
           </table>
         </div>
+        <div id="nbPager"></div>
       </div>
     </div>
     <div class="page" id="page-skurev">
@@ -1430,7 +1432,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
       <!-- (2026-11-03) หน้าตาแบบ C: แถบตัวเลขรวมทั้งช่วงที่เลือก (เดิมเป็นวันล่าสุดวันเดียว) · กราฟเส้นไม่ระบายทับกัน · ตารางแยกตามเพจ แทนการ์ด "เพจต่ำสุด" · คำอธิบายเทคนิคย้ายเข้า ⓘ -->
       <section class="ui-metrics sa-hero" id="fbeKpis" aria-label="ตัวเลขหลัก"><div class="ui-metric is-static"><span class="ui-metric-l">Engagement รวม</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">โพสต์</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">คอมเมนต์</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">คอมเมนต์ถามซื้อ</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div></section>
       <div class="sa-grid2">
-        <section class="card sa-panel"><div class="sa-ph"><h2>Engagement รายวัน แยกเพจ <span id="fbeTrendInfo"></span></h2></div>
+        <section class="card sa-panel"><div class="sa-ph"><h2>Engagement <span id="fbeTrendGrain">รายวัน</span> แยกเพจ <span id="fbeTrendInfo"></span></h2></div>
           <div class="chart-wrap" style="height:280px;"><canvas id="fbeTrendChart"></canvas></div></section>
         <section class="card sa-panel"><div class="sa-ph"><h2>แยกตามเพจ <span id="fbePageInfo"></span></h2></div>
           <table class="ui-table sa-tbl fbe-ptbl" data-no-sort data-no-page><thead><tr><th class="l">เพจ</th><th class="num">โพสต์</th><th class="num">Engagement</th><th class="num">ต่อโพสต์</th><th class="num">คอมเมนต์</th></tr></thead>
@@ -3481,37 +3483,23 @@ function renderFbeKpis() {
   if (tb) tb.innerHTML = rows.map(([n, x]) => `<tr><td class="l">${ttcEsc(n)}</td><td class="num">${fmt(x.p)}</td><td class="num">${fmt(x.e)}</td><td class="num">${x.p ? (x.e / x.p).toFixed(1) : '—'}</td><td class="num">${fmt(x.c)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">ไม่มีโพสต์ในช่วงที่เลือก</td></tr>';
   if (tf) tf.innerHTML = rows.length ? `<tr><td class="l">รวม</td><td class="num">${fmt(posts)}</td><td class="num">${fmt(eng)}</td><td class="num">${posts ? (eng / posts).toFixed(1) : '—'}</td><td class="num">${fmt(com)}</td></tr>` : '';
   const pi = document.getElementById('fbePageInfo'); if (pi) pi.innerHTML = fbeInfoIcon('fbe-info-page', 'นับตามวันที่โพสต์ · ต่อโพสต์ = Engagement ÷ จำนวนโพสต์ (ใช้เทียบเพจที่โพสต์จำนวนไม่เท่ากัน)');
-  const ti = document.getElementById('fbeTrendInfo'); if (ti) ti.innerHTML = fbeInfoIcon('fbe-info-trend', 'Engagement ของโพสต์ที่โพสต์ในแต่ละวัน แยกเพจ · Engagement = Reactions + คอมเมนต์ + แชร์ · Reels มีแค่คอมเมนต์');
+  const ti = document.getElementById('fbeTrendInfo'); if (ti) ti.innerHTML = fbeInfoIcon('fbe-info-trend', 'Engagement ของโพสต์ที่โพสต์ในแต่ละวัน (ช่วงเกิน 1 เดือน = รวมรายเดือน) แยกเพจ · Engagement = Reactions + คอมเมนต์ + แชร์ · Reels มีแค่คอมเมนต์');
 }
 
 function renderFbeTrendChart() {
-  const dates = [...new Set(fbeEngagementCache.map(r => r.post_date))].sort();
+  // (2026-12-03) ใช้ makeChart (สไตล์กลาง) · ช่วงไม่เกิน 1 เดือน = รายวัน · หลายเดือน = รายเดือน (กติกาหน้าเว็บ)
+  const f = getDateValue('From'), t = getDateValue('To'), monthly = Math.round((new Date(t) - new Date(f)) / 864e5) + 1 > 31;
+  const keyOf = d => monthly ? String(d).slice(0, 7) : String(d).slice(0, 10);
+  const keys = [];
+  if (monthly) { for (let m = f.slice(0, 7); m <= t.slice(0, 7); m = shiftMonthISO(m + '-01', 1).slice(0, 7)) keys.push(m); }
+  else { for (let d = f; d <= t; d = dayAdd(d, 1)) keys.push(d); }
   const pageNames = [...new Set(fbeEngagementCache.map(r => r.page_name))];
-
-  const datasets = pageNames.map((name, i) => ({
-    label: name,
-    data: dates.map(d => {
-      const row = fbeEngagementCache.find(r => r.post_date === d && r.page_name === name);
-      return row ? row.engagement_total : 0;
-    }),
-    borderColor: COLORS[i % COLORS.length],
-    backgroundColor: COLORS[i % COLORS.length],
-    tension: 0.35, fill: false, pointRadius: 2, borderWidth: 2   // (2026-11-03) ไม่ระบายพื้นทับกัน
-  }));
-
-  if (window._fbeTrendChart) window._fbeTrendChart.destroy();
-  window._fbeTrendChart = new Chart(document.getElementById('fbeTrendChart'), {
-    type: 'line',
-    data: { labels: dates.map(d => fbeThaiDateShort(d)), datasets },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { labels: { color: chartLegendColor(), font: { family: 'Sarabun', size: 11 }, boxWidth: 10 } } },
-      scales: {
-        x: { ticks: { color: chartTickColor(), font: { family: 'Sarabun', size: 10 } }, grid: { color: chartGridColor() } },
-        y: { ticks: { color: chartTickColor(), font: { family: 'Sarabun', size: 10 } }, grid: { color: chartGridColor() } }
-      }
-    }
-  });
+  const sums = {}; fbeEngagementCache.forEach(r => { const k = r.page_name + '|' + keyOf(r.post_date); sums[k] = (sums[k] || 0) + (+r.engagement_total || 0); });
+  const datasets = pageNames.map((name, i) => ({ label: name, data: keys.map(k => sums[name + '|' + k] || 0), borderColor: COLORS[i % COLORS.length], backgroundColor: COLORS[i % COLORS.length], fill: false }));
+  const labels = keys.map(k => monthly ? `${MONTHS_TH[+k.slice(5, 7) - 1]} ${String(+k.slice(0, 4) + 543).slice(2)}` : fbeThaiDateShort(k));
+  if (window._fbeTrendChart) { window._fbeTrendChart.destroy(); window._fbeTrendChart = null; }
+  { const g = document.getElementById('fbeTrendGrain'); if (g) g.textContent = monthly ? 'รายเดือน' : 'รายวัน'; }
+  makeChart('fbeTrendChart', 'line', labels, datasets, { scales: { y: { ticks: { color: chartTickColor(), font: { family: 'Sarabun', size: 10 }, callback: v => fmt(v), maxTicksLimit: 6 }, grid: { color: chartGridColor() }, border: { display: false } } } });
 }
 
 function fbeThaiDateShort(isoDate) {
@@ -5996,6 +5984,7 @@ function clearNbProduct() {
 
 // ลูกค้าที่เคยซื้อกับเรามาก่อน (Facebook) แต่ไม่เคยซื้อสินค้าที่เลือกไว้เลยสักครั้ง (ใช้ประวัติทั้งหมด ไม่จำกัดช่วงวันที่)
 function renderNeverBoughtPage() {
+  { const pg0 = document.getElementById('nbPager'); if (pg0) pg0.innerHTML = ''; }
   const emptyEl = document.getElementById('nb-empty-state');
   const kpiEl = document.getElementById('nb-kpis');
   const resultEl = document.getElementById('nb-result-card');
@@ -6031,16 +6020,20 @@ function renderNeverBoughtPage() {
   const xb = document.getElementById('nbExportBar');
   if (xb) { xb.style.display = neverBought.length ? '' : 'none';
     xb.innerHTML = `<span>ส่งรายชื่อให้ทีม Ads</span><button class="btn btn-primary" onclick="exportNbCSV(true)">⬇ เฉพาะซื้อใน 90 วัน (${fmt(active)} คน)</button><button class="btn btn-ghost" onclick="exportNbCSV(false)">⬇ ทุกคน (${fmt(neverBought.length)} คน)</button><span class="pr-i" data-tip="ไฟล์ CSV มีคอลัมน์ &quot;phone (สำหรับ Facebook)&quot; เป็นเบอร์แบบ +66 อัปโหลดเป็น Custom Audience ใน Meta Ads ได้เลย (Meta จะเข้ารหัสเบอร์ให้เองตอนอัปโหลด)" style="font-size:11px;color:var(--text3);cursor:default;">ⓘ</span>`; }
-  const DISPLAY_CAP = 300;
-  const shown = neverBought.slice(0, DISPLAY_CAP);
+  // (2026-12-03) แบ่งหน้าแทนตัด 300 แถว (กติกา: รายการยาวแบ่งหน้า)
+  _nbList = neverBought; _nbD90 = d90; nbGo(1);
+}
+let _nbList = [], _nbPg = 1, _nbD90 = '';
+function nbGo(p) {
+  const per = pgSize(), pages = Math.max(1, Math.ceil(_nbList.length / per)); _nbPg = Math.min(Math.max(1, p), pages);
+  const off = (_nbPg - 1) * per, shown = _nbList.slice(off, off + per), d90 = _nbD90;
   document.getElementById('tbodyNb').innerHTML = shown.length ? shown.map(([phone,v],i) => `
     <tr>
-      <td>${i+1}</td><td>${phone}</td><td>${v.name || '—'}</td>
+      <td>${off+i+1}</td><td>${phone}</td><td>${escHtml(v.name) || '—'}</td>
       <td>${fmt(v.orders)}</td><td>${fmt(v.rev)}</td><td>${v.lastDate ? ((v.lastDate >= d90 ? '<span class="ui-chip up">' : '<span class="ui-chip">') + thDateShort(v.lastDate) + '</span>') : '—'}</td>
     </tr>`).join('') : '<tr><td colspan="6" class="empty">ไม่มีลูกค้าที่เข้าเงื่อนไข</td></tr>';
-  document.getElementById('nb-display-note').textContent = neverBought.length > DISPLAY_CAP
-    ? `แสดง ${fmt(DISPLAY_CAP)} จาก ${fmt(neverBought.length)} คนแรก (เรียงตามยอดซื้อสะสม) — กด Export CSV เพื่อดูครบทุกคน`
-    : '';
+  document.getElementById('nb-display-note').textContent = '';
+  renderPagerHtml('nbPager', _nbPg, pages, 'nbGo');
 }
 
 // export ตรงจาก full array ที่คำนวณไว้ ไม่ใช่จากตารางบนจอที่โดนจำกัดไว้ 500 แถว
@@ -6197,19 +6190,26 @@ function showCRMDetail(key) {
     return { phone: c.phone, name: c.name, count: c.orders.length, history, revenue, lastDate: lastDate || '—', daysSince, statusText, statusColor };
   }).sort((a, b) => b.count - a.count);
 
-  document.getElementById('tbodyCRMDetail').innerHTML = crmDetailData.slice(0,300).map((c, i) => `
+  _crmDetAvg = avgGap; crmDetGo(1);
+  document.getElementById('crmDetailCard').scrollIntoView({ behavior: 'smooth' });
+}
+let _crmDetPg = 1, _crmDetAvg = null;
+function crmDetGo(p) {   // (2026-12-03) แบ่งหน้าแทนตัด 300 แถว + กล่องเลื่อน
+  const avgGap = _crmDetAvg, per = pgSize(), pages = Math.max(1, Math.ceil(crmDetailData.length / per)); _crmDetPg = Math.min(Math.max(1, p), pages);
+  const off = (_crmDetPg - 1) * per;
+  document.getElementById('tbodyCRMDetail').innerHTML = crmDetailData.slice(off, off + per).map((c, i) => `
     <tr>
-      <td>${i+1}</td>
+      <td>${off+i+1}</td>
       <td style="font-family:'Sarabun',sans-serif;font-size:11px;">${c.phone}</td>
-      <td>${c.name || '—'}</td>
+      <td>${escHtml(c.name) || '—'}</td>
       <td>${fmt(c.count)} ครั้ง</td>
       <td style="font-size:11px;white-space:normal;max-width:420px;">${c.history}</td>
       <td>${fmt(c.revenue)}</td>
       <td>${c.lastDate}</td>
       <td>${c.daysSince !== null ? fmt(c.daysSince) + ' วัน' : '—'}</td>
       ${avgGap !== null ? `<td style="color:${c.statusColor};font-weight:600;">${c.statusText}</td>` : ''}
-    </tr>`).join('') + (crmDetailData.length > 300 ? `<tr><td colspan="9" style="text-align:center;color:var(--text3);font-size:11px;padding:10px;">แสดง 300 จาก ${fmt(crmDetailData.length)} คนแรก — กด Export CSV เพื่อดูครบทุกคน</td></tr>` : '');
-  document.getElementById('crmDetailCard').scrollIntoView({ behavior: 'smooth' });
+    </tr>`).join('');
+  renderPagerHtml('crmDetailPager', _crmDetPg, pages, 'crmDetGo');
 }
 
 function exportCRMDetail() {
@@ -9137,6 +9137,8 @@ new MutationObserver(muts => {
   _autoPageTimer = setTimeout(() => document.querySelectorAll('table').forEach(autoPageTable), 60);
 }).observe(document.body, { childList: true, subtree: true });
 
+// (2026-12-03) กันชื่อลูกค้า / ข้อความจากไฟล์ที่มี < > & ไปแสดงเป็นโค้ดในหน้า
+function escHtml(t) { return t == null ? '' : String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
 function renderPagerHtml(containerId, curPage, totalPages, gotoFnName) {
   const el = document.getElementById(containerId);
   if (!el) return;

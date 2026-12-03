@@ -28,7 +28,7 @@
   async function saveNow(p, y, ch) {
     const box = $('atBody'), same = () => S.year === y && S.ch === ch; if (box && same()) box.style.opacity = '.6';
     try { const d = await Auth.rpc('kpi_sales_targets_save', { p_year: y, p_channel: ch, p }); if (same()) S.data = d; }
-    catch (e) { if (typeof uiAlert === 'function') uiAlert('บันทึกไม่สำเร็จ', { text: e.message || String(e), tone: 'bad' }); else alert(e.message || e); }
+    catch (e) { if (typeof uiAlert === 'function') uiAlert('บันทึกไม่สำเร็จ', { text: e.message || String(e), tone: 'bad' }); else console.error(e); }
     if (box) box.style.opacity = ''; if (same()) draw();
   }
   function edit(td, cur, onSave) {
