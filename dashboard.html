@@ -176,6 +176,7 @@ body.light-theme .sa-hero .ui-metric, body.light-theme .sa-strip2 .ui-metric { b
 @media (min-width:1800px) { #fbhub-ovTiles { grid-template-columns:repeat(8, minmax(0, 1fr)); } }
 /* (2026-11-18) แถบ 3 การ์ด: % ค่า Ads กับ ROAS รวมเป็นการ์ดเดียว */
 .sa-hero.sa-hero3 { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; }
+@media (max-width:1366px) { .sa-grid2 { grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก: กล่องขวาได้ที่มากขึ้น ตารางไม่ล้นกล่อง */
 @media (max-width:1200px) { .sa-grid2 { grid-template-columns:1fr; } .sa-hero, .sa-strip2 { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; } }
 .sa-ph { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
 .sa-ph h2 { margin:0; font-size:15px; font-weight:700; color:var(--text); display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
