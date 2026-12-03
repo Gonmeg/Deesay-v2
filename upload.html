@@ -1973,8 +1973,12 @@ window.clGo = clGo
 window.setUploadMode = setUploadMode   // ปุ่ม "กลับหน้าปิดเดือน" บนแถบไฟล์บัญชี
 document.getElementById('closeMonth').addEventListener('change', () => { _clCheck = null; closeLoadStatus() })
 // เมนู "ปิดเดือน" (upload.html#close) จากทุกหน้า
-if (location.hash === '#close') setTimeout(() => setUploadMode('close'), 0)
-window.addEventListener('hashchange', () => { if (location.hash === '#close') setUploadMode('close') })
+// (2026-12-03) เปิดตรงจากเมนู: #close ปิดเดือน · #export ส่งออกให้บัญชี · #delete ลบข้อมูล (อยู่ในเมนูตั้งค่า)
+const UP_HASH = { '#close': 'close', '#export': 'export', '#delete': 'delete' }
+// (2026-12-03) อัปไฟล์ออเดอร์รายวันย้ายไป Warehouse › Upload — เปิดหน้านี้เฉย ๆ = ปิดเดือน (ลิงก์ #order ยังเปิดโหมดอัปออเดอร์ได้ ถ้าจำเป็น)
+UP_HASH['#order'] = 'order'
+setTimeout(() => setUploadMode(UP_HASH[location.hash] || 'close'), 0)
+window.addEventListener('hashchange', () => setUploadMode(UP_HASH[location.hash] || 'close'))
 
 // ===== (2026-10-15) ลิงก์งบกำไรขาดทุนจากบัญชี: วางลิงก์ → ระบบตรวจ (acct_source_step) → สรุปผล → กดใช้งาน (acct_source_activate) =====
 const AL_TH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.']

@@ -127,7 +127,7 @@
       body:not(.light-theme) .pp-mg .pp-f.dv { background:rgba(245,158,11,.14); border-color:rgba(245,158,11,.45); color:#fbbf24; }
       .pp-pf { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
       .pp-lk { border:0; background:none; font:inherit; font-size:11.5px; color:var(--text2); text-decoration:underline; cursor:pointer; padding:0; }
-      .pp-ft { display:flex; justify-content:flex-end; gap:8px; margin-top:6px; position:sticky; bottom:0; padding:10px 0 4px; background:linear-gradient(to bottom, transparent, var(--bg2) 30%); }
+      .pp-ft { display:flex; justify-content:flex-end; gap:8px; position:sticky; bottom:-32px; z-index:2; margin:16px -20px -32px; padding:12px 20px; background:var(--bg); border-top:1px solid var(--border); }   /* (2026-12-03) แถบปุ่มติดขอบล่างของแผง เต็มความกว้าง ไม่ลอยทับช่องกรอก */
       .pp-ro { font-size:12px; color:var(--text3); margin:0 0 12px; }
     `;
     document.head.appendChild(st);
@@ -152,9 +152,10 @@
   const isStop = p => !isHidden(p) && p.status === 'Inactive';
   function visible() {
     const q = S.q.trim().toLowerCase();
+    const wide = S.chip === 'all' && (q || S.brand);   // (2026-12-03) ค้นหา / เลือกแบรนด์ = หาจากสินค้าทุกตัว รวมที่ซ่อนและหยุดขาย (ตั้งแบรนด์ได้ครบเหมือนสต็อกใน Supply Chain)
     return S.data.products.filter(p => {
-      if ((S.chip === 'hidden') !== isHidden(p)) return false;
-      if ((S.chip === 'Inactive') !== isStop(p)) return false;
+      if (!wide && (S.chip === 'hidden') !== isHidden(p)) return false;
+      if (!wide && (S.chip === 'Inactive') !== isStop(p)) return false;
       if (S.chip === 'noprice' && !p.noPrice) return false;
       if (S.chip === 'norank' && p.hasRank) return false;
       if (ST[S.chip] && S.chip !== 'Inactive' && p.status !== S.chip) return false;
@@ -225,7 +226,7 @@
     top.style.display = (typeof currentPage === 'undefined' || currentPage === 'products') ? '' : 'none';
     top.innerHTML = `<div class="filter-group pp-q"><span class="filter-label">ค้นหา</span><input id="ppQ" placeholder="SKU รหัสลูก หรือชื่อสินค้า" value="${esc(S.q)}"></div>
       <div class="filter-group"><span class="filter-label">สถานะ</span><select id="ppChip">${chips.map(([k, t, n]) => `<option value="${k}"${S.chip === k ? ' selected' : ''}>${t} (${n})</option>`).join('')}</select></div>
-      <div class="filter-group"><span class="filter-label">แบรนด์</span><select id="ppBrand"><option value="">ทั้งหมด</option>${BRANDS.map(b => `<option value="${b}" ${S.brand === b ? 'selected' : ''}>${b} (${P.filter(p => (p.brand || 'Deesay') === b).length})</option>`).join('')}</select></div>
+      <div class="filter-group"><span class="filter-label">แบรนด์</span><select id="ppBrand"><option value="">ทั้งหมด</option>${BRANDS.map(b => `<option value="${b}" ${S.brand === b ? 'selected' : ''}>${b} (${S.data.products.filter(p => (p.brand || 'Deesay') === b).length})</option>`).join('')}</select></div>
       <div class="filter-group"><span class="filter-label">การวางแผน</span><select id="ppPlan"><option value="">ทั้งหมด</option>${Object.entries(PLAN).filter(([k]) => k !== 'hidden').map(([k, v]) => `<option value="${k}" ${S.plan === k ? 'selected' : ''}>${v[0]}</option>`).join('')}</select></div>
       ${S.data.can_edit ? '<button type="button" class="pp-addb" id="ppAdd">＋ เพิ่มสินค้า</button>' : ''}`;
     el.innerHTML = `<div class="pp-card" id="ppList"></div>`;

@@ -14,7 +14,7 @@
   const n0 = v => v == null || isNaN(+v) ? '' : Math.round(+v).toLocaleString('en-US');
   const short = v => { v = +v || 0; const a = Math.abs(v); return a >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : a >= 1e3 ? Math.round(v / 1e3) + 'k' : String(Math.round(v)); };
   const thisYear = () => new Date(Date.now() + 7 * 3600000).getUTCFullYear();
-  let S = { ch: 'TikTok', year: thisYear(), data: null, seq: 0 };
+  let S = { ch: 'TikTok', year: thisYear(), data: null, seq: 0, embed: false, onSave: null };   // (2026-12-03) embed = แสดงในหน้าเป้าหมาย KPI (ช่องทาง / ปี ใช้ของหน้านั้น)
 
   async function load() {
     const my = ++S.seq, box = $('atBody'); if (!box) return;
@@ -27,7 +27,7 @@
   function save(p) { const y = S.year, ch = S.ch; saveQ = saveQ.then(() => saveNow(p, y, ch)).catch(() => {}); return saveQ; }
   async function saveNow(p, y, ch) {
     const box = $('atBody'), same = () => S.year === y && S.ch === ch; if (box && same()) box.style.opacity = '.6';
-    try { const d = await Auth.rpc('kpi_sales_targets_save', { p_year: y, p_channel: ch, p }); if (same()) S.data = d; }
+    try { const d = await Auth.rpc('kpi_sales_targets_save', { p_year: y, p_channel: ch, p }); if (same()) S.data = d; if (S.onSave) S.onSave(); }
     catch (e) { if (typeof uiAlert === 'function') uiAlert('บันทึกไม่สำเร็จ', { text: e.message || String(e), tone: 'bad' }); else console.error(e); }
     if (box) box.style.opacity = ''; if (same()) draw();
   }
@@ -48,7 +48,7 @@
   };
   window.atCh = c => { S.ch = c; load(); syncHash(); };
   window.atYear = y => { S.year = +y; load(); syncHash(); };
-  const syncHash = () => { try { history.replaceState(null, '', `#targets?ch=${encodeURIComponent(S.ch)}&y=${S.year}`); } catch (e) {} };
+  const syncHash = () => { if (S.embed) return; try { history.replaceState(null, '', `#targets?ch=${encodeURIComponent(S.ch)}&y=${S.year}`); } catch (e) {} };
 
   function draw() {
     const box = $('atBody'); if (!box || !S.data) return;
@@ -70,7 +70,7 @@
     }).join('');
     const yrs = [S.year - 1, S.year, S.year + 1].map(v => `<option value="${v}"${v === S.year ? ' selected' : ''}>ปี ${v + 543}</option>`).join('');
     const warn = bad.length ? `<div class="at-warn">⚠ แผนรายเดือนไม่เท่าเป้าทั้งปี ${bad.length} แถว: ${bad.map(b => `<b>${esc(b.label)}</b> ${b.diff > 0 ? 'เกิน' : 'ขาด'} ${n0(Math.abs(b.diff))}`).join(' · ')} — ปรับเดือนที่แก้เอง หรือแก้เป้าทั้งปีให้ตรงกัน</div>` : '';
-    box.innerHTML = `<div class="at-top"><div class="at-pills">${CHS.map(c => `<button type="button" class="at-pill${c === S.ch ? ' on' : ''}" onclick="atCh('${c}')">${c}</button>`).join('')}</div>
+    box.innerHTML = (S.embed ? `<div class="at-top"><b style="font-size:13px;">ตั้งเป้า ${esc(S.ch)} ปี ${S.year + 543}</b></div>` : '') + `<div class="at-top"${S.embed ? ' style="display:none;"' : ''}><div class="at-pills">${CHS.map(c => `<button type="button" class="at-pill${c === S.ch ? ' on' : ''}" onclick="atCh('${c}')">${c}</button>`).join('')}</div>
         <span style="flex:1;"></span><select class="at-yr" onchange="atYear(this.value)">${yrs}</select>
         <a class="at-link" href="dashboard.html?page=kpi&tab=sales">ดูผลที่หน้าเป้าหมาย KPI ↗</a></div>${warn}
       <div class="at-wrap"><table class="at-tbl"><thead><tr><th class="l">${S.ch === 'Facebook' ? 'เพจ' : S.ch === 'TikTok' ? 'แถว (GMV ตาม TikTok)' : 'ร้าน'}</th><th>ทั้งปี</th>${MS.map(m => `<th>${m}</th>`).join('')}<th>รวม 12 เดือน</th></tr></thead>
@@ -80,6 +80,8 @@
       เดือนไหนทำไม่ถึง ส่วนที่ขาดยกไปเพิ่มเป้าเดือนถัดไปให้อัตโนมัติ · เดือนที่ทำเกิน ไม่ไปลดเป้าเดือนอื่น (ดูที่หน้าเป้าหมาย KPI)</div>`;
   }
 
+  // (2026-12-03) หน้าเป้าหมาย KPI › ปุ่ม "ตั้งเป้า" — ใช้ช่องทาง / ปีของหน้านั้น · onSave = ให้หน้านั้นโหลดผลใหม่ตอนปิด
+  window.openTargetsFor = (ch, y, onSave) => { S.embed = true; S.onSave = onSave || null; if (CHS.includes(ch)) S.ch = ch; if (+y > 2000) S.year = +y; load(); };
   // เปิดจากลิงก์ admin.html#targets?ch=Facebook&y=2026
   window.openAdminTargets = () => {
     const m = /#targets\?(.*)$/.exec(location.hash || ''); if (m) { const q = new URLSearchParams(m[1]); if (CHS.includes(q.get('ch'))) S.ch = q.get('ch'); if (+q.get('y') > 2000) S.year = +q.get('y'); }
