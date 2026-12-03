@@ -561,6 +561,8 @@
       #page-supply .sup-kpi:nth-child(4n) { box-shadow:inset 0 -1px 0 var(--border) !important; }
       #page-supply .sup-kpi:nth-child(n+5) { box-shadow:inset -1px 0 0 var(--border) !important; } #page-supply .sup-kpi:nth-child(8) { box-shadow:none !important; }
       #page-supply .sup-kpi.on { background:color-mix(in srgb, var(--accent) 12%, transparent) !important; }
+      /* (2026-12-03) กล่อง ABC × XYZ แถวเดียวกับแถบสรุป → ขอบ / พื้นแบบเดียวกัน (เดิมโหมดมืดสองกล่องขอบไม่เหมือนกัน) */
+      #page-supply .sup-abc.card { border:1.5px solid transparent !important; background:var(--hero,var(--bg2)) padding-box,var(--hero-line,var(--border)) border-box !important; box-shadow:var(--sh,none) !important; border-radius:14px !important; }
       #page-supply .sup-kpi:hover { background:color-mix(in srgb, var(--accent) 6%, transparent) !important; }
       #page-supply .sup-kpi .kpi-value { font-size:24px !important; } #page-supply .sup-kunit { font-size:12px; font-weight:500; color:var(--text3); margin-left:5px; }
       #page-supply .sup-kpi .kpi-sub { font-size:11px !important; }
