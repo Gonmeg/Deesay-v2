@@ -17,7 +17,6 @@
   const CH_VAR = { TikTok: '--ch-tiktok', Facebook: '--ch-facebook', Shopee: '--ch-shopee', Lazada: '--ch-lazada', 'Modern Trade': '--ch-mt', 'ตัวแทน': '--ch-dealer' };
   const CH_COL = new Proxy({}, { get: (_, c) => CH_VAR[c] ? (getComputedStyle(document.body).getPropertyValue(CH_VAR[c]).trim() || undefined) : undefined });
   const CH_ORDER = ['TikTok', 'Facebook', 'Shopee', 'Lazada', 'Modern Trade', 'ตัวแทน'];
-  const ST = { late: '🔴 Order now', stockout: '⚫ Stockout risk', reorder: '🟡 Next review', ok: '🟢 OK', no_need: 'No reorder', inactive: 'Inactive' };
   let _prods = null, _data = null, _seq = 0, _top = [], _mode = 'rev';
   const BULK = ['ตัวแทน', 'Modern Trade'];   // สั่งเป็นก้อน — ไม่คิดราคาเฉลี่ย / AOV (กฎเดียวกับทุกหน้า)
   const _open = new Set();
@@ -182,6 +181,11 @@
     _prev = await pP; if (_prev) _prev.label = pr.label;
     if (seq !== _seq || currentPage !== 'skuanalysis') return;
     if (!d || d.message) { body.innerHTML = `<div class="card"><div style="color:var(--red);font-size:12px;">โหลดไม่สำเร็จ: ${esc(d && d.message)}</div></div>`; return; }
+    // (2026-12-03) สถานะ / พอขาย ใช้สูตรเดียวกับหน้า Supply Chain (supply.js) — ไม่ใช้ค่าจาก mv_replenishment ตรง ๆ
+    let sup = null;
+    try { await ensureSupplyLib(); sup = await window.supplyStatusOf((d.children || []).map(k => k.sku)); } catch (e) { console.warn('supplyStatusOf', e.message); }
+    if (seq !== _seq || currentPage !== 'skuanalysis') return;
+    (d.children || []).forEach(k => { k.sup = sup ? sup[String(k.sku).toUpperCase()] || null : undefined; });
     _data = d; draw();
   }
 
@@ -192,8 +196,9 @@
     const adsBy = {}; (d.ads_month || []).forEach(r => { adsBy[r.channel] = (adsBy[r.channel] || 0) + (+r.ad || 0) + (+r.aa || 0); });
     const ads = Object.values(adsBy).reduce((t, v) => t + v, 0);
     const kol = (d.kol || []).reduce((t, r) => t + (+r.amount || 0), 0);
-    const onHand = kids.reduce((t, r) => t + (+r.on_hand || 0), 0), avgDay = kids.reduce((t, r) => t + (+r.avg_day || 0), 0);
-    const cover = avgDay > 0 ? Math.floor(Math.max(onHand, 0) / avgDay) : null;
+    const supOk = kids.length && kids.every(r => r.sup !== undefined);
+    const onHand = kids.reduce((t, r) => t + (supOk ? (r.sup ? r.sup.stock : 0) : Math.max(0, +r.on_hand || 0)), 0), avgDay = kids.reduce((t, r) => t + (supOk ? (r.sup ? r.sup.avg : 0) : (+r.avg_day || 0)), 0);
+    const cover = supOk && avgDay > 0 ? Math.floor(onHand / avgDay) : null;
     const minLt = Math.min(...kids.map(r => +r.lt || 999));
     const abc = ['A', 'B', 'C'].find(x => kids.some(r => r.abc === x));
     // เทรนด์: เดือนล่าสุดที่ครบเดือน เทียบเฉลี่ย 3 เดือนก่อนหน้า
@@ -204,7 +209,7 @@
     const badges = (abc ? `<span class="skd-badge${abc === 'A' ? ' g' : ''}">สินค้ากลุ่ม ${abc}</span>` : '')
       + (trend != null ? `<span class="skd-badge ${trend <= -15 ? 'r' : trend >= 15 ? 'g' : ''}">${PL_TH_M(full[full.length - 1])} ${trend >= 0 ? '▲' : '▼'} ${Math.abs(trend).toFixed(0)}% เทียบเฉลี่ย 3 เดือนก่อน</span>` : '')
       + (cover != null ? `<span class="skd-badge ${cover < minLt ? 'r' : cover > 180 ? 'o' : 'g'}">สต็อกพอขาย ~${fmt(cover)} วัน</span>` : '');
-    const info = fbeInfoIcon('skd-info-kpi', '<b>นับ: ออนไลน์</b> (แถบบน) = TikTok / Shopee / Facebook / Lazada · <b>ทุกช่องทาง</b> = รวมตัวแทน / Modern Trade<br>ป้าย % = เทียบช่วงวันเดียวกันของเดือนก่อน (ค่า Ads / KOL ไม่ใส่สี เพราะเพิ่มขึ้นไม่ได้แปลว่าแย่)<br>ยอดขาย / ชิ้น = ยอดจริงทุกช่องทาง รวม VAT (ตัวเลขถอด VAT อยู่ใต้การ์ด) · MT = ยอดที่ห้างขายออก<br>ค่า Ads = นับทั้งเดือนที่อยู่ในช่วง (เก็บเป็นรายเดือน)<br>ค่า KOL = งบไฟล์ทีม KOL ของงานที่โพสต์ในช่วง (ตรงกับหน้า KOL)<br>ROAS = ยอดขาย ÷ ค่า Ads · MER = ยอดขาย ÷ (ค่า Ads + ค่า KOL)<br>สต็อก = คงเหลือทุกสี/เบอร์ วันนี้');
+    const info = fbeInfoIcon('skd-info-kpi', '<b>นับ: ออนไลน์</b> (แถบบน) = TikTok / Shopee / Facebook / Lazada · <b>ทุกช่องทาง</b> = รวมตัวแทน / Modern Trade<br>ป้าย % = เทียบช่วงวันเดียวกันของเดือนก่อน (ค่า Ads / KOL ไม่ใส่สี เพราะเพิ่มขึ้นไม่ได้แปลว่าแย่)<br>ยอดขาย / ชิ้น = ยอดจริงทุกช่องทาง รวม VAT (ตัวเลขถอด VAT อยู่ใต้การ์ด) · MT = ยอดที่ห้างขายออก<br>ค่า Ads = นับทั้งเดือนที่อยู่ในช่วง (เก็บเป็นรายเดือน)<br>ค่า KOL = งบไฟล์ทีม KOL ของงานที่โพสต์ในช่วง (ตรงกับหน้า KOL)<br>ROAS = ยอดขาย ÷ ค่า Ads · MER = ยอดขาย ÷ (ค่า Ads + ค่า KOL)<br>สต็อก = คงเหลือทุกสี/เบอร์ วันนี้ · ป้าย "สต็อกพอขาย" = (สต็อกทุกคลัง + Hold โรงงาน) ÷ ขายเฉลี่ย / วัน สูตรเดียวกับหน้า Supply Chain');
     const kpi = (t, v, ch, sub) => `<div class="card"><div class="card-title">${t}</div><div class="kpi-value">${v}</div><div class="kpi-sub skd-ks">${ch || ''}${sub ? `<span>${sub}</span>` : ''}</div></div>`;
     // ช่วงก่อน (ตามตัวเลือก นับ: ออนไลน์ / ทุกช่องทาง เดียวกัน)
     const P = (() => { const x = _prev || {}, ok = c => isAll() || !BULK.includes(c), o = { rev: 0, qty: 0, ads: 0, kol: +x.kol || 0, label: x.label || 'ช่วงก่อน' };
@@ -366,13 +371,14 @@
     const k0 = d.children || [], sr = k0.reduce((t, r) => t + (+r.rev || 0), 0), sq = k0.reduce((t, r) => t + (+r.qty || 0), 0);
     const k = k0.map(r => ({ ...r, rev: sr > 0 ? (+r.rev || 0) / sr * R : 0, qty: sq > 0 ? (+r.qty || 0) / sq * Q : 0 }));
     const rows = k.map(x => `<tr><td><span style="font-family:'Sarabun',sans-serif;font-weight:600;">${esc(x.sku)}</span><div style="font-size:10.5px;color:var(--text3);">${esc(x.name || '')}</div></td>
-      <td class="num">${n0(x.qty)}</td><td class="num">${m0(x.rev)}</td><td class="num"><b>${n0(x.on_hand)}</b></td><td class="num">${+x.avg_day ? (+x.avg_day).toFixed(1) : dash}</td>
-      <td class="num">${+x.avg_day > 0 ? fmt(Math.floor(Math.max(+x.on_hand || 0, 0) / x.avg_day)) + ' วัน' : dash}</td>
+      <td class="num">${n0(x.qty)}</td><td class="num">${m0(x.rev)}</td><td class="num"><b>${n0(x.on_hand)}</b></td><td class="num">${(x.sup ? x.sup.avg : +x.avg_day) ? (x.sup ? x.sup.avg : +x.avg_day).toFixed(1) : dash}</td>
+      <td class="num">${x.sup && x.sup.cover != null ? fmt(x.sup.cover) + ' วัน' : dash}</td>
       <td class="num">${x.next_eta ? `${thShort(x.next_eta)}<div style="font-size:10.5px;color:var(--text3);">${n0(x.next_eta_qty)} ชิ้น</div>` : dash}</td>
-      <td>${esc(ST[x.order_status] || x.order_status || '—')}</td></tr>`).join('');
-    const sumOH = k.reduce((t, r) => t + (+r.on_hand || 0), 0), avgD = k.reduce((t, r) => t + (+r.avg_day || 0), 0), onOrd = k.reduce((t, r) => t + (+r.on_order || 0), 0), cov = avgD > 0 ? Math.floor(Math.max(sumOH, 0) / avgD) : null;
-    const right = `<div class="skd-stats sm">${stat('คงเหลือ', n0(sumOH) + ' ชิ้น')}${stat('ขายเฉลี่ย / วัน', avgD ? fmt(Math.round(avgD)) + ' ชิ้น' : '—')}${stat('พอขาย', cov != null ? '~' + fmt(cov) + ' วัน' : '—')}${stat('ของเข้า', onOrd ? n0(onOrd) + ' ชิ้น' : 'ไม่มี PO ค้าง')}</div>`;
-    return card(`สี / เบอร์ และสต็อก ${tipI('skd-i-kids', 'ขาย / ยอดขายราย สี/เบอร์ = แบ่งยอดของสินค้าตามสัดส่วนที่ขายจริงของแต่ละสี/เบอร์ รวมเท่ากับการ์ดด้านบนเสมอ<br>คงเหลือ / ขายเฉลี่ย / สถานะ ณ วันนี้ จาก Supply Chain (ไม่ขึ้นกับช่วงวันที่)')} <a onclick="showPage('supply')" style="font-size:11px;font-weight:400;margin-left:8px;cursor:pointer;color:var(--accent);">ดูแผนสั่งของใน Supply Chain →</a>`,
+      <td>${x.sup ? `<span style="color:${x.sup.key === 'watch' || x.sup.key === 'nosale' ? 'var(--text2)' : x.sup.color};font-weight:600;">${esc(x.sup.label)}</span>` : (x.sup === null ? 'ไม่อยู่ใน Supply Chain' : 'โหลดสถานะไม่สำเร็จ')}</td></tr>`).join('');
+    const sumOH = k.reduce((t, r) => t + (+r.on_hand || 0), 0), avgD = k.reduce((t, r) => t + (+r.avg_day || 0), 0), onOrd = k.reduce((t, r) => t + (+r.on_order || 0), 0),
+      supOk = k.length && k.every(r => r.sup !== undefined), sStk = k.reduce((t, r) => t + (r.sup ? r.sup.stock : 0), 0), sAvg = k.reduce((t, r) => t + (r.sup ? r.sup.avg : 0), 0), cov = supOk && sAvg > 0 ? Math.floor(sStk / sAvg) : null;
+    const right = `<div class="skd-stats sm">${stat('คงเหลือ', n0(sumOH) + ' ชิ้น')}${stat('ขายเฉลี่ย / วัน', (supOk ? sAvg : avgD) ? fmt(Math.round(supOk ? sAvg : avgD)) + ' ชิ้น' : '—')}${stat('พอขาย', cov != null ? '~' + fmt(cov) + ' วัน' : '—')}${stat('ของเข้า', onOrd ? n0(onOrd) + ' ชิ้น' : 'ไม่มี PO ค้าง')}</div>`;
+    return card(`สี / เบอร์ และสต็อก ${tipI('skd-i-kids', 'ขาย / ยอดขายราย สี/เบอร์ = แบ่งยอดของสินค้าตามสัดส่วนที่ขายจริงของแต่ละสี/เบอร์ รวมเท่ากับการ์ดด้านบนเสมอ<br>คงเหลือ / ขายเฉลี่ย / สถานะ ณ วันนี้ จาก Supply Chain (ไม่ขึ้นกับช่วงวันที่)<br>พอขาย / สถานะ = สูตรเดียวกับหน้า Supply Chain: (สต็อกทุกคลัง + Hold โรงงาน) ÷ ขายเฉลี่ย / วัน · สถานะนับ PO ที่กำลังผลิต + แผนสั่งของ + รอบประชุม<br>คงเหลือ = ในคลังเท่านั้น ไม่รวม Hold โรงงาน')} <a onclick="showPage('supply')" style="font-size:11px;font-weight:400;margin-left:8px;cursor:pointer;color:var(--accent);">ดูแผนสั่งของใน Supply Chain →</a>`,
       `<div class="table-wrap"><table id="tblSkdKids"><thead><tr><th>SKU</th><th class="num">ขาย (ชิ้น)</th><th class="num">ยอดขาย</th><th class="num">คงเหลือ</th><th class="num">ขาย / วัน</th><th class="num">พอขาย</th><th class="num">ของเข้า</th><th>สถานะ</th></tr></thead><tbody>${rows || '<tr><td colspan="8" class="empty">ไม่มีข้อมูล</td></tr>'}</tbody>${k.length > 1 ? `<tfoot><tr class="ui-sum"><td><b>รวม</b></td><td class="num"><b>${n0(k.reduce((t, r) => t + (+r.qty || 0), 0))}</b></td><td class="num"><b>${m0(k.reduce((t, r) => t + (+r.rev || 0), 0))}</b></td><td class="num"><b>${n0(sumOH)}</b></td><td></td><td></td><td></td><td></td></tr></tfoot>` : ''}</table></div>`, '', right);
   }
 

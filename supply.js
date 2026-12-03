@@ -1052,4 +1052,21 @@
 
   // เรียกจาก dashboard.html ตอนกดเมนู / สลับธีม
   window.renderSupplyPage = function () { if (DATA) renderAll(); else load(); };
+
+  // (2026-12-03) หน้าเจาะสินค้าเรียกใช้ — สถานะ / พอขาย / สต็อก คิดด้วยสูตรเดียวกับตารางหน้านี้ (สต็อก + Hold โรงงาน · PO · แผนสั่ง · รอบประชุม)
+  let libLoad = null;
+  window.supplyStatusOf = async function (skus) {
+    if (!DATA) {
+      libLoad = libLoad || (async () => { const d = await supaRpc('supply_chain_page', {}); if (!d || !d.rows) throw new Error((d && d.message) || 'โหลด Supply Chain ไม่สำเร็จ'); await loadPlans(); if (!DATA && d && d.rows) { DATA = d; rows = d.rows; } })();
+      try { await libLoad; } finally { libLoad = null; }
+    }
+    const want = new Set((skus || []).map(x => String(x).toUpperCase())), out = {};
+    rows.forEach(r => {
+      if (!want.has(String(r.sku).toUpperCase())) return;
+      const k = statusKey(r), [c, t] = SPILL[k], pc = k === 'risk' ? planCalc(r) : null;
+      out[String(r.sku).toUpperCase()] = { stock: stockAll(r), avg: +r.avg_day || 0, cover: coverAll(r), key: k, color: c,
+        label: k === 'risk' ? 'Stockout risk ~' + fmtN(pc.gapDays) + ' d' : t.replace(/^[^A-Za-z]+\s/, '') };
+    });
+    return out;
+  };
 })();
