@@ -878,7 +878,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-j"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-k"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -9358,6 +9358,8 @@ function ttaClipTotal(deesayOnly) {
 function applyTtaRollup(rollup) {
   const cols = rollup.cols;
   ttaByClip = rollup.clips.map(a => { const r = {}; cols.forEach((k, i) => { r[k] = a[i]; }); return rpcClipToObj(r); });
+  // (2026-12-03) ชื่อแถว "รวมคลิปย่อย … (ค่าแอดต่ำกว่าเกณฑ์)" มาจากฐานข้อมูล → แสดงเป็นคำทางการ "ค่า Ads"
+  ttaByClip.forEach(c => { for (const k in c) if (typeof c[k] === 'string' && c[k].includes('ค่าแอด')) c[k] = c[k].replace(/ค่าแอด/g, 'ค่า Ads '); });
   // (2026-09-20) แถว "รวมคลิปย่อย" 1 แถวแทนหลายคลิป → เก็บจำนวนคลิปจริงไว้นับใน KPI
   window._ttaTotalClips = +rollup.total_clips || ttaByClip.reduce((n, c) => n + (c.clipCount || 1), 0);
   window._ttaMinSpend = +rollup.min_spend || 0;

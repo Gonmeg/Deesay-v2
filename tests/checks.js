@@ -38,7 +38,7 @@
       return {
         fonts: uniq(vis.filter(e => !/^["']?Sarabun/.test(getComputedStyle(e).fontFamily)).map(e => `«${own(e).slice(0, 20)}» ${getComputedStyle(e).fontFamily.split(',')[0]}`)),
         words: uniq(vis.filter(e => /฿|แอด(?!มิน)/.test(own(e))).map(e => `«${own(e).slice(0, 30)}»`)),
-        abbr: uniq([...root.querySelectorAll('.ui-metric-v, .kpi-value, td')].filter(e => e.offsetParent !== null && /\d\s?[kKM]\b/.test(e.textContent) && !/ml\b/i.test(e.textContent)).map(e => `«${e.textContent.trim().slice(0, 24)}»`)),
+        abbr: uniq([...root.querySelectorAll('.ui-metric-v, .kpi-value, td')].filter(e => e.offsetParent !== null && /\d\s?[kKM]\b/.test(e.textContent.replace(/@[\w.]+/g, '')) && !/ml\b/i.test(e.textContent))   /* (2026-12-03) ไม่นับชื่อบัญชี @handle เช่น @k.kate184 */.map(e => `«${e.textContent.trim().slice(0, 24)}»`)),
         dialogs: uniq(window.__nativeDialogs || []),
       };
     },
