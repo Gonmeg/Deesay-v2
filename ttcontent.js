@@ -237,7 +237,7 @@
       </div>
 
       <div class="card" style="margin-bottom:16px;">
-        <div class="section-header"><div class="section-title">คนเข้ามาที่ช่องเท่าไร</div><span style="font-size:10.5px;color:var(--text3);">เห็นคลิป → กดเข้าช่อง → กดลิงก์ไปซื้อ</span></div>
+        <div class="section-header"><div class="section-title">คนเข้ามาที่ช่องเท่าไร <span class="ttc-grain" style="font-size:11px;font-weight:500;color:var(--text3);">รายวัน</span></div><span style="font-size:10.5px;color:var(--text3);">เห็นคลิป → กดเข้าช่อง → กดลิงก์ไปซื้อ</span></div>
         <div class="ttc-funnel">${(() => { const v = +t.views || 0, pv = profileViews, bc = bioClicks, st = (l, n, r) => `<div><span>${l}</span><b>${fmtN(n)}</b>${r != null ? `<em>${r}</em>` : ''}</div>`;
           return st('ยอดวิวคลิป', v) + '<i>→</i>' + st('เข้าดูโปรไฟล์', pv, v ? (pv / v * 100).toFixed(2) + '% ของยอดวิว' : null) + '<i>→</i>' + st('กดลิงก์ในไบโอ', bc, pv ? (bc / pv * 100).toFixed(2) + '% ของคนเข้าโปรไฟล์' : null); })()}</div>
         <div class="chart-wrap" style="height:230px;"><canvas id="ttcTraffic"></canvas></div>
@@ -246,12 +246,12 @@
 
       <div class="ttc-grid2">
         <div class="card">
-          <div class="section-header"><div class="section-title">คนมีส่วนร่วมแค่ไหน <span class="pr-i" data-tip="Engagement rate = (ไลก์ + คอมเมนต์ + แชร์) ÷ ยอดวิว ของแต่ละวัน · เขียว = ถึงค่าเฉลี่ยช่องหมวดความงามในไทย · แดง = ต่ำกว่า · ชี้ที่แท่งเพื่อดูจำนวนไลก์ / คอมเมนต์ / แชร์" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div><span style="font-size:10.5px;color:var(--text3);">Engagement rate รายวัน เทียบวงการ</span></div>
+          <div class="section-header"><div class="section-title">คนมีส่วนร่วมแค่ไหน <span class="ttc-grain" style="font-size:11px;font-weight:500;color:var(--text3);">รายวัน</span> <span class="pr-i" data-tip="Engagement rate = (ไลก์ + คอมเมนต์ + แชร์) ÷ ยอดวิว ของแต่ละวัน · เขียว = ถึงค่าเฉลี่ยช่องหมวดความงามในไทย · แดง = ต่ำกว่า · ชี้ที่แท่งเพื่อดูจำนวนไลก์ / คอมเมนต์ / แชร์" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div><span style="font-size:10.5px;color:var(--text3);">Engagement rate รายวัน เทียบวงการ</span></div>
           <div class="chart-wrap" style="height:210px;"><canvas id="ttcEngage"></canvas></div>
           <div class="ttc-legend" id="lgEngage"></div>
         </div>
         <div class="card">
-          <div class="section-header"><div class="section-title">ผู้ติดตาม <span class="pr-i" data-tip="แท่ง = ยอดผู้ติดตามรวมเปลี่ยนจากวันก่อนเท่าไร (ได้มา − เสียไป) · บางวัน TikTok ไม่ส่งตัวเลขคนติดตามใหม่มา (ขึ้นเป็น 0) ทั้งที่ยอดรวมขยับ — เป็นข้อจำกัดฝั่ง TikTok ไม่ใช่ข้อมูลหาย" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div><span style="font-size:10.5px;color:var(--text3);">โตสุทธิต่อวัน</span></div>
+          <div class="section-header"><div class="section-title">ผู้ติดตาม <span class="ttc-grain" style="font-size:11px;font-weight:500;color:var(--text3);">รายวัน</span> <span class="pr-i" data-tip="แท่ง = ยอดผู้ติดตามรวมเปลี่ยนจากวันก่อนเท่าไร (ได้มา − เสียไป) · บางวัน TikTok ไม่ส่งตัวเลขคนติดตามใหม่มา (ขึ้นเป็น 0) ทั้งที่ยอดรวมขยับ — เป็นข้อจำกัดฝั่ง TikTok ไม่ใช่ข้อมูลหาย" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div><span style="font-size:10.5px;color:var(--text3);">โตสุทธิต่อวัน</span></div>
           <div class="chart-wrap" style="height:210px;"><canvas id="ttcFollow"></canvas></div>
           <div class="ttc-legend" id="lgFollow"></div>
         </div>
@@ -327,7 +327,7 @@
         </div>`;
       }
     }
-    drawCharts(daily);
+    drawCharts(chartGrain(daily)); monthlyPost();
     renderTab();
 
 
@@ -339,14 +339,35 @@
     const el = document.getElementById(id); if (!el) return;
     el.innerHTML = items.map(([c, l, dash]) => `<span><i style="${dash ? `border-top:2px dashed ${c};height:0;width:14px;` : `background:${c};`}"></i>${l}</span>`).join('');
   }
+  // (2026-12-03) ช่วงเกิน 1 เดือน = กราฟรายเดือน (กติกาหน้าเว็บ) · ยอดรวมต่อเดือน · ผู้ติดตาม = ค่าวันสุดท้ายของเดือน
+  function chartGrain(daily) {
+    const f = (typeof getDateValue === 'function' && getDateValue('From')) || '', t = (typeof getDateValue === 'function' && getDateValue('To')) || '';
+    const monthly = f && t && Math.round((new Date(t) - new Date(f)) / 864e5) + 1 > 31;
+    document.querySelectorAll('.ttc-grain').forEach(x => { x.textContent = monthly ? 'รายเดือน' : 'รายวัน'; });
+    if (!monthly) return daily;
+    const by = {}, sum = ['video_views', 'profile_views', 'bio_link_clicks', 'likes', 'comments', 'shares'];
+    daily.forEach(x => { const m = String(x.stat_date).slice(0, 7), o = by[m] || (by[m] = { stat_date: m });
+      sum.forEach(k => { o[k] = (+o[k] || 0) + (+x[k] || 0); }); if (+x.followers_count) o.followers_count = +x.followers_count; });
+    return Object.values(by).sort((a, b) => a.stat_date < b.stat_date ? -1 : 1);
+  }
+  // รายเดือน: จุดทุกเดือน · เดือนสุดท้ายที่ยังไม่จบ = ช่วงสุดท้ายเป็นเส้นประ · คำว่า "วัน" ในหัว / คำอธิบาย → "เดือน"
+  function monthlyPost() {
+    const f = getDateValue('From'), t = getDateValue('To'); if (!(Math.round((new Date(t) - new Date(f)) / 864e5) + 1 > 31)) return;
+    const [yy, mm] = t.slice(0, 7).split('-').map(Number), endM = `${t.slice(0, 7)}-${String(new Date(yy, mm, 0).getDate()).padStart(2, '0')}`, part = t < endM || t >= fmtDateISO(new Date());
+    Object.values(charts).forEach(c => { if (!c || !c.data) return; const n = c.data.labels.length - 1;
+      c.data.datasets.forEach(d => { if ((d.type || c.config.type) !== 'line') return; if (!d.pointRadius) d.pointRadius = 3; if (part && n > 0) d.segment = { borderDash: x => x.p1DataIndex === n ? [5, 4] : undefined }; });
+      c.update('none'); });
+    document.querySelectorAll('#page-ttcontent .section-header > span, #lgEngage, #lgFollow').forEach(el => { el.innerHTML = el.innerHTML.replace('Engagement rate รายวัน', 'Engagement rate รายเดือน').replace('โตสุทธิต่อวัน', 'โตสุทธิต่อเดือน').replace(/วันที่(ถึง|ต่ำ)/g, 'เดือนที่$1'); });
+  }
   function drawCharts(daily) {
     const labels = daily.map(x => x.stat_date);
+    const dL = d => String(d || '').length === 7 && typeof PL_TH_M === 'function' ? PL_TH_M(d) : dTH(d);
     const tick = chartTickColor(), grid = chartGridColor();
-    const xAxis = { grid: { display: false }, ticks: { color: tick, font: { family: 'Sarabun', size: 9 }, maxTicksLimit: 10, callback: (v, i) => dTH(labels[i]) } };
+    const xAxis = { grid: { display: false }, ticks: { color: tick, font: { family: 'Sarabun', size: 9 }, maxTicksLimit: 10, callback: (v, i) => dL(labels[i]) } };
     const yA = { beginAtZero: true, grid: { color: grid }, ticks: { color: tick, font: { family: 'Sarabun', size: 9 }, callback: v => Number(v).toLocaleString('en-US') } };
     const common = { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
       plugins: { legend: { display: false }, tooltip: { titleFont: { family: 'Sarabun' }, bodyFont: { family: 'Sarabun' },
-        callbacks: { title: it => dTH(labels[it[0].dataIndex]), label: it => `${it.dataset.label}: ${fmtN(it.raw)}` } } } };
+        callbacks: { title: it => dL(labels[it[0].dataIndex]), label: it => `${it.dataset.label}: ${fmtN(it.raw)}` } } } };
 
     // 1) คนเข้ามาที่ช่อง
     Object.values(charts).forEach(c => { try { c.destroy(); } catch {} });
@@ -394,17 +415,17 @@
       charts.follow = new Chart(el3, {
         type: 'line',
         data: { labels, datasets: [
-          { label: 'โตสุทธิต่อวัน', data: net, borderColor: '#4ade80', borderWidth: 2, tension: .3, spanGaps: true, pointRadius: 3.5, pointHoverRadius: 6, pointBackgroundColor: ptF, pointBorderColor: ptF, yAxisID: 'y' },
+          { label: String((daily[0] || {}).stat_date || '').length === 7 ? 'โตสุทธิต่อเดือน' : 'โตสุทธิต่อวัน', data: net, borderColor: '#4ade80', borderWidth: 2, tension: .3, spanGaps: true, pointRadius: 3.5, pointHoverRadius: 6, pointBackgroundColor: ptF, pointBorderColor: ptF, yAxisID: 'y' },
           { type: 'line', label: 'ผู้ติดตามรวม', data: daily.map(x => +x.followers_count || null), borderColor: '#c8a96e', borderWidth: 2, pointRadius: 0, tension: .25, yAxisID: 'y2' },
         ] },
         options: Object.assign({}, common, {
           plugins: Object.assign({}, common.plugins, { tooltip: { titleFont: { family: 'Sarabun' }, bodyFont: { family: 'Sarabun' },
-            callbacks: { title: it => dTH(labels[it[0].dataIndex]), label: it => `${it.dataset.label}: ${it.raw == null ? '—' : fmtN(it.raw)}` } } }),
+            callbacks: { title: it => dL(labels[it[0].dataIndex]), label: it => `${it.dataset.label}: ${it.raw == null ? '—' : fmtN(it.raw)}` } } }),
           scales: { x: xAxis,
             y: { grid: { color: grid }, ticks: { color: tick, font: { family: 'Sarabun', size: 9 }, callback: v => fmtN(v) } },
             y2: Object.assign({}, yA, { position: 'right', grid: { display: false }, beginAtZero: false }) } })
       });
-      mkLegend('lgFollow', [['#4ade80', 'โตสุทธิต่อวัน (แกนซ้าย · วันที่ลดลง = จุดแดง)'], ['#c8a96e', 'ผู้ติดตามรวม (แกนขวา)']]);
+      mkLegend('lgFollow', [['#4ade80', String((daily[0] || {}).stat_date || '').length === 7 ? 'โตสุทธิต่อเดือน (แกนซ้าย · เดือนที่ลดลง = จุดแดง)' : 'โตสุทธิต่อวัน (แกนซ้าย · วันที่ลดลง = จุดแดง)'], ['#c8a96e', 'ผู้ติดตามรวม (แกนขวา)']]);
     }
   }
 

@@ -877,7 +877,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-g"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-h"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1150,13 +1150,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
       <!-- (2026-10-18) แม่แบบ 1: แผงตัวเลข (รวมค่า Ads + ROAS) · กราฟ · ตารางรายเพจ / ร้าน — วาดโดย sales.js -->
       <div id="fbhub-ov" style="margin-bottom:20px;"></div>
 
-      <div class="section-divider" style="display:flex;justify-content:space-between;align-items:center;">
-        <span>Promotion / SKU</span>
-        <div class="filter-group" style="text-transform:none;letter-spacing:normal;font-weight:400;">
-          <span class="filter-label">Sub-Channel</span>
-          <select id="fbPromoSubChannel" onchange="renderPromotion('Fb','Facebook')"><option value="">ทั้งหมด</option></select>
-        </div>
-      </div>
+      <div class="section-divider"><span>Promotion / SKU</span></div><!-- (2026-12-03) ตัวกรองเพจย้ายไปแถบบน (Sub-channel) -->
 
       <div class="card" style="margin-bottom:20px;">
         <div class="section-header">
@@ -2857,7 +2851,7 @@ function showPage(page, lockCh, el) {
   const subGroup = document.getElementById('subChannelGroup');
   const HUB_CHANNEL = { fbhub: 'Facebook', crm: 'Facebook', flow: 'Facebook', tthub: 'TikTok', shhub: 'Shopee', lzhub: 'Lazada', mthub: 'Modern Trade' };
   const HIDE_CHANNEL_FILTER = ['promo', 'exec', 'execfee', 'ordprofit', 'invvalue', 'products', 'fbads', 'fbhub', 'tthub', 'ttcontent', 'ttads', 'shhub', 'shads', 'lzhub', 'mthub', 'fbengage', 'kol', 'supply']; // หน้ารวมของช่องทางเดียวอยู่แล้ว ไม่ต้องโชว์ Channel filter เลย
-  const HIDE_SUBCHANNEL_FILTER = ['promo', 'exec', 'execfee', 'ordprofit', 'invvalue', 'products', 'fbads', 'fbhub', 'fbengage', 'ttcontent', 'ttads', 'kol', 'shads', 'supply', 'kpi', 'crm', 'flow']; // (2026-12-03) crm / flow นับลูกค้าทั้ง Facebook ตัวกรองเพจไม่มีผล จึงซ่อน · ย้ายไปเป็น filter เฉพาะของส่วน Promotion ในหน้านี้แทน
+  const HIDE_SUBCHANNEL_FILTER = ['promo', 'exec', 'execfee', 'ordprofit', 'invvalue', 'products', 'fbads', 'fbengage', 'ttcontent', 'ttads', 'kol', 'shads', 'supply', 'kpi', 'crm', 'flow']; // (2026-12-03) crm / flow นับลูกค้าทั้ง Facebook ตัวกรองเพจไม่มีผล จึงซ่อน · ย้ายไปเป็น filter เฉพาะของส่วน Promotion ในหน้านี้แทน
   if (chGroup) chGroup.style.display = HIDE_CHANNEL_FILTER.includes(page) ? 'none' : 'flex';
   if (subGroup) subGroup.style.display = HIDE_SUBCHANNEL_FILTER.includes(page) ? 'none' : 'flex';
   { const g = document.getElementById('skdFilterGroup'); if (g) g.style.display = page === 'skuanalysis' ? 'flex' : 'none';   // (2026-09-30) เจาะสินค้า: เลือกสินค้าที่แถบด้านบน
@@ -2886,9 +2880,9 @@ function showPage(page, lockCh, el) {
     if (chGroup) chGroup.style.display = 'none';   // (2026-10-01) ช่องทางถูกล็อกตามเมนู → ซ่อน ไม่ทำเป็นสีจาง
     if (subGroup) { subGroup.style.opacity = '1'; subGroup.style.pointerEvents = 'auto'; }
   } else if (HUB_CHANNEL[page] || page === 'skuanalysis' || page === 'adperf' || page === 'livesearch' || page === 'creatorperf') {
-    if (chFilter) { chFilter.value = HUB_CHANNEL[page] || ''; chFilter.disabled = true; }
+    if (chFilter) { chFilter.value = HUB_CHANNEL[page] || ''; chFilter.disabled = true; onChannelChange(); }   // (2026-12-03) เติมรายชื่อ Sub-channel ของช่องทางนี้ + ล้างค่าค้างจากหน้าก่อน
     if (chGroup) chGroup.style.display = 'none';   // (2026-10-01) ตัวกรองที่ใช้ไม่ได้ในหน้านี้ → ซ่อน (เดิมทำเป็นสีจาง)
-    if (subGroup) { subGroup.style.display = 'none'; subGroup.style.opacity = '1'; subGroup.style.pointerEvents = 'auto'; }
+    if (subGroup) { subGroup.style.display = page === 'fbhub' ? 'flex' : 'none'; subGroup.style.opacity = '1'; subGroup.style.pointerEvents = 'auto'; }   // (2026-12-03) ภาพรวม Facebook เลือกเพจที่แถบบน (แทนตัวกรองในหน้า)
   } else {
     // หน้าที่ไม่ได้ล็อก channel (เช่น MKT Tracking, ยอดขายแยก SKU) ให้กลับมาเป็น "ทั้งหมด" เสมอ
     // กันปัญหา filter ดูเหมือนค้างที่ channel เดิมจากหน้า Hub ที่เพิ่งออกมาก่อนหน้า (ตัวเลือกเปิดใช้ได้แล้วแต่ค่ายังไม่รีเซ็ต)
@@ -3347,10 +3341,6 @@ async function renderFbHub() {
     if (renderFbHub._msgK !== k) fbMsgData(f, t).then(m => m, e => { console.warn('fb msg', e.message); return null; }).then(m => {
       if (currentPage !== 'fbhub' || getDateValue('From') !== f || getDateValue('To') !== t) return;
       renderFbHub._msgK = k; renderFbHub._msg = m; renderHubOverview('fbhub', null, m); }); }
-  const subSel = document.getElementById('fbPromoSubChannel');
-  if (subSel && subSel.options.length <= 1) {
-    subSel.innerHTML = '<option value="">ทั้งหมด</option>' + hubAgg('Facebook').sortedSub.map(([k]) => `<option value="${trEsc(k)}">${trEsc(k)}</option>`).join('');
-  }
   renderPromotion('Fb', 'Facebook');
   // renderRealPromoAndUpsell() — ซ่อนตาราง "Top Promotion ของจริง / Upsell" ไว้ก่อน (เงื่อนไข attribution ยังไม่ validate) โค้ดคงไว้
 }
@@ -4352,7 +4342,7 @@ async function renderCreatorPerf() {
 
   const skel = '<span class="skeleton" style="display:inline-block;width:70%;height:22px;border-radius:4px;"></span>';
   document.getElementById('cp-kpis').innerHTML =
-    `<div class="ui-metric is-static">${cpMetricInner('ยอดขายรวม', fmt(totalRev), `<span>${fmt(totalOrd)} ออเดอร์ · เฉลี่ย ${fmt(aov)}</span>`, 'ยอดขาย TikTok ที่มี Creator / บัญชีร้านกำกับ ตามช่วงวันที่ด้านบน · ออเดอร์จริง หักยกเลิก / คืนแล้ว · รวมทุกแถวของตาราง Creator ทั้งหมด')}</div>`
+    `<div class="ui-metric is-static">${cpMetricInner('ยอดขายรวม', fmt(totalRev), `<span>${fmt(totalOrd)} ออเดอร์ · เฉลี่ย ${fmt(aov)} · ก่อนหักลดหนี้ (CN)</span>`, 'ยอดขาย TikTok ที่มี Creator / บัญชีร้านกำกับ ตามช่วงวันที่ด้านบน · ออเดอร์จริง หักยกเลิก / คืนแล้ว · รวมทุกแถวของตาราง Creator ทั้งหมด<br><b>ไม่หัก</b> ลดหนี้ (CN) ที่บัญชีออกหลังปิดเดือน (แบ่งให้ Creator ไม่ได้) — หน้าภาพรวม TikTok หักแล้ว ตัวเลขที่นั่นจึงน้อยกว่าเท่ายอด CN')}</div>`
     + `<div class="ui-metric is-static" id="cp-kpi-roi">${cpMetricInner('% ต้นทุนต่อยอดขาย', skel, '<span>&nbsp;</span>')}</div>`
     + `<div class="ui-metric is-static" id="cp-kpi-cost">${cpMetricInner('ต้นทุนรวม', skel, '<span>&nbsp;</span>')}</div>`
     + `<div class="ui-metric is-static">${cpMetricInner('ยอดยกเลิก / คืน', fmt(cancelledRev), `<span>${cancelledOrd ? fmt(cancelledOrd) + ' ออเดอร์' : ((totalRev + cancelledRev) ? (cancelledRev / (totalRev + cancelledRev) * 100).toFixed(1) + '% ของยอดก่อนหักยกเลิก' : '—')}</span>`, 'ยอดของออเดอร์ที่ยกเลิก / คืนเงิน · ไม่รวมในยอดขายรวม แยกไว้ให้ดู', cancelledRev ? 'var(--red)' : '')}</div>`;
@@ -4761,6 +4751,8 @@ function fbOrdersFiltered() {
   const from = getDateValue('From'), to = getDateValue('To'), sub = document.getElementById('filterSubChannel').value;
   return fbOrders.filter(r => r.date && r.date >= from && r.date <= to && (!sub || r.sub_channel === sub) && shouldIncludeRow(r));
 }
+// (2026-12-03) ระหว่างโหลดออเดอร์ Facebook ครั้งแรก: ช่องตัวเลขบนสุดเป็นแถบกำลังโหลด (คงขนาดเดิม ไม่ยุบกล่อง)
+function fbMetricSkel(sec) { if (sec) sec.querySelectorAll('.ui-metric-v').forEach(v => { v.innerHTML = '<span class="ui-skel" style="display:inline-block;width:120px;height:1em;vertical-align:middle;"></span>'; }); }
 function fbPageReady(page, rerender) {
   if (_fbOrdersLoaded) return true;
   ensureFbOrders().then(() => { if (currentPage === page) rerender(); }).catch(e => showError('โหลดออเดอร์ Facebook ไม่สำเร็จ: ' + e.message));
@@ -5339,7 +5331,7 @@ function renderPromotion(idSuffix, forceChannel) {
   window._lastPromoSuffix = idSuffix;
   window._lastPromoChannel = forceChannel;
   const ch = forceChannel || document.getElementById('filterChannel').value;
-  const sub = idSuffix ? (document.getElementById(idSuffix.toLowerCase()+'PromoSubChannel')?.value || '') : document.getElementById('filterSubChannel').value;
+  const sub = document.getElementById('filterSubChannel').value;   // (2026-12-03) ทุกหน้าใช้ Sub-channel แถบบน (เดิม Facebook มีตัวกรองในหน้า)
   const from = idSuffix ? document.getElementById('dateFrom').value : getDateValue('From');
   const to = idSuffix ? document.getElementById('dateTo').value : getDateValue('To');
   const pr = getPrevPeriodRange(from, to);
@@ -6053,7 +6045,7 @@ function exportNbCSV(onlyActive) {
 }
 
 function renderCRM() {
-  if (!fbPageReady('crm', renderCRM)) { document.getElementById('crmGroups').innerHTML = '<div class="empty">⏳ กำลังโหลดออเดอร์ Facebook (ครั้งแรกของ session)...</div>'; return; }
+  if (!fbPageReady('crm', renderCRM)) { fbMetricSkel(document.querySelector('#page-crm .sa-hero')); document.getElementById('crmGroups').innerHTML = '<div class="empty">⏳ กำลังโหลดออเดอร์ Facebook (ครั้งแรกของ session)...</div>'; return; }
   let d = fbOrdersFiltered();   // เฟส 4
   const eligiblePhones = getCrmEligiblePhones();
   if (eligiblePhones) d = d.filter(r => eligiblePhones.has(r.phone));
@@ -6480,13 +6472,15 @@ function makeAdChart(id, labels, gmvArr, adsArr, pctArr, opts = {}) {
   if (!opts.salesOnly) {
     let la = adsArr.length - 1; while (la >= 0 && !(adsArr[la] > 0)) la--;   // วันท้ายที่ค่า Ads ยังไม่เข้า = เว้นว่าง ไม่ลากลง 0
     ds.push(ln('ค่า Ads', adsArr.map((v, i) => (opts.daily && i > la ? null : v)), '#ef4444'));
-    ds.push(ln('% ค่า Ads', pctArr.map((v, i) => (gmvArr[i] > 0 && adsArr[i] > 0 ? v : null)), '#22c55e', { borderDash: [5, 4], yAxisID: 'y2' }));
+    ds.push(ln('% ค่า Ads', pctArr.map((v, i) => (gmvArr[i] > 0 && adsArr[i] > 0 ? v : null)), '#06b6d4', { borderDash: [5, 4], yAxisID: 'y2' }));   // (2026-12-03) ฟ้าแทนเขียว (เขียว = ดีเท่านั้น)
   }
+  // (2026-12-03) รายเดือน: เดือนสุดท้ายยังไม่จบ = ช่วงสุดท้ายเป็นเส้นประ (แบบหน้าภาพรวม / Shopee Ads)
+  if (opts.partialLast && labels.length > 1) { const n = labels.length - 1; ds.forEach(d => { if (!d.borderDash) d.segment = { borderDash: c => c.p1DataIndex === n ? [5, 4] : undefined }; }); }
   makeChart(id, 'line', labels, ds, {
     legend: { display: !opts.salesOnly, position: 'bottom' },
     options: { animation: false, interaction: { mode: 'index', intersect: false } },
     tooltip: { callbacks: { label: c => c.raw == null ? `${c.dataset.label}: —` : c.dataset.yAxisID === 'y2' ? `% ค่า Ads: ${(+c.raw || 0).toFixed(1)}%` : `${c.dataset.label}: ${fmt(Math.round(+c.raw || 0))}` } },
-    scales: opts.salesOnly ? {} : { y2: { position: 'right', beginAtZero: true, ticks: { color: '#22c55e', font: { family: 'Sarabun', size: 10, weight: '600' }, callback: v => v.toFixed(0) + '%', maxTicksLimit: 6 }, grid: { display: false }, border: { display: false } } }
+    scales: opts.salesOnly ? {} : { y2: { position: 'right', beginAtZero: true, ticks: { color: '#06b6d4', font: { family: 'Sarabun', size: 10, weight: '600' }, callback: v => v.toFixed(0) + '%', maxTicksLimit: 6 }, grid: { display: false }, border: { display: false } } }
   });
   const holder = document.getElementById(id)?.parentElement;
   if (holder) {
@@ -6858,7 +6852,7 @@ const dShortTh = iso => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('th
 let _flowFreq = {};
 function renderFlowPage() {
   if (!giftSkusReady(renderFlowPage)) return;
-  if (!fbPageReady('flow', renderFlowPage)) { const k = document.getElementById('flowKPIs'); if (k) k.innerHTML = '<div class="card">⏳ กำลังโหลดออเดอร์ Facebook (ครั้งแรกของ session)...</div>'; return; }
+  if (!fbPageReady('flow', renderFlowPage)) { fbMetricSkel(document.getElementById('flowKPIs')); return; }   // (2026-12-03) เดิมแทนทั้งแถบด้วยกล่องข้อความ กว้างครึ่งเดียว
   const from = getDateValue('From');
   const to = getDateValue('To');
   const { transitions, topSKUs, allSkus, freq, nTrans, repeatAny, nCust } = computeFlowTransitions(from, to);
@@ -9519,6 +9513,7 @@ async function renderTtaHero(totalSpend, spendTip) {
   let rows; try { rows = await loadTtaDr(from, to); } catch (e) { el.innerHTML = `<div class="ui-empty"><b>โหลดยอดขายจริงไม่สำเร็จ</b>${ttcEsc(e.message || String(e))} · กดค้นหาใหม่อีกครั้ง</div>`; return; }   // (2026-12-03) เดิมโชว์ 0
   if (!rows) return;
   const real = rows.reduce((a, r) => a + (+r.sales || 0), 0), withSales = rows.filter(r => +r.sales).length;
+  totalSpend = rows.reduce((a, r) => a + (+r.spend || 0), 0);   // (2026-12-03) ค่า Ads รวมจากแหล่งเดียวกับตาราง "ค่า Ads แยกประเภท" / ภาพรวม TikTok (เดิมจากรายงานรายคลิป ต่าง 1,621)
   const days = Math.max(1, Math.round((new Date(to) - new Date(from)) / 86400000) + 1);
   const RC = roasCapOf(rows.map(r => ({ date: r.date, rev: +r.sales || 0, ads: +r.spend || 0 }))), capped = RC.cap && RC.cap < to && rows.some(r => r.date > RC.cap && ((+r.sales || 0) > 0 || (+r.spend || 0) > 0));
   const rR = capped ? RC.rev : real, aR = capped ? RC.ads : totalSpend, capNote = capped ? roasCapNote(RC.cap, to) : '';
@@ -9877,7 +9872,7 @@ async function renderTtaDaily() {
         },
         scales:{
           x:{ stacked:true, ticks:{color:chartTickColor(),font:{family:'Sarabun',size:10}}, grid:{color:chartGridColor()} },
-          y:{ stacked:true, ticks:{color:chartTickColor(),font:{family:'Sarabun',size:10},callback:v=>fmt(v)}, grid:{color:chartGridColor()} }   /* (2026-11-03) ตัวเลขเต็ม ไม่ย่อเป็น K */
+          y:{ stacked:true, beginAtZero:true, min: ds.some(d => d.data.some(v => v < 0)) ? undefined : 0, ticks:{color:chartTickColor(),font:{family:'Sarabun',size:10},callback:v=>fmt(v)}, grid:{color:chartGridColor()} }   /* (2026-12-03) ไม่มีค่าติดลบ = แกนเริ่ม 0 (เดิมโชว์ −200,000) · (2026-11-03) ตัวเลขเต็ม ไม่ย่อเป็น K */
         }
       }
     });
@@ -10283,7 +10278,7 @@ function shAdsChartRows() {
   const rows = [...dates].sort().map(d => ({ key: d, rev: _shAdsRealByDate[d] || 0, ads: ads[d] || 0 }));
   if (effGrain(_shAdsView) === 'day') return rows.map(r => ({ key: r.key, label: thShort(r.key), rev: r.rev, ads: r.ads }));   // ช่วงไม่เกิน 1 เดือน → รายวันเสมอ
   const by = {}; rows.forEach(r => { const m = r.key.slice(0, 7); (by[m] = by[m] || { key: m, rev: 0, ads: 0 }); by[m].rev += r.rev; by[m].ads += r.ads; });
-  return Object.values(by).sort((a, b) => a.key.localeCompare(b.key)).map(r => ({ label: new Date(r.key + '-01').toLocaleDateString('th-TH', { month: 'short', year: '2-digit' }), rev: r.rev, ads: r.ads }));
+  return Object.values(by).sort((a, b) => a.key.localeCompare(b.key)).map(r => ({ key: r.key, label: new Date(r.key + '-01').toLocaleDateString('th-TH', { month: 'short', year: '2-digit' }), rev: r.rev, ads: r.ads }));
 }
 // (2026-11-20) เส้นประเดือนก่อนของกราฟรายวัน: ค่า Ads รวมต่อวัน คิดสูตรเดียวกับเส้นหลัก (Product/Shop + Brand + Live + Meta + เหรียญ + อื่นๆ + CPAS + ชีทร้าน 24hr) · ยอดขายจาก sales_summary ชุดเดียวกัน
 let _shAdsPrev = null;
@@ -10306,7 +10301,10 @@ function renderShAdsChart() {
   const ds = [
     ln('ยอดขายจริง (บัญชี)', rows.map(r => r.rev), '#d4a017'),
     ln('ค่า Ads รวม', rows.map((r, i) => (i > la ? null : r.ads)), '#ef4444'),
-    ln('% ค่า Ads ต่อยอดขาย', rows.map(r => r.rev > 0 && r.ads > 0 ? r.ads / r.rev * 100 : null), '#22c55e', { borderWidth: 1.6, yAxisID: 'y2', _fmt: v => v.toFixed(1) + '%' })];   // (2026-11-20) เส้นทึบ — เส้นประสงวนไว้ให้ "เดือนก่อน"
+    ln('% ค่า Ads ต่อยอดขาย', rows.map(r => r.rev > 0 && r.ads > 0 ? r.ads / r.rev * 100 : null), '#06b6d4', { borderWidth: 1.6, yAxisID: 'y2', _fmt: v => v.toFixed(1) + '%' })];   // (2026-12-03) ฟ้า (สีเดียวกับหน้าแรก) — เขียวใช้เฉพาะความหมายดี
+  // (2026-12-03) รายเดือน: เดือนสุดท้ายที่ยังไม่จบ = เส้นประ (แบบหน้าภาพรวม) — เดิมเส้นทึบดิ่งลงเหมือนยอดตก
+  if (effGrain(_shAdsView) !== 'day' && rows.length > 1) { const lk = rows[rows.length - 1].key, to = getDateValue('To'), [yy, mm] = lk.split('-').map(Number), endM = `${lk}-${String(new Date(yy, mm, 0).getDate()).padStart(2, '0')}`;
+    if (to < endM || to >= fmtDateISO(new Date())) { const n = rows.length - 1; ds.forEach(d => { d.segment = { borderDash: c => c.p1DataIndex === n ? [5, 4] : undefined }; }); } }   // (2026-11-20) เส้นทึบ — เส้นประสงวนไว้ให้ "เดือนก่อน"
   { const from = getDateValue('From'), to = getDateValue('To');
     if (effGrain(_shAdsView) === 'day' && rows.length && cmpOn() && cmpDaily(from, to)) {
       const pr = getPrevPeriodRange(from, to), ck = pr.from + '|' + pr.to;
@@ -10322,7 +10320,7 @@ function renderShAdsChart() {
   makeChart('chartShAdsDaily', 'line', rows.map(r => r.label), ds, {
     scales: { x: { ticks: { color: chartTickColor(), font: { family: 'Sarabun', size: 11 }, maxTicksLimit: 16, maxRotation: 0 }, grid: { display: false } },
       y: { beginAtZero: true, ticks: { color: chartTickColor(), font: { family: 'Sarabun', size: 11 }, callback: v => fmtB(v) }, grid: { color: chartGridColor() } },
-      y2: { position: 'right', beginAtZero: true, ticks: { color: '#22c55e', font: { family: 'Sarabun', size: 11 }, callback: v => v + '%' }, grid: { display: false } } },
+      y2: { position: 'right', beginAtZero: true, ticks: { color: '#06b6d4', font: { family: 'Sarabun', size: 11 }, callback: v => v + '%' }, grid: { display: false } } },
     options: { interaction: { mode: 'index', intersect: false } },
     tooltip: { callbacks: { label: it => `${it.dataset.label}: ${it.raw == null ? '—' : it.dataset._fmt(+it.raw)}` } } });
 }

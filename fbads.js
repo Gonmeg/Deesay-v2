@@ -119,7 +119,7 @@
       el.innerHTML = `
         <section id="fba-kpis" class="ui-metrics sa-hero sa-hero3" aria-label="ตัวเลขหลัก"><div class="ui-metric is-static"><span class="ui-metric-l">ยอดขายจริง Facebook</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">ค่า Ads Facebook รวม</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">% ค่า Ads</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div></section>
         <div class="card" style="margin-bottom:20px;">
-          <div class="section-header" style="flex-wrap:wrap;gap:8px;"><div class="section-title">ค่า Ads vs ยอดขายจริง Facebook รายวัน <span class="pr-i" style="font-size:11px;color:var(--text3);font-weight:400;" data-tip="ROAS = ยอดขายจริง ÷ ค่า Ads Conversion · % ค่า Ads ต่อยอด = ค่า Ads Conversion ÷ ยอดขายจริง × 100 (ยิ่งต่ำยิ่งดี)<br>ยอดขายจริงคือทั้งช่องทาง Facebook ไม่แยกตามบัญชีโฆษณา · <b>ไม่รวม</b>ค่า Ads PR">ⓘ</span></div>
+          <div class="section-header" style="flex-wrap:wrap;gap:8px;"><div class="section-title">ค่า Ads vs ยอดขายจริง Facebook <span class="fba-grain">รายวัน</span> <span class="pr-i" style="font-size:11px;color:var(--text3);font-weight:400;" data-tip="ROAS = ยอดขายจริง ÷ ค่า Ads Conversion · % ค่า Ads ต่อยอด = ค่า Ads Conversion ÷ ยอดขายจริง × 100 (ยิ่งต่ำยิ่งดี)<br>ยอดขายจริงคือทั้งช่องทาง Facebook ไม่แยกตามบัญชีโฆษณา · <b>ไม่รวม</b>ค่า Ads PR">ⓘ</span></div>
             <div style="display:flex;align-items:center;gap:12px;">${cmpToggleHtml('fbaCmpRedraw')}<div class="toggle-group" id="fbaMoneyMode"><button class="toggle-btn active" data-m="money">ยอด (บาท)</button><button class="toggle-btn" data-m="ratio">% ค่า Ads & ROAS</button></div></div></div>
           <div class="chart-wrap" style="height:280px;"><canvas id="chartFbaDaily"></canvas></div>
           <div id="fbaDailyTailNote" style="font-size:10.5px;color:#f59e0b;margin-top:4px;"></div>
@@ -128,7 +128,7 @@
         <div id="fba-perf" class="ui-metrics sa-strip2" style="grid-template-columns:repeat(4, minmax(0, 1fr)) !important;"><div class="ui-metric is-static"><span class="ui-metric-l">ทักแชท</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">คลิกลิงก์</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">ซื้อ (Meta นับ)</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">% ค่า Ads (Meta นับ)</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div></div>
         <div class="grid-2" style="margin-bottom:20px;">
           <div class="card" style="grid-column:span 2;">
-            <div class="section-header" style="flex-wrap:wrap;gap:8px;"><div class="section-title">Traffic รายวัน — เลือกดู 2 เส้น</div>
+            <div class="section-header" style="flex-wrap:wrap;gap:8px;"><div class="section-title">Traffic <span class="fba-grain">รายวัน</span> — เลือกดู 2 เส้น</div>
               <div style="display:flex;gap:8px;align-items:center;font-size:11px;color:var(--text3);">ซ้าย <select class="ls-input" id="fbaTrafL" style="width:190px;padding:5px 8px;font-size:12px;"></select> ขวา <select class="ls-input" id="fbaTrafR" style="width:190px;padding:5px 8px;font-size:12px;"></select></div></div>
             <div class="chart-wrap" style="height:240px;"><canvas id="chartFbaTraffic"></canvas></div>
           </div>
@@ -301,6 +301,24 @@
 
   // (2026-09-21) วันท้ายที่มีค่าแอดแต่ยอดขายยังไม่อัปโหลด → ตัดออกจากกราฟ ไม่ให้ ROAS / % ค่าแอด พุ่งผิดปกติ
   //   แสดงถึง "วันล่าสุดที่มีข้อมูลครบทั้ง 2 ฝั่ง" แล้วบอกใต้กราฟ
+  // (2026-12-03) ช่วงเกิน 1 เดือน = กราฟรายเดือน (กติกาหน้าเว็บ) — รวมรายวันเป็นรายเดือนก่อนวาด
+  const isMonthly = () => { const f = getDateValue('From'), t = getDateValue('To'); return Math.round((new Date(t) - new Date(f)) / 864e5) + 1 > 31; };
+  function chartRows(rows) {
+    if (!isMonthly()) return rows;
+    const by = {}, keys = ['spend', 'spend_conv', 'impressions', 'reach', 'clicks', 'link_clicks', 'msg_started', 'purchases', 'purchase_value', 'post_engagement', 'thruplay', 'video_3s'];
+    rows.forEach(r => { const m = String(r.d).slice(0, 7), o = by[m] || (by[m] = { d: m, revenue: r.revenue == null ? null : 0 });
+      keys.forEach(k => { if (r[k] != null) o[k] = (+o[k] || 0) + (+r[k] || 0); });
+      if (r.revenue != null) o.revenue = (+o.revenue || 0) + (+r.revenue || 0); });
+    return Object.values(by).sort((a, b) => a.d < b.d ? -1 : 1);
+  }
+  const lbl = d => String(d).length === 7 ? PL_TH_M(d) : thShort(d);
+  // รายเดือน: มีจุดทุกเดือน · เดือนสุดท้ายที่ยังไม่จบ = ช่วงสุดท้ายเป็นเส้นประ (แบบหน้าภาพรวม / Shopee Ads)
+  function mDs(ds, n) {
+    if (!isMonthly() || n < 2) return ds;
+    const to = getDateValue('To'), [yy, mm] = to.slice(0, 7).split('-').map(Number), endM = `${to.slice(0, 7)}-${String(new Date(yy, mm, 0).getDate()).padStart(2, '0')}`, part = to < endM || to >= fmtDateISO(new Date());
+    ds.forEach(d => { d.pointRadius = 3; if (part) d.segment = { borderDash: c => c.p1DataIndex === n - 1 ? [5, 4] : undefined }; });
+    return ds;
+  }
   function completeDaily(daily) {
     let last = daily.length - 1;
     while (last >= 0 && !(+daily[last].revenue > 0)) last--;
@@ -310,7 +328,7 @@
   function adsLastIdx(daily) { let i = daily.length - 1; while (i >= 0 && !(+daily[i].spend > 0 || +daily[i].impressions > 0)) i--; return i; }
   // (2026-11-20) แถวของเดือนก่อนที่คู่กับแต่ละวันในกราฟ (ตามตัวกรองเพจ / Objective เดียวกัน) · null = ยังไม่มีข้อมูลเทียบ / ปิดเส้นประ
   function prevPairs(daily) {
-    if (!_prevData || !cmpOn() || !daily.length) return null;
+    if (!_prevData || !cmpOn() || !daily.length || isMonthly()) return null;
     const from = getDateValue('From'), to = getDateValue('To'); if (!cmpDaily(from, to)) return null;
     const by = {}; dailyRows(_prevData).forEach(r => { by[r.d] = r; });
     const dates = prevPairDates(daily.map(r => r.d), from, to);
@@ -318,29 +336,30 @@
   }
   window.fbaCmpRedraw = () => { renderMoneyChart(); renderTrafficChart(); };
   function renderMoneyChart() {
-    const cd = completeDaily(dailyRows()); const PP = prevPairs(cd.rows);
+    const cd0 = completeDaily(dailyRows()), cd = Object.assign({}, cd0, { rows: chartRows(cd0.rows) }); const PP = prevPairs(cd.rows);   // (2026-12-03) ตัดวันท้ายที่ยอดขายยังไม่เข้าก่อน แล้วค่อยรวมรายเดือน (กัน % ค่า Ads เดือนล่าสุดเพี้ยน) const PP = prevPairs(cd.rows);
     const withPrev = (ds, specs) => { if (PP) specs.forEach(([i, f, k, inv]) => ds.push(prevLine(ds[i], PP.rows.map(r => r ? f(r) : null), PP.dates, k, inv))); return ds; };
-    const daily = cd.rows; const labels = daily.map(r => thShort(r.d)); const la = adsLastIdx(daily);
+    const daily = cd.rows; const labels = daily.map(r => lbl(r.d)); const la = adsLastIdx(daily);
     const note = document.getElementById('fbaDailyTailNote');
+    document.querySelectorAll('.fba-grain').forEach(x => { x.textContent = isMonthly() ? 'รายเดือน' : 'รายวัน'; });
     if (note) note.textContent = cd.cut > 0 ? `แสดงถึง ${thShort(cd.lastDate)} — ${cd.cut} วันล่าสุดยอดขาย Facebook ยังไม่ได้อัปโหลด จึงยังไม่นำมาเทียบ` : '';
     if (_moneyMode === 'money') {
-      makeChart('chartFbaDaily', 'line', labels, withPrev([
+      makeChart('chartFbaDaily', 'line', labels, mDs(withPrev([
         line('ยอดขายจริง Facebook', daily.map(r => +r.revenue), '#22c55e', { yAxisID: 'y', borderWidth: 2 }),
         line('ค่า Ads Conversion', daily.map((r, i) => (i > la ? null : +r.spend_conv || 0)), '#ef4444', { yAxisID: 'y', borderWidth: 2 })
-      ], [[0, r => r.revenue == null ? null : +r.revenue, 'rev', false], [1, r => +r.spend_conv || 0, 'conv', null]]), { options: { interaction: { mode: 'index', intersect: false } }, legend: legendOpts(),
+      ], [[0, r => r.revenue == null ? null : +r.revenue, 'rev', false], [1, r => +r.spend_conv || 0, 'conv', null]]), labels.length), { options: { interaction: { mode: 'index', intersect: false } }, legend: legendOpts(),
         scales: { x: xaxis(), y: Object.assign(axis(undefined, v => fmtB(v), 'บาท'), { position: 'left', beginAtZero: true }) },   // แกนเดียว สเกลเดียวกัน จะได้เห็นจริงว่าค่า Ads เล็กกว่ายอดขายแค่ไหน
         tooltip: tooltipOpts({ label: it => `${it.dataset.label}: ${fmt(it.raw)}`, footer: items => { const r = daily[items[0].dataIndex]; return +r.spend_conv ? `% ค่า Ads ${r.revenue ? ((+r.spend_conv) / r.revenue * 100).toFixed(1) : '—'}% (ROAS ${(r.revenue / r.spend_conv).toFixed(2)}x) · ทั้งหมด ${fmt(r.spend)}` : ''; } }) });
     } else {
-      makeChart('chartFbaDaily', 'line', labels, withPrev([
+      makeChart('chartFbaDaily', 'line', labels, mDs(withPrev([
         line('ROAS (Conversion)', daily.map(r => +r.spend_conv ? +(r.revenue / r.spend_conv).toFixed(2) : null), '#d4a017', { yAxisID: 'y', spanGaps: true, borderWidth: 2 }),
         line('% ค่า Ads Conversion ต่อยอด', daily.map(r => +r.revenue ? +((+r.spend_conv || 0) / r.revenue * 100).toFixed(1) : null), '#ef4444', { yAxisID: 'y1', spanGaps: true, borderWidth: 2 })
-      ], [[0, r => +r.spend_conv ? +(r.revenue / r.spend_conv).toFixed(2) : null, 'roas', false], [1, r => +r.revenue ? +((+r.spend_conv || 0) / r.revenue * 100).toFixed(1) : null, 'pct', true]]), { options: { interaction: { mode: 'index', intersect: false } }, legend: legendOpts(),
+      ], [[0, r => +r.spend_conv ? +(r.revenue / r.spend_conv).toFixed(2) : null, 'roas', false], [1, r => +r.revenue ? +((+r.spend_conv || 0) / r.revenue * 100).toFixed(1) : null, 'pct', true]]), labels.length), { options: { interaction: { mode: 'index', intersect: false } }, legend: legendOpts(),
         scales: { x: xaxis(), y: Object.assign(axis('#d4a017', v => v + 'x', 'ROAS'), { position: 'left', beginAtZero: true }), y1: Object.assign(axis('#ef4444', v => v + '%', '% ค่า Ads'), { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } }) },
         tooltip: tooltipOpts({ label: it => `${it.dataset.label}: ${it.raw == null ? '—' : it.dataset.label === 'ROAS' ? it.raw + 'x' : it.raw + '%'}`, footer: items => { const r = daily[items[0].dataIndex]; return `ยอด ${fmt(r.revenue)} · ค่า Ads Conversion ${fmt(+r.spend_conv || 0)} · ทั้งหมด ${fmt(r.spend)}`; } }) });
     }
   }
   function renderTrafficChart() {
-    const daily = dailyRows(); const labels = daily.map(r => thShort(r.d)); const la = adsLastIdx(daily);
+    const daily = chartRows(dailyRows()); const labels = daily.map(r => lbl(r.d)); const la = adsLastIdx(daily);
     const kl = document.getElementById('fbaTrafL')?.value || 'msg_started', kr = document.getElementById('fbaTrafR')?.value || 'cost_per_msg';
     const isMoney = k => ['spend','spend_conv','revenue','cpm','cpc','cost_per_msg','cpa','cpe','cpv'].includes(k), isPct = k => ['ctr','er','acos'].includes(k);
     const fmtv = (k, v) => v == null ? '—' : isMoney(k) ? fmt(v) : isPct(k) ? (v * (k === 'acos' ? 1 : 100)).toFixed(2) + '%' : k === 'roas' ? v.toFixed(2) + 'x' : k === 'frequency' ? v.toFixed(2) : fmt(v);
@@ -351,7 +370,7 @@
       line(mlabel(kr), daily.map((r, i) => (i > la ? null : mv(kr, r))), '#2563eb', { yAxisID: 'y1', borderWidth: 2 })
     ];
     if (PP) [[0, kl], [1, kr]].forEach(([i, k]) => dsT.push(prevLine(dsT[i], PP.rows.map(r => r ? mv(k, r) : null), PP.dates, i + ':' + k, invOf(k))));
-    makeChart('chartFbaTraffic', 'line', labels, dsT, { options: { interaction: { mode: 'index', intersect: false } }, legend: legendOpts(),
+    makeChart('chartFbaTraffic', 'line', labels, mDs(dsT, labels.length), { options: { interaction: { mode: 'index', intersect: false } }, legend: legendOpts(),
       scales: { x: xaxis(), y: Object.assign(axis('#ec4899', tick(kl), mlabel(kl)), { position: 'left', beginAtZero: true }), y1: Object.assign(axis('#2563eb', tick(kr), mlabel(kr)), { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } }) },
       tooltip: tooltipOpts({ label: it => `${it.dataset.label}: ${fmtv(it.datasetIndex % 2 === 0 ? kl : kr, it.raw)}` }) });
   }

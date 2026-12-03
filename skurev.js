@@ -19,6 +19,7 @@
     new: { label: 'ใหม่', cls: 'nw', rank: 3, spark: '--accent' },
     flat: { label: 'ทรงตัว', cls: '', rank: 4, spark: '--text3' },
     dead: { label: 'หยุดขาย', cls: '', rank: 5, spark: '--text3' },
+    na: { label: '—', cls: '', rank: 6, spark: '--text3' },   // (2026-12-03) ช่วงเทียบอยู่ก่อนวันที่ระบบมีข้อมูล
   };
   let M = null, KEY = null, seq = 0, sortK = 'rev_cur', sortD = 'desc', stF = '', q = '', page = 1, more = { up: false, down: false };
   const num = v => +v || 0;
@@ -32,6 +33,7 @@
   const info = (id, html) => typeof fbeInfoIcon === 'function' ? fbeInfoIcon(id, html) : '';
 
   function status(r) {
+    if (M && M.np) return 'na';
     const c = cur(r), p = num(r.rev_prev);
     if (c <= 0 && p > 0) return 'dead';
     if (p <= 0 && num(r.rev_cur) > 0) return 'new';
@@ -171,17 +173,18 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     const qc = num(M.qty_cur), qcc = M.qty_cur_cmp != null ? num(M.qty_cur_cmp) : qc, qp = num(M.qty_prev);
     const ups = R.filter(r => r.st === 'up'), dns = R.filter(r => r.st === 'down');
     const set = (k, v, d) => { const el = $('srTiles').querySelector(`[data-k="${k}"]`); el.querySelector('.ui-metric-v').textContent = v; el.querySelector('.ui-metric-d').innerHTML = d; };
-    const cmpD = (a, b) => tp > 0 || b > 0 ? `${chip(pct(a, b))}<span>ช่วงเทียบ ${fmt(Math.round(b))}</span>` : '<span>ช่วงเทียบไม่มียอด</span>';
+    const cmpD = (a, b) => M.np ? '<span>ไม่เทียบ · ระบบมีข้อมูลตั้งแต่ 1 ม.ค. 69</span>' : tp > 0 || b > 0 ? `${chip(pct(a, b))}<span>ช่วงเทียบ ${fmt(Math.round(b))}</span>` : '<span>ช่วงเทียบไม่มียอด</span>';
     set('rev', fmt(Math.round(tc)), cmpD(tcc, tp));
     set('qty', fmt(qc), cmpD(qcc, qp));
     // รวมจากตัวเลขที่ปัดแล้วทีละรายการ → เท่ากับผลรวมในกล่องขึ้น / ลงพอดี
+    if (M.np) { set('up', '—', '<span>ไม่เทียบ</span>'); set('down', '—', '<span>ไม่เทียบ</span>'); } else {
     set('up', fmt(ups.length) + ' สินค้า', `<span style="color:var(--good);font-weight:600;">+${fmt(ups.reduce((s, r) => s + Math.round(Math.abs(r.diff)), 0))}</span>`);
-    set('down', fmt(dns.length) + ' สินค้า', `<span style="color:var(--bad);font-weight:600;">−${fmt(dns.reduce((s, r) => s + Math.round(Math.abs(r.diff)), 0))}</span>`);
+    set('down', fmt(dns.length) + ' สินค้า', `<span style="color:var(--bad);font-weight:600;">−${fmt(dns.reduce((s, r) => s + Math.round(Math.abs(r.diff)), 0))}</span>`); }
     $('srTiles').classList.remove('sr-sk');
     // ค่าเทียบนับต่างจากตัวเลขหลัก → บอกบนหน้า
     const g = {}; (M.cmp_caps || []).forEach(c => { (g[c.to] = g[c.to] || []).push(c.channel); });
     const caps = Object.entries(g).sort().map(([d, chs]) => `${chs.join(' / ')} เทียบถึง ${thShort(d)}`).join(' · ');
-    $('srNote').innerHTML = `${M.scope === 'retail' ? 'นับเฉพาะช่องทางออนไลน์ (ไม่รวมตัวแทน / Modern Trade)' : 'นับทุกช่องทาง'} · เทียบกับ ${thShort(M.prev_from)} – ${thShort(M.prev_to)} (${M.mode === 'month' ? 'วันเดียวกันของเดือนก่อน' : 'ช่วงก่อนหน้าติดกัน ยาวเท่ากัน'})${caps ? ` · ${caps} เพราะวันหลังจากนั้นข้อมูลยังเข้าไม่ครบ` : ''}`;
+    $('srNote').innerHTML = M.np ? `${M.scope === 'retail' ? 'นับเฉพาะช่องทางออนไลน์ (ไม่รวมตัวแทน / Modern Trade)' : 'นับทุกช่องทาง'} · ไม่เทียบช่วงก่อน เพราะช่วงเทียบอยู่ก่อน 1 ม.ค. 69 ที่ระบบเริ่มมีข้อมูล — เลือกช่วงที่สั้นลง (เช่น 3 เดือนล่าสุด) เพื่อดูสินค้าขึ้น / ลง` : `${M.scope === 'retail' ? 'นับเฉพาะช่องทางออนไลน์ (ไม่รวมตัวแทน / Modern Trade)' : 'นับทุกช่องทาง'} · เทียบกับ ${thShort(M.prev_from)} – ${thShort(M.prev_to)} (${M.mode === 'month' ? 'วันเดียวกันของเดือนก่อน' : 'ช่วงก่อนหน้าติดกัน ยาวเท่ากัน'})${caps ? ` · ${caps} เพราะวันหลังจากนั้นข้อมูลยังเข้าไม่ครบ` : ''}`;
   }
   // ช่องทางที่พาสินค้าขึ้น / ลงมากสุด
   const driver = (r, up) => { const c = up ? r.chs.filter(x => x.diff > 0).pop() : r.chs.find(x => x.diff < 0); return c || null; };
@@ -197,10 +200,12 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
         <span class="v" style="color:var(${up ? '--good' : '--bad'});">${up ? '+' : '−'}${fmt(Math.round(Math.abs(r.diff)))}</span>${chip(r.chg)}</div>`; };
     const put = (id, mid, arr, up, k) => { $(id).innerHTML = arr.length ? vis(k).map(r => li(r, up)).join('') : '<div class="empty">ไม่มีสินค้าในกลุ่มนี้</div>';
       $(mid).innerHTML = arr.length > LIST_N ? `<button type="button" class="sr-more" data-more="${k}">${more[k] ? 'ย่อ' : `ดูทั้งหมด (${arr.length})`}</button>` : `<span class="sr-sub">${fmt(arr.length)} สินค้า</span>`; };
+    { const two = document.querySelector('#page-skurev .sr-two') || $('srUp')?.closest('.sr-two'); if (two) two.style.display = M.np ? 'none' : ''; }   // (2026-12-03) ไม่มีช่วงเทียบ = ซ่อนรายการขึ้น / ลง
     put('srUp', 'srMoreUp', ups, true, 'up'); put('srDown', 'srMoreDown', dns, false, 'down');
   }
   function drawSeg() {
     const R = rows(), n = k => R.filter(r => r.st === k).length;
+    if (M && M.np) { $('srSeg').innerHTML = ''; return; }   // (2026-12-03) ไม่มีช่วงเทียบ = ไม่มีสถานะขึ้น / ลง
     $('srSeg').innerHTML = ['up', 'down', 'flat', 'new', 'dead'].map(k => `<button type="button" data-st="${k}" aria-pressed="${stF === k}">${ST[k].label.replace(/^[▲▼] /, '')} ${fmt(n(k))}</button>`).join('');
   }
   function filtered() {
@@ -212,6 +217,7 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
   function heat(cur, prev, ch) {
     const tip = `${ch}: ช่วงเทียบ ${fmt(Math.round(prev))} → ช่วงนี้ ${fmt(Math.round(cur))} (${cur - prev >= 0 ? '+' : '−'}${fmt(Math.round(Math.abs(cur - prev)))})`;
     if (!cur && !prev) return '<span class="sr-ht z">·</span>';
+    if (M && M.np) return '<span class="sr-ht z">—</span>';   // (2026-12-03) ไม่มีช่วงเทียบ
     if (!prev) return `<span class="sr-ht nw" data-tip="${esc(tip)}">ใหม่</span>`;
     const p = (cur - prev) / prev * 100, a = Math.round(10 + Math.min(Math.abs(p), 60) / 60 * 45);
     const bg = Math.abs(p) < 3 ? 'var(--bg3)' : `color-mix(in srgb, var(${p > 0 ? '--good' : '--bad'}) ${a}%, transparent)`;
@@ -233,8 +239,8 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       <td class="num ui-muted">${rankOf[r.sku]}</td>
       <td class="pn"><span class="ui-trunc" style="display:block;">${esc(skuToName(r.sku))}</span><small>${esc(r.sku)}</small></td>
       <td class="num" data-tip="${r.price == null ? '' : `ราคาเฉลี่ย ${fmt(r.price)} / ชิ้น (ไม่นับตัวแทน / Modern Trade)`}"><span class="pl-trace" style="font-weight:600;" onclick="event.stopPropagation();traceSales(getDateValue('From'),getDateValue('To'),null,'${esc(r.sku)}')">${fmt(Math.round(num(r.rev_cur)))}</span><span class="sm">${fmt(num(r.qty_cur))} ชิ้น · ${r.share.toFixed(1)}%</span></td>
-      <td class="num">${num(r.rev_prev) > 0 || r.c > 0 ? `<span style="font-weight:600;color:var(${r.diff > 0 ? '--good' : r.diff < 0 ? '--bad' : '--text2'});">${r.diff > 0 ? '+' : r.diff < 0 ? '−' : ''}${fmt(Math.round(Math.abs(r.diff)))}</span> ${num(r.rev_prev) > 0 ? chip(r.chg) : '<span class="ui-chip">ใหม่</span>'}` : '<span class="ui-muted">—</span>'}<span class="sm">ช่วงเทียบ ${fmt(Math.round(num(r.rev_prev)))}</span></td>
-      <td class="num">${num(r.rev_avg3) > 0 ? chip(r.chg3) : '<span class="ui-muted">—</span>'}<span class="sm">เฉลี่ย ${fmt(Math.round(num(r.rev_avg3)))}</span></td>
+      <td class="num">${M.np ? '<span class="ui-muted">—</span>' : num(r.rev_prev) > 0 || r.c > 0 ? `<span style="font-weight:600;color:var(${r.diff > 0 ? '--good' : r.diff < 0 ? '--bad' : '--text2'});">${r.diff > 0 ? '+' : r.diff < 0 ? '−' : ''}${fmt(Math.round(Math.abs(r.diff)))}</span> ${num(r.rev_prev) > 0 ? chip(r.chg) : '<span class="ui-chip">ใหม่</span>'}` : '<span class="ui-muted">—</span>'}${M.np ? '' : `<span class="sm">ช่วงเทียบ ${fmt(Math.round(num(r.rev_prev)))}</span>`}</td>
+      <td class="num">${M.np ? '<span class="ui-muted">—</span>' : `${num(r.rev_avg3) > 0 ? chip(r.chg3) : '<span class="ui-muted">—</span>'}<span class="sm">เฉลี่ย ${fmt(Math.round(num(r.rev_avg3)))}</span>`}</td>
       <td class="num">${spark(r.weekly, ST[r.st].spark)}</td>
       <td><span class="sr-st ${ST[r.st].cls}">${ST[r.st].label}</span></td>
       ${CH.map(c => `<td class="ht">${heat(num(m[c] && m[c].cur), num(m[c] && m[c].prev), c)}</td>`).join('')}</tr>`; }).join('') || `<tr><td colspan="${7 + CH.length}" class="empty">ไม่มีสินค้าที่ตรงกับตัวกรอง</td></tr>`;
@@ -243,8 +249,8 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     const chT = c => R.reduce((o, r) => { const x = cmap(r)[c]; if (x) { o.cur += num(x.cur); o.prev += num(x.prev); } return o; }, { cur: 0, prev: 0 });
     $('srFoot').innerHTML = R.length ? `<tr class="ui-sum"><td></td><td>รวม ${fmt(R.length)} สินค้า</td>
       <td class="num">${fmt(Math.round(rv))}<span class="sm">${fmt(qt)} ชิ้น</span></td>
-      <td class="num"><span style="color:var(${cc - pv >= 0 ? '--good' : '--bad'});">${cc - pv >= 0 ? '+' : '−'}${fmt(Math.round(Math.abs(cc - pv)))}</span> ${chip(pct(cc, pv))}<span class="sm">ช่วงเทียบ ${fmt(Math.round(pv))}</span></td>
-      <td class="num">${chip(pct(cc, a3))}<span class="sm">เฉลี่ย ${fmt(Math.round(a3))}</span></td><td></td><td></td>
+      ${M.np ? '<td class="num ui-muted">—</td><td class="num ui-muted">—</td>' : `<td class="num"><span style="color:var(${cc - pv >= 0 ? '--good' : '--bad'});">${cc - pv >= 0 ? '+' : '−'}${fmt(Math.round(Math.abs(cc - pv)))}</span> ${chip(pct(cc, pv))}<span class="sm">ช่วงเทียบ ${fmt(Math.round(pv))}</span></td>
+      <td class="num">${chip(pct(cc, a3))}<span class="sm">เฉลี่ย ${fmt(Math.round(a3))}</span></td>`}<td></td><td></td>
       ${CH.map(c => { const t = chT(c); return `<td class="ht">${heat(t.cur, t.prev, c)}</td>`; }).join('')}</tr>` : '';
     drawInfo(); lockHead();
   }
@@ -307,6 +313,9 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       const d = await supaRpc('sku_trend_page', { p_from: from, p_to: to, p_channel: ch, p_sub: sub, p_mode: mode, p_scope: scope });
       if (my !== seq) return;
       M = d; KEY = key; page = 1; more = { up: false, down: false };
+      // (2026-12-03) ช่วงเทียบอยู่ก่อน 1 ม.ค. 69 (ระบบยังไม่มีข้อมูล) → ไม่เทียบ (เดิมขึ้น +43,839%)
+      M.np = typeof SALES_DATA_START !== 'undefined' && M.prev_from && String(M.prev_from).slice(0, 10) < SALES_DATA_START;
+      if (M.np) { stF = ''; M.total_prev = 0; M.qty_prev = 0; (M.skus || []).forEach(r => { r.rev_prev = 0; r.rev_avg3 = 0; (r.channels || []).forEach(c => { c.prev = 0; }); }); }
       drawAll();
     } catch (e) {
       if (my !== seq) return;

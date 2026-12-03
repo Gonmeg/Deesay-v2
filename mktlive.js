@@ -146,7 +146,12 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     const t = {}; (D.channels || []).forEach(r => { const x = (t[r.ch] = t[r.ch] || { rev: 0, ads: 0 }); x.rev += num(r.rev); x.ads += num(r.ad) + num(r.aa); });
     const p = {}; (D.ch_prev || []).forEach(r => { p[r.ch] = { rev: num(r.rev), ads: num(r.ads) }; });
     const L = PL_CH_ORDER.filter(c => !NO_ROAS.includes(c) && t[c] && t[c].ads >= 0.5);
-    $('mkChs').innerHTML = L.map(c => { const r = t[c].rev / t[c].ads, pr = p[c] && p[c].ads >= 0.5 ? p[c].rev / p[c].ads : 0;
+    // (2026-12-03) ยอดขายช่องทางยังเข้าไม่ถึงวันสุดท้ายที่มีค่า Ads (เช่นเดือนปัจจุบัน) → ไม่โชว์ % (เดิม Facebook ธ.ค. 68.8% เพราะยอดขายถึง 1 ธ.ค. แต่ Ads ถึง 2 ธ.ค.)
+    const C = (typeof _salesDone !== 'undefined' && _salesDone && _salesDone.complete) || {};
+    const [ty, tm] = D.to.split('-').map(Number), endM = `${D.to}-${String(new Date(ty, tm, 0).getDate()).padStart(2, '0')}`, yd = fmtDateISO(new Date(Date.now() - 864e5));
+    const lim = endM < yd ? endM : yd, lag = c => C[c] && C[c] < lim && C[c] >= D.from + '-01' ? C[c] : null;
+    $('mkChs').innerHTML = L.map(c => { if (lag(c)) return `<div class="mk-ch"><div class="l"><span class="mk-dot" style="background:var(${CH_VAR[c] || '--text3'})"></span>${esc(c)}</div><div class="v">—</div><div class="s">ยอดขายล่าสุดถึง ${thShort(lag(c))} · รอยอดเข้าครบก่อนคิด %</div></div>`;
+      const r = t[c].rev / t[c].ads, pr = p[c] && p[c].ads >= 0.5 ? p[c].rev / p[c].ads : 0;
       return `<div class="mk-ch"><div class="l"><span class="mk-dot" style="background:var(${CH_VAR[c] || '--text3'})"></span>${esc(c)}</div>
       <div class="v">${r > 0 ? window.adPctR(r) : '—'}${D.prev_has && pr > 0 && r > 0 ? ' ' + window.adPctChip(100 / r, 100 / pr) : ''}</div><div class="s" title="ยอดขาย ${fmt(Math.round(t[c].rev))} · ค่า Ads ${fmt(Math.round(t[c].ads))}${pr > 0 ? ` · ${prevLbl()} ${xx(pr)}` : ''}">ขาย ${fmt(Math.round(t[c].rev))} · Ads ${fmt(Math.round(t[c].ads))}${D.prev_has && pr > 0 ? ` · ก่อน ${(100 / pr).toFixed(1)}%` : ''}</div></div>`; }).join('') || '<div class="empty">ไม่มีค่า Ads ในช่วงนี้</div>';
   }
@@ -249,6 +254,7 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     if (KEY === key && D) { drawAll(); return; }
     const my = ++seq;
     try {
+      if (typeof ensureSalesDone === 'function') await ensureSalesDone().catch(() => null);   // (2026-12-03) ความครบของยอดรายช่องทาง สำหรับ % ค่า Ads
       let d = await supaRpc('mkt_tracking_page', { p_from: from + '-01', p_to: to + '-01', p_scope: scope });
       const ms = d.months || [];
       if (!pageSet && ms.length && !ms.includes(thisM)) { const lm = ms[ms.length - 1]; d = await supaRpc('mkt_tracking_page', { p_from: lm + '-01', p_to: lm + '-01', p_scope: scope }); }   // เดือนนี้ยังไม่มีข้อมูล → เดือนล่าสุดที่มี

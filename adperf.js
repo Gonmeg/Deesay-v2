@@ -126,7 +126,9 @@ body.light-theme .ap .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     const g = keys.map(k => cut(k) ? null : m[k].gmv), a = keys.map(k => cut(k) ? null : m[k].ads), p = keys.map(k => cut(k) ? null : m[k].gmv > 0 ? m[k].ads / m[k].gmv * 100 : 0);
     $('apChartTtl').innerHTML = `ยอดขาย vs ค่า Ads ${monthly ? 'รายเดือน' : 'รายวัน'}${selCh ? ` · <span style="color:var(${CV[selCh]})">${esc(selCh)}</span>` : ' · ทุกช่องทาง'} ${info('ap-i-chart', 'เส้นทึบ = ยอดขาย / ค่า Ads · เส้นประ = % ค่า Ads (แกนขวา)<br>ช่วงไม่เกิน 1 เดือน = รายวัน · เกิน 1 เดือน = รายเดือน<br>วันท้ายที่มีค่า Ads แต่ยอดขายยังไม่เข้า จะไม่แสดง (กัน % ค่า Ads พุ่งผิดปกติ)<br>กดแถวในตารางด้านล่างเพื่อดูทีละช่องทาง')}`;
     $('apChartR').innerHTML = selCh ? '<button type="button" class="ap-clear">ดูทุกช่องทาง</button>' : '';
-    if (typeof makeAdChart === 'function') makeAdChart('apChart', labels, g, a, p, { daily: !monthly });
+    let part = false;   // (2026-12-03) เดือนสุดท้ายยังไม่จบ → เส้นประ
+    if (monthly && keys.length) { const lk = keys[keys.length - 1], [yy, mm] = lk.split('-').map(Number), endM = `${lk}-${String(new Date(yy, mm, 0).getDate()).padStart(2, '0')}`, td = new Date(), tdS = `${td.getFullYear()}-${String(td.getMonth() + 1).padStart(2, '0')}-${String(td.getDate()).padStart(2, '0')}`; part = D.to < endM || D.to >= tdS; }
+    if (typeof makeAdChart === 'function') makeAdChart('apChart', labels, g, a, p, { daily: !monthly, partialLast: part });
   }
 
   function drawTable() {
@@ -148,7 +150,7 @@ body.light-theme .ap .ui-metric{box-shadow:1px 0 0 #EDF0F4}
   function drawAll() {
     drawTiles(); drawChart(); drawTable();
     const r = D.from === D.to ? thShort(D.from) : `${thShort(D.from)} – ${thShort(D.to)}`;
-    $('apRange').textContent = `${r} · เทียบ ${thShort(D.prev_from)} – ${thShort(D.prev_to)}`;
+    $('apRange').textContent = D.noPrev ? `${r} · ไม่เทียบช่วงก่อน (ระบบมีข้อมูลตั้งแต่ 1 ม.ค. 69)` : `${r} · เทียบ ${thShort(D.prev_from)} – ${thShort(D.prev_to)}`;
     // ยอดขายช่องทางไหนยังเข้าไม่ถึงวันสุดท้ายของช่วง → ปุ่มสถานะข้อมูล (บอกแค่ล่าสุดถึงวันไหน)
     if (window.pageNote) {
       const late = CHS.filter(c => D.last_sales && D.last_sales[c] && D.last_sales[c] < D.to && totals()[c].ads > 0).map(c => `${c} ล่าสุดถึง ${thShort(D.last_sales[c])}`);
@@ -168,6 +170,8 @@ body.light-theme .ap .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       const d = await supaRpc('adperf_page', { p_from: from, p_to: to, p_prev_from: pr.from, p_prev_to: pr.to });
       if (my !== seq) return;
       D = d; D.prevLbl = pr.label; KEY = key;
+      // (2026-12-03) ช่วงก่อนอยู่ก่อนวันที่ระบบเริ่มมีข้อมูล (1 ม.ค. 69) → ไม่เทียบ (เดิมขึ้น +23,313%)
+      D.noPrev = typeof SALES_DATA_START !== 'undefined' && pr.from < SALES_DATA_START; if (D.noPrev) D.prev = {};
       drawAll();
     } catch (e) {
       if (my !== seq) return;
