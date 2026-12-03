@@ -52,7 +52,8 @@
   .hp-tabs button { font:inherit; font-size:13px; border:0; background:none; color:var(--muted); padding:11px 12px; border-bottom:2px solid transparent; margin-bottom:-1px; cursor:pointer; }
   .hp-tabs button.on { color:var(--text); font-weight:600; border-bottom-color:var(--accent); }
   .hp-tabs .c { font-size:10.5px; font-weight:700; padding:0 6px; border-radius:8px; background:rgba(251,146,60,.15); color:var(--orange); margin-left:5px; }
-  .hp-pane { padding:14px 16px; } .hp-pane .card { margin-bottom:14px; } .hp-pane > .card:last-child { margin-bottom:0; }
+  .hp-pane { padding:14px 16px; } .hp-pane .card { box-shadow:none !important; background:transparent !important; border:0 !important; margin-bottom:22px; } .hp-pane .card-head { padding:4px 2px 10px; }   /* (2026-12-03) ตารางในแท็บไม่ซ้อนกล่อง */
+  .hp-pane .card { margin-bottom:14px; } .hp-pane > .card:last-child { margin-bottom:0; }
   .hp-seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:12px; } .hp-seg button { font:inherit; font-size:12.5px; border:0; background:none; color:var(--muted); padding:6px 12px; cursor:pointer; } .hp-seg button.on { background:var(--surface2); color:var(--text); font-weight:600; }
   .kpi-grid { gap:12px; margin-bottom:14px; } .kpi-card { padding:14px 16px; min-width:0; }
   .kpi-label { text-transform:none; letter-spacing:0; font-family:'Sarabun',sans-serif; font-size:12px; margin-bottom:6px; }
@@ -556,8 +557,8 @@ async function render(d, unknown, extra) {
   cut('end')
   // (2026-12-03) ตารางผลตรวจ (Data Guard) — ไม่ปกติขึ้นก่อน
   const rank = s => s === 'fail' ? 0 : s === 'warn' ? 1 : 2
-  const dgTbl = (list, h) => `<div class="card"><div class="card-head"><h2>${h}</h2><span>${list.length} รายการ · ตรวจอัตโนมัติทุกชั่วโมง</span></div><div class="tbl-wrap"><table><thead><tr><th>รายการตรวจ</th><th>ผลล่าสุด</th><th>ตั้งแต่</th><th>สถานะ</th></tr></thead><tbody>`
-    + list.slice().sort((a, b) => rank(a.status) - rank(b.status)).map(c => `<tr><td><b>${esc(dgTitle(c.title))}</b></td><td class="muted">${esc(c.detail || '')}</td><td class="muted" style="white-space:nowrap;">${c.status !== 'ok' && c.since ? dShort(c.since) : ''}</td><td><span class="pill ${(ST[c.status] || ST.warn)[0]}">${c.status === 'ok' ? 'ตรงกัน' : (ST[c.status] || ST.warn)[1]}</span></td></tr>`).join('')
+  const dgTbl = (list, h, okTxt = 'ตรงกัน') => `<div class="card"><div class="card-head"><h2>${h}</h2><span>${list.length} รายการ · ตรวจอัตโนมัติทุกชั่วโมง</span></div><div class="tbl-wrap"><table><thead><tr><th>รายการตรวจ</th><th>ผลล่าสุด</th><th>ตั้งแต่</th><th>สถานะ</th></tr></thead><tbody>`
+    + list.slice().sort((a, b) => rank(a.status) - rank(b.status)).map(c => `<tr><td><b>${esc(dgTitle(c.title))}</b></td><td class="muted">${esc(c.detail || '')}</td><td class="muted" style="white-space:nowrap;">${c.status !== 'ok' && c.since ? dShort(c.since) : ''}</td><td><span class="pill ${(ST[c.status] || ST.warn)[0]}">${c.status === 'ok' ? okTxt : (ST[c.status] || ST.warn)[1]}</span></td></tr>`).join('')
     + `</tbody></table></div></div>`
   // ทดสอบหน้าเว็บอัตโนมัติ
   const qaRow = p => { const bad = [...(p.issues || []), ...(p.errors || [])], w = p.warn || []
@@ -574,7 +575,7 @@ async function render(d, unknown, extra) {
   const probs = [...badCron, ...warnCron]
   const probTbl = probs.length ? `<div class="tbl-wrap"><table><thead><tr><th>งาน</th><th>อาการ</th><th>รอบ</th><th>ทำงานล่าสุด</th></tr></thead><tbody>${probs.map(j => { const [c, t] = cronState(j); return `<tr><td><b>${esc(j.jobname)}</b><div class="muted" style="font-size:11.5px;">${esc(JOB_DESC[j.jobname] || '')}</div></td><td><span class="pill ${c}">${esc(t)}</span>${j.last_msg ? `<div class="muted" style="font-size:11.5px;">${esc(String(j.last_msg).slice(0, 200))}</div>` : ''}</td><td>${esc(thaiSched(j.schedule))}</td><td>${th(j.last_start)}</td></tr>` }).join('')}</tbody></table></div>`
     : '<div class="hp-none">✓ ไม่มีงานที่ทำงานไม่สำเร็จหรือหยุดทำงาน</div>'
-  const sysView = () => P.qa + dgTbl(dgSys, 'สุขภาพระบบ')
+  const sysView = () => P.qa + dgTbl(dgSys, 'สุขภาพระบบ', 'ปกติ')
     + `<div class="card"><div class="card-head"><h2>งานตั้งเวลา</h2><div class="hp-seg" style="margin:0;"><button type="button" class="${CRON_ALL ? '' : 'on'}" onclick="hpCronAll(false)">เฉพาะที่มีปัญหา (${probs.length})</button><button type="button" class="${CRON_ALL ? 'on' : ''}" onclick="hpCronAll(true)">ทั้งหมด ${cron.length} งาน</button></div></div>${CRON_ALL ? (P.cron || '').replace(/^<div class="card"><div class="card-head">[\s\S]*?<\/div>/, '<div>') : `<div style="padding:12px 18px;">${probTbl}</div>`}</div>`
     + (P.daily || '') + (P.src || '') + (P.mv || '')
   const todoN = X ? Object.values(X.todo || {}).filter(v => +v > 0).length + (unkRows.length ? 1 : 0) : unkRows.length ? 1 : 0
