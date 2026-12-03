@@ -6474,6 +6474,8 @@ function makeAdChart(id, labels, gmvArr, adsArr, pctArr, opts = {}) {
     ds.push(ln('ค่า Ads', adsArr.map((v, i) => (opts.daily && i > la ? null : v)), '#ef4444'));
     ds.push(ln('% ค่า Ads', pctArr.map((v, i) => (gmvArr[i] > 0 && adsArr[i] > 0 ? v : null)), '#06b6d4', { borderDash: [5, 4], yAxisID: 'y2' }));   // (2026-12-03) ฟ้าแทนเขียว (เขียว = ดีเท่านั้น)
   }
+  // (2026-12-03) รายเดือน: เดือนสุดท้ายยังไม่จบ = ช่วงสุดท้ายเป็นเส้นประ (แบบหน้าภาพรวม / Shopee Ads)
+  if (opts.partialLast && labels.length > 1) { const n = labels.length - 1; ds.forEach(d => { if (!d.borderDash) d.segment = { borderDash: c => c.p1DataIndex === n ? [5, 4] : undefined }; }); }
   makeChart(id, 'line', labels, ds, {
     legend: { display: !opts.salesOnly, position: 'bottom' },
     options: { animation: false, interaction: { mode: 'index', intersect: false } },

@@ -126,7 +126,9 @@ body.light-theme .ap .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     const g = keys.map(k => cut(k) ? null : m[k].gmv), a = keys.map(k => cut(k) ? null : m[k].ads), p = keys.map(k => cut(k) ? null : m[k].gmv > 0 ? m[k].ads / m[k].gmv * 100 : 0);
     $('apChartTtl').innerHTML = `ยอดขาย vs ค่า Ads ${monthly ? 'รายเดือน' : 'รายวัน'}${selCh ? ` · <span style="color:var(${CV[selCh]})">${esc(selCh)}</span>` : ' · ทุกช่องทาง'} ${info('ap-i-chart', 'เส้นทึบ = ยอดขาย / ค่า Ads · เส้นประ = % ค่า Ads (แกนขวา)<br>ช่วงไม่เกิน 1 เดือน = รายวัน · เกิน 1 เดือน = รายเดือน<br>วันท้ายที่มีค่า Ads แต่ยอดขายยังไม่เข้า จะไม่แสดง (กัน % ค่า Ads พุ่งผิดปกติ)<br>กดแถวในตารางด้านล่างเพื่อดูทีละช่องทาง')}`;
     $('apChartR').innerHTML = selCh ? '<button type="button" class="ap-clear">ดูทุกช่องทาง</button>' : '';
-    if (typeof makeAdChart === 'function') makeAdChart('apChart', labels, g, a, p, { daily: !monthly });
+    let part = false;   // (2026-12-03) เดือนสุดท้ายยังไม่จบ → เส้นประ
+    if (monthly && keys.length) { const lk = keys[keys.length - 1], [yy, mm] = lk.split('-').map(Number), endM = `${lk}-${String(new Date(yy, mm, 0).getDate()).padStart(2, '0')}`, td = new Date(), tdS = `${td.getFullYear()}-${String(td.getMonth() + 1).padStart(2, '0')}-${String(td.getDate()).padStart(2, '0')}`; part = D.to < endM || D.to >= tdS; }
+    if (typeof makeAdChart === 'function') makeAdChart('apChart', labels, g, a, p, { daily: !monthly, partialLast: part });
   }
 
   function drawTable() {
