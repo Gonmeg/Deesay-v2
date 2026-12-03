@@ -644,7 +644,10 @@
     save(batch, how || '', noUndo);
     return batch.length;
   }
-  async function save(batch, how, noUndo) {
+  // (2026-12-03) บันทึกทีละรายการตามลำดับที่แก้ — แก้ช่องเดิมเร็ว ๆ 2 ครั้ง ค่าเก่าจะไม่ไปทับค่าใหม่
+  let saveQ = Promise.resolve(); const PEND = [];
+  function save(batch, how, noUndo) { PEND.push(batch); saveQ = saveQ.then(() => saveNow(batch, how, noUndo)).catch(() => {}).then(() => { const i = PEND.indexOf(batch); if (i >= 0) PEND.splice(i, 1); }); return saveQ; }
+  async function saveNow(batch, how, noUndo) {
     const mo = batch[0].mo, rows = batch.map(b => ({ s: b.s, c: b.c, q: b.nu }));
     setMsg('กำลังบันทึก…');
     try {
@@ -654,7 +657,10 @@
       setMsg(`✓ บันทึกแล้ว ${ts.toTimeString().slice(0, 5)}`);
     } catch (e) {
       const tt = CACHE[mo] && CACHE[mo].T;
-      if (tt) batch.slice().reverse().forEach(b => { if (b.old == null) { if (tt[mo] && tt[mo][b.s]) { delete tt[mo][b.s][b.c]; if (!Object.keys(tt[mo][b.s]).length) delete tt[mo][b.s]; } } else ((tt[mo] ||= {})[b.s] ||= {})[b.c] = b.old; });
+      if (tt) batch.slice().reverse().forEach(b => { const cur = tt[mo] && tt[mo][b.s] ? tt[mo][b.s][b.c] : undefined; if ((cur ?? null) !== (b.nu ?? null)) {   // ช่องนี้ถูกแก้ต่อแล้ว (รอบหลังยังรอบันทึก) → ให้รอบหลังคืนไปค่าก่อนหน้ารอบนี้ ถ้ารอบหลังพลาดด้วย
+          for (const L of PEND) { if (L === batch) continue; const x = L.find(y => y.mo === b.mo && y.s === b.s && y.c === b.c); if (x) { x.old = b.old; break; } }
+          return; }
+        if (b.old == null) { if (tt[mo] && tt[mo][b.s]) { delete tt[mo][b.s][b.c]; if (!Object.keys(tt[mo][b.s]).length) delete tt[mo][b.s]; } } else ((tt[mo] ||= {})[b.s] ||= {})[b.c] = b.old; });
       if (!noUndo) { const i = UNDO.indexOf(batch); if (i >= 0) UNDO.splice(i, 1); }
       setMsg(''); toast('บันทึกไม่สำเร็จ ค่าที่แก้ถูกคืนกลับ: ' + (e.message || e));
       if (onPage()) render();

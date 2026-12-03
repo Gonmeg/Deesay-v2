@@ -22,11 +22,14 @@
     try { const d = await Auth.rpc('kpi_sales_targets', { p_year: S.year, p_channel: S.ch }); if (my !== S.seq) return; S.data = d; draw(); }
     catch (e) { box.innerHTML = `<div class="at-empty" style="color:var(--red,#dc2626);">โหลดไม่สำเร็จ: ${esc(e.message || e)}</div>`; }
   }
-  async function save(p) {
-    const box = $('atBody'); if (box) box.style.opacity = '.6';
-    try { S.data = await Auth.rpc('kpi_sales_targets_save', { p_year: S.year, p_channel: S.ch, p }); }
+  // (2026-12-03) บันทึกทีละรายการตามลำดับที่แก้ — คำตอบของรอบก่อนจะไม่ทับผลของรอบหลัง
+  let saveQ = Promise.resolve();
+  function save(p) { const y = S.year, ch = S.ch; saveQ = saveQ.then(() => saveNow(p, y, ch)).catch(() => {}); return saveQ; }
+  async function saveNow(p, y, ch) {
+    const box = $('atBody'), same = () => S.year === y && S.ch === ch; if (box && same()) box.style.opacity = '.6';
+    try { const d = await Auth.rpc('kpi_sales_targets_save', { p_year: y, p_channel: ch, p }); if (same()) S.data = d; }
     catch (e) { if (typeof uiAlert === 'function') uiAlert('บันทึกไม่สำเร็จ', { text: e.message || String(e), tone: 'bad' }); else alert(e.message || e); }
-    if (box) box.style.opacity = ''; draw();
+    if (box) box.style.opacity = ''; if (same()) draw();
   }
   function edit(td, cur, onSave) {
     if (td.querySelector('input')) return;

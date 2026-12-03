@@ -875,7 +875,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-b"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-c"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -5156,9 +5156,12 @@ function lsRoasColor(r) { return r === null ? 'var(--text3)' : Math.round(100 / 
 const _lsAdCache = {};
 async function lsAutoAds(creators, fromV, toV, oc) {
   if (oc && oc !== 'LIVE') return { ad: 0, n: 0, na: true };   // ค่า Ads รายรอบมีเฉพาะ Live
-  const k = fromV.slice(0, 10) + '|' + toV.slice(0, 10);
-  if (!_lsAdCache[k]) _lsAdCache[k] = supaRpc('tiktok_lives_list', { p_from: fromV.slice(0, 10), p_to: toV.slice(0, 10), p_user: null, p_limit: 500 }).catch(() => []);
-  const rows = await _lsAdCache[k], cs = creators.map(c => String(c).toLowerCase());
+  // (2026-12-03) ดึงเฉพาะ Live ของ Creator ที่เลือก (เดิมดึง 500 รอบยอดสูงสุดของทุกคน → ช่วงยาวค่า Ads ขาด)
+  const cs = [...new Set(creators.map(c => String(c).toLowerCase()).filter(Boolean))];
+  const one = c => { const k = fromV.slice(0, 10) + '|' + toV.slice(0, 10) + '|' + c;
+    if (!_lsAdCache[k]) _lsAdCache[k] = supaRpc('tiktok_lives_list', { p_from: fromV.slice(0, 10), p_to: toV.slice(0, 10), p_user: c, p_limit: 100000 }, true).then(r => { if (!Array.isArray(r)) throw new Error('lives'); return r; }).catch(e => { delete _lsAdCache[k]; throw e; });
+    return _lsAdCache[k]; };
+  const rows = (await Promise.all(cs.map(one))).flat();
   const hit = (Array.isArray(rows) ? rows : []).map(r => ({ ...r, st: lsLocal(r.start_time) })).filter(r => cs.includes(String(r.username || '').toLowerCase()) && r.st >= fromV && r.st <= toV && +r.ads_cost > 0);
   return { ad: hit.reduce((t, r) => t + (+r.ads_cost || 0), 0), n: hit.length };
 }
@@ -5178,7 +5181,7 @@ function lsRenderHero() {
       fbeInfoIcon('ls-h-lost', 'ยอดของออเดอร์ที่ยกเลิก / ตีกลับ<br>มูลค่ารวม = ยอดขายจริง + มูลค่าที่หลุด = ' + fmt(R.totalAmt)), R.cancelledAmount ? 'var(--red)' : '') +
     cell('GMV ตาม TikTok', P ? fmt(P.gmv) : '—', P ? `<span>${P.mins > 0 ? fmt(P.gmv / P.mins * 60) + ' ต่อชั่วโมง · ' : ''}ลูกค้า ${lsNum(P.customers)}</span>` : '<span>เลือกรอบ Live เพื่อดู</span>',
       fbeInfoIcon('ls-h-gmv', 'ยอดที่ TikTok นับให้ Live รอบนี้ (ตัวเลขเดียวกับ TikTok LIVE Center)<br>นับคนละแบบกับยอดขายจริงของระบบ จึงไม่เท่ากัน<br>แสดงเมื่อค้นตรงกับรอบ Live ที่เลือก (Creator · เวลา · Order Channel = LIVE)')) +
-    cell('% ค่า Ads Live นี้', roas !== null ? window.adPctR(roas) : '—', ad > 0 ? `<span>Ads ${fmt(ad)} ${AU.src}</span>` : `<span>${R.adAuto && R.adAuto.na ? 'ค่า Ads มีเฉพาะ Order Channel LIVE' : P ? 'รอบนี้ไม่ได้ยิง Ads' : 'ไม่มีค่า Ads Live ในช่วงนี้'}</span>`,
+    cell('% ค่า Ads Live นี้', roas !== null ? window.adPctR(roas) : '—', ad > 0 ? `<span>Ads ${fmt(ad)} ${AU.src}</span>` : `<span>${R.adAuto && R.adAuto.na ? 'ค่า Ads มีเฉพาะ Order Channel LIVE' : R.adAuto && R.adAuto.err ? 'โหลดค่า Ads ไม่สำเร็จ ลองค้นหาใหม่' : P ? 'รอบนี้ไม่ได้ยิง Ads' : 'ไม่มีค่า Ads Live ในช่วงนี้'}</span>`,
       fbeInfoIcon('ls-h-roas', 'ยอดขายจริง ÷ ค่า Ads · เขียว = % ค่า Ads ไม่เกิน 7% (เกณฑ์เดียวกับ LIVE · In House หน้า TikTok Ads)<br>ค่า Ads = ค่า Ads LIVE GMV Max จาก TikTok · เลือกรอบ Live = ของรอบนั้น · กำหนดเอง = รวมทุกรอบ Live ของ Creator ที่เลือกที่เริ่มในช่วงเวลานั้น (TikTok มีข้อมูล Live ตั้งแต่ 9 เม.ย. 69)' + (cpo !== null ? '<br>ค่า Ads ต่อออเดอร์ที่ขายได้ = ' + fmt(cpo) : '') + '<br>'), roas !== null ? lsRoasColor(roas) : '');
   if (window.UI && UI.fit) UI.fit();
 }
@@ -5271,7 +5274,7 @@ async function runLiveSearch() {
     else { cancelledIds.add(r.order_id); cancelledAmount += parseFloat(r.revenue) || 0; }
   });
   const totalN = matched.length, pick = lsPickedMatch(fromV, toV, ocFilter);
-  const adAuto = pick ? null : await lsAutoAds(creators, fromV, toV, ocFilter);
+  const adAuto = pick ? null : await lsAutoAds(creators, fromV, toV, ocFilter).catch(() => ({ ad: 0, n: 0, err: true }));
   if (seq !== _lsSeq) return;
   _lsLastResult = { soldAmount, soldOrders: soldIds.size, totalN, cancelledN: cancelledIds.size, cancelledAmount, totalAmt: soldAmount + cancelledAmount, pick, adAuto };
 
