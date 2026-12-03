@@ -23,7 +23,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Deesay Dashboard</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script>/* (2026-11-17) ทุกกราฟไม่เล่น animation ตอนวาด — เดิมเส้นวิ่งจากซ้ายทุกครั้งที่เปิดหน้า / กดค้นหา ทำให้ตัวเลขดูกระโดด */ if (window.Chart && Chart.defaults) Chart.defaults.animation = false;</script>
+<script>/* (2026-11-17) ทุกกราฟไม่เล่น animation ตอนวาด — เดิมเส้นวิ่งจากซ้ายทุกครั้งที่เปิดหน้า / กดค้นหา ทำให้ตัวเลขดูกระโดด */ if (window.Chart && Chart.defaults) { Chart.defaults.animation = false;
+  /* (2026-12-03) เส้นโค้งแบบไม่เกินจุดจริง (monotone) — เดิม tension ทำให้ช่วงที่มีไม่กี่จุดดูขึ้นลงระหว่างจุดทั้งที่ไม่มีข้อมูล · ใช้กับทุกกราฟเส้นทั้งเว็บ */
+  Chart.defaults.elements.line.cubicInterpolationMode = 'monotone'; Chart.defaults.datasets.line = Object.assign(Chart.defaults.datasets.line || {}, { cubicInterpolationMode: 'monotone' }); }</script>
 <script>/* (2026-11-25) จอ ≤ 1500px หน้าเว็บย่อด้วย zoom (0.9 / 0.82) → Chart.js คิดตำแหน่งเมาส์เพี้ยน (ชี้วันที่ 15 ได้วันที่ 13 · เห็นชัดบน Mac จอ 13–14 นิ้ว)
    แก้ทุกกราฟที่เดียว: คิดตำแหน่งใหม่จากตำแหน่งเมาส์บนจอ ÷ ขนาดกราฟที่เห็นจริง (จอไม่ย่อ = ไม่ทำอะไร) */
 if (window.Chart && Chart.register) Chart.register({ id: 'zoomFix', beforeEvent(chart, args) {
@@ -875,7 +877,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-f"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-g"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -3209,7 +3211,7 @@ const COLORS = ['#c8a96e','#60a5fa','#4ade80','#f472b6','#fb923c','#a78bfa','#34
 
 // ===== Theme Toggle =====
 function isLightTheme() { return document.body.classList.contains('light-theme'); }
-function chartTickColor() { return isLightTheme() ? '#4a4a6a' : '#5a5a72'; }
+function chartTickColor() { return isLightTheme() ? '#4a4a6a' : '#8b8ba3'; }   // (2026-12-03) โหมดมืดเข้มขึ้น (เดิม #5a5a72 จางเกิน)
 function chartLegendColor() { return isLightTheme() ? '#1a1a2e' : '#9090a8'; }
 function chartGridColor() { return isLightTheme() ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.06)'; }
 
