@@ -177,8 +177,9 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     set('rev', fmt(Math.round(tc)), cmpD(tcc, tp));
     set('qty', fmt(qc), cmpD(qcc, qp));
     // รวมจากตัวเลขที่ปัดแล้วทีละรายการ → เท่ากับผลรวมในกล่องขึ้น / ลงพอดี
+    if (M.np) { set('up', '—', '<span>ไม่เทียบ</span>'); set('down', '—', '<span>ไม่เทียบ</span>'); } else {
     set('up', fmt(ups.length) + ' สินค้า', `<span style="color:var(--good);font-weight:600;">+${fmt(ups.reduce((s, r) => s + Math.round(Math.abs(r.diff)), 0))}</span>`);
-    set('down', fmt(dns.length) + ' สินค้า', `<span style="color:var(--bad);font-weight:600;">−${fmt(dns.reduce((s, r) => s + Math.round(Math.abs(r.diff)), 0))}</span>`);
+    set('down', fmt(dns.length) + ' สินค้า', `<span style="color:var(--bad);font-weight:600;">−${fmt(dns.reduce((s, r) => s + Math.round(Math.abs(r.diff)), 0))}</span>`); }
     $('srTiles').classList.remove('sr-sk');
     // ค่าเทียบนับต่างจากตัวเลขหลัก → บอกบนหน้า
     const g = {}; (M.cmp_caps || []).forEach(c => { (g[c.to] = g[c.to] || []).push(c.channel); });
@@ -199,6 +200,7 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
         <span class="v" style="color:var(${up ? '--good' : '--bad'});">${up ? '+' : '−'}${fmt(Math.round(Math.abs(r.diff)))}</span>${chip(r.chg)}</div>`; };
     const put = (id, mid, arr, up, k) => { $(id).innerHTML = arr.length ? vis(k).map(r => li(r, up)).join('') : '<div class="empty">ไม่มีสินค้าในกลุ่มนี้</div>';
       $(mid).innerHTML = arr.length > LIST_N ? `<button type="button" class="sr-more" data-more="${k}">${more[k] ? 'ย่อ' : `ดูทั้งหมด (${arr.length})`}</button>` : `<span class="sr-sub">${fmt(arr.length)} สินค้า</span>`; };
+    { const two = document.querySelector('#page-skurev .sr-two') || $('srUp')?.closest('.sr-two'); if (two) two.style.display = M.np ? 'none' : ''; }   // (2026-12-03) ไม่มีช่วงเทียบ = ซ่อนรายการขึ้น / ลง
     put('srUp', 'srMoreUp', ups, true, 'up'); put('srDown', 'srMoreDown', dns, false, 'down');
   }
   function drawSeg() {
@@ -238,7 +240,7 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       <td class="pn"><span class="ui-trunc" style="display:block;">${esc(skuToName(r.sku))}</span><small>${esc(r.sku)}</small></td>
       <td class="num" data-tip="${r.price == null ? '' : `ราคาเฉลี่ย ${fmt(r.price)} / ชิ้น (ไม่นับตัวแทน / Modern Trade)`}"><span class="pl-trace" style="font-weight:600;" onclick="event.stopPropagation();traceSales(getDateValue('From'),getDateValue('To'),null,'${esc(r.sku)}')">${fmt(Math.round(num(r.rev_cur)))}</span><span class="sm">${fmt(num(r.qty_cur))} ชิ้น · ${r.share.toFixed(1)}%</span></td>
       <td class="num">${M.np ? '<span class="ui-muted">—</span>' : num(r.rev_prev) > 0 || r.c > 0 ? `<span style="font-weight:600;color:var(${r.diff > 0 ? '--good' : r.diff < 0 ? '--bad' : '--text2'});">${r.diff > 0 ? '+' : r.diff < 0 ? '−' : ''}${fmt(Math.round(Math.abs(r.diff)))}</span> ${num(r.rev_prev) > 0 ? chip(r.chg) : '<span class="ui-chip">ใหม่</span>'}` : '<span class="ui-muted">—</span>'}<span class="sm">ช่วงเทียบ ${fmt(Math.round(num(r.rev_prev)))}</span></td>
-      <td class="num">${num(r.rev_avg3) > 0 ? chip(r.chg3) : '<span class="ui-muted">—</span>'}<span class="sm">เฉลี่ย ${fmt(Math.round(num(r.rev_avg3)))}</span></td>
+      <td class="num">${M.np ? '<span class="ui-muted">—</span>' : `${num(r.rev_avg3) > 0 ? chip(r.chg3) : '<span class="ui-muted">—</span>'}<span class="sm">เฉลี่ย ${fmt(Math.round(num(r.rev_avg3)))}</span>`}</td>
       <td class="num">${spark(r.weekly, ST[r.st].spark)}</td>
       <td><span class="sr-st ${ST[r.st].cls}">${ST[r.st].label}</span></td>
       ${CH.map(c => `<td class="ht">${heat(num(m[c] && m[c].cur), num(m[c] && m[c].prev), c)}</td>`).join('')}</tr>`; }).join('') || `<tr><td colspan="${7 + CH.length}" class="empty">ไม่มีสินค้าที่ตรงกับตัวกรอง</td></tr>`;
