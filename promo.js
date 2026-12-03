@@ -929,12 +929,18 @@
         <colgroup><col style="width:44px"><col><col style="width:96px"><col style="width:92px"><col style="width:76px"><col style="width:110px"><col style="width:96px"><col style="width:96px"><col style="width:116px"><col style="width:104px"><col style="width:190px"></colgroup>
         <tbody>${body}</tbody></table></div>`}</div>`; };
     // แถบเลือก / ลบ (อยู่ท้ายแถวป้ายช่องทาง)
-    const selBar = () => { const ids = L.map(r => r.id), nSel = ids.filter(i => EXSEL.has(i)).length; let bar = document.getElementById('exSelBar');
+    const selBar = () => { const ids = L.map(r => r.id), nSel = ids.filter(i => EXSEL.has(i)).length, nPend = L.filter(r => EXSEL.has(r.id) && r.status === 'pending').length; let bar = document.getElementById('exSelBar');
       if (!bar && chs) { bar = document.createElement('div'); bar.id = 'exSelBar'; bar.className = 'ex-selbar'; chs.after(bar); }
       if (!bar) return;
-      bar.innerHTML = `<label class="ex-selall"><input type="checkbox" class="ex-cb" id="exSelAll"${nSel && nSel === ids.length ? ' checked' : ''}>เลือกทั้งหมด (${ids.length})</label>${nSel ? `<span class="ex-seln">เลือกแล้ว ${nSel} รายการ</span><button type="button" class="pr-btn bad" id="exDelSel">ลบที่เลือก</button><button type="button" class="pr-btn ghost" id="exSelClr">ยกเลิกการเลือก</button>` : ''}`;
+      bar.innerHTML = `<label class="ex-selall"><input type="checkbox" class="ex-cb" id="exSelAll"${nSel && nSel === ids.length ? ' checked' : ''}>เลือกทั้งหมด (${ids.length})</label>${nSel ? `<span class="ex-seln">เลือกแล้ว ${nSel} รายการ</span>${nPend ? `<button type="button" class="pr-btn good" id="exApSel">อนุมัติที่เลือก (${nPend})</button>` : ''}<button type="button" class="pr-btn bad" id="exDelSel">ลบที่เลือก</button><button type="button" class="pr-btn ghost" id="exSelClr">ยกเลิกการเลือก</button>` : ''}`;
       bar.querySelector('#exSelAll').onchange = e => { ids.forEach(i => e.target.checked ? EXSEL.add(i) : EXSEL.delete(i)); listExec(); };
       const clr = bar.querySelector('#exSelClr'); if (clr) clr.onclick = () => { EXSEL.clear(); listExec(); };
+      // (2026-12-03) อนุมัติทีเดียวหลายรายการ — เฉพาะที่ "รออนุมัติ" (รายการสถานะอื่นที่ติ๊กไว้ไม่เปลี่ยน)
+      const ap = bar.querySelector('#exApSel'); if (ap) ap.onclick = async () => { const pick = L.filter(r => EXSEL.has(r.id) && r.status === 'pending'), loss = pick.filter(r => r.calc && +r.calc.profit < 0).length;
+        if (!(await uiConfirm('อนุมัติที่เลือก', { text: `${pick.length} รายการที่รออนุมัติ${loss ? ` · มี ${loss} รายการที่กำไรติดลบ` : ''}${nSel > pick.length ? ` · อีก ${nSel - pick.length} รายการที่เลือกไว้ไม่ใช่สถานะรออนุมัติ จะไม่เปลี่ยน` : ''}`, ok: `อนุมัติ ${pick.length} รายการ`, tone: 'good', icon: '✓' }))) return;
+        ap.disabled = true; let ok = 0; const bad = [];
+        for (const r of pick) { try { await rpc('promo_decide', { p_id: r.id, p_status: 'approved', p_note: null }); ok++; } catch (e) { bad.push(e.message); } }
+        EXSEL.clear(); toast(`อนุมัติแล้ว ${ok} รายการ`); if (bad.length) uiAlert(`อนุมัติไม่สำเร็จ ${bad.length} รายการ`, { text: [...new Set(bad)].join(' · '), tone: 'bad' }); renderExec(); };
       const del = bar.querySelector('#exDelSel'); if (del) del.onclick = async () => { const pick = L.filter(r => EXSEL.has(r.id)), by = k => pick.filter(r => r.status === k).length;
         const parts = [['rejected', 'ไม่อนุมัติ'], ['approved', 'อนุมัติแล้ว'], ['pending', 'รออนุมัติ'], ['countered', 'เสนอกลับ']].map(([k, t]) => by(k) ? `${t} ${by(k)}` : '').filter(Boolean).join(' · ');
         if (!(await uiConfirm('ลบคำขอที่เลือก', { text: `${pick.length} รายการ (${parts}) · ลบแล้วกู้คืนไม่ได้${by('approved') ? ' · รายการที่อนุมัติแล้วจะหายจากปฏิทิน Promotion ด้วย' : ''}`, ok: `ลบ ${pick.length} รายการ`, tone: 'bad' }))) return;
