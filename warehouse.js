@@ -514,8 +514,12 @@
   async function packMove(on, list) {
     const plat = S.platform; if (!list.length) return;
     try {
-      if (on) await Auth.rpc('wh_pack_add', { p_platform: plat, p_items: list.map(o => ({ id: o.id, shop: o.shop ? String(o.shop) : null, snap: snapOf(o) })) });
-      else await Auth.rpc('wh_pack_remove', { p_platform: plat, p_ids: list.map(o => o.id) });
+      // (2026-12-03) ส่งทีละ 500 รายการ — ฐานข้อมูลรับได้ครั้งละไม่เกิน 1,000 (เลือกทั้งหมด 2,000+ คำสั่งซื้อเคยขึ้น "รายการไม่ถูกต้อง")
+      for (let i = 0; i < list.length; i += 500) {
+        const part = list.slice(i, i + 500);
+        if (on) await Auth.rpc('wh_pack_add', { p_platform: plat, p_items: part.map(o => ({ id: o.id, shop: o.shop ? String(o.shop) : null, snap: snapOf(o) })) });
+        else await Auth.rpc('wh_pack_remove', { p_platform: plat, p_ids: part.map(o => o.id) });
+      }
     } catch (e) { uiAlert(on ? 'ย้ายไปกำลังแพ็คไม่สำเร็จ' : 'ย้ายกลับไม่สำเร็จ', { text: e.message, tone: 'bad' }); return; }
     const P = (PK[plat] ??= { map: {}, got: Date.now() }).map, me = (Auth.perm || {}).email || '', now = new Date().toISOString();
     list.forEach(o => { if (on) P[o.id] = { by: me, at: now, shop: o.shop ? String(o.shop) : null, snap: snapOf(o) }; else delete P[o.id]; });
