@@ -331,6 +331,9 @@ body.light-theme .qm textarea{background:#fff;border-color:#C9D1DC}
 .qm-sec{font-size:12px;font-weight:700;color:var(--text2);margin:4px 0 2px}
 .or-t td.trk{white-space:nowrap}.or-t .lnk{border:0;background:none;color:var(--accent-text,var(--accent));cursor:pointer;padding:0;font:inherit;font-size:12px;text-decoration:underline}
 .oq{width:300px}
+.ntbar{flex:none;max-height:180px;overflow:auto;padding:8px 16px;border-bottom:1px solid var(--border);background:color-mix(in srgb,#f2c230 10%,var(--bg2));font-size:12.5px}
+.ntbar .nh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.ntbar .nh b{color:#b8860b;font-size:12px}.ntbar .nh span{color:var(--text3);font-size:11.5px}.ntbar .nh .lnk{margin-left:auto;border:0;background:none;color:var(--accent-text,var(--accent));cursor:pointer;font-size:12px;text-decoration:underline;padding:0}
+.ntbar .ni{padding:3px 0;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}.ntbar .nm2{display:block;font-size:11px;color:var(--text3)}
 </style>
 </head>
 <body class="ch-boot">
@@ -377,6 +380,7 @@ body.light-theme .qm textarea{background:#fff;border-color:#C9D1DC}
       <section class="ch-col" id="cvCard">
         <div class="cv-h" id="cvH"></div>
         <div class="tagbar" id="tagBar"></div>
+        <div class="ntbar" id="ntBar" style="display:none"></div>
         <div class="msgs" id="msgs"><div class="empty">เลือกแชททางซ้ายเพื่อดูข้อความ</div></div>
         <div class="cmp">
           <div class="cmp-att" id="cmpAtt" style="display:none"></div>

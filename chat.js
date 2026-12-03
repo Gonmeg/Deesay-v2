@@ -174,13 +174,28 @@
     } catch (e) { if (!silent) $('msgs').innerHTML = `<div class="empty">เปิดแชทไม่ได้<br>${esc(e.message)}</div>`; }
   }
 
+  // (2026-12-03) แถบ Note ทั้งหมดของลูกค้าคนนี้ ด้านบนแชท — เห็นทันทีที่เปิดแชท (ล่าสุดก่อน · เกิน 2 อัน = กดดูทั้งหมด)
+  S.ntOpen = false;
+  function renderNoteBar() {
+    const bar = $('ntBar'); if (!bar) return;
+    const ns = (S.thread && S.thread.notes || []).slice().reverse();
+    if (!ns.length) { bar.innerHTML = ''; bar.style.display = 'none'; return; }
+    const show = S.ntOpen ? ns : ns.slice(0, 2);
+    bar.style.display = '';
+    bar.innerHTML = `<div class="nh"><b>Note ภายใน (${ns.length})</b><span>ทีมเห็น ลูกค้าไม่เห็น</span>${ns.length > 2 ? `<button type="button" class="lnk" id="ntMore">${S.ntOpen ? 'ย่อ' : 'ดูทั้งหมด'}</button>` : ''}</div>`
+      + show.map(n => `<div class="ni"><span class="nm2">${esc(fmtWhen(n.at))} · ${esc(n.by || '')}</span>${esc(n.text)}</div>`).join('');
+    const mb = $('ntMore'); if (mb) mb.onclick = () => { S.ntOpen = !S.ntOpen; renderNoteBar(); };
+  }
   // บิลที่เปิดในโปรแกรมเปิดบิลแล้ว (ส่งสรุปคำสั่งซื้อเข้าแชท "เลขที่คำสั่งซื้อ: OD…") → เตือนก่อนสร้างซ้ำ
   const billsOf = msgs => [...new Set(msgs.filter(m => m.dir === 'out' && m.text).map(m => (m.text.match(/เลขที่คำสั่งซื้อ\s*[:：]\s*([A-Z]{2}\d{8,})/) || [])[1]).filter(Boolean))];
   function renderThread(scrollBottom) {
     const { thread: t, ad } = S.thread;
     // (2026-12-03) Note ภายใน แทรกตามเวลา (ทีมเห็น ลูกค้าไม่เห็น)
-    const messages = S.thread.messages.concat((S.thread.notes || []).map(n => ({ id: 'n' + n.id, kind: 'note', dir: 'note', at: n.at, text: n.text, by: n.by })))
+    // แชทยาวเกิน 300 ข้อความ: Note ที่เก่ากว่าข้อความที่โหลดมา ไม่แทรกในแชท (ดูได้ที่แถบ Note ด้านบน)
+    const from0 = S.thread.more && S.thread.messages.length ? new Date(S.thread.messages[0].at) : null;
+    const messages = S.thread.messages.concat((S.thread.notes || []).filter(n => !from0 || new Date(n.at) >= from0).map(n => ({ id: 'n' + n.id, kind: 'note', dir: 'note', at: n.at, text: n.text, by: n.by })))
       .sort((a, b) => new Date(a.at) - new Date(b.at));
+    renderNoteBar();
     const ords = S.thread.orders || [];
     S.thread.bills = billsOf(messages);
     $('cvH').innerHTML = `<div class="av">${esc(initials(t.name))}</div>
@@ -854,16 +869,19 @@
   function qrClose() { const p = $('qrPop'); if (p) p.classList.remove('on'); qrList = []; }
   function qrDraw() {
     const p = $('qrPop');
-    p.innerHTML = `<div class="qh">คีย์ลัด · ↑ ↓ เลือก · Enter ใช้ · Esc ปิด</div>` + (qrList.length ? qrList.map((q, i) => `<div class="qi${i === qrSel ? ' on' : ''}" data-qi="${i}"><b>/${esc(q.keyword)}</b><span>${esc(q.body || '(รูปอย่างเดียว)')}</span>${(q.images || []).slice(0, 1).map(u => `<img src="${esc(u)}" alt="">`).join('')}</div>`).join('')
+    p.innerHTML = `<div class="qh">คีย์ลัด · ↑ ↓ เลือก · Enter ใช้ · Esc ปิด</div>` + (qrList.length ? qrList.map((q, i) => `<div class="qi${i === qrSel ? ' on' : ''}" data-qi="${i}"><b>/${esc(q.keyword)}</b><span>${esc(q.body || '(รูปอย่างเดียว)')}</span>${q.n_img ? `<small style="color:var(--text3);flex:none">รูป ${q.n_img}</small>` : ''}</div>`).join('')
       : `<div class="qe">${S.qr.length ? 'ไม่พบคีย์ลัดที่ตรงกัน' : 'ยังไม่มีคีย์ลัด — กดปุ่ม ⚡ ข้างช่องพิมพ์เพื่อตั้ง'}</div>`);
     p.classList.add('on');
     const on = p.querySelector('.qi.on'); if (on) on.scrollIntoView({ block: 'nearest' });
   }
-  function qrUse(q) {
+  async function qrUse(q) {
     const tx = $('cmpTx'), k = keyOf(); if (!q || !k) return;
-    tx.value = q.body || ''; S.cmp[k] = tx.value;
-    if ((q.images || []).length) S.qrImgs[k] = q.images.slice(0, 3); else delete S.qrImgs[k];
+    tx.value = q.body || ''; S.cmp[k] = tx.value; delete S.qrImgs[k];
     qrClose(); syncComposer(false); tx.focus(); tx.setSelectionRange(tx.value.length, tx.value.length);
+    if (q.n_img) {   // รูปดึงตอนเลือกใช้ (รายการคีย์ลัดไม่ส่งรูปมา — โหลดเร็ว)
+      try { const full = await Auth.rpc('chat_quick_get', { p_id: q.id }); if (keyOf() === k && full) { S.qrImgs[k] = (full.images || []).slice(0, 3); syncComposer(false); } }
+      catch (e) { uiAlert('โหลดรูปของคีย์ลัดไม่ได้', { text: e.message, tone: 'bad' }); }
+    }
   }
   (function bindQuick() {
     const tx = $('cmpTx');
@@ -908,7 +926,7 @@
       if (!ed) {
         bg.innerHTML = `<div class="qm" role="dialog" aria-modal="true"><div class="qm-h">คีย์ลัด (${S.qr.length})<button type="button" data-x title="ปิด">✕</button></div><div class="qm-b">
           <div class="qm-sec" style="font-weight:400;color:var(--text3)">พิมพ์ <b>/</b> ตามด้วยคำในช่องพิมพ์ข้อความ แล้วเลือก — ข้อความและรูปจะเตรียมไว้ให้กดส่ง · ทั้งทีมใช้ชุดเดียวกัน</div>
-          ${S.qr.length ? S.qr.map(q => `<div class="qm-row"><b>/${esc(q.keyword)}</b><span class="tx">${esc(q.body || '(รูปอย่างเดียว)')}</span>${(q.images || []).length ? `<small style="color:var(--text3)">รูป ${q.images.length}</small>` : ''}<button type="button" class="wh-btn sm" data-ed="${q.id}">แก้</button><button type="button" class="wh-btn sm" data-del="${q.id}">ลบ</button></div>`).join('') : '<div class="empty" style="padding:24px 0">ยังไม่มีคีย์ลัด</div>'}
+          ${S.qr.length ? S.qr.map(q => `<div class="qm-row"><b>/${esc(q.keyword)}</b><span class="tx">${esc(q.body || '(รูปอย่างเดียว)')}</span>${q.n_img ? `<small style="color:var(--text3)">รูป ${q.n_img}</small>` : ''}<button type="button" class="wh-btn sm" data-ed="${q.id}">แก้</button><button type="button" class="wh-btn sm" data-del="${q.id}">ลบ</button></div>`).join('') : '<div class="empty" style="padding:24px 0">ยังไม่มีคีย์ลัด</div>'}
           </div><div class="qm-f"><button type="button" class="wh-btn" data-x>ปิด</button><button type="button" class="wh-btn pri" data-new>+ เพิ่มคีย์ลัด</button></div></div>`;
       } else {
         bg.innerHTML = `<div class="qm" role="dialog" aria-modal="true"><div class="qm-h">${ed.id ? 'แก้คีย์ลัด' : 'เพิ่มคีย์ลัด'}<button type="button" data-back title="กลับ">✕</button></div><div class="qm-b">
@@ -931,7 +949,7 @@
       if (t.closest('[data-x]')) return close();
       if (t.closest('[data-back]')) { ed = null; return draw(); }
       if (t.closest('[data-new]')) { ed = { keyword: '', body: '', images: [] }; return draw(); }
-      const eb = t.closest('[data-ed]'); if (eb) { const q = S.qr.find(x => String(x.id) === eb.dataset.ed); ed = { ...q, images: [...(q.images || [])] }; return draw(); }
+      const eb = t.closest('[data-ed]'); if (eb) { try { const q = await Auth.rpc('chat_quick_get', { p_id: Number(eb.dataset.ed) }); ed = { ...q, images: [...(q.images || [])] }; draw(); } catch (x) { uiAlert('เปิดคีย์ลัดไม่ได้', { text: x.message, tone: 'bad' }); } return; }
       const db = t.closest('[data-del]'); if (db) { const q = S.qr.find(x => String(x.id) === db.dataset.del);
         if (!(await uiConfirm('ลบคีย์ลัด /' + q.keyword + ' ?', { text: 'ทั้งทีมจะใช้คีย์ลัดนี้ไม่ได้อีก', ok: 'ลบ', tone: 'bad' }))) return;
         try { await Auth.rpc('chat_quick_delete', { p_id: q.id }); await loadQuick(); draw(); } catch (x) { uiAlert('ลบไม่สำเร็จ', { text: x.message, tone: 'bad' }); } return; }
