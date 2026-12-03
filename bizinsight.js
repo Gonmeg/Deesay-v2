@@ -436,6 +436,7 @@
     try {
       const [d, iss] = await Promise.all([Auth.rpc('biz_insight_data', { p_from: '2026-01-01' }), Auth.rpc('biz_insight_issues', {}).catch(() => [])]);
       if (seq !== render._seq) return;   // มีการโหลดรอบใหม่แล้ว
+      if (window.plInvalidate) window.plInvalidate();   // (2026-12-03) แท็บรายสินค้าใช้ข้อมูลรอบเดียวกัน
       D = d; ISS = iss || []; build();
     } catch (e) { page.querySelector('#biTab').innerHTML = `<div class="error-banner" style="display:block;">โหลดข้อมูลบัญชีไม่สำเร็จ: ${esc(e.message)}</div>`; return; }
     if (!M.length) { page.querySelector('#biTab').innerHTML = '<div class="card"><div class="cs">ยังไม่มีข้อมูลบัญชี</div></div>'; return; }

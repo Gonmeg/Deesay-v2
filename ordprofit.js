@@ -436,9 +436,11 @@
     // (2026-11-10 c) 1 เซ็ต = กดแถวเซ็ต · หลายเซ็ต = กดแถว "เซ็ต / ราคาอื่น ๆ" (แต่ละคำสั่งซื้อบอกเซ็ต + ราคาของตัวเองใต้เลขคำสั่งซื้อ)
     window.trOpenShell('คำสั่งซื้อของเซ็ตนี้');
     const b = () => document.getElementById('trBody'), multi = sets.length > 1;
+    const my = (window._opPanelSeq = (window._opPanelSeq || 0) + 1);   // (2026-12-03) กดเซ็ตอื่นระหว่างโหลด → ไม่โชว์ของเซ็ตเก่า
     let j; try { j = await rpc('order_profit_set_orders2', { p_ch: S.ch, p_from: S.from, p_to: S.to, p_shop: S.ch === 'Shopee' ? S.shop : null, p_sets: sets }); }
-    catch (e) { if (b()) b().innerHTML = `<div class="tr-warn">โหลดไม่สำเร็จ: ${esc(e.message)}</div>`; return; }
+    catch (e) { if (my !== window._opPanelSeq) return; if (b()) b().innerHTML = `<div class="tr-warn">โหลดไม่สำเร็จ: ${esc(e.message)}</div>`; return; }
     // ตัวเลขสรุปใช้ของทั้งเซ็ต (ทุกคำสั่งซื้อ ตรงกับแถวในตาราง) ไม่ใช่เฉพาะที่แสดง
+    if (my !== window._opPanelSeq) return;
     const R = j.rows || [], n = (st && st[0]) || R.length || 1, t = st ? { pf: st[1], ads: st[2], loss: st[3] } : { pf: 0, ads: 0, loss: 0 };
     if (!b()) return;
     b().innerHTML = `<div class="op-sd"><div class="op-sd-h"><div class="op-sd-t">${labelHtml}</div><div class="op-sd-m">${esc(S.ch)} · ${esc(subTxt || '')} · ${n0(j.total || 0)} คำสั่งซื้อ${(j.total || 0) > R.length ? ` (แสดงล่าสุด ${R.length})` : ''}</div></div>
@@ -487,10 +489,10 @@
     const box = shell().querySelector('#opBody'), body = box.querySelector('#opRows');
     if (!body) return;
     const sc = box.querySelector('.op-scroll'); if (sc && sc.offsetHeight > 120) sc.style.minHeight = sc.offsetHeight + 'px';   // ล็อกความสูงไว้ระหว่างโหลด ตารางไม่ยุบ
-    busy(1);
-    try { S.list = await rpc('order_profit_list', { p_ch: S.ch, p_from: S.from, p_to: S.to, p_sort: S.sort, p_dir: S.dir, p_offset: S.page * S.size, p_limit: S.size, p_filter: S.filter, p_q: S.q || null, p_sku: S.sku || null, p_shop: S.ch === 'Shopee' ? S.shop : null, p_rules: opRulesOn() ? S.rules : null }); }
-    catch (e) { busy(-1); body.innerHTML = `<tr><td colspan="19" class="l z">โหลดไม่สำเร็จ: ${esc(e.message)}</td></tr>`; return; }
-    busy(-1); if (sc) requestAnimationFrame(() => { sc.style.minHeight = ''; });
+    busy(1); const my = (loadRows.n = (loadRows.n || 0) + 1);   // (2026-12-03) กดเรียง / เปลี่ยนหน้าเร็ว ๆ ผลรอบเก่าไม่ทับ
+    let L; try { L = await rpc('order_profit_list', { p_ch: S.ch, p_from: S.from, p_to: S.to, p_sort: S.sort, p_dir: S.dir, p_offset: S.page * S.size, p_limit: S.size, p_filter: S.filter, p_q: S.q || null, p_sku: S.sku || null, p_shop: S.ch === 'Shopee' ? S.shop : null, p_rules: opRulesOn() ? S.rules : null }); }
+    catch (e) { busy(-1); if (my !== loadRows.n) return; body.innerHTML = `<tr><td colspan="19" class="l z">โหลดไม่สำเร็จ: ${esc(e.message)}</td></tr>`; return; }
+    busy(-1); if (my !== loadRows.n) return; S.list = L; if (sc) requestAnimationFrame(() => { sc.style.minHeight = ''; });
     const rows = (S.list && S.list.rows) || [], total = (S.list && S.list.total) || 0;
     const det = S.view === 'det';
     const v = x => Math.abs(+x || 0) < 0.005 ? '<span class="z">—</span>' : n2(x);
@@ -547,8 +549,8 @@
   async function openCell(id, what) {
     const T = { cogs: 'ต้นทุนขาย', ads: 'Ads + Coins', mkt: 'ค่าการตลาดอื่น', oh: 'ค่าใช้จ่ายบริหาร' };
     window.trOpenShell(T[what] || 'ที่มาของตัวเลข');
-    let j;
-    try { j = await rpc('order_profit_detail', { p_ch: S.ch, p_order: id }); if (!j || !j.o) throw new Error('ไม่พบคำสั่งซื้อ'); }
+    let j; const my = (window._opPanelSeq = (window._opPanelSeq || 0) + 1);
+    try { j = await rpc('order_profit_detail', { p_ch: S.ch, p_order: id }); if (my !== window._opPanelSeq) return; if (!j || !j.o) throw new Error('ไม่พบคำสั่งซื้อ'); }
     catch (e) { const b = document.getElementById('trBody'); if (b) b.innerHTML = `<div class="tr-warn">โหลดไม่สำเร็จ: ${esc(e.message)}</div>`; return; }
     const o = j.o, names = j.names || {}, rates = j.rates || [], mo = mLabel(String(o.order_date).slice(0, 7));
     const val = { cogs: +o.cogs || 0, ads: +o.ads || 0, mkt: (+o.mkt_direct || 0) + (+o.mkt_other || 0), oh: +o.overhead || 0 }[what];
@@ -663,8 +665,8 @@
   function adsPane(i) { const b = document.getElementById('trBody'); if (!b) return; b.querySelectorAll('#opxSeg button').forEach((x, k) => x.classList.toggle('on', k === i)); b.querySelectorAll('.opx-pane').forEach(p => p.classList.toggle('on', +p.dataset.i === i)); }
   async function openOrder(id, focus) {
     window.trOpenShell('รายละเอียดคำสั่งซื้อ');
-    let j;
-    try { j = await rpc('order_profit_detail', { p_ch: S.ch, p_order: id }); if (!j || !j.o) throw new Error('ไม่พบคำสั่งซื้อ'); }
+    let j; const my = (window._opPanelSeq = (window._opPanelSeq || 0) + 1);
+    try { j = await rpc('order_profit_detail', { p_ch: S.ch, p_order: id }); if (my !== window._opPanelSeq) return; if (!j || !j.o) throw new Error('ไม่พบคำสั่งซื้อ'); }
     catch (e) { const b = document.getElementById('trBody'); if (b) b.innerHTML = `<div class="tr-warn">โหลดไม่สำเร็จ: ${esc(e.message)}</div>`; return; }
     const o = j.o, names = j.names || {}, rev = +o.rev || 0;
     const ln = (sg, lb, v, sub) => `<div class="tr-ln"><span class="tr-sg">${sg}</span><div class="tr-lb">${lb}${sub ? `<div class="tr-ref">${sub}</div>` : ''}</div><div class="tr-num">${v}</div></div>`;

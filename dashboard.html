@@ -875,7 +875,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-c"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.03-e"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -2853,7 +2853,7 @@ function showPage(page, lockCh, el) {
   const subGroup = document.getElementById('subChannelGroup');
   const HUB_CHANNEL = { fbhub: 'Facebook', crm: 'Facebook', flow: 'Facebook', tthub: 'TikTok', shhub: 'Shopee', lzhub: 'Lazada', mthub: 'Modern Trade' };
   const HIDE_CHANNEL_FILTER = ['promo', 'exec', 'execfee', 'ordprofit', 'invvalue', 'products', 'fbads', 'fbhub', 'tthub', 'ttcontent', 'ttads', 'shhub', 'shads', 'lzhub', 'mthub', 'fbengage', 'kol', 'supply']; // หน้ารวมของช่องทางเดียวอยู่แล้ว ไม่ต้องโชว์ Channel filter เลย
-  const HIDE_SUBCHANNEL_FILTER = ['promo', 'exec', 'execfee', 'ordprofit', 'invvalue', 'products', 'fbads', 'fbhub', 'fbengage', 'ttcontent', 'ttads', 'kol', 'shads', 'supply', 'kpi']; // ย้ายไปเป็น filter เฉพาะของส่วน Promotion ในหน้านี้แทน
+  const HIDE_SUBCHANNEL_FILTER = ['promo', 'exec', 'execfee', 'ordprofit', 'invvalue', 'products', 'fbads', 'fbhub', 'fbengage', 'ttcontent', 'ttads', 'kol', 'shads', 'supply', 'kpi', 'crm', 'flow']; // (2026-12-03) crm / flow นับลูกค้าทั้ง Facebook ตัวกรองเพจไม่มีผล จึงซ่อน · ย้ายไปเป็น filter เฉพาะของส่วน Promotion ในหน้านี้แทน
   if (chGroup) chGroup.style.display = HIDE_CHANNEL_FILTER.includes(page) ? 'none' : 'flex';
   if (subGroup) subGroup.style.display = HIDE_SUBCHANNEL_FILTER.includes(page) ? 'none' : 'flex';
   { const g = document.getElementById('skdFilterGroup'); if (g) g.style.display = page === 'skuanalysis' ? 'flex' : 'none';   // (2026-09-30) เจาะสินค้า: เลือกสินค้าที่แถบด้านบน
@@ -3217,7 +3217,7 @@ function toggleTheme() {
   if (btn) btn.textContent = isLight ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด'
   localStorage.setItem('deesay_theme', isLight ? 'light' : 'dark')
   setTimeout(() => {
-    if (currentPage === 'adperf') renderAdpAll(); else renderCurrentPage()
+    if (currentPage === 'adperf') renderAdPerf(); else renderCurrentPage()   // (2026-12-03) หน้า Ad Performance ใหม่ (adperf.js) — renderAdpAll() เป็นโค้ดหน้าเก่า เรียกแล้ว error
     try { dgShow(currentPage) } catch (e) {}
   }, 50)
 }
@@ -3396,8 +3396,9 @@ async function fbeInitPageOptions() {
   }
 }
 
+let _fbeSeq = 0;
 async function renderFbEngagePage() {
-  const headers = { apikey: window.SUPABASE_ANON_KEY, Authorization: `Bearer ${authJwt()}` };
+  const headers = { apikey: window.SUPABASE_ANON_KEY, Authorization: `Bearer ${authJwt()}` }, my = ++_fbeSeq;   // (2026-12-03) รอบเก่าที่โหลดเสร็จทีหลังไม่ทับรอบใหม่
   await fbeInitPageOptions();
   const dateFrom = document.getElementById('dateFrom').value;
   const dateTo = document.getElementById('dateTo').value;
@@ -3422,9 +3423,11 @@ async function renderFbEngagePage() {
       headers: { ...headers, Prefer: 'count=exact', Range: '0-0' }
     }),
   ]);
-  fbeEngagementCache = await engRes.json();
-  fbePostCountCache = await cntRes.json();
+  const engJ = await engRes.json(), cntJ = await cntRes.json();
   const postsInRange = await postsInRangeRes.json();
+  if (my !== _fbeSeq) return;
+  fbeEngagementCache = engJ;
+  fbePostCountCache = cntJ;
 
   if (!Array.isArray(postsInRange) || !Array.isArray(allCommentTags)) {
     console.error('FB Engage: ดึงโพสต์/คอมเมนต์บางส่วนล้มเหลว', { postsInRange, allCommentTags });
@@ -4539,8 +4542,9 @@ async function ensureSalesSummary(from, to, onFresh) {
   const prev = getPrevPeriodRange(from, to);
   const loadFrom = prev.from || from;
   const key = loadFrom + '|' + to;
-  if (salesSum.rangeKey === key) return;
-  const apply = d => { salesSum.rangeKey = key; salesSum.rows = d.rows; };
+  salesSum.want = key;   // ตั้งก่อน return — กลับมาช่วงเดิมที่โหลดไว้แล้ว ผลของช่วงอื่นที่ค้างอยู่จะไม่มาทับ
+  if (salesSum.rangeKey === key) return;   // (2026-12-03) ช่วงล่าสุดที่ขอ — ผลของช่วงเก่าที่โหลดเสร็จทีหลังไม่ทับ
+  const apply = d => { if (salesSum.want !== key && salesSum.rangeKey === salesSum.want) return; salesSum.rangeKey = key; salesSum.rows = d.rows; };
   const load = async () => {
     setBgSync('รวมยอดขาย (Supabase)...', 40);
     const rows = await supaRpc('sales_summary', { p_from: loadFrom, p_to: to }, true);
@@ -6430,7 +6434,9 @@ async function fetchMTAdsData() {
     adRawData.filter(r => r.channel === 'Modern Trade').forEach(r => { byDay[r.date] = (byDay[r.date] || 0) + r.ads; });
     mtAdsDaily = Object.entries(byDay).map(([date, ads]) => ({ date, ads })).sort((a, b) => a.date.localeCompare(b.date));
     mtAdsFetched = true;
-  } catch (e) { console.error('MT ads error:', e); mtAdsDaily = []; mtAdsFetched = true; }
+  } catch (e) { console.error('MT ads error:', e); mtAdsDaily = []; mtAdsFetched = false;   // (2026-12-03) ไม่จำว่าโหลดแล้ว → เปิดหน้าครั้งหน้าลองใหม่
+    if (window.pageNote) window.pageNote('mthub', 'adsErr', 'warn', 'โหลดค่า Ads Modern Trade ไม่สำเร็จ — ค่า Ads ยังไม่แสดง', 'กดค้นหาใหม่อีกครั้ง'); return; }
+  if (window.pageNote) window.pageNote('mthub', 'adsErr', null);
 }
 
 // กรองตามช่วงวันที่จาก filter บนสุด (เหมือนหน้าอื่นๆ) — ไม่ใช้ filter channel/sub_channel ของแถบบนเพราะหน้านี้ต้องเห็นทุกช่องทางพร้อมกันเสมอ
@@ -7320,6 +7326,8 @@ let _plRows = null, _plMonths = [], _plSortCol = 'rev', _plSortDir = 'desc', _pl
 let _plNone = null;   // (2026-10-12) แถว "ไม่ลงสินค้า" ใน Business Insight รายสินค้า
 let _plCgGrp = {};    // (2026-10-22) ต้นทุนสินค้า / ของแถม แยกช่องทาง {sku: {grp: {cogs, gift}}}
 let _plChRows = null, _plMode = 'prod', _plMetric = 'cm2', _plTab = {}, _plAllocCache = {};
+// (2026-12-03) Business Insight โหลดข้อมูลบัญชีใหม่ → ล้างแคชแท็บรายสินค้าด้วย (เดิมค้างของเก่าจนรีเฟรชหน้า)
+window.plInvalidate = () => { _plRows = null; _plChRows = null; _plLineCache = {}; _plAllocCache = {}; };
 // คำทับศัพท์ → ใช้ภาษาอังกฤษ (ชื่อหมวดที่มาจากบัญชี/ระบบ)
 const PL_EN = [[/คอมมิชชั่น/g, 'Commission'], [/ค่าคอม(?!มิ)/g, 'ค่า Commission'], [/แอด/g, 'Ads'], [/แบรนด์/g, 'Brand'], [/พรีเซนเตอร์/g, 'Presenter'], [/ไลฟ์/g, 'Live'], [/แพลตฟอร์ม/g, 'Platform'], [/แคมเปญ/g, 'Campaign'], [/คอนเทนต์/g, 'Content'], [/บูท/g, 'Booth'], [/โปร(?=\/|ร้าน)/g, 'Promotion']];
 function plLbl(t) { let x = String(t || ''); PL_EN.forEach(([re, en]) => x = x.replace(re, en)); return x.replace(/([\u0E00-\u0E7F])(Ads|Brand|Presenter|Live|Commission|Platform|Campaign|Content|Booth|Promotion)/g, '$1 $2').replace(/(Ads|Brand|Presenter|Live|Commission|Platform|Campaign|Content|Booth|Promotion)([\u0E00-\u0E7F])/g, '$1 $2'); }
@@ -7389,6 +7397,7 @@ function plSort(c) { if (_plSortCol === c) _plSortDir = _plSortDir === 'asc' ? '
 async function renderPl() {
   const tb = document.getElementById('tbodyPl'); if (!tb) return;
   try { await Promise.all([loadPl(), loadPlCh()]); } catch (e) { tb.innerHTML = `<tr><td colspan="11" class="empty">โหลดไม่สำเร็จ: ${e.message}</td></tr>`; return; }
+  if (!_plRows || !_plChRows) return;   // (2026-12-03) แคชถูกล้างระหว่างโหลด → รอบใหม่วาดแทน
   { const [a, b] = topMonthsFor('cost', _plMonths); document.getElementById('plFrom').value = a; document.getElementById('plTo').value = b; }
   const from = document.getElementById('plFrom').value, to = document.getElementById('plTo').value;
   const by = {};
@@ -8105,6 +8114,8 @@ function homeGo(page) { const el = document.querySelector(`.nav-item[onclick*="'
 function homeIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 const HOME_SKEL = `  <div class="skeleton" style="height:106px;border-radius:10px;"></div><div class="hm-gap"></div><div class="skeleton" style="height:300px;border-radius:10px;"></div>`;
 let _homeLatest = null, _homeBrief0 = null, _homeRange = { p: 'd', a: null, b: null };
+// (2026-12-03) กลับมาที่แท็บหลังทิ้งไว้นาน (เช่นข้ามคืน) → โหลดสรุปวันล่าสุดใหม่เอง
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && currentPage === 'home' && _homeLatest && Date.now() - (renderHome._latestAt || 0) > 30 * 60000) renderHome(); });
 // (2026-10-07 รอบ 3) หน้าแรกตามหน้าตัวอย่างที่เมฆเลือก: ปุ่มช่วงวันที่แถบบน · ตัวเลขหลัก 6 ช่อง (กดเลือกเส้นกราฟได้) · กราฟ · ตารางช่องทางแบบตัวอย่าง
 // ตัวเลขช่วงวันที่ทั้งหมดมาจาก home_trend (mv_sales_daily + mv_ad_spend_daily แหล่งเดียวกับ home_brief) → การ์ด = ตาราง = กราฟ เสมอ
 let _homeTrend = null, _homeSel = ['sales', 'ads', 'roas'], _homeView = 'm', _homeBrief = null;
@@ -8309,7 +8320,11 @@ async function renderHome() {
   const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   let b, tr;
   try {
-    if (!_homeLatest) { _homeBrief0 = await Auth.rpc('home_brief', {}); _homeLatest = _homeBrief0.date; }   // (2026-10-08 รอบ 2) วันล่าสุดที่ยอด Facebook เข้าแล้ว (ช่องทางอื่นครบด้วย) · MT / ตัวแทนเหมือนเดิม
+    // (2026-12-03) เปิดหน้าค้างไว้ > 30 นาที (เช่นข้ามคืน) → ถามวันล่าสุดใหม่ · ช่วงแบบปุ่มลัด (ไม่ใช่เลือกเอง) เลื่อนตามวันใหม่
+    if (_homeLatest && Date.now() - (renderHome._latestAt || 0) > 30 * 60000) { const old = _homeLatest; _homeLatest = null; _homeBrief0 = null; renderHome._oldLatest = old; }
+    if (!_homeLatest) { _homeBrief0 = await Auth.rpc('home_brief', {}); renderHome._latestAt = Date.now();
+      if (renderHome._oldLatest && _homeBrief0 && _homeBrief0.date !== renderHome._oldLatest && _homeRange.p && _homeRange.p !== 'custom' && _homeRange.p !== 'mon') _homeRange.a = null;
+      renderHome._oldLatest = null; _homeLatest = _homeBrief0.date; }   // (2026-10-08 รอบ 2) วันล่าสุดที่ยอด Facebook เข้าแล้ว (ช่องทางอื่นครบด้วย) · MT / ตัวแทนเหมือนเดิม
     if (!_homeRange.a) { const r = homePresetRange(_homeRange.p) || [_homeLatest, _homeLatest]; _homeRange.a = r[0]; _homeRange.b = r[1]; }
     const { a: A, b: B } = _homeRange, n = Math.round((new Date(B) - new Date(A)) / 86400000) + 1;
     [b, tr] = await Promise.all([
@@ -8318,6 +8333,7 @@ async function renderHome() {
   } catch (e) { el.classList.remove('is-loading'); el.innerHTML = `<div class="ui-empty"><b>โหลดสรุปไม่สำเร็จ</b>${esc(e.message || e)} · ลองกดรีเฟรชข้อมูลอีกครั้ง</div>`; return; }
   if (seq !== renderHome._seq) return;
   _homeBrief = b; _homeTrend = tr; homeSyncNav();
+  if (window.pageNote) window.pageNote('home', 'trendErr', tr ? null : 'warn', 'โหลดกราฟแนวโน้ม / ป้ายเทียบไม่สำเร็จ — ตัวเลขเทียบช่วงก่อนยังไม่แสดง', 'กดรีเฟรชข้อมูลอีกครั้ง');   // (2026-12-03) เดิมเงียบ เห็นเป็น 0
 
   // (2026-11-13) ยังไม่มีข้อมูลสรุป (ดึงไม่สำเร็จ / ยังไม่มียอด) → แจ้งในหน้า ไม่ปล่อยให้หน้าค้างเปล่า
   if (!_homeRange || !_homeRange.a || !_homeRange.b) { el.classList.remove('is-loading'); el.innerHTML = '<div class="ui-empty"><b>ยังไม่มีข้อมูลสรุป</b>ระบบยังดึงยอดล่าสุดไม่ได้ · ลองเปิดหน้านี้ใหม่อีกครั้ง ถ้ายังไม่ขึ้นให้แจ้งผู้ดูแลระบบ</div>'; return; }
@@ -9243,6 +9259,7 @@ async function fetchTtaData(fromDate, toDate) {
       if (getDateValue('From') + '|' + getDateValue('To') !== fromDate + '|' + toDate) return;   // (2026-10-16) ช่วงเปลี่ยนระหว่างโหลด → ไม่เอาผลช่วงเก่ามาทับ
       if (rollup && Array.isArray(rollup.clips) && Array.isArray(rollup.cols)) {
         await loadTtaThumbs(ttaIdsOf(rollup));
+        if (getDateValue('From') + '|' + getDateValue('To') !== fromDate + '|' + toDate) return;   // (2026-12-03) ช่วงเปลี่ยนระหว่างโหลดรูป
         applyTtaRollup(rollup);
         window._ttaFailedChunks = [];
         setBgSync(`TikTok Ads ${fmt(rollup.clips.length)} คลิป อัปเดตแล้ว`, null);
@@ -9280,6 +9297,7 @@ async function fetchTtaData(fromDate, toDate) {
   setBgSync(`TikTok Ads ${fmt(ttaRaw.length)} แถว อัปเดตแล้ว`, null);
   window._ttaFailedChunks = [];
   await loadTtaThumbs(ttaIdsOf(ttaRaw));
+  if (getDateValue('From') + '|' + getDateValue('To') !== fromDate + '|' + toDate) return;   // (2026-12-03) ทางสำรอง (แถวดิบ): ช่วงเปลี่ยนระหว่างโหลด → ไม่ทับข้อมูลช่วงใหม่
   buildTtaByClip(ttaRaw);
   // เก็บแคชแถวดิบไว้ใน IndexedDB ตามช่วงวันที่ — เปิดหน้าครั้งถัดไปโชว์ทันทีไม่ต้องรอ Supabase (MV รีเฟรชทุกชั่วโมง)
   idbSet('tta:' + fromDate + '|' + toDate, { rows: ttaRaw, cachedAt: Date.now() });
@@ -9488,12 +9506,13 @@ async function loadTtaDr(from, to) {
   const key = from + '|' + to; if (_ttaDr.key === key) return _ttaDr.rows;
   const d = await Auth.rpc('tta_daily_report', { p_from: from, p_to: to });
   if (getDateValue('From') + '|' + getDateValue('To') !== key) return null;
-  _ttaDr = { key, rows: Array.isArray(d) ? d : [] }; return _ttaDr.rows;
+  if (!Array.isArray(d)) throw new Error((d && d.message) || 'tta_daily_report');   // (2026-12-03) error ≠ ไม่มีข้อมูล
+  _ttaDr = { key, rows: d }; return _ttaDr.rows;
 }
 async function renderTtaHero(totalSpend, spendTip) {
   const el = document.getElementById('tta-hero'); if (!el) return;
   const from = getDateValue('From'), to = getDateValue('To');
-  let rows; try { rows = await loadTtaDr(from, to); } catch (e) { rows = []; }
+  let rows; try { rows = await loadTtaDr(from, to); } catch (e) { el.innerHTML = `<div class="ui-empty"><b>โหลดยอดขายจริงไม่สำเร็จ</b>${ttcEsc(e.message || String(e))} · กดค้นหาใหม่อีกครั้ง</div>`; return; }   // (2026-12-03) เดิมโชว์ 0
   if (!rows) return;
   const real = rows.reduce((a, r) => a + (+r.sales || 0), 0), withSales = rows.filter(r => +r.sales).length;
   const days = Math.max(1, Math.round((new Date(to) - new Date(from)) / 86400000) + 1);
@@ -10099,18 +10118,21 @@ async function renderShAds() {
       fetch(`${window.SUPABASE_URL}/rest/v1/mv_ad_spend_daily?select=date,tag,ads&channel=eq.Shopee&source=eq.shopee_sheet&date=gte.${from}&date=lte.${to}`, { headers })]);
     if (!r1.ok) throw new Error('shopee_ads_daily: ' + await r1.text());
     if (!r2.ok) throw new Error('shopee_ads_campaign_summary: ' + await r2.text());
+    for (const [r, n] of [[r3, 'Product Ads'], [r5, 'Brand / Live / Meta / เหรียญ'], [r6, 'CPAS'], [r7, 'ชีท Ads']]) if (!r.ok) throw new Error(n + ': ' + await r.text());
+    if (seq !== _shAdsSeq) return;   // (2026-12-03) ช่วงเปลี่ยนระหว่างโหลด → ไม่ทับค่าของช่วงใหม่   // (2026-12-03) แหล่งเสริมโหลดไม่ได้ = แจ้ง ไม่ใช่ค่า Ads หายเงียบ
     daily = await r1.json(); camps = await r2.json();
     // แยกค่าแอดทั้งร้านเป็น Product Ads (รายแคมเปญ) กับ "แอดอื่นๆ" (Shop/Brand/Live/Shop GMV Max — API ไม่แยกรายแคมเปญให้)
-    const prod = {}; if (r3.ok) (await r3.json()).forEach(p => { prod[p.stat_date] = p; });
-    _shAdsManual = {}; if (r5.ok) (await r5.json()).forEach(m => { _shAdsManual[m.stat_date] = m; });
+    const prod = {}; (await r3.json()).forEach(p => { prod[p.stat_date] = p; });
+    _shAdsManual = {}; (await r5.json()).forEach(m => { _shAdsManual[m.stat_date] = m; });
     // CPAS on Meta (แอด Meta ที่ยิงเข้าร้าน Shopee ผ่าน Collaborative Ads) — (2026-09-16) จาก Meta API บัญชี Deesay Shopee CPAS ผ่าน view shopee_cpas_meta_daily (ไม่ใช้ชีทแล้ว)
-    _shAdsCpas = {}; if (r6.ok) (await r6.json()).forEach(c => { _shAdsCpas[c.stat_date] = c; });
+    _shAdsCpas = {}; (await r6.json()).forEach(c => { _shAdsCpas[c.stat_date] = c; });
     await salesReady;
+    if (seq !== _shAdsSeq) return;
     // ยอดขายจริงรายวันของ Shopee (ยอดสุทธิตามสูตรบัญชี รวมแถวคืนเงินติดลบ) — เก็บทั้งช่วงไว้ทำ KPI แม้วันนั้นยังไม่มีข้อมูลแอด
     _shAdsRealByDate = {}; salesRows(from, to, 'Shopee').forEach(s => { _shAdsRealByDate[s.date] = (_shAdsRealByDate[s.date] || 0) + (parseFloat(s.net_revenue) || 0); });
     // ทุกวันในช่วงที่มีข้อมูลแอดอย่างน้อย 1 แหล่ง (API หรือ Cowork)
     // (2026-09-30) ร้าน 24hr จากชีท: ค่าแอด CPC วันที่ยังไม่มี API (ม.ค.–มี.ค.) + Live (ส.ค.) — ให้ยอดรวมตรงกับ Ad Performance / MKT Tracking
-    const shSheet = {}; if (r7 && r7.ok) (await r7.json()).forEach(x => { const o = (shSheet[x.date] = shSheet[x.date] || { cpc: 0, live: 0 }); if (x.tag === 'Live') o.live += +x.ads || 0; else o.cpc += +x.ads || 0; });
+    const shSheet = {}; (await r7.json()).forEach(x => { const o = (shSheet[x.date] = shSheet[x.date] || { cpc: 0, live: 0 }); if (x.tag === 'Live') o.live += +x.ads || 0; else o.cpc += +x.ads || 0; });
     const dates = new Set(daily.map(r => r.stat_date)); Object.keys(_shAdsManual).forEach(d => dates.add(d)); Object.keys(_shAdsCpas).forEach(d => dates.add(d)); Object.keys(shSheet).forEach(d => dates.add(d));
     // (2026-09-30) ตั้งแต่มีร้าน Shopee 24hr ตารางนี้มี 2 แถว/วัน (Mall + 24hr) — รวมทุกร้านต่อวัน (เดิมเขียนทับกัน เหลือร้านเดียวแบบสุ่ม ทำให้ค่าแอดต่ำกว่าหน้าภาพรวม Shopee)
     const byDate = {}; daily.forEach(r => {

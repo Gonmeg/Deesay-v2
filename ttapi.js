@@ -198,8 +198,11 @@
         (rows || []).forEach(r => { const k = r.grp + '.' + r.typ; C[k] = num(r.revenue); ord[k] = num(r.orders); est[k] = !!r.est; });
       }
       // (2026-11-12) แถว Ads สร้างการรับรู้: แยกยอดตามบัญชี Ads (tt_awareness_accounts) ไว้เช็คย้อนกับ TikTok Ads Manager
-      const [adRows, awAcc] = adTo >= from ? await Promise.all([supaRpc('tt_channel_ads', { p_from: from, p_to: adTo }, true).catch(() => []), supaRpc('tt_awareness_accounts', { p_from: from, p_to: adTo }, true).catch(() => [])]) : [[], []];
+      // (2026-12-03) โหลดค่า Ads ไม่สำเร็จ → แจ้งที่ปุ่มสถานะ (เดิมช่อง Ads ว่างเหมือนไม่ได้ยิง Ads)
+      let adErr = false; const adFail = () => { adErr = true; return []; };
+      const [adRows, awAcc] = adTo >= from ? await Promise.all([supaRpc('tt_channel_ads', { p_from: from, p_to: adTo }, true).then(r => Array.isArray(r) ? r : adFail()).catch(adFail), supaRpc('tt_awareness_accounts', { p_from: from, p_to: adTo }, true).then(r => Array.isArray(r) ? r : adFail()).catch(adFail)]) : [[], []];
       if (seq !== _ocSeq) return;
+      if (window.pageNote) window.pageNote('tthub', 'adsErr', adErr ? 'warn' : null, 'โหลดค่า Ads ไม่สำเร็จ — คอลัมน์ Ads ในตารางช่องทางยังว่าง', 'กดค้นหาใหม่อีกครั้ง');
       const AD = {}; (adRows || []).forEach(a => { const k = AD_KEY[a.label]; if (k) AD[k] = { cost: num(a.ad_cost), rev: a.ad_rev == null ? null : num(a.ad_rev) }; });
       const dash = '<span style="color:var(--text3);">—</span>';
       const money = v => tk ? fmt2(v) : baht(v);

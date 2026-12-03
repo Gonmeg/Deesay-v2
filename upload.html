@@ -1089,7 +1089,7 @@ async function uploadCostData() {
   btn.disabled = true; btn.textContent = '⏳ กำลัง Upload...'
   try {
     const monthDate = document.getElementById('costMonth').value + '-01'
-    await DB.from('product_costs').delete().eq('month', monthDate)
+    { const { error: dErr } = await DB.from('product_costs').delete().eq('month', monthDate); if (dErr) throw dErr }   // (2026-12-03) ลบไม่สำเร็จ = หยุด ไม่ใส่ซ้ำทับของเดิม
     const BATCH = 500
     for (let i = 0; i < _costParsed.length; i += BATCH) {
       const { error } = await withRetry(() => DB.from('product_costs').insert(_costParsed.slice(i, i+BATCH)))
@@ -1288,11 +1288,21 @@ function guessColumn(headers, keywords) {
 async function executeBulkDelete(channel, from, to, ordersCount, skuCount) {
   bulkDeleteResultEl.innerHTML = '<div style="font-size:0.72rem;color:var(--muted);">⏳ กำลังลบ...</div>'
   try {
+    // (2026-12-03) ช่องทางที่ดึงออเดอร์จาก API (ตั้งแต่วันเริ่มใช้) ไม่ต้องลบ — ปิดเดือนด้วยการอัปไฟล์บัญชีที่หน้าปิดเดือน
+    { const { data: sw, error: swErr } = await DB.from('api_core_switch').select('from_date').eq('channel', channel).limit(1)
+      if (swErr) throw swErr
+      if (sw && sw[0] && to >= String(sw[0].from_date)) { bulkDeleteResultEl.innerHTML = `<div style="font-size:0.74rem;color:var(--text);">ช่องทาง ${channel} ดึงออเดอร์จาก API ตั้งแต่ ${String(sw[0].from_date).slice(0, 10)} — ไม่ต้องลบ อัปไฟล์บัญชีที่หน้าปิดเดือนได้เลย ระบบจะเทียบและแก้ให้เอง</div>`; return } }
     // ลบ sku_revenue ก่อนเสมอ (กัน FK/ข้อมูลกำพร้า)
     const { error: e1 } = await DB.from('sku_revenue').delete().eq('channel', channel).gte('date', from).lte('date', to).not('order_id', 'like', 'MTSO-*')   // (2026-09-30) ไม่ลบยอด MT จากไฟล์รายงานร้าน
     if (e1) throw e1
     const { error: e2 } = await DB.from('orders').delete().eq('channel', channel).gte('date', from).lte('date', to)
     if (e2) throw e2
+    // (2026-12-03) เช็คว่าลบจริง — ไม่มีสิทธิ์ลบ / เดือนที่ปิดแล้ว ฐานข้อมูลอาจไม่ลบโดยไม่แจ้ง error
+    const { count: leftO, error: e3 } = await DB.from('orders').select('*', { count: 'exact', head: true }).eq('channel', channel).gte('date', from).lte('date', to)
+    if (e3) throw e3
+    const { count: leftS, error: e4 } = await DB.from('sku_revenue').select('*', { count: 'exact', head: true }).eq('channel', channel).gte('date', from).lte('date', to).not('order_id', 'like', 'MTSO-*')
+    if (e4) throw e4
+    if ((leftO || 0) > 0 || (leftS || 0) > 0) throw new Error(`ลบไม่ครบ ยังเหลือ ${(leftO || 0).toLocaleString()} orders / ${(leftS || 0).toLocaleString()} sku_revenue — บัญชีนี้อาจไม่มีสิทธิ์ลบ หรือเดือนนี้ปิดบัญชีแล้ว ติดต่อผู้ดูแลระบบ`)
     bulkDeleteResultEl.innerHTML = `<div style="font-size:0.74rem;color:#34d399;">✅ ลบสำเร็จ ${(ordersCount||0).toLocaleString()} orders / ${(skuCount||0).toLocaleString()} sku_revenue (${channel}, ${from} – ${to}) — อัพโหลดไฟล์ใหม่ได้เลย</div>`
   } catch (err) {
     bulkDeleteResultEl.innerHTML = `<div style="color:#fca5a5;font-size:0.72rem;">❌ ลบไม่สำเร็จ: ${err.message}</div>`
@@ -1441,6 +1451,14 @@ window.executeDeleteLog = async function(logId, channel) {
         const { error } = await withRetry(() => DB.from('orders').delete().in('order_id', ids.slice(i, i + BATCH)))
         if (error) throw error
       }
+      // (2026-12-03) เช็คว่าลบจริง (ไม่มีสิทธิ์ลบ / เดือนที่ปิดแล้ว ฐานข้อมูลอาจไม่ลบโดยไม่แจ้ง error)
+      let left = 0
+      for (let i = 0; i < ids.length; i += BATCH) {
+        const { count, error } = await DB.from('orders').select('*', { count: 'exact', head: true }).in('order_id', ids.slice(i, i + BATCH))
+        if (error) throw error
+        left += count || 0
+      }
+      if (left > 0) throw new Error(`ลบไม่ครบ ยังเหลือ ${left.toLocaleString()} ออเดอร์ — บัญชีนี้อาจไม่มีสิทธิ์ลบ หรือเดือนนี้ปิดบัญชีแล้ว ติดต่อผู้ดูแลระบบ`)
     }
     // ลบ upload_log
     await DB.from('upload_logs').delete().eq('id', logId)

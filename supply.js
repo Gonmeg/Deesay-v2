@@ -402,17 +402,19 @@
 
   // ===== (2026-09-21) แผนสั่งของที่กรอกเอง: จะสั่งกี่ชิ้น + ของพร้อมส่งวันที่ → ขายได้ถึงวันไหน =====
   // ไม่กรอกวันที่ของถึง = นับต่อจากวันที่ของเดิมหมด · กรอกวันที่ = นับจากวันที่ของถึง บวกของที่ยังเหลือตอนนั้น
-  let PLANS = {}, REVIEW_DAYS = 14, OPEN_PO = {}, HOLD = {}, PO_SYNCED = null;
+  let PLANS = {}, REVIEW_DAYS = 14, OPEN_PO = {}, HOLD = {}, PO_SYNCED = null, PLAN_ERR = null;
   // สต็อกที่มีจริง = ในคลังทุกที่ + Hold ที่โรงงาน (ผลิตเสร็จแล้ว เรียกเข้าได้ใน 2–3 วัน)
   const stockAll = r => Math.max(0, +r.on_hand || 0) + (HOLD[r.sku] || 0);
   const wipQty = sku => (OPEN_PO[sku] || []).reduce((t, x) => t + x.q, 0);
   const H = () => ({ apikey: window.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + authJwt(), 'Content-Type': 'application/json' });
   async function loadPlans() {
+    // (2026-12-03) โหลดแผนสั่ง / PO / Hold ไม่สำเร็จ = แจ้ง (เดิมเงียบ → สถานะ / พอขายคิดแบบไม่มี PO / Hold)
+    const ok = (r, n) => { if (!r.ok) throw new Error(n + ' ' + r.status); return r.json(); };
     try {
       const [p, st, po] = await Promise.all([
-        fetch(`${window.SUPABASE_URL}/rest/v1/supply_order_plans?select=*`, { headers: H() }).then(r => r.ok ? r.json() : []),
-        fetch(`${window.SUPABASE_URL}/rest/v1/supply_settings?key=eq.review_days&select=value`, { headers: H() }).then(r => r.ok ? r.json() : []),
-        fetch(`${window.SUPABASE_URL}/rest/v1/purchase_orders?status=neq.closed&select=sku,po_no,qty_ordered,qty_received,qty_wip,qty_hold_factory,eta,note,created_at,ordered_at&order=eta.asc`, { headers: H() }).then(r => r.ok ? r.json() : [])
+        fetch(`${window.SUPABASE_URL}/rest/v1/supply_order_plans?select=*`, { headers: H() }).then(r => ok(r, 'แผนสั่ง')),
+        fetch(`${window.SUPABASE_URL}/rest/v1/supply_settings?key=eq.review_days&select=value`, { headers: H() }).then(r => ok(r, 'รอบประชุม')),
+        fetch(`${window.SUPABASE_URL}/rest/v1/purchase_orders?status=neq.closed&select=sku,po_no,qty_ordered,qty_received,qty_wip,qty_hold_factory,eta,note,created_at,ordered_at&order=eta.asc`, { headers: H() }).then(r => ok(r, 'PO'))
       ]);
       OPEN_PO = {}; HOLD = {}; PO_SYNCED = null; PO_ALL = {};
       (po || []).forEach(x => {
@@ -426,7 +428,9 @@
       });
       PLANS = Object.fromEntries((p || []).map(x => [x.sku, x]));
       if (st && st[0]) REVIEW_DAYS = +st[0].value || 14;
-    } catch (e) { console.warn('loadPlans', e.message); }
+      PLAN_ERR = null;
+    } catch (e) { console.warn('loadPlans', e.message); PLAN_ERR = e.message || String(e); }
+    if (window.pageNote) window.pageNote('supply', 'planErr', PLAN_ERR ? 'warn' : null, 'โหลดแผนสั่ง / PO / Hold โรงงานไม่สำเร็จ — สถานะและวันพอขายยังไม่นับของที่สั่งไว้', 'กดรีเฟรชหน้าอีกครั้ง');
   }
   // (2026-11-10) Forecast ที่สั่งจริงแล้ว ไม่นับซ้ำ: PO ที่สั่ง (วันที่ในไฟล์ PO) ตั้งแต่วันที่กรอก Forecast = ล็อตจาก Forecast → หักออก เหลือเท่าไหร่ค่อยนับ
   //   PO ที่สั่งก่อนวันกรอกไม่เกิน 14 วัน = อาจเป็นล็อตเดียวกัน → ขึ้นป้ายเตือนให้กดยืนยันลบเอง (ไม่หักให้อัตโนมัติ)
@@ -455,7 +459,8 @@
       delete PLANS[sku]; return;
     }
     const res = await fetch(`${url}?on_conflict=sku`, { method: 'POST', headers: { ...H(), Prefer: 'resolution=merge-duplicates,return=representation' },
-      body: JSON.stringify({ sku, plan_qty: qty, arrive_date: arrive || null }) });
+      // (2026-12-03) ตัวเลข Forecast เปลี่ยน = แผนใหม่ → ล้างป้าย "สั่งเพิ่ม" ของแผนเก่า (วันเริ่มนับ PO ฐานข้อมูลเลื่อนให้เองเฉพาะตอนตัวเลขเปลี่ยน)
+      body: JSON.stringify(Object.assign({ sku, plan_qty: qty, arrive_date: arrive || null }, PLANS[sku] && +PLANS[sku].plan_qty === +qty ? {} : { note: null })) });
     if (!res.ok) throw new Error('บันทึกไม่สำเร็จ ' + res.status);
     const row = (await res.json())[0]; if (row) PLANS[sku] = row;
   }
@@ -1060,6 +1065,7 @@
       libLoad = libLoad || (async () => { const d = await supaRpc('supply_chain_page', {}); if (!d || !d.rows) throw new Error((d && d.message) || 'โหลด Supply Chain ไม่สำเร็จ'); await loadPlans(); if (!DATA && d && d.rows) { DATA = d; rows = d.rows; } })();
       try { await libLoad; } finally { libLoad = null; }
     }
+    if (PLAN_ERR) { await loadPlans(); if (PLAN_ERR) throw new Error(PLAN_ERR); }
     const want = new Set((skus || []).map(x => String(x).toUpperCase())), out = {};
     rows.forEach(r => {
       if (!want.has(String(r.sku).toUpperCase())) return;
