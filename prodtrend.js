@@ -121,7 +121,7 @@
       + (!adsOn && !P_ ? `<div class="note" style="color:var(--text3)">${o.sub ? 'ค่า Ads รายสินค้าแยกตาม Sub-channel ไม่ได้ (มีแค่ทั้งช่องทาง)' : esc(o.ch || '') + ' ยังไม่มีค่า Ads รายสินค้า'}</div>` : '')
       + (inc ? '<div class="note">รวมวันนี้ที่ยังไม่จบวัน ตัวเลขและป้ายเทียบยังเปลี่ยนได้</div>' : '');
     // กราฟ: ≤ 31 วัน = รายวัน · มากกว่า = รายเดือน · ค่า Ads = เส้นแดง
-    const daily = cur.length <= 31;
+    const daily = (pd(o.to) - pd(o.from)) / 864e5 < 31;   // ตามช่วงที่เลือก: ≤ 31 วัน = รายวัน
     const grp = (a, k) => { if (daily) return a.map(r => [r.d, +r[k] || 0]); const m = new Map(); a.forEach(r => { const x = String(r.d).slice(0, 7); m.set(x, (m.get(x) || 0) + (+r[k] || 0)); }); return [...m].map(([x, v]) => [x + '-01', v]); };
     const M = window._ptM === 'n' ? 'n' : 'rev', nK = P_ ? 'ord' : 'qty', nL = P_ ? 'ออเดอร์' : 'จำนวนชิ้น', mK = M === 'n' ? nK : 'rev', mL_ = M === 'n' ? nL : 'ยอดขาย';
     const C = grp(cur, mK), P = grp(prev, mK), RV = grp(cur, 'rev'), A = adsOn ? grp(cur, 'ads') : [];

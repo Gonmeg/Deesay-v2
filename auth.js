@@ -51,7 +51,7 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
   if (window.__loadPop || !window.fetch) return; window.__loadPop = 1;
   const T0 = Date.now(); let act = 0, n = 0, lastTrack = 0, lastEnd = 0, showT = 0, slowT = 0, hideT = 0, capT = 0, shownAt = 0, hidAt = 0, watchT = 0, el = null;
   // หน้าที่มีกล่องรอของตัวเองเปิดอยู่ (Warehouse / หน้าจอโหลดครั้งแรกของ dashboard) = ไม่ขึ้นป๊อปอัปซ้อนอีกชั้น
-  const ownLoader = () => !!document.querySelector('.wh-ov.on, #loadingOverlay:not(.hidden)');
+  const ownLoader = () => !!document.querySelector('#ldOv.on, #ldOv2.on, #loadingOverlay:not(.hidden)');
   // นับว่า "ผู้ใช้เริ่ม" เฉพาะการกดจริง (isTrusted) · พิมพ์ในช่องกรอก / แชท ไม่นับ ยกเว้น Enter (กันป๊อปอัปขึ้นตอนพิมพ์แล้วรอบดึงเบื้องหลังมาตรงจังหวะ)
   const typing = t => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
   addEventListener('pointerdown', e => { if (e.isTrusted) act = Date.now(); }, true);
@@ -77,11 +77,15 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
   const isOn = () => !!(el && el.classList.contains('on'));
   function show() {
     showT = 0; if (window.LOAD_POP === false || !document.body || n <= 0) return;
-    if (ownLoader()) { showT = setTimeout(show, 300); return; }   // รอจนกล่องของหน้าปิด ถ้ายังโหลดอยู่ค่อยขึ้น
+    if (ownLoader()) { hidAt = Date.now(); showT = setTimeout(show, 300); return; }   // รอจนกล่องของหน้าปิด ถ้ายังโหลดอยู่ค่อยขึ้น
+    if (Date.now() - hidAt < 1200) { showT = setTimeout(show, 1200 - (Date.now() - hidAt)); return; }   // เพิ่งปิด (ของเราหรือของหน้า) = รออีกนิด ไม่ขึ้นต่อกันทันที
     const e = box(); clearTimeout(hideT); e.querySelector('small').textContent = ''; e.querySelector('b').textContent = 'กำลังโหลดข้อมูล…'; e.classList.remove('mini');
     e.classList.toggle('nobg', !!document.querySelector('.ui-dlg-bg, .wh-ov.on'));   // มีกล่องยืนยัน / หน้าจอรอของหน้าเองเปิดอยู่ = ไม่มืดซ้อน 2 ชั้น
     e.classList.add('on'); shownAt = Date.now();
     clearInterval(watchT); watchT = setInterval(() => { if (!isOn()) return clearInterval(watchT); if (ownLoader()) { el.classList.remove('on'); hidAt = Date.now(); clearInterval(watchT); if (n > 0) showT = setTimeout(show, 300); } }, 250);
+    timers(e);
+  }
+  function timers(e) {
     clearTimeout(slowT); slowT = setTimeout(() => { if (n > 0) { e.classList.add('mini'); e.querySelector('b').textContent = 'ยังโหลดข้อมูลบางส่วนอยู่…'; } }, 6000);
     clearTimeout(capT); capT = setTimeout(() => { if (el) el.classList.remove('on'); }, 60000);   // ค้างเกิน 1 นาที = ซ่อนเอง (งานยาว เช่น พิมพ์ใบปะหน้า หน้านั้นมีตัวบอกของตัวเอง)
   }
@@ -96,7 +100,7 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
     // นับ: 15 วิแรกหลังเปิดหน้า · 2 วิหลังผู้ใช้กด · ต่อจากคำขอที่นับอยู่ (เริ่มภายใน 1 วิ หรือภายใน 0.6 วิหลังชุดก่อนจบ = หน้าดึงทีละชุดต่อกัน)
     if (!ours(u) || !(now - T0 < 15000 || now - act < 2000 || (n > 0 && now - lastTrack < 1000) || now - lastEnd < 1500)) return f0.apply(this, arguments);
     lastTrack = now;
-    if (++n === 1) { if (isOn()) clearTimeout(hideT); else if (!showT) showT = setTimeout(show, now - hidAt < 2500 ? 1200 : 400); }   // เพิ่งปิดไป = ขึ้นใหม่เฉพาะเมื่อรอนานจริง (กันขึ้นซ้ำ ๆ)
+    if (++n === 1) { if (isOn()) { clearTimeout(hideT); timers(el); } else if (!showT) showT = setTimeout(show, now - hidAt < 2500 ? 1200 : 400); }   // เพิ่งปิดไป = ขึ้นใหม่เฉพาะเมื่อรอนานจริง (กันขึ้นซ้ำ ๆ)
     let ended = false; const end = () => { if (ended) return; ended = true; lastEnd = Date.now(); if (--n <= 0) { n = 0; done(); } };
     let p; try { p = f0.apply(this, arguments); } catch (e) { end(); throw e; }
     p.then(end, end); return p;
