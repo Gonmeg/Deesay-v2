@@ -890,7 +890,7 @@
   const hisPlatOf = b => b.platform === 'shopee' ? 'shopee' : 'tiktok';
   function drawHistory() {
     const day = $('hisDate').value, pf = S.hisPlat || '', qs = ($('hisQ').value || '').toUpperCase().split(/[\s,;]+/).filter(x => x.length >= 3);
-    const keep = HIS.map((b, i) => [b, i]).filter(([b]) => (!day || ymdL(new Date(b.at)) === day) && (!pf || hisPlatOf(b) === pf) && (!qs.length || qs.some(q => (b.order_ids || []).some(id => String(id).toUpperCase().includes(q)))));
+    const keep = HIS.map((b, i) => [b, i]).filter(([b]) => (S.hisById || !day || ymdL(new Date(b.at)) === day) && (!pf || hisPlatOf(b) === pf) && (!qs.length || qs.some(q => (b.order_ids || []).some(id => String(id).toUpperCase().includes(q)))));
     $('hisBody').innerHTML = keep.map(([b, i]) => `<tr><td>${fmtDT(new Date(b.at))}</td><td>${b.platform === 'shopee' ? 'Shopee ' + [...new Set(Object.values(b.shop_of || {}).map(x => SHOPNAME[x]))].join(' + ') : 'TikTok'}</td><td class="l">${esc(b.by || '—')}</td><td>${num(b.ship)}</td><td>${num(b.reprint)}</td><td>${b.fail ? `<span class="pc2" title="${esc((b.fails || []).map(f => f.id + ' — ' + (f.error || '')).join('\n'))}">${num(b.fail)}</span>` : '0'}</td><td style="white-space:nowrap">${b.order_ids.length ? `<button class="wh-btn sm" data-i="${i}" data-a="all" type="button">พิมพ์ซ้ำทั้งรอบ</button> <button class="wh-btn sm" data-i="${i}" data-a="pick" type="button">เลือกบางรายการ</button>` : ''}</td></tr>`).join('');
     $('hisEmpty').style.display = keep.length ? 'none' : 'block';
     $('hisEmpty').textContent = HIS.length ? 'ไม่มีรอบพิมพ์ตามตัวกรอง' : 'ยังไม่มีประวัติการพิมพ์';
@@ -900,15 +900,20 @@
     if (S.hisInit) return; S.hisInit = true;
     if (!$('hisDate').value) $('hisDate').value = ymdL(new Date());
     const pd = () => dd('hisPlat', [['', 'ทุก Platform'], ['tiktok', 'TikTok'], ['shopee', 'Shopee']], S.hisPlat || '', v => { S.hisPlat = v; pd(); drawHistory(); }); pd();
-    $('hisBtn').addEventListener('click', drawHistory);
-    let t; $('hisQ').addEventListener('input', () => { clearTimeout(t); t = setTimeout(drawHistory, 200); });
-    $('hisQ').addEventListener('paste', e => { const x = (e.clipboardData || window.clipboardData).getData('text'); if (!/[\r\n\t]/.test(x)) return; e.preventDefault(); const i = e.target; i.value = (i.value + ' ' + x.replace(/[\r\n\t]+/g, ' ')).trim(); drawHistory(); });
+    $('hisBtn').addEventListener('click', loadHistory);   // (2026-12-04) ค้นหา = ดึงประวัติของวันที่เลือกจากระบบ (เดิมดึงแค่ 1,000 แถวล่าสุด → เกินเมื่อวานหาไม่เจอ)
+    let t; $('hisQ').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { if (S.hisById && !hisFullIds().length) loadHistory(); else drawHistory(); }, 200); });
+    $('hisQ').addEventListener('keydown', e => { if (e.key === 'Enter') loadHistory(); });
+    $('hisQ').addEventListener('paste', e => { const x = (e.clipboardData || window.clipboardData).getData('text'); if (!/[\r\n\t]/.test(x)) return; e.preventDefault(); const i = e.target; i.value = (i.value + ' ' + x.replace(/[\r\n\t]+/g, ' ')).trim(); loadHistory(); });
   }
+  // เลขคำสั่งซื้อเต็ม (10 ตัวขึ้นไป) = ค้นทุกวันจากระบบ · พิมพ์ไม่ครบ = กรองในวันที่เลือก
+  const hisFullIds = () => [...new Set(($('hisQ').value || '').toUpperCase().split(/[\s,;]+/).filter(x => /^[0-9A-Z]{10,}$/.test(x)))].slice(0, 200);
   async function loadHistory() {
+    hisInit();
     $('stHis').textContent = 'กำลังโหลด…'; $('stHis').classList.remove('bad');
     try {
-      const j = await api({ action: 'history' }); HIS = j.batches || [];
-      hisInit(); drawHistory();
+      const ids = hisFullIds();
+      const j = await api(ids.length ? { action: 'history', q: ids } : { action: 'history', day: $('hisDate').value || ymdL(new Date()) }); HIS = j.batches || [];
+      S.hisById = ids.length > 0; drawHistory();
       $('stHis').textContent = 'Updated ' + fmtT(new Date());
       note('history', [['ประวัติการพิมพ์', '', fmtT(new Date()), 'ทันทีที่พิมพ์']], 'บันทึกทุกครั้งที่กดพิมพ์จากหน้านี้ · ดึงใหม่ทุกครั้งที่เปิดหน้า');
     } catch (e) { $('stHis').textContent = '1 alert'; $('stHis').classList.add('bad'); $('hisBody').innerHTML = ''; $('hisEmpty').style.display = 'block'; $('hisEmpty').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; }
