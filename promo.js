@@ -906,6 +906,7 @@
       return `<tr class="click ex-r${EXSEL.has(r.id) ? ' is-sel' : ''}" data-id="${r.id}">
         <td class="ex-ck"><input type="checkbox" class="ex-cb" data-sel="${r.id}"${EXSEL.has(r.id) ? ' checked' : ''}></td>
         <td class="ex-c1"><div class="ex-pds" title="${esc(prodTxt(r))}">${prod(r) || '<span class="ex-pd">—</span>'}${r.title && r.title.indexOf((r.channel || '') + ' · ') !== 0 ? `<span class="ex-tt" title="ชื่อ Promotion">${esc(r.title)}</span>` : ''}</div></td>
+        <td class="ctr ex-m ex-dr" style="white-space:nowrap">${dr(r) || '—'}</td>
         <td class="tn"><b>${n2(r.price)}</b>${cp != null && cp !== +r.price ? `<div class="ex-off" title="ราคาที่เสนอกลับ">→ ${n2(cp)}</div>` : ''}</td>
         <td class="tn ex-m">${+c.rsp > 0 ? n2(c.rsp) : '—'}</td>
         <td class="tn ex-m">${+c.rsp > 0 && disc ? (disc > 0 ? '−' : '+') + (Math.abs(disc) * 100).toFixed(1) + '%' : '—'}</td>
@@ -918,7 +919,7 @@
     const MTHF = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
     const moKey = r => String(r.start_date || r.requested_at || '').slice(0, 7), moLbl = k => k ? `${MTHF[+k.slice(5, 7) - 1]} ${+k.slice(0, 4) + 543}` : 'ไม่ระบุเดือน';
     // (2026-11-19 c) แต่ละเดือน = แถวหัวตาราง 1 แถว (ชื่อเดือน + จำนวน อยู่ช่องแรก · ชื่อคอลัมน์อยู่แถวเดียวกัน) ไม่มีแถวว่างคั่น · มีช่องติ๊กเลือกรายแถว / ทั้งเดือน เพื่อลบ
-    const HCOLS = `<th class="tn">ราคา</th><th class="tn">ราคาปกติ</th><th class="tn">ส่วนลด</th><th class="tn">กำไร / ออเดอร์</th>
+    const HCOLS = `<th class="ctr">ช่วงเวลา Promotion</th><th class="tn">ราคา</th><th class="tn">ราคาปกติ</th><th class="tn">ส่วนลด</th><th class="tn">กำไร / ออเดอร์</th>
           <th class="tn">% ของรายได้ <span class="pr-i" data-tip="กำไรสุทธิ ÷ รายได้ไม่รวม VAT">ⓘ</span></th><th class="tn">% ของต้นทุน <span class="pr-i" data-tip="กำไรสุทธิ ÷ ต้นทุนทั้งหมด (สินค้า + ค่า Platform + ค่าขาย + ค่าบริหาร / Marketing)">ⓘ</span></th>
           <th class="ctr">Rank</th><th class="ctr">สถานะ</th><th>ขอโดย · ส่งเมื่อ</th>`;
     const card = n => { const R = L.filter(r => (r.channel || '—') === n), ck = 'ch:' + n, col = EXCOL.has(ck);
@@ -928,7 +929,7 @@
         return `<tr class="ex-moh" data-g="${esc(g.k)}"><th class="ex-ck"><input type="checkbox" class="ex-cb" data-selg="${g.rows.map(r => r.id).join(',')}"${allOn ? ' checked' : ''} title="เลือกทั้งเดือนนี้"></th><th class="ex-c1"><span class="ex-car">${gc ? '▸' : '▾'}</span><b>${moLbl(g.m)}</b><span class="ex-gm">${g.rows.length} รายการ</span></th>${HCOLS}</tr>` + (gc ? '' : g.rows.map(rowHtml).join('')); }).join('');
       return `<div class="pr-card ex-chc"><div class="ex-chd" data-g="${esc(ck)}"><i style="background:${chCol(n)}"></i><h3>${esc(n)}</h3><span class="ex-gm">${R.length} รายการ</span><span class="ex-car2">${col ? '▸' : '▾'}</span></div>
         ${col ? '' : `<div style="overflow-x:auto;"><table class="pr-tb pr-ex2" data-no-sort data-no-page>
-        <colgroup><col style="width:44px"><col><col style="width:96px"><col style="width:92px"><col style="width:76px"><col style="width:110px"><col style="width:96px"><col style="width:96px"><col style="width:116px"><col style="width:104px"><col style="width:190px"></colgroup>
+        <colgroup><col style="width:44px"><col><col style="width:150px"><col style="width:96px"><col style="width:92px"><col style="width:76px"><col style="width:110px"><col style="width:96px"><col style="width:96px"><col style="width:116px"><col style="width:104px"><col style="width:190px"></colgroup>
         <tbody>${body}</tbody></table></div>`}</div>`; };
     // แถบเลือก / ลบ (อยู่ท้ายแถวป้ายช่องทาง)
     const selBar = () => { const ids = L.map(r => r.id), nSel = ids.filter(i => EXSEL.has(i)).length; let bar = document.getElementById('exSelBar');
