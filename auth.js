@@ -34,6 +34,8 @@ window.DEESAY_PAGES = [
   { id: 'skuanalysis',  name: 'เจาะสินค้า',             group: 'สินค้า / การตลาด' },
   { id: 'adperf',       name: 'Ad Performance',        group: 'สินค้า / การตลาด' },
   { id: 'kol',          name: 'KOL',                   group: 'สินค้า / การตลาด' },
+  { id: 'mktcal',       name: 'ปฏิทินการตลาด',          group: 'สินค้า / การตลาด' },
+  { id: 'mktcal_edit',  name: 'ปฏิทินการตลาด: เพิ่ม / แก้แคมเปญ', group: 'สินค้า / การตลาด' },
   { id: 'supply',       name: 'Supply Chain',          group: 'สินค้า / การตลาด' },
   { id: 'products',     name: 'สินค้า & ราคา (แก้ได้เฉพาะคนที่มีสิทธิ์จัดการสินค้า)', group: 'สินค้า / การตลาด' },
   { id: 'promo',        name: 'ขอโปรโมชั่น',            group: 'สินค้า / การตลาด' },

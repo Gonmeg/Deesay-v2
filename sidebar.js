@@ -24,6 +24,7 @@
     bag: '<path d="M6 7h12l1 14H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
     store: '<path d="M3 9l2-5h14l2 5"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/>',
     trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',
     mega: '<path d="M3 11v2a1 1 0 0 0 1 1h3l6 5V5L7 10H4a1 1 0 0 0-1 1z"/><path d="M17 8a5 5 0 0 1 0 8"/>',
@@ -69,7 +70,7 @@
     { g: 'sh', label: 'Shopee / Lazada', icon: 'bag', color: 'var(--ch-shopee)', items: [['shhub', 'ภาพรวม Shopee'], ['shads', 'Shopee Ads'], ['lzhub', 'ภาพรวม Lazada']] },
     { g: 'mt', label: 'Modern Trade', icon: 'store', color: 'var(--ch-mt)', items: [['mthub', 'ภาพรวม Modern Trade', "_mtRetailer='';"]] },
     { sec: 'สินค้า & การตลาด' },
-    ['skurev', 'แนวโน้มสินค้า', 'trend'], ['skuanalysis', 'เจาะสินค้า', 'search'], ['mktlive', 'MKT Tracking', 'pulse'], ['adperf', 'Ad Performance', 'mega'], ['kol', 'KOL', 'users'],
+    ['skurev', 'แนวโน้มสินค้า', 'trend'], ['skuanalysis', 'เจาะสินค้า', 'search'], ['mktlive', 'MKT Tracking', 'pulse'], ['adperf', 'Ad Performance', 'mega'], ['kol', 'KOL', 'users'], ['mktcal', 'ปฏิทินการตลาด', 'calendar'],
     { sec: 'สินค้า & สต็อก' },
     ['supply', 'Supply Chain', 'box'], ['products', 'สินค้า & ราคา', 'layers'], ['promo', 'ขอ Promotion', 'pct'],
   ];
