@@ -77,7 +77,7 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
     let u = ''; try { u = typeof input === 'string' ? input : (input && input.url) || String(input || ''); } catch (e) { }
     const now = Date.now();
     if (!ours(u) || !(n > 0 || now - T0 < 15000 || now - act < 2000)) return f0.apply(this, arguments);
-    if (++n === 1 && !showT && !(el && el.classList.contains('on'))) showT = setTimeout(show, 400);
+    if (++n === 1) { if (el && el.classList.contains('on')) clearTimeout(hideT); else if (!showT) showT = setTimeout(show, 400); }   // กำลังจะซ่อนแล้วมีคำขอใหม่ = ค้างไว้ต่อ
     let ended = false; const end = () => { if (ended) return; ended = true; if (--n <= 0) { n = 0; done(); } };
     let p; try { p = f0.apply(this, arguments); } catch (e) { end(); throw e; }
     p.then(end, end); return p;
