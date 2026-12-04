@@ -906,7 +906,7 @@
       return `<tr class="click ex-r${EXSEL.has(r.id) ? ' is-sel' : ''}" data-id="${r.id}">
         <td class="ex-ck"><input type="checkbox" class="ex-cb" data-sel="${r.id}"${EXSEL.has(r.id) ? ' checked' : ''}></td>
         <td class="ex-c1"><div class="ex-pds" title="${esc(prodTxt(r))}">${prod(r) || '<span class="ex-pd">—</span>'}${r.title && r.title.indexOf((r.channel || '') + ' · ') !== 0 ? `<span class="ex-tt" title="ชื่อ Promotion">${esc(r.title)}</span>` : ''}</div></td>
-        <td class="ex-m ex-dr">${dr(r) || '—'}</td>
+        <td class="ctr ex-m ex-dr" style="white-space:nowrap">${dr(r) || '—'}</td>
         <td class="tn"><b>${n2(r.price)}</b>${cp != null && cp !== +r.price ? `<div class="ex-off" title="ราคาที่เสนอกลับ">→ ${n2(cp)}</div>` : ''}</td>
         <td class="tn ex-m">${+c.rsp > 0 ? n2(c.rsp) : '—'}</td>
         <td class="tn ex-m">${+c.rsp > 0 && disc ? (disc > 0 ? '−' : '+') + (Math.abs(disc) * 100).toFixed(1) + '%' : '—'}</td>
@@ -919,7 +919,7 @@
     const MTHF = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
     const moKey = r => String(r.start_date || r.requested_at || '').slice(0, 7), moLbl = k => k ? `${MTHF[+k.slice(5, 7) - 1]} ${+k.slice(0, 4) + 543}` : 'ไม่ระบุเดือน';
     // (2026-11-19 c) แต่ละเดือน = แถวหัวตาราง 1 แถว (ชื่อเดือน + จำนวน อยู่ช่องแรก · ชื่อคอลัมน์อยู่แถวเดียวกัน) ไม่มีแถวว่างคั่น · มีช่องติ๊กเลือกรายแถว / ทั้งเดือน เพื่อลบ
-    const HCOLS = `<th>ช่วงเวลา Promotion</th><th class="tn">ราคา</th><th class="tn">ราคาปกติ</th><th class="tn">ส่วนลด</th><th class="tn">กำไร / ออเดอร์</th>
+    const HCOLS = `<th class="ctr">ช่วงเวลา Promotion</th><th class="tn">ราคา</th><th class="tn">ราคาปกติ</th><th class="tn">ส่วนลด</th><th class="tn">กำไร / ออเดอร์</th>
           <th class="tn">% ของรายได้ <span class="pr-i" data-tip="กำไรสุทธิ ÷ รายได้ไม่รวม VAT">ⓘ</span></th><th class="tn">% ของต้นทุน <span class="pr-i" data-tip="กำไรสุทธิ ÷ ต้นทุนทั้งหมด (สินค้า + ค่า Platform + ค่าขาย + ค่าบริหาร / Marketing)">ⓘ</span></th>
           <th class="ctr">Rank</th><th class="ctr">สถานะ</th><th>ขอโดย · ส่งเมื่อ</th>`;
     const card = n => { const R = L.filter(r => (r.channel || '—') === n), ck = 'ch:' + n, col = EXCOL.has(ck);
