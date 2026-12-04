@@ -24,6 +24,8 @@
       #ptDrawer .hd{display:flex;align-items:flex-start;gap:10px} #ptDrawer .hd h3{margin:0;font-size:19px;font-weight:700}
       #ptDrawer .code{font-size:13px;color:var(--text3)}
       #ptDrawer .eb{font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.2px}
+      #ptDrawer .bt{line-height:1.45;margin-top:3px} #ptDrawer .bt .bi{white-space:nowrap} #ptDrawer .bt em{font-style:normal;color:var(--accent);margin-left:3px}
+      #ptDrawer .bt i{font-style:normal;font-weight:400;color:var(--text3);margin:0 7px} #ptDrawer .bt .free{font-weight:500;color:var(--text2)} #ptDrawer .bt .free em{color:var(--text3)}
       #ptDrawer .its{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
       #ptDrawer .it{display:inline-flex;align-items:center;gap:7px;background:var(--bg3);border-radius:9px;padding:5px 10px 5px 5px;font-size:14.5px;font-weight:600;line-height:1.25}
       #ptDrawer .it b{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 5px;border-radius:6px;background:var(--accent);color:var(--bg2);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -63,7 +65,8 @@
   const items = key => String(key).split('+').map(p => { const m = p.trim().match(/^(.+?)x(\d+)$/i); return m ? [m[1].trim(), +m[2]] : [p.trim(), 1]; })
     .sort((a, b) => (isFree(a[0]) - isFree(b[0])) || b[1] - a[1]);
   const headP = o => { const it = items(o.key), q = it.reduce((x, r) => x + r[1], 0);
-    return `<div class="eb">ตะกร้า Promotion · ${it.length} รายการ ${q} ชิ้น</div><div class="its">${it.map(([k, n]) => `<span class="it${isFree(k) ? ' free' : ''}"><b>${n}×</b>${esc(nmS(k))} <small>${esc(k)}</small></span>`).join('')}</div>`; };
+    return `<div class="eb">ตะกร้า Promotion · ${q} ชิ้น</div><h3 class="bt">${it.map(([k, n]) => `<span class="bi${isFree(k) ? ' free' : ''}">${esc(nmS(k))}<em>×${n}</em></span>`).join('<i>+</i>')}</h3>`
+      + `<div class="code">${it.map(([k, n]) => esc(k) + ' ×' + n).join(' · ')}</div>`; };
   function shell(o) {
     css(); close();
     const w = document.createElement('div'); w.id = 'ptDrawer';
@@ -141,7 +144,7 @@
     document.querySelectorAll('#ptBody [data-m]').forEach(x => x.onclick = () => { if (window._ptM === x.dataset.m) return; window._ptM = x.dataset.m; draw(o, d); });
     if (P_ && !o.sub && (d.ads_sku || []).length && !d._ap) { d._ap = {}; adsPct(o, d); }
     const b = document.getElementById('ptCal'); if (b) b.onclick = () => { close(); window.mktCalOpen(o.from, o.sku); };
-    const light = document.body.classList.contains('light-theme'), col = light ? '#B8893A' : '#D4B072';
+    const light = document.body.classList.contains('light-theme'), col = light ? '#2563EB' : '#60A5FA';   // ยอดขาย = น้ำเงิน (ค่า Ads = แดง แยกกันชัด)
     const red = (getComputedStyle(document.body).getPropertyValue('--bad') || '').trim() || '#EF4444';   // ค่า Ads = สีแดงของธีม
     const cur0 = { label: mL_, data: C.map(r => Math.round(r[1])), borderColor: col, backgroundColor: col, borderWidth: 2, pointRadius: C.length > 20 ? 0 : 3, tension: .35 };
     const ds = [cur0];
