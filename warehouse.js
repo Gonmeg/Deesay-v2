@@ -798,6 +798,8 @@
     $('mvQty').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('mvNote').focus(); } });
     $('mvNote').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveMoves(); } });
     $('mvSave').onclick = saveMoves;
+    $('mvPgBtns').onclick = e => { const b = e.target.closest('button[data-p]'); if (b) { STK.mvPage = (STK.mvPage || 1) + Number(b.dataset.p); drawMoves(); } };
+    $('mvPgSize').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; STK.mvSize = Number(b.dataset.v); try { localStorage.setItem('wh_mv_size', String(STK.mvSize)); } catch (e2) { } STK.mvPage = 1; drawMoves(); };
     $('mvList').addEventListener('click', async e => { const b = e.target.closest('[data-mdel]'); if (!b) return; if (!(await uiConfirm('ลบรายการนี้', { text: b.dataset.t, ok: 'ลบ', tone: 'bad' }))) return;
       try { await Auth.rpc('wh_small_move_del', { p_id: Number(b.dataset.mdel) }); await reloadSmall(); toast('ลบรายการแล้ว'); } catch (err) { toast('ลบไม่สำเร็จ: ' + err.message); } });
   }
@@ -810,15 +812,22 @@
       await Auth.rpc('wh_small_move_add', { p_day: STK.d, p_rows: [{ sku, qty: q, note, kind: STK.mvKind }] });
       toast(`บันทึก ${MK[STK.mvKind]} · ${sku} × ${num(q)}`);
       $('mvSku').value = ''; $('mvSku').dataset.s = ''; $('mvQty').value = ''; $('mvNote').value = ''; $('mvSku').focus();
-      await reloadSmall();
+      STK.mvPage = 1; await reloadSmall();
     } catch (e) { toast('บันทึกไม่สำเร็จ: ' + e.message); }
     finally { $('mvSave').disabled = false; }
   }
   async function reloadSmall() { const day = STK.d; if (!STK.real) return; STK.rseq = (STK.rseq || 0) + 1; const [g, mv] = await Promise.all([Auth.rpc('wh_small_get', { p_day: day }), Auth.rpc('wh_small_moves', { p_day: day })]); if (STK.d === day && STK.real) { STK.real.g = g; STK.real.mv = mv; drawReal(); } }
+  const mvRow = m => `<tr><td>${fmtT(new Date(m.at))}</td><td class="l"><span class="mv-k">${esc(MK[m.kind] || m.kind)}</span></td><td class="l"><b>${esc(m.sku)}</b></td><td class="l">${esc(S.names[m.sku] || '—')}</td><td><b>${num(m.qty)}</b></td><td class="l">${esc(m.note || '')}</td><td>${esc(String(m.by || '—').split('@')[0])}</td><td><button class="wh-btn sm lz-del" type="button" data-mdel="${m.id}" data-t="${esc((MK[m.kind] || '') + ' · ' + m.sku + ' × ' + m.qty)}">ลบ</button></td></tr>`;
   function drawMoves() {
     mvInit();
-    const mv = (STK.real || {}).mv || [];
-    $('mvList').innerHTML = mv.length ? mv.map(m => `<tr><td>${fmtT(new Date(m.at))}</td><td class="l"><span class="mv-k">${esc(MK[m.kind] || m.kind)}</span></td><td class="l"><b>${esc(m.sku)}</b></td><td class="l">${esc(S.names[m.sku] || '—')}</td><td><b>${num(m.qty)}</b></td><td class="l">${esc(m.note || '')}</td><td>${esc(String(m.by || '—').split('@')[0])}</td><td><button class="wh-btn sm lz-del" type="button" data-mdel="${m.id}" data-t="${esc((MK[m.kind] || '') + ' · ' + m.sku + ' × ' + m.qty)}">ลบ</button></td></tr>`).join('')
+    const all = (STK.real || {}).mv || [];   // (2026-12-04) แบ่งหน้า · ค่าเริ่ม 10 รายการ เลือก 10 / 25 / 50 / 100 ได้
+    if (!STK.mvSize) { STK.mvSize = 10; try { const z = Number(localStorage.getItem('wh_mv_size')); if ([10, 25, 50, 100].includes(z)) STK.mvSize = z; } catch (e) { } }
+    const pages = Math.max(1, Math.ceil(all.length / STK.mvSize)); STK.mvPage = Math.min(Math.max(1, STK.mvPage || 1), pages);
+    const mv = all.slice((STK.mvPage - 1) * STK.mvSize, STK.mvPage * STK.mvSize);
+    $('mvPgInfo').textContent = all.length ? `${num(all.length)} รายการ` : '';
+    $('mvPgBtns').innerHTML = pages > 1 ? `<button class="wh-btn sm" data-p="-1" ${STK.mvPage <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${STK.mvPage} / ${pages}</span><button class="wh-btn sm" data-p="1" ${STK.mvPage >= pages ? 'disabled' : ''}>ถัดไป ›</button>` : '';
+    [...$('mvPgSize').children].forEach(b => b.classList.toggle('on', Number(b.dataset.v) === STK.mvSize));
+    $('mvList').innerHTML = mv.length ? mv.map(mvRow).join('')
       : '<tr><td colspan="8" class="wh-sub" style="text-align:center;padding:12px">ยังไม่มีรายการของวันนี้</td></tr>';
   }
 
@@ -1063,6 +1072,7 @@
     add($('sumTbl'), () => 'สรุปการจัดส่ง_' + ($('sumDate').value || ''));
     add($('realTbl'), () => 'สต๊อกจริง' + (STK.d ? '_' + STK.d : ''));
     add($('stkTbl'), () => 'สินค้าออกแยกช่องทาง' + (STK.d ? '_' + STK.d : ''));
+    { const mt = $('mvList') && $('mvList').closest('table'); add(mt, null, () => { const c = mt.cloneNode(true); c.querySelector('tbody').innerHTML = ((STK.real || {}).mv || []).map(mvRow).join(''); xTable(c, 'บันทึกสต๊อก' + (STK.d ? '_' + STK.d : '')); }); }   // ทุกรายการ ไม่ใช่แค่หน้าที่แสดง
     document.querySelectorAll('#v-stock table.wh-t, #v-history table.wh-t, #v-upload table.wh-t').forEach(t => add(t, () => (t.closest('.wh-page') || {}).id === 'v-history' ? 'ประวัติการพิมพ์' + (($('hisDate') || {}).value ? '_' + $('hisDate').value : '') : (t.closest('.wh-page') || {}).id === 'v-upload' ? 'ประวัติ Upload' : 'รายการเบิก_ตีกลับ' + (STK.d ? '_' + STK.d : '')));
     const pb = $('pickBtn'); if (pb && !$('xOrd')) { const b = document.createElement('button'); b.className = 'wh-btn'; b.id = 'xOrd'; b.type = 'button'; b.textContent = '⬇ Export'; b.onclick = xOrders; pb.before(b); }
   }
