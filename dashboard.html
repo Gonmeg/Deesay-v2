@@ -6343,7 +6343,8 @@ function loadJsOnce(key, src, globalName) {
   if (window[key]) return window[key];
   window[key] = new Promise((res, rej) => {
     const s = document.createElement('script'); s.src = src;
-    s.onload = res; s.onerror = () => { window[key] = null; rej(new Error('โหลด ' + src.split('?')[0] + ' ไม่สำเร็จ — เช็คว่า push ไฟล์ขึ้น GitHub แล้ว')); };
+    const fail = () => { window[key] = null; rej(new Error('โหลด ' + src.split('?')[0] + ' ไม่สำเร็จ — เช็คว่า push ไฟล์ขึ้น GitHub แล้ว')); };
+    s.onload = () => window[globalName] ? res() : fail(); s.onerror = fail;
     document.body.appendChild(s);
   });
   return window[key];

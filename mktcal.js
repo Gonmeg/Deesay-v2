@@ -7,7 +7,10 @@
   const TMF = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
   const WD = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
   const CHS = ['TikTok', 'Facebook', 'Shopee', 'Lazada'];
-  const CH_C = { TikTok: 'var(--ch-tiktok)', Facebook: 'var(--ch-facebook)', Shopee: 'var(--ch-shopee)', Lazada: 'var(--ch-lazada)' };
+  const CH_C = { TikTok: 'var(--ch-tiktok)', Facebook: 'var(--ch-facebook)', Shopee: 'var(--ch-shopee)', Lazada: 'var(--ch-lazada)', 'ตัวแทน': 'var(--ch-dealer)', 'Modern Trade': 'var(--ch-mt)' };
+  const START = typeof SALES_DATA_START !== 'undefined' ? SALES_DATA_START : '2026-01-01';
+  const PG = 10;   // รายการในแผงเกิน 10 แถว = แบ่งหน้า
+  const pager = (n, p, id) => n <= PG ? '' : `<div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:12.5px"><button type="button" class="btn btn-ghost" data-pg="${id}" data-p="${p - 1}" ${p <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span style="color:var(--text3)">หน้า ${p} / ${Math.ceil(n / PG)}</span><button type="button" class="btn btn-ghost" data-pg="${id}" data-p="${p + 1}" ${p >= Math.ceil(n / PG) ? 'disabled' : ''}>ถัดไป ›</button></div>`;
   const pd = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const add = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return iso(d); };
@@ -18,7 +21,7 @@
   const tip = s => ` <span class="pr-i" data-tip="${esc(s)}">ⓘ</span>`;
   const chip = (a, b, txt) => { if (!(b > 0)) return a > 0 ? '<span class="ui-chip">ใหม่</span>' : ''; const p = (a - b) / b * 100; return `<span class="ui-chip ${Math.abs(p) < 3 ? '' : p > 0 ? 'up' : 'dn'}">${p >= 0 ? '▲' : '▼'}${f(Math.abs(p))}%${txt || ''}</span>`; };
   const todayISO = () => iso(new Date());
-  const S = { month: iso(new Date(new Date().getFullYear(), new Date().getMonth(), 1)), sku: '', sel: null, D: null, seq: 0, q: '' };
+  const S = { kp: 1, month: iso(new Date(new Date().getFullYear(), new Date().getMonth(), 1)), sku: '', sel: null, D: null, seq: 0, q: '' };
 
   function css() {
     if (document.getElementById('mcSt')) return;
@@ -46,7 +49,7 @@
       .mc-p h3{margin:0;font-size:20px;font-weight:700} .mc-p .sub{font-size:13px;color:var(--text3);margin:2px 0 10px}
       .mc-big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums} .mc-p h4{font-size:15px;margin:20px 0 8px;font-weight:700;display:flex;gap:8px;align-items:center}
       .mc-r{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;font-size:14.5px;padding:8px 0;border-bottom:1px solid var(--border)} .mc-r small{color:var(--text3)}
-      .mc-r .h{font-family:'IBM Plex Mono',monospace;font-size:13.5px} .mc-r.ck{cursor:pointer} .mc-r.ck:hover{background:var(--bg3)}
+      .mc-r .h{font-size:14px;font-weight:600} .mc-r.ck{cursor:pointer} .mc-r.ck:hover{background:var(--bg3)}
       .mc-ch{display:grid;grid-template-columns:1fr auto 74px;gap:10px;align-items:center;font-size:14.5px;padding:7px 0;border-bottom:1px solid var(--border)}
       .mc-ch .n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums} .mc-ch .ui-chip{justify-self:end}
       .mc-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
@@ -96,7 +99,7 @@
     c.slice(0, 2).forEach(r => ev += `<span class="mc-c e">${esc(r.n)}</span>`);
     if (c.length > 2) ev += `<span class="mc-more">+ แคมเปญอีก ${c.length - 2}</span>`;
     return `<button type="button" class="mc-d${d === S.sel ? ' sel' : ''}" data-d="${d}"><div class="mc-n">${pd(d).getDate()}${isT ? ' <small>วันนี้</small>' : ''}</div>
-      ${!fut && (s || isT) ? `<div class="mc-s"><span class="${isT ? 'pt' : ''}">${f(s)}</span>${!isT ? chip(s, a) : ''}</div>` : ''}${ev}</button>`;
+      ${!fut && (s || isT) ? `<div class="mc-s"><span class="${isT ? 'pt' : ''}">${f(s)}</span>${!isT && add(d, -7) >= START ? chip(s, a) : ''}</div>` : ''}${ev}</button>`;
   }
 
   function draw() {
@@ -116,7 +119,7 @@
       <div class="mc-g">${g}</div></div>
       <div class="mc-box mc-p" id="mcPanel"></div></div>`;
     R.querySelectorAll('.mc-nav').forEach(b => b.onclick = () => { const d = pd(X.m0); d.setMonth(d.getMonth() + +b.dataset.m); S.month = iso(d); S.sel = null; render(); });
-    R.querySelectorAll('.mc-d[data-d]').forEach(b => b.onclick = () => { S.sel = b.dataset.d; R.querySelectorAll('.mc-d.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); panel(); });
+    R.querySelectorAll('.mc-d[data-d]').forEach(b => b.onclick = () => { S.sel = b.dataset.d; S.kp = 1; R.querySelectorAll('.mc-d.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); panel(); });
     const add0 = document.getElementById('mcAdd'); if (add0) add0.onclick = () => form(null, S.sel);
     pick(); panel();
   }
@@ -137,20 +140,21 @@
   function panel() {
     const X = S.D, d = S.sel, P = document.getElementById('mcPanel'); if (!P || !X || !d) return;
     const dt = pd(d), isT = d === X.today, fut = d > X.today, s = X.day[d] || 0, a = X.avg(d);
-    const chRow = X.chd[d] || {}, rows = CHS.filter(c => !X.ch || c === X.ch).map(c => [c, chRow[c] || 0, X.avg(d, c)]).filter(r => r[1] || r[2]).sort((p, q) => q[1] - p[1]);
+    const chRow = X.chd[d] || {}, rows = (X.ch ? [X.ch] : CHS).map(c => [c, chRow[c] || 0, X.avg(d, c)]).filter(r => r[1] || r[2]).sort((p, q) => q[1] - p[1]);
     const mx = Math.max(1, ...rows.map(r => r[1]));
     let h = `<h3>${WD[dt.getDay()]} ${dt.getDate()} ${TM[dt.getMonth()]} ${String(dt.getFullYear() + 543).slice(2)}</h3>
-      <div class="sub">ยอดขายทั้งวัน · ${esc(X.ch || 'ทุกช่องทาง')}${S.sku ? ' · ' + esc(nm(S.sku)) : ''} · ไม่นับตัวแทน / Modern Trade${isT ? ' · วันนี้ยังไม่จบวัน' : ' · เทียบค่าเฉลี่ย 7 วันก่อนหน้า'}</div>`;
+      <div class="sub">ยอดขายทั้งวัน · ${esc(X.ch || 'ทุกช่องทาง')}${S.sku ? ' · ' + esc(nm(S.sku)) : ''}${X.ch ? '' : ' · ไม่นับตัวแทน / Modern Trade'}${isT ? ' · วันนี้ยังไม่จบวัน' : ' · เทียบค่าเฉลี่ย 7 วันก่อนหน้า'}</div>`;
     if (!fut) {
-      h += `<div style="display:flex;align-items:center;gap:10px"><span class="mc-big">${f(s)}</span>${isT ? '' : chip(s, a)}</div>`;
+      const cmpOk = !isT && add(d, -7) >= START;
+      h += `<div style="display:flex;align-items:center;gap:10px"><span class="mc-big">${f(s)}</span>${cmpOk ? chip(s, a) : ''}</div>`;
       h += `<h4>แยกช่องทาง${tip('ยอดของแต่ละช่องทางวันนั้น · แถบ = เทียบกับช่องทางที่ขายมากสุดของวัน · ป้าย = เทียบค่าเฉลี่ย 7 วันก่อนหน้าของช่องทางนั้น')}</h4>`
-        + (rows.length ? rows.map(([c, v, av]) => `<div class="mc-ch"><span><span class="mc-dot" style="background:${CH_C[c]}"></span>${c}<div class="mc-bar"><i style="width:${(v / mx * 100).toFixed(1)}%;background:${CH_C[c]}"></i></div></span><span class="n">${f(v)}</span>${isT ? '<span></span>' : chip(v, av)}</div>`).join('') : '<div class="mc-none">ไม่มียอดขาย</div>');
+        + (rows.length ? rows.map(([c, v, av]) => `<div class="mc-ch"><span><span class="mc-dot" style="background:${CH_C[c]}"></span>${c}<div class="mc-bar"><i style="width:${(v / mx * 100).toFixed(1)}%;background:${CH_C[c]}"></i></div></span><span class="n">${f(v)}</span>${cmpOk ? chip(v, av) : '<span></span>'}</div>`).join('') : '<div class="mc-none">ไม่มียอดขาย</div>');
     }
     const l = X.live[d] || [];
     if (l.length) h += `<h4><span class="mc-c l">Live</span> Presenter</h4>` + l.map(r => `<div class="mc-r"><span>แก้มบุ๋ม <small>· TikTok Presenter · ยอดทั้งไลฟ์</small></span><b>${f(r.rev)}</b></div>`).join('');
     const k = X.kol[d] || [];
     h += `<h4><span class="mc-c k">KOL</span> ${k.length ? f(k.length) + ' งาน' + (fut ? ' (แผน)' : '') : ''}${tip('งานในไฟล์ทีม KOL ตามวันโพสต์ · กดเพื่อดูแนวโน้มสินค้าที่ KOL ทำ')}</h4>`
-      + (k.length ? k.map(r => `<div class="mc-r${r.sku ? ' ck' : ''}" ${r.sku ? `data-sku="${esc(r.sku)}"` : ''}><span><span class="h">@${esc(r.h)}</span> <small>· ${esc(r.pf || '')} · ${esc(r.sku ? nm(r.sku) : r.p || '')}${r.t ? ' · ' + esc(r.t) : ''}</small></span><small>${esc(fut ? 'แผน' : r.pg || '—')}</small></div>`).join('') : '<div class="mc-none">ไม่มีงาน KOL</div>');
+      + (k.length ? k.slice((S.kp - 1) * PG, S.kp * PG).map(r => `<div class="mc-r${r.sku ? ' ck' : ''}" ${r.sku ? `data-sku="${esc(r.sku)}"` : ''}><span><span class="h">@${esc(r.h)}</span> <small>· ${esc(r.pf || '')} · ${esc(r.sku ? nm(r.sku) : r.p || '')}${r.t ? ' · ' + esc(r.t) : ''}</small></span><small>${esc(fut ? 'แผน' : r.pg || '—')}</small></div>`).join('') : '<div class="mc-none">ไม่มีงาน KOL</div>') + pager(k.length, S.kp, 'kol');
     const c = campsOn(d);
     h += `<h4><span class="mc-c e">แคมเปญ</span>${X.canEdit ? ' <button type="button" class="mc-add" id="mcAddDay" style="margin-left:auto;padding:4px 10px;font-size:12.5px">+ เพิ่ม</button>' : ''}</h4>`
       + (c.length ? c.map(r => `<div class="mc-r"><span>${esc(r.n)} <small>· ${esc(r.ch || 'ทุกช่องทาง')} · ${dL(r.s)}${r.e !== r.s ? ' – ' + dL(r.e) : ''}${r.note ? ' · ' + esc(r.note) : ''}</small></span>${X.canEdit ? `<span class="mc-act"><button type="button" data-ed="${r.id}">แก้</button><button type="button" data-del="${r.id}">ลบ</button></span>` : ''}</div>`).join('') : '<div class="mc-none">ไม่มีแคมเปญ</div>');
@@ -161,6 +165,7 @@
     }
     P.innerHTML = h;
     P.querySelectorAll('[data-sku]').forEach(el => el.onclick = () => openTrend(el.dataset.sku));
+    P.querySelectorAll('[data-pg="kol"]').forEach(b => b.onclick = () => { S.kp = +b.dataset.p; panel(); });
     P.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => form(S.D.camp.find(x => String(x.id) === b.dataset.ed)));
     P.querySelectorAll('[data-del]').forEach(b => b.onclick = () => del(S.D.camp.find(x => String(x.id) === b.dataset.del)));
     const ad = document.getElementById('mcAddDay'); if (ad) ad.onclick = () => form(null, d);
@@ -168,8 +173,8 @@
 
   function openTrend(sku) {
     if (!sku) return;
-    const X = S.D, to = X.m1 < X.today ? X.m1 : X.today;
-    const go = () => window.prodTrend.open({ sku, from: X.m0, to, ch: X.ch || null, sub: document.getElementById('filterSubChannel')?.value || null, chLabel: X.ch || 'ทุกช่องทาง (ไม่นับตัวแทน / Modern Trade)' });
+    const X = S.D, fut = X.m0 > X.today, to = fut || X.m1 >= X.today ? X.today : X.m1, from = fut ? add(X.today, -29) : X.m0;   // เดือนอนาคต = 30 วันล่าสุด
+    const go = () => window.prodTrend.open({ sku, from, to, ch: X.ch || null, sub: document.getElementById('filterSubChannel')?.value || null, chLabel: X.ch || 'ทุกช่องทาง (ไม่นับตัวแทน / Modern Trade)' });
     if (window.prodTrend) go(); else if (typeof loadProdTrendJs === 'function') loadProdTrendJs().then(go).catch(e => window.uiAlert && uiAlert('โหลดไม่สำเร็จ', { text: e.message, tone: 'bad' }));
   }
 
