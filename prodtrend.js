@@ -30,7 +30,7 @@
       #ptDrawer .rw{display:grid;grid-template-columns:1fr auto 64px;gap:10px;align-items:center;font-size:14px;padding:8px 2px;border-bottom:1px solid var(--border)}
       #ptDrawer .rw .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600} #ptDrawer .rw .s{text-align:right;color:var(--text3);font-variant-numeric:tabular-nums}
       #ptDrawer .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
-      #ptDrawer .ev{display:grid;grid-template-columns:62px 82px 1fr;gap:8px;align-items:center;font-size:14px;padding:8px 2px;border-bottom:1px solid var(--border)}
+      #ptDrawer .ev{display:grid;grid-template-columns:62px 70px 1fr;gap:8px;align-items:center;font-size:14px;padding:8px 2px;border-bottom:1px solid var(--border)}
       #ptDrawer .ev small{color:var(--text3)} #ptDrawer .ev .h{font-family:'IBM Plex Mono',monospace;font-size:13px}
       #ptDrawer .tg{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;text-align:center;white-space:nowrap}
       #ptDrawer .tg.k{background:rgba(139,92,246,.15);color:#7c3aed} #ptDrawer .tg.l{background:rgba(244,63,94,.14);color:#e11d48} #ptDrawer .tg.e{background:rgba(245,158,11,.17);color:#b45309}
@@ -88,7 +88,7 @@
       + (chs.length ? chs.map(r => `<div class="rw"><span><span class="dot" style="background:${CH_C[r.ch] || 'var(--text3)'}"></span>${esc(r.ch)}</span><span class="n">${f(r.rev)}</span><span class="s">${ct ? (r.rev / ct * 100).toFixed(1) : '0.0'}%</span></div>`).join('') : '<div class="none">ไม่มียอดในช่วงนี้</div>');
     const td = today(), ev = [];
     (d.live || []).forEach(r => ev.push([r.d, '<span class="tg l">Live</span>', `แก้มบุ๋ม <small>· TikTok Presenter · ยอดทั้งไลฟ์ ${f(r.rev)}</small>`]));
-    (d.kol || []).forEach(r => ev.push([r.d, `<span class="tg k">KOL ${esc(r.t || '')}</span>`, `<span class="h">@${esc(r.h)}</span> <small>· ${esc(r.pf || '')}${r.d > td ? ' · แผน' : r.pg ? ' · ' + esc(r.pg) : ''}</small>`]));
+    (d.kol || []).forEach(r => ev.push([r.d, '<span class="tg k">KOL</span>', `<span class="h">@${esc(r.h)}</span> <small>· ${esc(r.pf || '')}${r.t ? ' · ' + esc(r.t) : ''}${r.d > td ? ' · แผน' : r.pg ? ' · ' + esc(r.pg) : ''}</small>`]));
     (d.camp || []).forEach(r => ev.push([r.s, '<span class="tg e">แคมเปญ</span>', `${esc(r.n)} <small>· ${esc(r.ch || 'ทุกช่องทาง')} · ${dL(r.s)}${r.e !== r.s ? ' – ' + dL(r.e) : ''}</small>`]));
     ev.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
     const evH = `<h4>การตลาดที่เกี่ยวกับสินค้านี้${tip('KOL = งานที่ทีม KOL ผูกกับสินค้านี้ ตามวันโพสต์ (รวมงานตามแผน 30 วันหลังช่วงที่เลือก) · Live = วันที่มีไลฟ์ Presenter (ยอดทั้งไลฟ์ ไม่ใช่เฉพาะสินค้านี้) · แคมเปญ = ทีมเพิ่มเองในหน้าปฏิทินการตลาด')}</h4>`
