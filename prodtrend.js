@@ -132,7 +132,7 @@
     const evPg = epN > 1 ? `<div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:12.5px"><button type="button" class="btn btn-ghost" data-ep="${ep - 1}" ${ep <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span style="color:var(--text3)">หน้า ${ep} / ${epN}</span><button type="button" class="btn btn-ghost" data-ep="${ep + 1}" ${ep >= epN ? 'disabled' : ''}>ถัดไป ›</button></div>` : '';
     const evTip = `เฉพาะของ${chTxt} · KOL = งานที่ทีม KOL ผูกกับ${P_ ? 'สินค้าในตะกร้านี้' : 'สินค้านี้'} ที่โพสต์บน${o.ch === 'Facebook' ? ' Facebook / FB group' : o.ch === 'TikTok' ? ' TikTok' : 'ทุก Platform'} ตามวันโพสต์ (รวมงานตามแผน 30 วันหลังช่วงที่เลือก)`
       + (!o.ch || o.ch === 'TikTok' ? ' · Live = วันที่มีไลฟ์ Presenter (ยอดทั้งไลฟ์)' : '') + ' · แคมเปญ = ทีมเพิ่มเองในหน้าปฏิทินการตลาด (ของช่องทางนี้ + ทุกช่องทาง)';
-    const evH = `<h4>การตลาด${o.ch ? 'ของ ' + esc(o.ch) : ''}ที่เกี่ยวกับ${P_ ? 'ตะกร้านี้' : 'สินค้านี้'}${tip(evTip)}</h4>`
+    const evH = `<h4>การตลาด${o.ch ? 'ของ ' + esc(o.ch) + ' ' : ''}ที่เกี่ยวกับ${P_ ? 'ตะกร้านี้' : 'สินค้านี้'}${tip(evTip)}</h4>`
       + (ev.length ? ev.slice((ep - 1) * EP, ep * EP).map(e => `<div class="ev"><span>${dL(e[0])}</span>${e[1]}<span>${e[2]}</span></div>`).join('') : `<div class="none">ไม่มี KOL${!o.ch || o.ch === 'TikTok' ? ' / Live' : ''} / แคมเปญในช่วงนี้</div>`) + evPg;
     const ft = !P_ && window.mktCalOpen && (!window.Auth || !Auth.canPage || Auth.canPage('mktcal')) && (typeof currentPage === 'undefined' || currentPage !== 'mktcal') ? `<div class="ft"><button type="button" id="ptCal">ดูในปฏิทินการตลาด</button></div>` : '';
     document.getElementById('ptBody').innerHTML = kpi + chartH + chH + adsSku + evH + ft;
