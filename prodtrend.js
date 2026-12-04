@@ -59,10 +59,11 @@
   const title = o => o.name || (isP(o) ? o.key : (typeof skuToName === 'function' ? skuToName(o.sku) : o.sku));
   const nmS = k => typeof skuToName === 'function' ? skuToName(k) : k;
   // ตะกร้า "FACEBRx1+FREECHx1+NDSPx2" → [[sku, จำนวน]] เรียงจำนวนมาก → น้อย (ของแถมไว้ท้าย)
+  const isFree = k => /แถม/.test(nmS(k)) || /^FREE/i.test(k);
   const items = key => String(key).split('+').map(p => { const m = p.trim().match(/^(.+?)x(\d+)$/i); return m ? [m[1].trim(), +m[2]] : [p.trim(), 1]; })
-    .sort((a, b) => (/แถม/.test(nmS(a[0])) - /แถม/.test(nmS(b[0]))) || b[1] - a[1]);
+    .sort((a, b) => (isFree(a[0]) - isFree(b[0])) || b[1] - a[1]);
   const headP = o => { const it = items(o.key), q = it.reduce((x, r) => x + r[1], 0);
-    return `<div class="eb">ตะกร้า Promotion · ${it.length} รายการ ${q} ชิ้น</div><div class="its">${it.map(([k, n]) => `<span class="it${/แถม/.test(nmS(k)) ? ' free' : ''}"><b>${n}×</b>${esc(nmS(k))} <small>${esc(k)}</small></span>`).join('')}</div>`; };
+    return `<div class="eb">ตะกร้า Promotion · ${it.length} รายการ ${q} ชิ้น</div><div class="its">${it.map(([k, n]) => `<span class="it${isFree(k) ? ' free' : ''}"><b>${n}×</b>${esc(nmS(k))} <small>${esc(k)}</small></span>`).join('')}</div>`; };
   function shell(o) {
     css(); close();
     const w = document.createElement('div'); w.id = 'ptDrawer';
@@ -114,15 +115,15 @@
     const grp = (a, k) => { if (daily) return a.map(r => [r.d, +r[k] || 0]); const m = new Map(); a.forEach(r => { const x = String(r.d).slice(0, 7); m.set(x, (m.get(x) || 0) + (+r[k] || 0)); }); return [...m].map(([x, v]) => [x + '-01', v]); };
     const M = window._ptM === 'n' ? 'n' : 'rev', nK = P_ ? 'ord' : 'qty', nL = P_ ? 'ออเดอร์' : 'จำนวนชิ้น', mK = M === 'n' ? nK : 'rev', mL_ = M === 'n' ? nL : 'ยอดขาย';
     const C = grp(cur, mK), P = grp(prev, mK), RV = grp(cur, 'rev'), A = adsOn ? grp(cur, 'ads') : [];
-    const AP = A.map((r, i) => RV[i] && RV[i][1] > 0 && r[1] > 0 ? +(r[1] / RV[i][1] * 100).toFixed(1) : null);   // % ค่า Ads ต่อยอดขายของวัน / เดือนนั้น
+    let aL = -1; A.forEach((r, i) => { if (r[1] > 0) aL = i; });   // เส้น % หยุดที่วันสุดท้ายที่มีค่า Ads (วันที่ค่า Ads ยังไม่เข้า ไม่ขึ้นเป็น 0%)
+    const AP = A.map((r, i) => i <= aL && RV[i] && RV[i][1] > 0 ? +((r[1] || 0) / RV[i][1] * 100).toFixed(1) : null);   // วันที่ไม่มี Ads = 0% · วันที่ไม่มียอด = เว้น   // % ค่า Ads ต่อยอดขายของวัน / เดือนนั้น
     const chartH = `<div class="h4r"><h4>${mL_}${adsOn ? ' และ % ค่า Ads' : ''}${daily ? 'รายวัน' : 'รายเดือน'}${tip((hasPrev ? 'เส้นทึบ = ช่วงที่เลือก · เส้นประ = ช่วงวันเดียวกันของเดือนก่อน' : 'ยังไม่มีช่วงก่อนให้เทียบ') + (adsOn ? ' · เส้นแดง = % ค่า Ads ยิงตรงสินค้า ÷ ยอดขายของสินค้า (แกนขวา)' : '') + (inc ? ' · วันนี้ยังไม่จบวัน ตัวเลขยังขึ้นอีก' : ''))}</h4>`
       + `<div class="sg" role="group" aria-label="ดูกราฟเป็น"><button type="button" data-m="rev" class="${M === 'rev' ? 'on' : ''}">ยอดขาย</button><button type="button" data-m="n" class="${M === 'n' ? 'on' : ''}">${nL}</button></div></div><div class="cv"><canvas id="ptChart"></canvas></div>`;
     const chs = d.ch || [], ct = chs.reduce((a, r) => a + (+r.rev || 0), 0);
     const chH = o.ch ? '' : `<h4>${P_ ? 'ตะกร้านี้' : 'สินค้านี้'}แยกช่องทาง${tip('ยอดของแต่ละช่องทางในช่วงเดียวกัน · ไม่นับตัวแทน / Modern Trade')}</h4>`
       + (chs.length ? chs.map(r => `<div class="rw"><span><span class="dot" style="background:${CH_C[r.ch] || 'var(--text3)'}"></span>${esc(r.ch)}</span><span class="n">${f(r.rev)}</span><span class="s">${ct ? (r.rev / ct * 100).toFixed(1) : '0.0'}%</span></div>`).join('') : '<div class="none">ไม่มียอดในช่วงนี้</div>');
     const adsSku = P_ && o.sub ? '<div class="note" style="color:var(--text3)">ค่า Ads รายสินค้าแยกตาม Sub-channel ไม่ได้ (มีแค่ทั้งช่องทาง)</div>' : P_ && (d.ads_sku || []).length ? `<h4>ค่า Ads ยิงตรงของสินค้าในตะกร้า${tip('ค่า Ads ของ "สินค้า" แต่ละตัวในตะกร้านี้ (' + esc(d.ads_ch || '') + ') ไม่ใช่ของตะกร้านี้อย่างเดียว — Ads ของสินค้าดันยอดทุกตะกร้าที่มีสินค้านั้น · % = ค่า Ads ยิงตรงสินค้า ÷ ยอดขายของสินค้านั้นทุกตะกร้า (ตัวเลขเดียวกับแผงแนวโน้มของสินค้านั้น) · ไม่รวมส่วนกลาง')}</h4>`
-      + d.ads_sku.map(r => { const x = (d._ap || {})[r.sku];
-        return `<div class="rw" style="grid-template-columns:1fr 64px 104px"><span>${esc(nmS(r.sku))} <small style="color:var(--text3)">${esc(r.sku)}</small></span><span class="n pc">${!x ? '<span class="sk" style="display:inline-block;width:46px;height:16px"></span>' : x.rev > 0 && x.ads > 0 ? (x.ads / x.rev * 100).toFixed(1) + '%' : '—'}</span><span class="s" style="width:auto">${x ? 'Ads ' + f(x.ads) : ''}</span></div>`; }).join('') : '';
+      + d.ads_sku.map(r => apRow(r, (d._ap || {})[r.sku])).join('') : '';
     const td = today(), ev = [], nm = nmS;
     (d.live || []).forEach(r => ev.push([r.d, '<span class="tg l">Live</span>', `แก้มบุ๋ม <small>· TikTok Presenter · ยอดทั้งไลฟ์ ${f(r.rev)}</small>`]));
     (d.kol || []).forEach(r => ev.push([r.d, '<span class="tg k">KOL</span>', `<span class="h">@${esc(r.h)}</span> <small>· ${esc(r.pf || '')}${P_ && r.sku ? ' · ' + esc(nm(r.sku)) : ''}${r.t ? ' · ' + esc(r.t) : ''}${r.d > td ? ' · แผน' : r.pg ? ' · ' + esc(r.pg) : ''}</small>`]));
@@ -153,21 +154,23 @@
     }
     ds.forEach(x => { x._fmt = v => f(v); });
     if (adsOn) ds.push({ label: '% ค่า Ads ยิงตรง', data: AP, borderColor: red, backgroundColor: red, borderWidth: 2, pointRadius: A.length > 20 ? 0 : 2, tension: .35, yAxisID: 'y1', spanGaps: true, _fmt: v => (+v).toFixed(1) + '%' });
-    const tc = typeof chartTickColor === 'function' ? chartTickColor() : '#888';
     makeChart('ptChart', 'line', C.map(r => daily ? dL(r[0]) : mL(r[0])), ds, {
       tooltip: { callbacks: { label: it => `${it.dataset.label}: ${it.raw == null ? '—' : it.dataset._fmt(+it.raw)}` } },
       scales: adsOn ? { y1: { beginAtZero: true, position: 'right', border: { display: false }, grid: { display: false }, ticks: { color: red, maxTicksLimit: 6, font: { family: 'Sarabun', size: 10 }, callback: v => v + '%' } } } : {} });
   }
 
+  function apRow(r, x) {
+    return `<div class="rw" data-ap="${esc(r.sku)}" style="grid-template-columns:1fr 64px 104px"><span>${esc(nmS(r.sku))} <small style="color:var(--text3)">${esc(r.sku)}</small></span><span class="n pc">${!x ? '<span class="sk" style="display:inline-block;width:46px;height:16px"></span>' : x.rev > 0 ? (x.ads / x.rev * 100).toFixed(1) + '%' : '—'}</span><span class="s" style="width:auto">${x && x.rev > 0 ? 'Ads ' + f(x.ads) : ''}</span></div>`;
+  }
   // ตะกร้า: % ค่า Ads ของสินค้าแต่ละตัว = ดึงจาก prod_trend ชุดเดียวกับแผงสินค้า (ค่า Ads ÷ ยอดขายสินค้านั้นทุกตะกร้า)
   async function adsPct(o, d) {
     const my = seq, base = { p_from: o.from, p_to: o.to, p_pfrom: null, p_pto: null, p_ch: o.ch || null, p_sub: null };
     await Promise.all(d.ads_sku.map(async r => {
       try { const x = await Auth.rpc('prod_trend', { ...base, p_sku: r.sku }), c = (x && x.cur) || [];
         d._ap[r.sku] = { rev: c.reduce((a, z) => a + (+z.rev || 0), 0), ads: c.reduce((a, z) => a + (+z.ads || 0), 0) }; }
-      catch (e) { d._ap[r.sku] = { rev: 0, ads: +r.a || 0 }; }
+      catch (e) { d._ap[r.sku] = { rev: 0, ads: 0 }; }
+      if (my === seq) document.querySelectorAll('#ptBody [data-ap]').forEach(el => { if (el.dataset.ap === r.sku) el.outerHTML = apRow(r, d._ap[r.sku]); });   // อัปเดตเฉพาะแถว ไม่วาดกราฟใหม่
     }));
-    if (my === seq && document.getElementById('ptBody')) draw(o, d);
   }
 
   window.prodTrend = { open, close };
