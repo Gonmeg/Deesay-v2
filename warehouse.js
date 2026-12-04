@@ -725,40 +725,40 @@
     const z = v => v ? num(v) : '<span class="pc0">0</span>', dash = '<span class="pc0">—</span>';
     const dif = d => d == null ? '' : d ? (d > 0 ? '+' : '') + num(d) : '✓';
     const inp = (f, s, v, ph) => `<input class="wh-in cnt${v != null && String(v).trim() !== '' && !isN(v) ? ' bad' : ''}" type="text" inputmode="numeric" data-k="${f}|${esc(s)}" value="${v != null && v !== '' ? esc(v) : ''}" placeholder="${ph || ''}">`;
-    const T = { open: 0, w: 0, r: 0, out: 0, need: 0, bad: 0, bopen: 0, rc: 0, big: 0, badb: 0 }; let noBase = 0;
+    const T = { open: 0, w: 0, r: 0, ls: 0, out: 0, need: 0, bad: 0, bopen: 0, rc: 0, big: 0, badb: 0 }; let noBase = 0;
     const rf = STK.rf || '', rq = (STK.rq || '').trim().toUpperCase(); let shown = 0, nNeed = 0, nBad = 0, nTodo = 0;
     const hs = new Set(R.hid || []), nHid = skus.filter(s => hs.has(s) && (!STK.br || brOf(s) === STK.br)).length;   // (2026-12-02) SKU ที่กดซ่อน (ไม่มีสต๊อกแล้ว) ไม่แสดง / ไม่นับในการ์ด · ดูได้ที่ตัวกรอง "ซ่อนไว้"
     const body = skus.map(s => {
       if ((rf === 'hid') !== hs.has(s)) return '';
       if (STK.br && brOf(s) !== STK.br) return '';
-      const x = row[s] || { open: null, big: null, w: 0, r: 0, rc: 0, dealer: 0 }, o = on[s] || { TikTok: 0, Marketplace: 0, Online: 0 };
-      const cnt = val('cnt', s, x.cnt), cntb = val('cntb', s, x.cntb), w = x.w || 0, r = x.r || 0, rc = x.rc || 0;
-      const out = R.noLive ? null : o.TikTok + o.Marketplace + o.Online + (x.dealer || 0), base = x.open != null, exp = base && out != null ? x.open + w + r - out : null;   // (2026-12-02) ยอดออกวันนี้โหลดไม่ครบ = ไม่คิดต้องเหลือ (เดิมใช้ 0 ตัวเลขผิดทั้งตาราง)
+      const x = row[s] || { open: null, big: null, w: 0, r: 0, rc: 0, ls: 0, dealer: 0 }, o = on[s] || { TikTok: 0, Marketplace: 0, Online: 0 };
+      const cnt = val('cnt', s, x.cnt), cntb = val('cntb', s, x.cntb), w = x.w || 0, r = x.r || 0, rc = x.rc || 0, ls = x.ls || 0;
+      const out = R.noLive ? null : o.TikTok + o.Marketplace + o.Online + (x.dealer || 0), base = x.open != null, exp = base && out != null ? x.open + w + r - ls - out : null;   // (2026-12-02) ยอดออกวันนี้โหลดไม่ครบ = ไม่คิดต้องเหลือ (เดิมใช้ 0 ตัวเลขผิดทั้งตาราง)
       const d = isN(cnt) && base && exp != null ? Number(cnt) - exp : null, bigNow = x.big != null ? x.big + rc - w : null, db = isN(cntb) && bigNow != null ? Number(cntb) - bigNow : null;
-      const isNeed = exp != null && exp < 0, isBad = !!d || !!db, todo = !isN(cnt) && (base || !!(out || w || r || rc)), moved = !!(out || w || r || rc);
+      const isNeed = exp != null && exp < 0, isBad = !!d || !!db, todo = !isN(cnt) && (base || !!(out || w || r || rc || ls)), moved = !!(out || w || r || rc || ls);
       if (isNeed) nNeed++; if (isBad) nBad++; if (todo) nTodo++;
       if (rq && !s.includes(rq) && !String(S.names[s] || '').toUpperCase().includes(rq)) return '';
       if ((rf === 'need' && !isNeed) || (rf === 'bad' && !isBad) || (rf === 'todo' && !todo) || (rf === 'mv' && !moved)) return '';
       shown++;
       if (base) T.open += x.open; else noBase++;
-      T.w += w; T.r += r; T.out += out || 0; T.rc += rc; if (exp != null && exp < 0) T.need++; if (d) T.bad++; if (x.big != null) { T.bopen += x.big; T.big += bigNow; } if (db) T.badb++;
+      T.w += w; T.r += r; T.ls += ls; T.out += out || 0; T.rc += rc; if (exp != null && exp < 0) T.need++; if (d) T.bad++; if (x.big != null) { T.bopen += x.big; T.big += bigNow; } if (db) T.badb++;
       const tip = `TikTok ${num(o.TikTok)} · Shopee + Lazada ${num(o.Marketplace)} · ไฟล์ Facebook (รวมตัวแทน / MT / เคลม / รีวิว) ${num(o.Online)}`;
       return `<tr><td class="l"><b>${esc(s)}</b></td><td class="l nm" title="${esc(S.names[s] || '')}">${esc(S.names[s] || '—')}</td>`
-        + `<td class="gs">${base ? num(x.open) : dash}</td><td>${z(w)}</td><td>${z(r)}</td><td title="${tip}">${out == null ? dash : z(out)}</td>`
+        + `<td class="gs">${base ? num(x.open) : dash}</td><td>${z(w)}</td><td>${z(r)}</td><td>${z(ls)}</td><td title="${tip}">${out == null ? dash : z(out)}</td>`
         + `<td>${!base || exp == null ? dash : exp < 0 ? '<span class="wh-pill bad">ต้องเบิก</span>' : `<b>${num(exp)}</b>`}</td>`
         + `<td>${inp('cnt', s, cnt, base ? '' : 'นับตั้งต้น')}</td><td class="df ${d ? 'pc2' : ''}">${dif(d)}</td>`
         + `<td class="gs">${x.big != null ? num(x.big) : dash}</td><td>${z(rc)}</td><td>${z(w)}</td><td><b>${bigNow != null ? num(bigNow) : dash}</b></td>`
         + `<td>${inp('cntb', s, cntb, x.big == null ? 'นับตั้งต้น' : '')}</td><td class="df ${db ? 'pc2' : ''}">${dif(db)}</td>`
         + `<td><button type="button" class="wh-hide" data-hide="${esc(s)}" title="${rf === 'hid' ? 'แสดงกลับในตาราง' : 'ซ่อน SKU นี้ (เช่น ไม่มีสต๊อกแล้ว) · ดูได้ที่ตัวกรอง ซ่อนไว้'}">${rf === 'hid' ? 'แสดง' : 'ซ่อน'}</button></td></tr>`;
     }).join('');
-    $('realHead').innerHTML = `<tr><th class="l" rowspan="2">SKU</th><th class="l" rowspan="2">ชื่อสินค้า</th><th colspan="7" class="wh-gh gs">สต๊อกเล็ก</th><th colspan="6" class="wh-gh gs">สต๊อกใหญ่</th><th rowspan="2"></th></tr>`
-      + `<tr><th class="gs">เหลือเมื่อวาน</th><th>เบิกเข้า</th><th>ตีกลับ</th><th>ออกวันนี้</th><th>ต้องเหลือ</th><th>นับได้จริง</th><th>ต่าง</th><th class="gs">เหลือเมื่อวาน</th><th>รับเข้า</th><th>เบิกออก</th><th>คงเหลือ</th><th>นับได้จริง</th><th>ต่าง</th></tr>`;
-    el.innerHTML = body || `<tr><td colspan="16" class="wh-sub" style="text-align:center;padding:14px">${rf === 'hid' ? 'ยังไม่มี SKU ที่ซ่อนไว้' : 'ไม่มีรายการตามตัวกรอง'}</td></tr>`;
+    $('realHead').innerHTML = `<tr><th class="l" rowspan="2">SKU</th><th class="l" rowspan="2">ชื่อสินค้า</th><th colspan="8" class="wh-gh gs">สต๊อกเล็ก</th><th colspan="6" class="wh-gh gs">สต๊อกใหญ่</th><th rowspan="2"></th></tr>`
+      + `<tr><th class="gs">เหลือเมื่อวาน</th><th>เบิกเข้า</th><th>ตีกลับ</th><th>ของหาย</th><th>ออกวันนี้</th><th>ต้องเหลือ</th><th>นับได้จริง</th><th>ต่าง</th><th class="gs">เหลือเมื่อวาน</th><th>รับเข้า</th><th>เบิกออก</th><th>คงเหลือ</th><th>นับได้จริง</th><th>ต่าง</th></tr>`;
+    el.innerHTML = body || `<tr><td colspan="17" class="wh-sub" style="text-align:center;padding:14px">${rf === 'hid' ? 'ยังไม่มี SKU ที่ซ่อนไว้' : 'ไม่มีรายการตามตัวกรอง'}</td></tr>`;
     if (rf !== 'hid') { $('kNeed').textContent = num(nNeed); $('kNeedS').textContent = nNeed ? 'สต๊อกเล็กไม่พอ ต้องเบิกจากใหญ่' : 'สต๊อกเล็กพอทุก SKU';
     $('kBad').textContent = num(nBad); $('kBadS').textContent = `ยังไม่นับ ${num(nTodo)} SKU`; }   // ตัวกรองซ่อนไว้: การ์ดคงค่าของ SKU ที่แสดงอยู่
     [...$('realF').children].forEach(b => b.classList.toggle('on', b.dataset.v === rf));
     const hb = $('realF').querySelector('[data-v="hid"]'); if (hb) hb.textContent = nHid ? `ซ่อนไว้ ${num(nHid)}` : 'ซ่อนไว้';
-    $('realFoot').innerHTML = `<tr><td class="l" colspan="2">รวม ${num(shown)} SKU</td><td class="gs">${num(T.open)}</td><td>${num(T.w)}</td><td>${num(T.r)}</td><td>${num(T.out)}</td><td>${T.need ? `<span class="pc2">ต้องเบิก ${num(T.need)} SKU</span>` : ''}</td><td></td><td>${T.bad ? `<span class="pc2">ไม่ตรง ${num(T.bad)}</span>` : ''}</td>`
+    $('realFoot').innerHTML = `<tr><td class="l" colspan="2">รวม ${num(shown)} SKU</td><td class="gs">${num(T.open)}</td><td>${num(T.w)}</td><td>${num(T.r)}</td><td>${num(T.ls)}</td><td>${num(T.out)}</td><td>${T.need ? `<span class="pc2">ต้องเบิก ${num(T.need)} SKU</span>` : ''}</td><td></td><td>${T.bad ? `<span class="pc2">ไม่ตรง ${num(T.bad)}</span>` : ''}</td>`
       + `<td class="gs">${num(T.bopen)}</td><td>${num(T.rc)}</td><td>${num(T.w)}</td><td>${num(T.big)}</td><td></td><td>${T.badb ? `<span class="pc2">ไม่ตรง ${num(T.badb)}</span>` : ''}</td><td></td></tr>`;
     if (fk) { const i = el.querySelector(`input.cnt[data-k="${CSS.escape(fk)}"]`); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) { /* */ } } }
     const warn = [STK.fillErr || '', R.noLive ? 'ยอดออกของวันนี้โหลดไม่ครบ — ยังคิดต้องเหลือไม่ได้ กดค้นหาอีกครั้ง' : '', (R.miss || []).length ? `ยังไม่มียอดออกของ ${R.miss.map(dayLabel).join(', ')} (เกิน 3 วัน ดึงย้อนหลังไม่ได้) — ให้นับใหม่แล้วบันทึกเป็นยอดตั้งต้น` : ''].filter(Boolean);
@@ -767,7 +767,7 @@
     drawMoves();
   }
   // ───── ฟอร์ม เบิกจากใหญ่ / ตีกลับ / รับเข้าใหญ่ (ท้ายหน้า · บันทึกทีละรายการ) ─────
-  const MK = { return: 'ตีกลับ / คืนเข้าเล็ก', withdraw: 'เบิกจากใหญ่ → เล็ก', receive: 'รับเข้าสต๊อกใหญ่' };
+  const MK = { return: 'ตีกลับ / คืนเข้าเล็ก', withdraw: 'เบิกจากใหญ่ → เล็ก', receive: 'รับเข้าสต๊อกใหญ่', lost: 'ของหาย (หักสต๊อกเล็ก)' };   // (2026-12-04) ของหาย
   function mvKindDraw() { dd('mvKind', Object.entries(MK), STK.mvKind, v => { STK.mvKind = v; mvKindDraw(); }); }
   // (2026-12-02) รายการให้เลือกในฟอร์ม = ทุกสินค้า (รวมเลิกขาย) + SKU ที่มียอดนับ / ยอดออก (เช่น LIPMASK ที่ไม่มีในตารางสินค้า)
   const brOf = s => (STK.brandOf || {})[s] || 'ETC';   // ไม่มีในตารางสินค้า = ETC
