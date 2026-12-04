@@ -883,6 +883,17 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
   .bd-row.is-trace .bd-amt { text-decoration:underline dotted; text-underline-offset:3px; text-decoration-color:var(--text3); }
   .pl-trace { cursor:pointer; text-decoration:underline dotted; text-underline-offset:3px; text-decoration-color:var(--text3); } .pl-trace:hover { text-decoration-color:var(--text); }
 </style>
+<style>
+  /* (2026-12-04) ตาราง Top 20 Promotion / สินค้าเดี่ยว: คอลัมน์คงที่ ไม่ล้นจอโน้ตบุ๊ก · ชื่อยาวย่อเป็น … ชี้เมาส์เห็นเต็ม (.ui-trunc) */
+  [id^="tblTopSKU"], [id^="tblTopProduct"] { table-layout: fixed; width: 100%; }
+  [id^="tblTopSKU"] th:nth-child(1), [id^="tblTopProduct"] th:nth-child(1) { width: 4%; }
+  [id^="tblTopSKU"] th:nth-child(2) { width: 17%; } [id^="tblTopSKU"] th:nth-child(3) { width: 31%; }
+  [id^="tblTopSKU"] th:nth-child(n+4) { width: 8%; }
+  [id^="tblTopProduct"] th:nth-child(2) { width: 14%; } [id^="tblTopProduct"] th:nth-child(3) { width: 34%; }
+  [id^="tblTopProduct"] th:nth-child(n+4) { width: 12%; }
+  [id^="tblTopSKU"] th, [id^="tblTopProduct"] th { white-space: normal; }
+  [id^="tbodyTopSKU"] tr:hover td, [id^="tbodyTopProduct"] tr:hover td { background: var(--bg3); }
+</style>
 </head>
 <body data-ui-select><!-- (2026-10-18) ui.js แปลง dropdown ทุกอันเฉพาะหน้านี้ -->
 
@@ -896,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.04-e"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.04-f"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -5399,10 +5410,11 @@ function renderPromotion(idSuffix, forceChannel) {
   const promoSortGetters = { sku: ([k]) => k, name: ([k]) => thaiNameForPromo(k), rev: ([,v]) => v.rev, ord: ([,v]) => v.ord, aov: ([,v]) => v.ord ? v.rev / v.ord : 0, share: ([,v]) => v.rev };
   const promoGetVal = promoSortGetters[_promoSortCol] || promoSortGetters.rev;
   const byRev = [...top20].sort((a, b) => { const av = promoGetVal(a), bv = promoGetVal(b); const c = typeof av === 'string' ? av.localeCompare(bv) : av - bv; return _promoSortDir === 'asc' ? c : -c; });
-  tbP.innerHTML = byRev.map(([k, v], i) => `<tr>
+  tbP.onclick = e => { const r = e.target.closest('tr[data-pk]'); if (r) openPromoTrend(r.dataset.pk, thaiNameForPromo(r.dataset.pk)); };   // (2026-12-04) กดแถว = แนวโน้มตะกร้า
+  tbP.innerHTML = byRev.map(([k, v], i) => `<tr data-pk="${trEsc(k)}" style="cursor:pointer;">
       <td class="rank ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}">${i+1}</td>
-      <td style="font-family:'Sarabun',sans-serif;font-size:11px;color:var(--text3);">${trEsc(k)}</td>
-      <td style="color:var(--text);">${trEsc(thaiNameForPromo(k))}</td>
+      <td class="ui-trunc" style="font-family:'Sarabun',sans-serif;font-size:11px;color:var(--text3);">${trEsc(k)}</td>
+      <td class="ui-trunc" style="color:var(--text);">${trEsc(thaiNameForPromo(k))}</td>
       <td style="font-family:'Sarabun',sans-serif;">${fmt(v.rev)}</td>
       <td style="font-family:'Sarabun',sans-serif;">${fmt(v.ord)}</td>
       <td style="font-family:'Sarabun',sans-serif;color:var(--blue);">${fmt(Math.round(v.ord ? v.rev / v.ord : 0))}</td>
@@ -5417,10 +5429,10 @@ function renderPromotion(idSuffix, forceChannel) {
   const prodGetVal = prodSortGetters[_prodSortCol] || prodSortGetters.qty;
   const sortedProd = [...top20Prod].sort((a, b) => { const av = prodGetVal(a), bv = prodGetVal(b); const c = typeof av === 'string' ? av.localeCompare(bv) : av - bv; return _prodSortDir === 'asc' ? c : -c; });
   tbQ.onclick = e => { const r = e.target.closest('tr[data-pt]'); if (r) openProdTrend(r.dataset.pt); };   // (2026-12-04) กดแถว = แนวโน้มสินค้า
-  tbQ.innerHTML = sortedProd.map(([sku, v], i) => `<tr data-pt="${trEsc(sku)}" style="cursor:pointer;" title="กดเพื่อดูแนวโน้มสินค้านี้">
+  tbQ.innerHTML = sortedProd.map(([sku, v], i) => `<tr data-pt="${trEsc(sku)}" style="cursor:pointer;">
       <td class="rank ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}">${i+1}</td>
-      <td style="font-family:'Sarabun',sans-serif;font-size:11px;color:var(--text3);">${trEsc(sku)}</td>
-      <td style="color:var(--text);">${trEsc(skuToName(sku))}</td>
+      <td class="ui-trunc" style="font-family:'Sarabun',sans-serif;font-size:11px;color:var(--text3);">${trEsc(sku)}</td>
+      <td class="ui-trunc" style="color:var(--text);">${trEsc(skuToName(sku))}</td>
       <td style="font-family:'Sarabun',sans-serif;">${fmt(v.qty)} ชิ้น</td>
       <td style="font-family:'Sarabun',sans-serif;color:var(--accent);">${totalQty ? (v.qty / totalQty * 100).toFixed(1) : '0.0'}%</td>
       <td>${cmpCell(v.qty, v.prev)}</td><td>${rankCell(v.prevRank, v.rank)}</td>
@@ -6358,7 +6370,11 @@ window.mktCalOpen = (d, sku) => { window._mcNext = [d, sku]; const nav = documen
 // กดแถวในตาราง Top 20 สินค้าเดี่ยว → แผงแนวโน้มสินค้า (ตัวกรองเดียวกับตาราง)
 function openProdTrend(sku) {
   const c = window._ptCtx || {};
-  loadProdTrendJs().then(() => window.prodTrend.open({ sku, from: c.from, to: c.to, ch: c.ch || null, sub: c.sub || null, chLabel: [c.ch || 'ทุกช่องทาง', c.sub].filter(Boolean).join(' · ') })).catch(e => showError(e.message));
+  loadProdTrendJs().then(() => window.prodTrend.open({ kind: 'prod', sku, from: c.from, to: c.to, ch: c.ch || null, sub: c.sub || null, chLabel: [c.ch || 'ทุกช่องทาง', c.sub].filter(Boolean).join(' · ') })).catch(e => showError(e.message));
+}
+function openPromoTrend(key, name) {   // กดแถวในตาราง Top 20 Promotion → แผงแนวโน้มตะกร้า
+  const c = window._ptCtx || {};
+  loadProdTrendJs().then(() => window.prodTrend.open({ kind: 'promo', key, name, from: c.from, to: c.to, ch: c.ch || null, sub: c.sub || null, chLabel: [c.ch || 'ทุกช่องทาง', c.sub].filter(Boolean).join(' · ') })).catch(e => showError(e.message));
 }
 function openSkuAnalysis(sku) {   // (2026-09-30) เปิดหน้าเจาะสินค้าใหม่ที่สินค้านี้
   window._skdSkuNext = sku;

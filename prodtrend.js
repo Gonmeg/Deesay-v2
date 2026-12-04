@@ -44,11 +44,13 @@
   }
   function close() { document.getElementById('ptDrawer')?.remove(); document.removeEventListener('keydown', onKey); try { if (window.charts && charts.ptChart) { charts.ptChart.destroy(); delete charts.ptChart; } } catch (e) { } }
   function onKey(e) { if (e.key === 'Escape') close(); }
+  const isP = o => o.kind === 'promo';
+  const title = o => o.name || (isP(o) ? o.key : (typeof skuToName === 'function' ? skuToName(o.sku) : o.sku));
   function shell(o) {
     css(); close();
     const w = document.createElement('div'); w.id = 'ptDrawer';
-    w.innerHTML = `<div class="pt" role="dialog" aria-modal="true" aria-label="แนวโน้มสินค้า">
-      <div class="hd"><div><h3>${esc(typeof skuToName === 'function' ? skuToName(o.sku) : o.sku)}</h3><div class="code">${esc(o.sku)}</div>
+    w.innerHTML = `<div class="pt" role="dialog" aria-modal="true" aria-label="${isP(o) ? 'แนวโน้มตะกร้า' : 'แนวโน้มสินค้า'}">
+      <div class="hd"><div><h3>${esc(title(o))}</h3><div class="code">${esc(isP(o) ? o.key : o.sku)}</div>
         <div class="sub">${dLY(o.from)} – ${dLY(o.to)}${o.pfrom ? ` · เทียบ ${dLY(o.pfrom)} – ${dLY(o.pto)}` : ''} · ${esc(o.chLabel || 'ทุกช่องทาง')}</div></div>
         <button class="x" type="button" aria-label="ปิด">✕</button></div>
       <div id="ptBody"><div class="kp"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><div class="sk" style="height:220px;margin-top:20px"></div><div class="sk" style="height:180px;margin-top:20px"></div></div></div>`;
@@ -58,58 +60,74 @@
     document.addEventListener('keydown', onKey);
   }
 
+  // o = { kind: 'prod' (ค่าเริ่ม) | 'promo', sku | key, name, from, to, ch, sub, chLabel }
   async function open(o) {
-    if (!o || !o.sku || !o.from || !o.to) return;
+    if (!o || !(o.sku || o.key) || !o.from || !o.to) return;
     if (!o.pfrom && typeof getPrevPeriodRange === 'function') { const p = getPrevPeriodRange(o.from, o.to); if (p && p.from && (typeof SALES_DATA_START === 'undefined' || p.from >= SALES_DATA_START)) { o.pfrom = p.from; o.pto = p.to; } }
     ctx = o; const my = ++seq; window._ptEvP = 1; shell(o);
     let d;
-    try { d = await Auth.rpc('prod_trend', { p_from: o.from, p_to: o.to, p_pfrom: o.pfrom || null, p_pto: o.pto || null, p_sku: o.sku, p_ch: o.ch || null, p_sub: o.sub || null }); }
+    const base = { p_from: o.from, p_to: o.to, p_pfrom: o.pfrom || null, p_pto: o.pto || null, p_ch: o.ch || null, p_sub: o.sub || null };
+    try { d = isP(o) ? await Auth.rpc('promo_trend', { ...base, p_key: o.key }) : await Auth.rpc('prod_trend', { ...base, p_sku: o.sku }); }
     catch (e) { if (my === seq && document.getElementById('ptBody')) document.getElementById('ptBody').innerHTML = `<div class="none" style="padding:20px 0">โหลดข้อมูลไม่ได้: ${esc(e.message)}</div>`; return; }
     if (my !== seq || !document.getElementById('ptBody')) return;
     draw(o, d || {});
   }
 
   function draw(o, d) {
-    const cur = d.cur || [], prev = d.prev || [];
+    const P_ = isP(o), cur = d.cur || [], prev = d.prev || [];
     const sum = (a, k) => a.reduce((x, r) => x + (+r[k] || 0), 0);
-    const rev = sum(cur, 'rev'), qty = sum(cur, 'qty'), prv = sum(prev, 'rev'), pq = sum(prev, 'qty');
-    const hasPrev = !!o.pfrom, inc = o.to >= today();
-    const incl = 'หักยกเลิก / คืนแล้ว · ยอดต่อสินค้าแบ่งตามราคาที่ลูกค้าจ่ายจริง (ของแถมได้ยอด 0) · ดูทุกช่องทาง = ไม่นับตัวแทน / Modern Trade';
-    const kpi = `<div class="kp">
-      <div><small>ยอดขาย${tip('ยอดขายของสินค้านี้ทุกตะกร้า ตามตัวกรอง Channel / Sub-channel แถบบน · ' + incl)}</small><b>${f(rev)}</b>${hasPrev ? chip(rev, prv) : ''}</div>
-      <div><small>จำนวนชิ้น${tip('จำนวนชิ้นของสินค้านี้ รวมชิ้นที่เป็นของแถม · ' + (o.ch ? 'ตัวเลขเดียวกับตาราง Top 20 สินค้าเดี่ยว' : 'ไม่นับตัวแทน / Modern Trade'))}</small><b>${f(qty)}</b>${hasPrev ? chip(qty, pq) : ''}</div>
-      <div><small>ราคาเฉลี่ยต่อชิ้น${tip('ยอดขาย ÷ จำนวนชิ้น · ดูทุกช่องทาง = ไม่นับตัวแทน / Modern Trade')}</small><b>${qty ? f(rev / qty) : '—'}</b>${hasPrev && qty && pq ? chip(rev / qty, prv / pq) : ''}</div></div>${inc ? '<div class="note">รวมวันนี้ที่ยังไม่จบวัน ตัวเลขและป้ายเทียบยังเปลี่ยนได้</div>' : ''}`;
-    // กราฟ: ≤ 31 วัน = รายวัน · มากกว่า = รายเดือน (เส้นประ = ช่วงเทียบ เรียงคู่ตามลำดับ)
+    const rev = sum(cur, 'rev'), prv = sum(prev, 'rev'), n = sum(cur, P_ ? 'ord' : 'qty'), pn = sum(prev, P_ ? 'ord' : 'qty');
+    const ads = P_ ? 0 : sum(cur, 'ads'), pads = P_ ? 0 : sum(prev, 'ads'), adsOn = !P_ && !!d.ads_ch;
+    const hasPrev = !!o.pfrom, inc = o.to >= today(), chTxt = o.ch ? esc(o.ch) : 'ทุกช่องทาง (ไม่นับตัวแทน / Modern Trade)';
+    const incl = 'หักยกเลิก / คืนแล้ว · ' + (P_ ? 'ตัวเลขเดียวกับตาราง Top 20 Promotion' : 'ยอดต่อสินค้าแบ่งตามราคาที่ลูกค้าจ่ายจริง (ของแถมได้ยอด 0)') + ' · ดูทุกช่องทาง = ไม่นับตัวแทน / Modern Trade';
+    const cards = P_ ? [
+      ['ยอดขาย', 'ยอดขายของตะกร้านี้ · ' + incl, f(rev), hasPrev ? chip(rev, prv) : ''],
+      ['ออเดอร์', 'จำนวนคำสั่งซื้อที่มีตะกร้านี้', f(n), hasPrev ? chip(n, pn) : ''],
+      ['AOV', 'ยอดขาย ÷ ออเดอร์', n ? f(rev / n) : '—', hasPrev && n && pn ? chip(rev / n, prv / pn) : '']]
+      : [['ยอดขาย', 'ยอดขายของสินค้านี้ทุกตะกร้า · ' + incl, f(rev), hasPrev ? chip(rev, prv) : ''],
+      ['จำนวนชิ้น', 'รวมชิ้นที่เป็นของแถม · ' + (o.ch ? 'ตัวเลขเดียวกับตาราง Top 20 สินค้าเดี่ยว' : 'ไม่นับตัวแทน / Modern Trade'), f(n), hasPrev ? chip(n, pn) : ''],
+      ['ราคาเฉลี่ยต่อชิ้น', 'ยอดขาย ÷ จำนวนชิ้น', n ? f(rev / n) : '—', hasPrev && n && pn ? chip(rev / n, prv / pn) : '']];
+    if (adsOn) cards.push(['ค่า Ads ยิงตรง', `ค่า Ads ที่ยิงตรงสินค้านี้ (${esc(d.ads_ch)}) · Facebook = Ads ที่ชีททีม Ads ผูกกับสินค้า · TikTok = Product GMV Max ของสินค้า · Shopee = Ads สินค้า · ไม่รวมส่วนกลาง (Live / PR / Coins) · ตัวใหญ่ = % ค่า Ads (ค่า Ads ÷ ยอดขาย) · ตัวเล็ก = ROAS`, f(ads),
+      `<span style="font-size:12.5px">${rev && ads ? window.adPctHtml(rev, ads) : '—'}</span>`]);
+    const kpi = `<div class="kp" style="grid-template-columns:repeat(${cards.length},1fr)">${cards.map(c => `<div><small>${c[0]}${tip(c[1])}</small><b>${c[2]}</b>${c[3]}</div>`).join('')}</div>`
+      + (o.ch && !adsOn && !P_ ? `<div class="note" style="color:var(--text3)">${esc(o.ch)} ยังไม่มีค่า Ads รายสินค้า</div>` : '')
+      + (inc ? '<div class="note">รวมวันนี้ที่ยังไม่จบวัน ตัวเลขและป้ายเทียบยังเปลี่ยนได้</div>' : '');
+    // กราฟ: ≤ 31 วัน = รายวัน · มากกว่า = รายเดือน · ค่า Ads = เส้นแดง
     const daily = cur.length <= 31;
-    const grp = a => { if (daily) return a.map(r => [r.d, +r.rev || 0]); const m = new Map(); a.forEach(r => { const k = String(r.d).slice(0, 7); m.set(k, (m.get(k) || 0) + (+r.rev || 0)); }); return [...m].map(([k, v]) => [k + '-01', v]); };
-    const C = grp(cur), P = grp(prev);
-    const chartH = `<h4>ยอดขาย${daily ? 'รายวัน' : 'รายเดือน'}${tip((hasPrev ? 'เส้นทึบ = ช่วงที่เลือก · เส้นประ = ช่วงวันเดียวกันของเดือนก่อน' : 'ยังไม่มีช่วงก่อนให้เทียบ') + (inc ? ' · วันนี้ยังไม่จบวัน ตัวเลขยังขึ้นอีก' : ''))}</h4><div class="cv"><canvas id="ptChart"></canvas></div>`;
+    const grp = (a, k) => { if (daily) return a.map(r => [r.d, +r[k] || 0]); const m = new Map(); a.forEach(r => { const x = String(r.d).slice(0, 7); m.set(x, (m.get(x) || 0) + (+r[k] || 0)); }); return [...m].map(([x, v]) => [x + '-01', v]); };
+    const C = grp(cur, 'rev'), P = grp(prev, 'rev'), A = adsOn ? grp(cur, 'ads') : [];
+    const chartH = `<h4>ยอดขาย${adsOn ? ' และค่า Ads' : ''}${daily ? 'รายวัน' : 'รายเดือน'}${tip((hasPrev ? 'เส้นทึบ = ช่วงที่เลือก · เส้นประ = ช่วงวันเดียวกันของเดือนก่อน' : 'ยังไม่มีช่วงก่อนให้เทียบ') + (adsOn ? ' · เส้นแดง = ค่า Ads ยิงตรงสินค้า' : '') + (inc ? ' · วันนี้ยังไม่จบวัน ตัวเลขยังขึ้นอีก' : ''))}</h4><div class="cv"><canvas id="ptChart"></canvas></div>`;
     const chs = d.ch || [], ct = chs.reduce((a, r) => a + (+r.rev || 0), 0);
-    const chH = `<h4>สินค้านี้แยกช่องทาง (ช่วงเดียวกัน)${tip('ดูว่าสินค้าเดียวกันขายในแต่ละช่องทางเท่าไร · ไม่ขึ้นกับตัวกรอง Channel · ไม่นับตัวแทน / Modern Trade')}</h4>`
+    const chH = o.ch ? '' : `<h4>${P_ ? 'ตะกร้านี้' : 'สินค้านี้'}แยกช่องทาง${tip('ยอดของแต่ละช่องทางในช่วงเดียวกัน · ไม่นับตัวแทน / Modern Trade')}</h4>`
       + (chs.length ? chs.map(r => `<div class="rw"><span><span class="dot" style="background:${CH_C[r.ch] || 'var(--text3)'}"></span>${esc(r.ch)}</span><span class="n">${f(r.rev)}</span><span class="s">${ct ? (r.rev / ct * 100).toFixed(1) : '0.0'}%</span></div>`).join('') : '<div class="none">ไม่มียอดในช่วงนี้</div>');
-    const td = today(), ev = [];
+    const adsSku = P_ && (d.ads_sku || []).length ? `<h4>ค่า Ads ยิงตรงของสินค้าในตะกร้า${tip('ค่า Ads ของ "สินค้า" แต่ละตัวในตะกร้านี้ (' + esc(d.ads_ch || '') + ') ไม่ใช่ของตะกร้านี้อย่างเดียว — Ads ของสินค้าดันยอดทุกตะกร้าที่มีสินค้านั้น · ไม่รวมส่วนกลาง')}</h4>`
+      + d.ads_sku.map(r => `<div class="rw"><span>${esc(typeof skuToName === 'function' ? skuToName(r.sku) : r.sku)} <small style="color:var(--text3)">${esc(r.sku)}</small></span><span class="n">${f(r.a)}</span><span class="s"></span></div>`).join('') : '';
+    const td = today(), ev = [], nm = k => typeof skuToName === 'function' ? skuToName(k) : k;
     (d.live || []).forEach(r => ev.push([r.d, '<span class="tg l">Live</span>', `แก้มบุ๋ม <small>· TikTok Presenter · ยอดทั้งไลฟ์ ${f(r.rev)}</small>`]));
-    (d.kol || []).forEach(r => ev.push([r.d, '<span class="tg k">KOL</span>', `<span class="h">@${esc(r.h)}</span> <small>· ${esc(r.pf || '')}${r.t ? ' · ' + esc(r.t) : ''}${r.d > td ? ' · แผน' : r.pg ? ' · ' + esc(r.pg) : ''}</small>`]));
+    (d.kol || []).forEach(r => ev.push([r.d, '<span class="tg k">KOL</span>', `<span class="h">@${esc(r.h)}</span> <small>· ${esc(r.pf || '')}${P_ && r.sku ? ' · ' + esc(nm(r.sku)) : ''}${r.t ? ' · ' + esc(r.t) : ''}${r.d > td ? ' · แผน' : r.pg ? ' · ' + esc(r.pg) : ''}</small>`]));
     (d.camp || []).forEach(r => ev.push([r.s, '<span class="tg e">แคมเปญ</span>', `${esc(r.n)} <small>· ${esc(r.ch || 'ทุกช่องทาง')} · ${dL(r.s)}${r.e !== r.s ? ' – ' + dL(r.e) : ''}</small>`]));
     ev.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
     const EP = 10, ep = window._ptEvP || 1, epN = Math.ceil(ev.length / EP);
     const evPg = epN > 1 ? `<div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:12.5px"><button type="button" class="btn btn-ghost" data-ep="${ep - 1}" ${ep <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span style="color:var(--text3)">หน้า ${ep} / ${epN}</span><button type="button" class="btn btn-ghost" data-ep="${ep + 1}" ${ep >= epN ? 'disabled' : ''}>ถัดไป ›</button></div>` : '';
-    const evH = `<h4>การตลาดที่เกี่ยวกับสินค้านี้${tip('KOL = งานที่ทีม KOL ผูกกับสินค้านี้ ตามวันโพสต์ (รวมงานตามแผน 30 วันหลังช่วงที่เลือก) · Live = วันที่มีไลฟ์ Presenter (ยอดทั้งไลฟ์ ไม่ใช่เฉพาะสินค้านี้) · แคมเปญ = ทีมเพิ่มเองในหน้าปฏิทินการตลาด')}</h4>`
-      + (ev.length ? ev.slice((ep - 1) * EP, ep * EP).map(e => `<div class="ev"><span>${dL(e[0])}</span>${e[1]}<span>${e[2]}</span></div>`).join('') : '<div class="none">ไม่มี KOL / Live / แคมเปญในช่วงนี้</div>') + evPg;
-    const ft = window.mktCalOpen && (!window.Auth || !Auth.canPage || Auth.canPage('mktcal')) && (typeof currentPage === 'undefined' || currentPage !== 'mktcal') ? `<div class="ft"><button type="button" id="ptCal">ดูในปฏิทินการตลาด</button></div>` : '';
-    document.getElementById('ptBody').innerHTML = kpi + chartH + chH + evH + ft;
+    const evTip = `เฉพาะของ${chTxt} · KOL = งานที่ทีม KOL ผูกกับ${P_ ? 'สินค้าในตะกร้านี้' : 'สินค้านี้'} ที่โพสต์บน${o.ch === 'Facebook' ? ' Facebook / FB group' : o.ch === 'TikTok' ? ' TikTok' : 'ทุก Platform'} ตามวันโพสต์ (รวมงานตามแผน 30 วันหลังช่วงที่เลือก)`
+      + (!o.ch || o.ch === 'TikTok' ? ' · Live = วันที่มีไลฟ์ Presenter (ยอดทั้งไลฟ์)' : '') + ' · แคมเปญ = ทีมเพิ่มเองในหน้าปฏิทินการตลาด (ของช่องทางนี้ + ทุกช่องทาง)';
+    const evH = `<h4>การตลาด${o.ch ? 'ของ ' + esc(o.ch) : ''}ที่เกี่ยวกับ${P_ ? 'ตะกร้านี้' : 'สินค้านี้'}${tip(evTip)}</h4>`
+      + (ev.length ? ev.slice((ep - 1) * EP, ep * EP).map(e => `<div class="ev"><span>${dL(e[0])}</span>${e[1]}<span>${e[2]}</span></div>`).join('') : `<div class="none">ไม่มี KOL${!o.ch || o.ch === 'TikTok' ? ' / Live' : ''} / แคมเปญในช่วงนี้</div>`) + evPg;
+    const ft = !P_ && window.mktCalOpen && (!window.Auth || !Auth.canPage || Auth.canPage('mktcal')) && (typeof currentPage === 'undefined' || currentPage !== 'mktcal') ? `<div class="ft"><button type="button" id="ptCal">ดูในปฏิทินการตลาด</button></div>` : '';
+    document.getElementById('ptBody').innerHTML = kpi + chartH + chH + adsSku + evH + ft;
     document.querySelectorAll('#ptBody [data-ep]').forEach(x => x.onclick = () => { window._ptEvP = +x.dataset.ep; draw(o, d); });
     const b = document.getElementById('ptCal'); if (b) b.onclick = () => { close(); window.mktCalOpen(o.from, o.sku); };
     const light = document.body.classList.contains('light-theme'), col = light ? '#B8893A' : '#D4B072';
     const cur0 = { label: 'ยอดขาย', data: C.map(r => Math.round(r[1])), borderColor: col, backgroundColor: col, borderWidth: 2, pointRadius: C.length > 20 ? 0 : 3, tension: .35 };
     const ds = [cur0];
     if (hasPrev) {
-      if (daily && typeof prevPairDates === 'function' && typeof prevLine === 'function') {   // เส้นประเดือนก่อนแบบเดียวกับกราฟรายวันหน้าอื่น (จับคู่วันที่เดียวกันของเดือนก่อน)
+      if (daily && typeof prevPairDates === 'function' && typeof prevLine === 'function') {   // เส้นประเดือนก่อนแบบเดียวกับกราฟรายวันหน้าอื่น
         const pm = {}; prev.forEach(r => { pm[String(r.d).slice(0, 10)] = +r.rev || 0; });
         const pairs = prevPairDates(C.map(r => String(r[0]).slice(0, 10)), o.from, o.to);
         ds.push(prevLine(cur0, pairs.map(p => p && p in pm ? Math.round(pm[p]) : null), pairs, 'ยอดขาย', false));
       } else ds.push({ label: 'ยอดขาย ' + (typeof PREV_TXT !== 'undefined' ? PREV_TXT : 'เดือนก่อน'), data: C.map((_, i) => P[i] ? Math.round(P[i][1]) : null), borderColor: col + '8C', backgroundColor: col + '8C', borderWidth: 1.3, borderDash: [3, 5], pointRadius: 0, tension: .35, _prev: true });
     }
+    if (adsOn) ds.push({ label: 'ค่า Ads ยิงตรง', data: A.map(r => Math.round(r[1])), borderColor: '#EF4444', backgroundColor: '#EF4444', borderWidth: 2, pointRadius: A.length > 20 ? 0 : 2, tension: .35 });
     makeChart('ptChart', 'line', C.map(r => daily ? dL(r[0]) : mL(r[0])), ds);
   }
 
