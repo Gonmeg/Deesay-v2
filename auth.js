@@ -53,14 +53,16 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
   function box() {
     if (el) return el;
     const st = document.createElement('style');
-    st.textContent = '.ld-pop{position:fixed;left:50%;top:70px;transform:translate(-50%,-6px);z-index:9998;display:flex;align-items:center;gap:12px;padding:11px 18px 11px 14px;border-radius:12px;background:var(--bg2,#19212C);color:var(--text,#E8ECF1);box-shadow:var(--sh,0 14px 32px -14px rgba(0,0,0,.6));border:1px solid var(--border,transparent);font:500 14px/1.35 Sarabun,sans-serif;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s,visibility .15s}'
-      + '.ld-pop.on{opacity:1;visibility:visible;transform:translate(-50%,0)}'
-      + '.ld-pop i{width:18px;height:18px;border-radius:50%;border:2px solid var(--accent-soft,rgba(212,176,114,.25));border-top-color:var(--accent,#D4B072);animation:ldspin .8s linear infinite;flex:none}'
-      + '.ld-pop b{font-weight:600}.ld-pop small{display:block;color:var(--text2,#9AA6B2);font-size:12px;font-weight:400}.ld-pop small:empty{display:none}'
+    st.textContent = '.ld-pop{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;background:rgba(10,14,20,.28);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility .18s}'   // พื้นหลังมืดลงนิดเดียว · ไม่รับการกด (กดอย่างอื่นได้ระหว่างรอ)
+      + '.ld-pop.on{opacity:1;visibility:visible}'
+      + '.ld-pop>div{display:flex;align-items:center;gap:16px;min-width:300px;padding:22px 30px 22px 24px;border-radius:16px;background:var(--bg2,#19212C);color:var(--text,#E8ECF1);box-shadow:var(--sh,0 14px 32px -14px rgba(0,0,0,.6)),0 20px 60px -20px rgba(0,0,0,.45);border:1px solid var(--border,transparent);font:500 17px/1.4 Sarabun,sans-serif;transform:translateY(6px) scale(.98);transition:transform .18s}'
+      + '.ld-pop.on>div{transform:none}'
+      + '.ld-pop i{width:28px;height:28px;border-radius:50%;border:3px solid var(--accent-soft,rgba(212,176,114,.25));border-top-color:var(--accent,#D4B072);animation:ldspin .8s linear infinite;flex:none}'
+      + '.ld-pop b{font-weight:600}.ld-pop small{display:block;margin-top:2px;color:var(--text2,#9AA6B2);font-size:13px;font-weight:400}.ld-pop small:empty{display:none}'
       + '@keyframes ldspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.ld-pop i{animation-duration:2.4s}}';
     document.head.appendChild(st);
     el = document.createElement('div'); el.className = 'ld-pop'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
-    el.innerHTML = '<i></i><div><b>กำลังโหลดข้อมูล…</b><small></small></div>';
+    el.innerHTML = '<div><i></i><div><b>กำลังโหลดข้อมูล…</b><small></small></div></div>';
     document.body.appendChild(el); return el;
   }
   function show() {
