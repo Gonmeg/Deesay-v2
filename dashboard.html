@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.04-f"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.04-g"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -2881,6 +2881,7 @@ function showPage(page, lockCh, el) {
   else { document.querySelector(`.nav-item[onclick*="'${page}'"]`)?.classList.add('active'); }
   document.getElementById('pageTitle').textContent = pageTitles[page];
   { const pi = document.getElementById('pageInfo'); if (pi) pi.innerHTML = PAGE_INFO[page] ? fbeInfoIcon('pg-info-' + page, PAGE_INFO[page]) : ''; }   // (2026-10-18) คำอธิบายของหน้าอยู่ใน ⓘ ข้างชื่อหน้า แทนแถบในหน้า
+  if (currentPage !== page) window.scrollTo(0, 0);   // (2026-12-04) เปลี่ยนเมนู = เริ่มที่บนสุดของหน้าใหม่
   currentPage = page;
 
   const chFilter = document.getElementById('filterChannel');

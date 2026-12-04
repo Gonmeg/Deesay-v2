@@ -90,7 +90,8 @@
   // o = { kind: 'prod' (ค่าเริ่ม) | 'promo', sku | key, name, from, to, ch, sub, chLabel }
   async function open(o) {
     if (!o || !(o.sku || o.key) || !o.from || !o.to) return;
-    if (!o.pfrom && typeof getPrevPeriodRange === 'function') { const p = getPrevPeriodRange(o.from, o.to); if (p && p.from && (typeof SALES_DATA_START === 'undefined' || p.from >= SALES_DATA_START)) { o.pfrom = p.from; o.pto = p.to; } }
+    // ช่วงที่เลือกเกินวันนี้ = เทียบเฉพาะวันที่ผ่านมาแล้ว (1–4 ธ.ค. เทียบ 1–4 พ.ย.)
+    if (!o.pfrom && typeof getPrevPeriodRange === 'function') { const p = getPrevPeriodRange(o.from, o.to > today() && o.from <= today() ? today() : o.to); if (p && p.from && (typeof SALES_DATA_START === 'undefined' || p.from >= SALES_DATA_START)) { o.pfrom = p.from; o.pto = p.to; } }
     ctx = o; const my = ++seq; window._ptEvP = 1; window._ptM = 'rev'; shell(o);
     let d;
     const base = { p_from: o.from, p_to: o.to, p_pfrom: o.pfrom || null, p_pto: o.pto || null, p_ch: o.ch || null, p_sub: o.sub || null };
@@ -101,7 +102,7 @@
   }
 
   function draw(o, d) {
-    const P_ = isP(o), cur = d.cur || [], prev = d.prev || [];
+    const P_ = isP(o), td0 = today(), cur = (d.cur || []).filter(r => String(r.d).slice(0, 10) <= td0), prev = d.prev || [];   // ไม่แสดงวันที่ยังมาไม่ถึง
     const sum = (a, k) => a.reduce((x, r) => x + (+r[k] || 0), 0);
     const rev = sum(cur, 'rev'), prv = sum(prev, 'rev'), n = sum(cur, P_ ? 'ord' : 'qty'), pn = sum(prev, P_ ? 'ord' : 'qty');
     const ads = P_ ? 0 : sum(cur, 'ads'), pads = P_ ? 0 : sum(prev, 'ads'), adsOn = !P_ && !!d.ads_ch;
@@ -120,7 +121,7 @@
       + (!adsOn && !P_ ? `<div class="note" style="color:var(--text3)">${o.sub ? 'ค่า Ads รายสินค้าแยกตาม Sub-channel ไม่ได้ (มีแค่ทั้งช่องทาง)' : esc(o.ch || '') + ' ยังไม่มีค่า Ads รายสินค้า'}</div>` : '')
       + (inc ? '<div class="note">รวมวันนี้ที่ยังไม่จบวัน ตัวเลขและป้ายเทียบยังเปลี่ยนได้</div>' : '');
     // กราฟ: ≤ 31 วัน = รายวัน · มากกว่า = รายเดือน · ค่า Ads = เส้นแดง
-    const daily = cur.length <= 31;
+    const daily = (pd(o.to) - pd(o.from)) / 864e5 < 31;   // ตามช่วงที่เลือก: ≤ 31 วัน = รายวัน
     const grp = (a, k) => { if (daily) return a.map(r => [r.d, +r[k] || 0]); const m = new Map(); a.forEach(r => { const x = String(r.d).slice(0, 7); m.set(x, (m.get(x) || 0) + (+r[k] || 0)); }); return [...m].map(([x, v]) => [x + '-01', v]); };
     const M = window._ptM === 'n' ? 'n' : 'rev', nK = P_ ? 'ord' : 'qty', nL = P_ ? 'ออเดอร์' : 'จำนวนชิ้น', mK = M === 'n' ? nK : 'rev', mL_ = M === 'n' ? nL : 'ยอดขาย';
     const C = grp(cur, mK), P = grp(prev, mK), RV = grp(cur, 'rev'), A = adsOn ? grp(cur, 'ads') : [];
