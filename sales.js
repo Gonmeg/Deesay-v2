@@ -88,7 +88,8 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .ov-chart{position:relative;height:280px}
 .ov-row{display:flex;flex-direction:column;gap:16px}   /* (2026-10-21 b) กราฟบน ตารางล่าง */
 .ov-row>.ov-card{min-width:0}
-.ov-tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:860px}
+.ov-tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:860px;table-layout:fixed}   /* (2026-12-04) คอลัมน์ตัวเลขกว้างเท่ากัน (colgroup) */
+.ov-tbl td{overflow:hidden;text-overflow:ellipsis}
 .ov-tbl th{font-size:12px;font-weight:500;color:var(--text3);text-align:right;padding:8px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
 .ov-tbl th:first-child,.ov-tbl td:first-child{text-align:left}
 .ov-tbl td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--row-border,var(--border));white-space:nowrap}
@@ -325,7 +326,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
         <div class="ov-seg" role="group" aria-label="มุมมองกราฟ"><button type="button" data-ovmode="metric" aria-pressed="${mode === 'metric'}">ตัวเลขที่เลือก</button><button type="button" data-ovmode="channel" aria-pressed="${mode === 'channel'}"${noTbl ? ' hidden' : ''}>${segAlt}</button></div>${go}</div>
         <div class="ov-leg" id="${idOf(o, 'ovLegend')}"></div></div><div class="ov-chart"><canvas id="${idOf(o, 'ovChart')}"></canvas></div></div>
       <div class="ov-card" id="${idOf(o, 'ovTblCard')}" style="padding:16px 0 4px;${noTbl ? 'display:none;' : ''}"><div class="ov-head" style="padding:0 18px;"><h2>${o.hub ? 'แยกตาม' + unit : 'แยกตามช่องทาง'}</h2><button class="btn btn-ghost" type="button" onclick="exportTable('${idOf(o, 'ovTbl')}')">⬇ Export</button></div>
-        <div style="overflow-x:auto;${L && L.w ? `min-height:${L.w}px;` : ''}"><table class="ov-tbl" id="${idOf(o, 'ovTbl')}" data-no-page><thead><tr>${head}</tr></thead>
+        <div style="overflow-x:auto;${L && L.w ? `min-height:${L.w}px;` : ''}"><table class="ov-tbl" id="${idOf(o, 'ovTbl')}" data-no-page><colgroup><col style="width:${o.hub ? 20 : 22}%">${('<col style="width:' + ((100 - (o.hub ? 20 : 22)) / (cols - 1)).toFixed(2) + '%">').repeat(cols - 1)}</colgroup><thead><tr>${head}</tr></thead>
           <tbody id="${idOf(o, 'ovTbody')}"><tr><td colspan="${cols}" class="empty">กำลังโหลด...</td></tr></tbody></table></div></div></div></div>`;
   }
 

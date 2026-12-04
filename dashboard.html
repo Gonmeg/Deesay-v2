@@ -501,6 +501,13 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 #tblMktRoi tbody tr:hover, #tblTtProduct tbody tr:hover { background:rgba(96,165,250,0.06); }
 /* (2026-10-16) GMV Max: แถวรายตะกร้าใต้สินค้า — กลุ่มตะกร้าเป็นพื้น "จมลง" แยกจากแถวสินค้าชัดเจน · คอลัมน์กว้างคงที่ (กางแล้วไม่เลื่อน) */
 #tblTtProduct { table-layout:fixed; width:100%; }
+/* (2026-12-04) ตาราง Top 20 Promotion / สินค้าเดี่ยว ทุกช่องทาง: ความกว้างคงที่ คอลัมน์ตัวเลขกว้างเท่ากัน */
+[id^="tblTopSKU"], [id^="tblTopProduct"] { table-layout:fixed; width:100%; }
+[id^="tblTopSKU"] th:nth-child(1), [id^="tblTopProduct"] th:nth-child(1) { width:4%; }
+[id^="tblTopSKU"] th:nth-child(2), [id^="tblTopProduct"] th:nth-child(2) { width:15%; }
+[id^="tblTopSKU"] th:nth-child(3) { width:23%; } [id^="tblTopSKU"] th:nth-child(n+4) { width:9.66%; }
+[id^="tblTopProduct"] th:nth-child(3) { width:31%; } [id^="tblTopProduct"] th:nth-child(n+4) { width:12.5%; }
+[id^="tblTopSKU"] td, [id^="tblTopProduct"] td { overflow:hidden; text-overflow:ellipsis; }
 #tblTtProduct td:first-child, #tblTtProduct th:first-child { min-width:0; }
 #tblTtProduct td:first-child { overflow:hidden; text-overflow:ellipsis; }
 #tblTtProduct tr.ttp-prod > td { transition:none; }
@@ -896,7 +903,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.04-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.04-b"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
