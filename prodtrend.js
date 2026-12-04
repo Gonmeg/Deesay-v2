@@ -120,7 +120,7 @@
     const C = grp(cur, mK), P = grp(prev, mK), RV = grp(cur, 'rev'), A = adsOn ? grp(cur, 'ads') : [];
     let aL = -1; A.forEach((r, i) => { if (r[1] > 0) aL = i; });   // เส้น % หยุดที่วันสุดท้ายที่มีค่า Ads (วันที่ค่า Ads ยังไม่เข้า ไม่ขึ้นเป็น 0%)
     const AP = A.map((r, i) => i <= aL && RV[i] && RV[i][1] > 0 ? +((r[1] || 0) / RV[i][1] * 100).toFixed(1) : null);   // วันที่ไม่มี Ads = 0% · วันที่ไม่มียอด = เว้น   // % ค่า Ads ต่อยอดขายของวัน / เดือนนั้น
-    const chartH = `<div class="h4r"><h4>${mL_}${adsOn ? ' และ % ค่า Ads' : ''}${daily ? 'รายวัน' : 'รายเดือน'}${tip((hasPrev ? 'เส้นทึบ = ช่วงที่เลือก · เส้นประ = ช่วงวันเดียวกันของเดือนก่อน' : 'ยังไม่มีช่วงก่อนให้เทียบ') + (adsOn ? ' · เส้นแดง = % ค่า Ads ยิงตรงสินค้า ÷ ยอดขายของสินค้า (แกนขวา)' : '') + (inc ? ' · วันนี้ยังไม่จบวัน ตัวเลขยังขึ้นอีก' : ''))}</h4>`
+    const chartH = `<div class="h4r"><h4>${mL_}${adsOn ? ' และ % ค่า Ads ' : ''}${daily ? 'รายวัน' : 'รายเดือน'}${tip((hasPrev ? 'เส้นทึบ = ช่วงที่เลือก · เส้นประ = ช่วงวันเดียวกันของเดือนก่อน' : 'ยังไม่มีช่วงก่อนให้เทียบ') + (adsOn ? ' · เส้นแดง = % ค่า Ads ยิงตรงสินค้า ÷ ยอดขายของสินค้า (แกนขวา)' : '') + (inc ? ' · วันนี้ยังไม่จบวัน ตัวเลขยังขึ้นอีก' : ''))}</h4>`
       + `<div class="sg" role="group" aria-label="ดูกราฟเป็น"><button type="button" data-m="rev" class="${M === 'rev' ? 'on' : ''}">ยอดขาย</button><button type="button" data-m="n" class="${M === 'n' ? 'on' : ''}">${nL}</button></div></div><div class="cv"><canvas id="ptChart"></canvas></div>`;
     const chs = d.ch || [], ct = chs.reduce((a, r) => a + (+r.rev || 0), 0);
     const chH = o.ch ? '' : `<h4>${P_ ? 'ตะกร้านี้' : 'สินค้านี้'}แยกช่องทาง${tip('ยอดของแต่ละช่องทางในช่วงเดียวกัน · ไม่นับตัวแทน / Modern Trade')}</h4>`
