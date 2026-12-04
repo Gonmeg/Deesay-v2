@@ -719,7 +719,7 @@
     const miss = (c.missing_costs || []).map(nm), ok = !miss.length, vatR = +c.vat || 0.07, vp = Math.round(vatR * 100), vf = (1 + vatR).toFixed(2);
     const price = +c.price || 0, rex = +c.revenue_ex || 0, mm = pc(+c.min_markup || 0.05, 0), sum = a => a.reduce((t, x) => t + (+x || 0), 0);
     const fees = ly => (c.fees || []).filter(f => f.layer === ly), lines = c.lines || [], cogs = sum(lines.map(l => l.cost));
-    const how = f => (f.kind === 'pct' ? `${+(f.rate * 100).toFixed(2)}% × ${n2(price)} ÷ ${vf}` : `${n2(f.rate)} ÷ ${vf}`) + (f.src === 'actual' ? ' · ค่าจริง 30 วัน' : '');
+    const how = f => (f.kind === 'pct' ? `${+(f.rate * 100).toFixed(2)}% × ${f.base_amt != null ? (f.base === 'rsp' ? 'RSP ' : 'ราคาที่ร้านซื้อ ') + n2(f.base_amt) : n2(price)} ÷ ${vf}` : `${n2(f.rate)} ÷ ${vf}`) + (f.src === 'actual' ? ' · ค่าจริง 30 วัน' : '');   // (2026-12-04) Konvy: % จาก RSP / ราคาที่ร้านซื้อ
     // (2026-10-28 b) ไม่ใช้เกณฑ์กำไรขั้นต่ำ (5%) แล้ว: แถบบนขึ้นเฉพาะตอนขาดต้นทุน · ขาดทุนดูจากกำไรสุทธิที่เป็นสีแดง
     const fm = c.fee_actual_ok === false ? `<div class="pv-fm"><span>ค่าธรรมเนียมแพลตฟอร์ม</span><div class="pr-seg"><button type="button" disabled aria-pressed="false" style="opacity:.45;cursor:default">ค่าจริง 30 วัน</button><button type="button" aria-pressed="true">ค่าที่ตั้งไว้</button></div><span class="pv-fm-n">ช่องทางนี้ไม่มีค่าจริงจาก API จึงใช้ค่าที่ตั้งไว้ในหน้าค่าธรรมเนียมช่องทาง</span></div>`
       : c.fee_actual_ok ? `<div class="pv-fm"><span>ค่าธรรมเนียมแพลตฟอร์ม${tip('ค่าจริง 30 วัน = เฉลี่ยจากคำสั่งซื้อที่ได้เงินแล้ว 30 วันล่าสุด รวมรายการที่แพลตฟอร์มหักแต่ไม่ได้ตั้งไว้\nค่าที่ตั้งไว้ = ตัวเลขในหน้าค่าธรรมเนียมช่องทาง\nค่าใช้จ่ายบริษัท (Ads / ค่าบริหาร / Marketing) ใช้ค่าที่ตั้งไว้ทั้งสองแบบ')}</span><div class="pr-seg" data-fm><button type="button" data-v="actual" aria-pressed="${c.fee_mode === 'actual'}">ค่าจริง 30 วัน</button><button type="button" data-v="set" aria-pressed="${c.fee_mode !== 'actual'}">ค่าที่ตั้งไว้</button></div></div>` : '';
@@ -753,7 +753,7 @@
     const nm = k => (C.products.find(p => p.sku === k) || { name: k }).name, sum = a => a.reduce((t, x) => t + (+x || 0), 0);
     const miss = (c.missing_costs || []).map(nm), ok = !miss.length, vatR = +c.vat || 0.07, vp = Math.round(vatR * 100), vf = (1 + vatR).toFixed(2);
     const price = +c.price || 0, rex = +c.revenue_ex || 0, lines = c.lines || [], cogs = sum(lines.map(l => l.cost)), fees = ly => (c.fees || []).filter(f => f.layer === ly);
-    const how = f => (f.kind === 'pct' ? `${+(f.rate * 100).toFixed(2)}% × ${n2(price)} ÷ ${vf}` : `${n2(f.rate)} ÷ ${vf}`) + (f.src === 'actual' ? ' · ค่าจริง 30 วัน' : '');
+    const how = f => (f.kind === 'pct' ? `${+(f.rate * 100).toFixed(2)}% × ${f.base_amt != null ? (f.base === 'rsp' ? 'RSP ' : 'ราคาที่ร้านซื้อ ') + n2(f.base_amt) : n2(price)} ÷ ${vf}` : `${n2(f.rate)} ÷ ${vf}`) + (f.src === 'actual' ? ' · ค่าจริง 30 วัน' : '');   // (2026-12-04) Konvy: % จาก RSP / ราคาที่ร้านซื้อ
     const EXC = new Set((c.exclude || []).map(String));
     const cb = (key, on) => `<input type="checkbox" class="pv-x" data-x="${esc(key)}"${on ? ' checked' : ''} title="ติ๊กออก = ไม่นับรายการนี้">`;
     const amt = (v, off) => off ? '<span class="pv-off">0.00</span>' : '−' + n2(v);   // ติ๊กออก = 0
@@ -955,7 +955,7 @@
       + subs.map(x => `<tr class="sub" data-ladp="${id}" hidden><td>${x[0]}</td><td class="num neg">−${n2(x[1])}</td></tr>`).join('');
     const tot = (t, v, extra) => `<tr class="sum"><td>${t}${extra ? ` <span class="xt">${extra}</span>` : ''}</td><td class="num" style="color:${v < 0 ? 'var(--red,#dc2626)' : 'var(--text)'}">${n2(v)}</td></tr>`;
     const costRows = lines.map(l => [`${l.kind === 'gift' ? 'แถม ' : ''}${esc(l.name || nm(l.sku))} ×${l.qty} <span class="xt">${l.unit_cost == null ? 'ไม่มีต้นทุน' : '@ ' + n2(l.unit_cost)}</span>`, l.cost]);
-    const feeRows = ly => fees(ly).map(f => [`${esc(f.item)} <span class="xt">${f.kind === 'pct' ? +(f.rate * 100).toFixed(2) + '%' : n2(f.rate) + ' บาท'}${f.src === 'actual' ? ' · ค่าจริง' : ''}</span>`, f.amount_ex]);
+    const feeRows = ly => fees(ly).map(f => [`${esc(f.item)} <span class="xt">${f.kind === 'pct' ? +(f.rate * 100).toFixed(2) + '%' + (f.base_amt != null ? ' ของ ' + n2(f.base_amt) : '') : n2(f.rate) + ' บาท'}${f.src === 'actual' ? ' · ค่าจริง' : ''}</span>`, f.amount_ex]);
     return `<table class="pr-tb pr-lad" data-no-sort data-no-page><tbody>
       <tr><td>ราคาขาย (รวม VAT)</td><td class="num">${n2(c.price)}</td></tr>
       ${tot('รายได้ไม่รวม VAT', c.revenue_ex)}
@@ -1246,7 +1246,7 @@
       const actTxt = act === 'merged' ? '<span class="fe2-z">รวมใน Platform Commission</span>' : x.isPct ? pct(act) + (x.tip && act != null ? ` <span class="pr-i" data-tip="${esc(x.tip)}">ⓘ</span>` : '') : act == null ? '<span class="fe2-z">—</span>' : `${n2(act)} บาท`;
       // (2026-11-10) รายการค่าธรรมเนียมช่องทาง: ไอคอนดินสอ เปลี่ยนชื่อ · × เอาออกจากช่องทางนี้ (ค่าใช้จ่ายบริษัทลบไม่ได้)
       const act2 = !L.company && !L.extra && L.item_id != null ? `<span class="fe2-act"><button type="button" data-ren="${L.item_id}" title="เปลี่ยนชื่อรายการ"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" data-rm="${L.item_id}" title="เอาออกจากช่องทางนี้">×</button></span>` : '';
-      return `<tr><td class="l">${esc(L.name)}${L.extra ? ' <span class="fe2-z">· ไม่ได้ตั้งไว้</span>' : ''}${act2}</td><td>${actTxt}</td><td>${input}</td><td>${x.isPct && act !== 'merged' ? dif(act, x.setPct) : '<span class="fe2-z">—</span>'}</td></tr>`;
+      return `<tr><td class="l">${esc(L.name)}${L.base === 'rsp' ? ' <span class="fe2-z">· % ของ RSP</span>' : L.base === 'rsp_net' ? ' <span class="fe2-z">· % ของราคาที่ร้านซื้อ (RSP หัก GP)</span>' : ''}${L.extra ? ' <span class="fe2-z">· ไม่ได้ตั้งไว้</span>' : ''}${act2}</td><td>${actTxt}</td><td>${input}</td><td>${x.isPct && act !== 'merged' ? dif(act, x.setPct) : '<span class="fe2-z">—</span>'}</td></tr>`;
     };
     // (2026-11-10 b) รายการเหมือนกันทุกร้านในแพลตฟอร์มเดียวกัน: รายการที่ร้านอื่นมีแต่ร้านนี้ยังไม่ได้ตั้ง → ขึ้นเป็นช่องว่างให้กรอก (พิมพ์ค่า = เพิ่มให้ร้านนี้)
     const haveIds = new Set(rows.map(x => x.L.item_id).filter(v => v != null)), sib = {};
