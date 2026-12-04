@@ -72,7 +72,7 @@
     .sort((a, b) => (isFree(a[0]) - isFree(b[0])) || b[1] - a[1]);
   const headP = o => { const it = items(o.key), q = it.reduce((x, r) => x + r[1], 0);
     return `<h3>ตะกร้า Promotion <span class="bq">${it.length} รายการ · ${q} ชิ้น</span></h3>`
-      + `<div class="bx">${it.map(([k, n]) => `<div class="br${isFree(k) ? ' free' : ''}"><span class="bn">${esc(nmS(k))}${isFree(k) ? ' <span class="bf">ของแถม</span>' : ''}</span><small>${esc(k)}</small><b>×${n}</b></div>`).join('')}</div>`; };
+      + `<div class="bx">${it.map(([k, n]) => `<div class="br${isFree(k) ? ' free' : ''}"><span class="bn">${esc(nmS(k))}${isFree(k) && !/แถม/.test(nmS(k)) ? ' <span class="bf">ของแถม</span>' : ''}</span><small>${esc(k)}</small><b>×${n}</b></div>`).join('')}</div>`; };
   function shell(o) {
     css(); close();
     const w = document.createElement('div'); w.id = 'ptDrawer';
