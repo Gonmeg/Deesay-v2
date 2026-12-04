@@ -156,7 +156,7 @@
       + (c.length ? c.map(r => `<div class="mc-r"><span>${esc(r.n)} <small>· ${esc(r.ch || 'ทุกช่องทาง')} · ${dL(r.s)}${r.e !== r.s ? ' – ' + dL(r.e) : ''}${r.note ? ' · ' + esc(r.note) : ''}</small></span>${X.canEdit ? `<span class="mc-act"><button type="button" data-ed="${r.id}">แก้</button><button type="button" data-del="${r.id}">ลบ</button></span>` : ''}</div>`).join('') : '<div class="mc-none">ไม่มีแคมเปญ</div>');
     if (!fut && !isT) {
       const u = X.up[d] || [];
-      h += `<h4>สินค้าที่ขายขึ้นแรงวันนี้${tip('ยอดของสินค้า (รวมทุกตะกร้า) วันนั้น เทียบค่าเฉลี่ย 7 วันก่อนหน้า · แสดงสูงสุด 5 ตัว เฉพาะที่ยอดวันนั้นตั้งแต่ 5,000 · กดเพื่อดูแนวโน้มสินค้า')}</h4>`
+      h += `<h4>สินค้าที่ขายขึ้นแรงวันนี้${tip('ยอดของสินค้า (รวมทุกตะกร้า) วันนั้น เทียบค่าเฉลี่ย 7 วันก่อนหน้า · แสดงสูงสุด 5 ตัว เฉพาะที่ยอดวันนั้นตั้งแต่ 5,000 และขึ้นอย่างน้อย 10% · กดเพื่อดูแนวโน้มสินค้า')}</h4>`
         + (u.length ? u.map(r => `<div class="mc-r ck" data-sku="${esc(r.k)}"><span>${esc(nm(r.k))} <small class="h">${esc(r.k)}</small></span><span><b>${f(r.r)}</b> ${chip(+r.r, +r.a)}</span></div>`).join('') : '<div class="mc-none">ไม่มีสินค้าที่ขึ้นแรง</div>');
     }
     P.innerHTML = h;
