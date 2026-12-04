@@ -44,7 +44,7 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
 
 // (2026-12-04) ป๊อปอัป "กำลังโหลดข้อมูล…" ใช้ทุกหน้า (ทุกหน้าโหลด auth.js) — นับคำขอไปฐานข้อมูล (ตาราง / RPC / Edge Function / ไฟล์) ที่ผู้ใช้เป็นคนเริ่ม
 //   = 15 วินาทีแรกหลังเปิดหน้า หรือภายใน 2 วินาทีหลังกด / พิมพ์ / เลือก · งานอัปเดตเบื้องหลัง (ทุก 1–5 นาที) ไม่ขึ้น
-//   ขึ้นเมื่อรอเกิน 0.4 วินาที (โหลดเร็วไม่กระพริบ) · ไม่บังหน้า กดอย่างอื่นได้ · รอเกิน 8 วินาที บอกว่าข้อมูลเยอะ · ปิดเฉพาะหน้า: window.LOAD_POP = false
+//   ขึ้นเมื่อรอเกิน 0.4 วินาที (โหลดเร็วไม่กระพริบ) · ไม่รับการกด กดอย่างอื่นได้ · รอเกิน 6 วินาที ย่อเป็นกล่องเล็กมุมขวาล่าง · ปิดเฉพาะหน้า: window.LOAD_POP = false
 (function () {
   if (window.__loadPop || !window.fetch) return; window.__loadPop = 1;
   const T0 = Date.now(); let act = 0, n = 0, lastTrack = 0, lastEnd = 0, showT = 0, slowT = 0, hideT = 0, capT = 0, shownAt = 0, el = null;
@@ -58,7 +58,8 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
     if (el && el.isConnected) return el;
     const st = document.createElement('style');
     st.textContent = '.ld-pop{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;background:rgba(10,14,20,.28);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility .18s}'   // พื้นหลังมืดลงนิดเดียว · ไม่รับการกด (กดอย่างอื่นได้ระหว่างรอ)
-      + '.ld-pop.on{opacity:1;visibility:visible}.ld-pop.nobg{background:none}'
+      + '.ld-pop.on{opacity:1;visibility:visible}.ld-pop.nobg,.ld-pop.mini{background:none}'
+      + '.ld-pop.mini{align-items:flex-end;justify-content:flex-end;padding:0 22px 22px 0}.ld-pop.mini>div{min-width:0;gap:10px;padding:10px 16px 10px 12px;border-radius:12px;font-size:14px}.ld-pop.mini i{width:18px;height:18px;border-width:2px}'   // รอเกิน 6 วิ = ย่อเป็นกล่องเล็กมุมขวาล่าง ไม่บังข้อมูลที่โหลดเสร็จแล้ว
       + '.ld-pop>div{display:flex;align-items:center;gap:16px;min-width:300px;padding:22px 30px 22px 24px;border-radius:16px;background:var(--bg2,#19212C);color:var(--text,#E8ECF1);box-shadow:var(--sh,0 14px 32px -14px rgba(0,0,0,.6)),0 20px 60px -20px rgba(0,0,0,.45);border:1px solid var(--border,transparent);font:500 17px/1.4 Sarabun,sans-serif;transform:translateY(6px) scale(.98);transition:transform .18s}'
       + '.ld-pop.on>div{transform:none}'
       + '.ld-pop i{width:28px;height:28px;border-radius:50%;border:3px solid var(--accent-soft,rgba(212,176,114,.25));border-top-color:var(--accent,#D4B072);animation:ldspin .8s linear infinite;flex:none}'
@@ -72,10 +73,10 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
   const isOn = () => !!(el && el.classList.contains('on'));
   function show() {
     showT = 0; if (window.LOAD_POP === false || !document.body || n <= 0) return;
-    const e = box(); clearTimeout(hideT); e.querySelector('small').textContent = '';
+    const e = box(); clearTimeout(hideT); e.querySelector('small').textContent = ''; e.querySelector('b').textContent = 'กำลังโหลดข้อมูล…'; e.classList.remove('mini');
     e.classList.toggle('nobg', !!document.querySelector('.ui-dlg-bg, .wh-ov.on'));   // มีกล่องยืนยัน / หน้าจอรอของหน้าเองเปิดอยู่ = ไม่มืดซ้อน 2 ชั้น
     e.classList.add('on'); shownAt = Date.now();
-    clearTimeout(slowT); slowT = setTimeout(() => { if (n > 0) e.querySelector('small').textContent = 'ข้อมูลเยอะ อาจใช้เวลาสักครู่'; }, 8000);
+    clearTimeout(slowT); slowT = setTimeout(() => { if (n > 0) { e.classList.add('mini'); e.querySelector('b').textContent = 'ยังโหลดข้อมูลบางส่วนอยู่…'; } }, 6000);
     clearTimeout(capT); capT = setTimeout(() => { if (el) el.classList.remove('on'); }, 60000);   // ค้างเกิน 1 นาที = ซ่อนเอง (งานยาว เช่น พิมพ์ใบปะหน้า หน้านั้นมีตัวบอกของตัวเอง)
   }
   function done() {
