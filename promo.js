@@ -1198,7 +1198,7 @@
       el.querySelectorAll('[data-goch]').forEach(b => b.onclick = () => { FE2.ch = +b.dataset.goch; renderFeeNew(); });
     };
     const pct = v => v == null ? '<span class="fe2-z">—</span>' : `${(+v).toFixed(2)}%`;
-    const perTxt = v => v ? ` + ${n2(v)} บาท` : '';
+    const perTxt = v => v && typeof v === 'object' ? (v.n ? ` + ${n2(v.n)} บาท` : '') + (v.r ? ` + ${v.r}` : '') : v ? ` + ${n2(v)} บาท` : '';   // (2026-12-04) v.r = % ที่คิดจาก RSP (Konvy) แยกจาก % ของราคาขาย
 
     // ---------- มุมมองเทียบทุกประเภท (TikTok) ----------
     if (FE2.ch === 'all') {
@@ -1323,14 +1323,16 @@
       return { L, act, tip, isPct, setPct: isPct ? +L.set * 100 : null, usePct: isPct ? +L.rate * 100 : null };
     });
     const S = { setCh: 0, actCh: 0, hasAct: false, useCh: 0, pSet: 0, pAct: 0, pUse: 0, setCo: 0, actCo: 0, useCo: 0 };
+    const RS = { set: [], use: [] };
     const PO = { set: { all: 0, single: 0, set: 0 }, act: { all: 0, single: 0, set: 0 }, use: { all: 0, single: 0, set: 0 } };   // บาท / ออเดอร์ แยกตามว่าใช้กับออเดอร์แบบไหน
     rows.forEach(x => {
       if (x.L.company) { S.setCo += x.setPct || 0; if (typeof x.act === 'number') S.actCo += x.act; S.useCo += x.usePct || 0; }
+      else if (x.isPct && x.L.base && x.L.base !== 'price') { const lb = x.L.base === 'rsp' ? 'ของ RSP' : 'ของราคาที่ร้านซื้อ'; if (x.setPct) RS.set.push(`${+x.setPct.toFixed(2)}% ${lb}`); if (x.usePct) RS.use.push(`${+x.usePct.toFixed(2)}% ${lb}`); }   // ไม่ใช่ % ของราคาขาย จึงไม่บวกรวม
       else if (x.isPct) { S.setCh += x.setPct; if (typeof x.act === 'number') { S.actCh += x.act; S.hasAct = true; } S.useCh += x.usePct; }
       else { const ap = PO.set[x.L.apply] == null ? 'all' : x.L.apply; PO.set[ap] += +x.L.set || 0; if (typeof x.act === 'number') PO.act[ap] += x.act; PO.use[ap] += +x.L.rate || 0; }
     });
     const po = o => o.all + Math.max(o.single, o.set);   // 1 ออเดอร์เป็นสินค้าเดี่ยวหรือเซตอย่างใดอย่างหนึ่ง
-    S.pSet = po(PO.set); S.pAct = po(PO.act); S.pUse = po(PO.use);
+    S.pSet = RS.set.length ? { n: po(PO.set), r: RS.set.join(' + ') } : po(PO.set); S.pAct = po(PO.act); S.pUse = RS.use.length ? { n: po(PO.use), r: RS.use.join(' + ') } : po(PO.use);
     S.actChV = S.hasAct || !g ? S.actCh : null;
     return { rows, S, g };
   }
