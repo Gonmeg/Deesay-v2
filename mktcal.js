@@ -56,7 +56,7 @@
       .mc-sk{background:var(--bg3);border-radius:12px;min-height:128px;animation:mcPulse 1.2s ease-in-out infinite} @keyframes mcPulse{50%{opacity:.55}}
       .mc-pick{position:relative} .mc-pick .ui-dd-menu{width:300px;max-height:none} .mc-pick input{width:100%;box-sizing:border-box;height:32px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--text);padding:0 10px;font:inherit;font-size:13.5px;margin-bottom:6px}
       .mc-pick .lst{max-height:300px;overflow:auto}
-      .mc-fm{display:grid;grid-template-columns:110px 1fr;gap:10px 12px;align-items:center;margin:14px 0 4px;font-size:14px}
+      .mc-fm{display:grid;grid-template-columns:96px minmax(260px,1fr);gap:10px 12px;align-items:center;margin:14px 0 4px;font-size:14px}
       .mc-fm input,.mc-fm select,.mc-fm textarea{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--text);padding:7px 10px;font:inherit;font-size:14px}
       .mc-fm textarea{min-height:60px;resize:vertical} .mc-err{color:var(--bad);font-size:13px;min-height:18px;margin-top:6px}`;
     document.head.appendChild(st);
