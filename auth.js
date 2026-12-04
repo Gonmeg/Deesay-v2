@@ -42,6 +42,48 @@ window.DEESAY_PAGES = [
 // ปุ่มลัด "ให้แบบพนักงานทั่วไป" ใน admin.html = หน้าชุดนี้ (แก้ได้ตามใจ)
 window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent', 'shhub', 'lzhub', 'skurev', 'skuanalysis'];
 
+// (2026-12-04) ป๊อปอัป "กำลังโหลดข้อมูล…" ใช้ทุกหน้า (ทุกหน้าโหลด auth.js) — นับคำขอไปฐานข้อมูล (ตาราง / RPC / Edge Function / ไฟล์) ที่ผู้ใช้เป็นคนเริ่ม
+//   = 15 วินาทีแรกหลังเปิดหน้า หรือภายใน 2 วินาทีหลังกด / พิมพ์ / เลือก · งานอัปเดตเบื้องหลัง (ทุก 1–5 นาที) ไม่ขึ้น
+//   ขึ้นเมื่อรอเกิน 0.4 วินาที (โหลดเร็วไม่กระพริบ) · ไม่บังหน้า กดอย่างอื่นได้ · รอเกิน 8 วินาที บอกว่าข้อมูลเยอะ · ปิดเฉพาะหน้า: window.LOAD_POP = false
+(function () {
+  if (window.__loadPop || !window.fetch) return; window.__loadPop = 1;
+  const T0 = Date.now(); let act = 0, n = 0, showT = 0, slowT = 0, hideT = 0, shownAt = 0, el = null;
+  ['pointerdown', 'keydown', 'change'].forEach(ev => addEventListener(ev, () => { act = Date.now(); }, true));
+  const ours = u => { const b = String(window.SUPABASE_URL || ''); return !!b && u.indexOf(b) === 0 && u.indexOf('/auth/v1/') < 0; };
+  function box() {
+    if (el) return el;
+    const st = document.createElement('style');
+    st.textContent = '.ld-pop{position:fixed;left:50%;top:70px;transform:translate(-50%,-6px);z-index:9998;display:flex;align-items:center;gap:12px;padding:11px 18px 11px 14px;border-radius:12px;background:var(--bg2,#19212C);color:var(--text,#E8ECF1);box-shadow:var(--sh,0 14px 32px -14px rgba(0,0,0,.6));border:1px solid var(--border,transparent);font:500 14px/1.35 Sarabun,sans-serif;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,transform .15s,visibility .15s}'
+      + '.ld-pop.on{opacity:1;visibility:visible;transform:translate(-50%,0)}'
+      + '.ld-pop i{width:18px;height:18px;border-radius:50%;border:2px solid var(--accent-soft,rgba(212,176,114,.25));border-top-color:var(--accent,#D4B072);animation:ldspin .8s linear infinite;flex:none}'
+      + '.ld-pop b{font-weight:600}.ld-pop small{display:block;color:var(--text2,#9AA6B2);font-size:12px;font-weight:400}.ld-pop small:empty{display:none}'
+      + '@keyframes ldspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.ld-pop i{animation-duration:2.4s}}';
+    document.head.appendChild(st);
+    el = document.createElement('div'); el.className = 'ld-pop'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<i></i><div><b>กำลังโหลดข้อมูล…</b><small></small></div>';
+    document.body.appendChild(el); return el;
+  }
+  function show() {
+    showT = 0; if (window.LOAD_POP === false || !document.body || n <= 0) return;
+    const e = box(); clearTimeout(hideT); e.querySelector('small').textContent = ''; e.classList.add('on'); shownAt = Date.now();
+    clearTimeout(slowT); slowT = setTimeout(() => { if (n > 0) e.querySelector('small').textContent = 'ข้อมูลเยอะ อาจใช้เวลาสักครู่'; }, 8000);
+  }
+  function done() {
+    clearTimeout(showT); showT = 0; clearTimeout(slowT);
+    if (el && el.classList.contains('on')) hideT = setTimeout(() => el.classList.remove('on'), Math.max(0, 350 - (Date.now() - shownAt)));   // ขึ้นแล้วค้างอย่างน้อย 0.35 วิ ไม่กระพริบ
+  }
+  const f0 = window.fetch;
+  window.fetch = function (input) {
+    let u = ''; try { u = typeof input === 'string' ? input : (input && input.url) || String(input || ''); } catch (e) { }
+    const now = Date.now();
+    if (!ours(u) || !(n > 0 || now - T0 < 15000 || now - act < 2000)) return f0.apply(this, arguments);
+    if (++n === 1 && !showT && !(el && el.classList.contains('on'))) showT = setTimeout(show, 400);
+    let ended = false; const end = () => { if (ended) return; ended = true; if (--n <= 0) { n = 0; done(); } };
+    let p; try { p = f0.apply(this, arguments); } catch (e) { end(); throw e; }
+    p.then(end, end); return p;
+  };
+})();
+
 window.Auth = (function () {
   const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';   // (2026-11-02) ล็อกเวอร์ชัน — เดิม @2 = ล่าสุดเสมอ ถ้าเขาออกเวอร์ชันใหม่ที่เปลี่ยนการทำงาน เว็บอาจพังเอง
   let client = null, session = null, perm = null;
