@@ -42,6 +42,61 @@ window.DEESAY_PAGES = [
 // ปุ่มลัด "ให้แบบพนักงานทั่วไป" ใน admin.html = หน้าชุดนี้ (แก้ได้ตามใจ)
 window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent', 'shhub', 'lzhub', 'skurev', 'skuanalysis'];
 
+// (2026-12-04) ป๊อปอัป "กำลังโหลดข้อมูล…" ใช้ทุกหน้า (ทุกหน้าโหลด auth.js) — นับคำขอไปฐานข้อมูล (ตาราง / RPC / Edge Function / ไฟล์) ที่ผู้ใช้เป็นคนเริ่ม
+//   = 15 วินาทีแรกหลังเปิดหน้า หรือภายใน 2 วินาทีหลังกด / พิมพ์ / เลือก · งานอัปเดตเบื้องหลัง (ทุก 1–5 นาที) ไม่ขึ้น
+//   ขึ้นเมื่อรอเกิน 0.4 วินาที (โหลดเร็วไม่กระพริบ) · ไม่รับการกด กดอย่างอื่นได้ · รอเกิน 6 วินาที ย่อเป็นกล่องเล็กมุมขวาล่าง · ปิดเฉพาะหน้า: window.LOAD_POP = false
+(function () {
+  if (window.__loadPop || !window.fetch) return; window.__loadPop = 1;
+  const T0 = Date.now(); let act = 0, n = 0, lastTrack = 0, lastEnd = 0, showT = 0, slowT = 0, hideT = 0, capT = 0, shownAt = 0, el = null;
+  // นับว่า "ผู้ใช้เริ่ม" เฉพาะการกดจริง (isTrusted) · พิมพ์ในช่องกรอก / แชท ไม่นับ ยกเว้น Enter (กันป๊อปอัปขึ้นตอนพิมพ์แล้วรอบดึงเบื้องหลังมาตรงจังหวะ)
+  const typing = t => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  addEventListener('pointerdown', e => { if (e.isTrusted) act = Date.now(); }, true);
+  addEventListener('change', e => { if (e.isTrusted) act = Date.now(); }, true);
+  addEventListener('keydown', e => { if (e.isTrusted && (e.key === 'Enter' || !typing(e.target))) act = Date.now(); }, true);
+  const ours = u => { const b = String(window.SUPABASE_URL || ''); return !!b && u.indexOf(b) === 0 && u.indexOf('/auth/v1/') < 0; };
+  function box() {
+    if (el && el.isConnected) return el;
+    const st = document.createElement('style');
+    st.textContent = '.ld-pop{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;background:rgba(10,14,20,.28);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility .18s}'   // พื้นหลังมืดลงนิดเดียว · ไม่รับการกด (กดอย่างอื่นได้ระหว่างรอ)
+      + '.ld-pop.on{opacity:1;visibility:visible}.ld-pop.nobg,.ld-pop.mini{background:none}'
+      + '.ld-pop.mini{align-items:flex-end;justify-content:flex-end;padding:0 22px 22px 0}.ld-pop.mini>div{min-width:0;gap:10px;padding:10px 16px 10px 12px;border-radius:12px;font-size:14px}.ld-pop.mini i{width:18px;height:18px;border-width:2px}'   // รอเกิน 6 วิ = ย่อเป็นกล่องเล็กมุมขวาล่าง ไม่บังข้อมูลที่โหลดเสร็จแล้ว
+      + '.ld-pop>div{display:flex;align-items:center;gap:16px;min-width:300px;padding:22px 30px 22px 24px;border-radius:16px;background:var(--bg2,#19212C);color:var(--text,#E8ECF1);box-shadow:var(--sh,0 14px 32px -14px rgba(0,0,0,.6)),0 20px 60px -20px rgba(0,0,0,.45);border:1px solid var(--border,transparent);font:500 17px/1.4 Sarabun,sans-serif;transform:translateY(6px) scale(.98);transition:transform .18s}'
+      + '.ld-pop.on>div{transform:none}'
+      + '.ld-pop i{width:28px;height:28px;border-radius:50%;border:3px solid var(--accent-soft,rgba(212,176,114,.25));border-top-color:var(--accent,#D4B072);animation:ldspin .8s linear infinite;flex:none}'
+      + '.ld-pop b{font-weight:600}.ld-pop small{display:block;margin-top:2px;color:var(--text2,#9AA6B2);font-size:13px;font-weight:400}.ld-pop small:empty{display:none}'
+      + '@keyframes ldspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.ld-pop i{animation-duration:2.4s}.ld-pop>div{transform:none;transition:none}}@media print{.ld-pop{display:none!important}}';
+    document.head.appendChild(st);
+    el = document.createElement('div'); el.className = 'ld-pop'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<div><i></i><div><b>กำลังโหลดข้อมูล…</b><small></small></div></div>';
+    document.body.appendChild(el); return el;
+  }
+  const isOn = () => !!(el && el.classList.contains('on'));
+  function show() {
+    showT = 0; if (window.LOAD_POP === false || !document.body || n <= 0) return;
+    const e = box(); clearTimeout(hideT); e.querySelector('small').textContent = ''; e.querySelector('b').textContent = 'กำลังโหลดข้อมูล…'; e.classList.remove('mini');
+    e.classList.toggle('nobg', !!document.querySelector('.ui-dlg-bg, .wh-ov.on'));   // มีกล่องยืนยัน / หน้าจอรอของหน้าเองเปิดอยู่ = ไม่มืดซ้อน 2 ชั้น
+    e.classList.add('on'); shownAt = Date.now();
+    clearTimeout(slowT); slowT = setTimeout(() => { if (n > 0) { e.classList.add('mini'); e.querySelector('b').textContent = 'ยังโหลดข้อมูลบางส่วนอยู่…'; } }, 6000);
+    clearTimeout(capT); capT = setTimeout(() => { if (el) el.classList.remove('on'); }, 60000);   // ค้างเกิน 1 นาที = ซ่อนเอง (งานยาว เช่น พิมพ์ใบปะหน้า หน้านั้นมีตัวบอกของตัวเอง)
+  }
+  function done() {
+    clearTimeout(showT); showT = 0; clearTimeout(slowT); clearTimeout(capT);
+    if (isOn()) hideT = setTimeout(() => { if (n <= 0 && el) el.classList.remove('on'); }, Math.max(200, 350 - (Date.now() - shownAt)));   // รอ 0.2 วิ เผื่อหน้าดึงชุดถัดไปต่อ (ไม่หายกลางคัน) · ขึ้นแล้วค้างอย่างน้อย 0.35 วิ
+  }
+  const f0 = window.fetch;
+  window.fetch = function (input) {
+    let u = ''; try { u = typeof input === 'string' ? input : (input && input.url) || String(input || ''); } catch (e) { }
+    const now = Date.now();
+    // นับ: 15 วิแรกหลังเปิดหน้า · 2 วิหลังผู้ใช้กด · ต่อจากคำขอที่นับอยู่ (เริ่มภายใน 1 วิ หรือภายใน 0.6 วิหลังชุดก่อนจบ = หน้าดึงทีละชุดต่อกัน)
+    if (!ours(u) || !(now - T0 < 15000 || now - act < 2000 || (n > 0 && now - lastTrack < 1000) || now - lastEnd < 600)) return f0.apply(this, arguments);
+    lastTrack = now;
+    if (++n === 1) { if (isOn()) clearTimeout(hideT); else if (!showT) showT = setTimeout(show, 400); }
+    let ended = false; const end = () => { if (ended) return; ended = true; lastEnd = Date.now(); if (--n <= 0) { n = 0; done(); } };
+    let p; try { p = f0.apply(this, arguments); } catch (e) { end(); throw e; }
+    p.then(end, end); return p;
+  };
+})();
+
 window.Auth = (function () {
   const LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js';   // (2026-11-02) ล็อกเวอร์ชัน — เดิม @2 = ล่าสุดเสมอ ถ้าเขาออกเวอร์ชันใหม่ที่เปลี่ยนการทำงาน เว็บอาจพังเอง
   let client = null, session = null, perm = null;
