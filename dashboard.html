@@ -896,7 +896,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.04-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.04-d"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1374,6 +1374,11 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
     <div class="page" id="page-skurev">
       <!-- (2026-11-05) หน้าแนวโน้มสินค้า — สร้างโดย skurev.js (โหลดครั้งแรกที่กดเมนู) · ข้อมูล = RPC sku_trend_page -->
       <div id="skurev-root"></div>
+    </div>
+
+    <div class="page" id="page-mktcal">
+      <!-- (2026-12-04) ปฏิทินการตลาด — สร้างโดย mktcal.js (โหลดครั้งแรกที่กดเมนู) · ข้อมูล = RPC mkt_calendar -->
+      <div id="mktcal-root"></div>
     </div>
 
     <div class="page" id="page-skuanalysis">
@@ -2784,21 +2789,22 @@ const pageTitles = {
   /* geo: 'จังหวัด / ภูมิภาค' — ซ่อนชั่วคราว */ crm: 'CRM (Facebook)', flow: 'เส้นทางซื้อซ้ำ (Facebook)', neverbought: 'ลูกค้าที่ยังไม่ซื้อ (Facebook)',
   tthub: 'ภาพรวม TikTok', ttcontent: 'ผลงานคอนเทนต์ (TikTok)', ttads: 'TikTok Ads', prtest: 'PR Performance · TikTok', livesearch: 'ค้นหา Live (TikTok)', creatorperf: 'Creator Performance (TikTok)', shhub: 'ภาพรวม Shopee', shads: 'Shopee Ads', lzhub: 'ภาพรวม Lazada',
   mthub: 'ภาพรวม Modern Trade',
-  skurev: 'แนวโน้มสินค้า', skuanalysis: 'เจาะสินค้า', adperf: 'Ad Performance',
+  skurev: 'แนวโน้มสินค้า', skuanalysis: 'เจาะสินค้า', adperf: 'Ad Performance', mktcal: 'ปฏิทินการตลาด',
   cost: 'Business Insight', mktlive: 'MKT Tracking', home: 'หน้าแรก — สรุปประจำวัน', fbengage: 'Engagement รายวัน (Facebook)', fbads: 'Facebook Ads (Meta)', kol: 'KOL',
   supply: 'Supply Chain — สต็อก / แผนสั่งซื้อ'
 };
 // (2026-10-18) คำอธิบายขอบเขตของหน้า (เดิมเป็นแถบ 📌 ในหน้า) — แสดงเป็น ⓘ ข้างชื่อหน้า
 const PAGE_INFO = {
+  mktcal: `ดูว่าการตลาดแต่ละวัน (KOL · Live Presenter · แคมเปญ) ไปพร้อมกับยอดขายไหม · ยอดขายไม่นับ <strong>ตัวแทน / Modern Trade</strong> · กดวันเพื่อดูรายละเอียด · กดสินค้าเพื่อดูแนวโน้ม`,
   overview: `ยอดขายทุกช่องทาง หักยกเลิก / คืน และ CN แล้ว · แหล่งเดียวกับทุกหน้า (ตารางสรุปยอดขาย)<br>กดช่องตัวเลขด้านบนเพื่อเลือกเส้นในกราฟ · กดชื่อช่องทางในตารางเพื่อดูรายเพจ / ร้าน · ตัวเลขที่มีเส้นประกดดูที่มาได้`,
   crm: `CRM วิเคราะห์เฉพาะช่องทาง <strong>Facebook</strong> โดยใช้ <strong>เบอร์โทร</strong> เป็นตัวระบุลูกค้า`,
   neverbought: `ค้นหาเฉพาะช่องทาง <strong>Facebook</strong> โดยใช้ <strong>เบอร์โทร</strong> เป็นตัวระบุลูกค้า — เช็คจากประวัติการซื้อทั้งหมด ไม่จำกัดแค่ช่วงวันที่ที่เลือกด้านบน`,
   adperf: `ยอดขาย vs ค่า Ads ของช่องทางที่ยิง Ads เอง (TikTok · Facebook · Shopee · Lazada) · ยอดขายชุดเดียวกับหน้าภาพรวมยอดขาย · ค่า Ads ชุดเดียวกับหน้าภาพรวม / MKT Tracking (Facebook รวมบัญชี PR · Shopee รวม CPAS) · ใช้ช่วงวันที่จากแถบด้านบน`,
   flow: `วิเคราะห์เฉพาะช่องทาง <strong>Facebook</strong> — ดูว่าลูกค้าซื้อสินค้าอะไร แล้วซื้ออะไรต่อในครั้งถัดไป · ใช้ช่วงวันที่จาก filter ด้านบน`
 };
-const pageOrder = ['home','overview','kpi','fbhub','crm','flow','neverbought','fbengage','fbads','tthub','ttcontent','ttads','prtest','livesearch','creatorperf','shhub','shads','lzhub','mthub','skurev','cost','mktlive','skuanalysis','adperf','kol','supply']; // geo ซ่อนชั่วคราว
+const pageOrder = ['home','overview','kpi','fbhub','crm','flow','neverbought','fbengage','fbads','tthub','ttcontent','ttads','prtest','livesearch','creatorperf','shhub','shads','lzhub','mthub','skurev','cost','mktlive','skuanalysis','adperf','kol','mktcal','supply']; // geo ซ่อนชั่วคราว
 const MONTH_ONLY_PAGES = ['cost', 'mktlive']; // Business Insight / MKT Tracking ใช้ตัวเลือก "เดือน" ด้านบน (ข้อมูลเป็นรายเดือน) — // MKT Tracking ยังต้องเลือกเป็นเดือน เพราะข้อมูลค่าใช้จ่ายการตลาด/ค่า Ads ต้นทางเก็บเป็นรายเดือน ไม่มีรายวันให้ดึง — promotion/geo/skurev ปรับเป็นรายวันแล้ว
-const NO_DATE_FILTER_PAGES = ['promotarget','supply','home','kpi','promo','exec','execfee','products', 'invvalue', 'neverbought']; // supply: แผนสต็อกคำนวณจากวันปัจจุบันเสมอ // หน้านี้ล็อกใช้ "วันล่าสุดที่มีข้อมูลจริง" เสมอ (เมื่อวาน/3วัน/7วัน) ไม่ผูกกับตัวกรองวันที่บนสุดแล้ว
+const NO_DATE_FILTER_PAGES = ['mktcal', 'promotarget','supply','home','kpi','promo','exec','execfee','products', 'invvalue', 'neverbought']; // supply: แผนสต็อกคำนวณจากวันปัจจุบันเสมอ // หน้านี้ล็อกใช้ "วันล่าสุดที่มีข้อมูลจริง" เสมอ (เมื่อวาน/3วัน/7วัน) ไม่ผูกกับตัวกรองวันที่บนสุดแล้ว
 let currentPage = 'overview';
 let selectedMonthFrom = null; // 'YYYY-MM'
 let selectedMonthTo = null;   // 'YYYY-MM'
@@ -3175,6 +3181,7 @@ function renderCurrentPage() {
   else if (currentPage === 'prtest') renderPrTest();
   else if (currentPage === 'home') renderHome();
   else if (currentPage === 'skurev') renderSkuRev();
+  else if (currentPage === 'mktcal') renderMktCal();
   else if (currentPage === 'creatorperf') renderCreatorPerf();
   else if (currentPage === 'kol') renderKolPage();
   else if (currentPage === 'supply') loadSupplyPage();
@@ -5356,6 +5363,7 @@ function renderPromotion(idSuffix, forceChannel) {
   const pr = getPrevPeriodRange(from, to);
   const noPrev = !pr || !pr.from || pr.from < SALES_DATA_START;
   const key = [from, to, ch, sub, noPrev ? '' : pr.from].join('|');
+  window._ptCtx = { from, to, ch, sub };
   const tbP = document.getElementById('tbodyTopSKU' + idSuffix), tbQ = document.getElementById('tbodyTopProduct' + idSuffix);
   if (!tbP || !tbQ) return;
   const D = _promoTopCache[key];
@@ -5407,7 +5415,8 @@ function renderPromotion(idSuffix, forceChannel) {
   const prodSortGetters = { sku: ([k]) => k, name: ([k]) => skuToName(k), qty: ([,v]) => v.qty, share: ([,v]) => v.qty };
   const prodGetVal = prodSortGetters[_prodSortCol] || prodSortGetters.qty;
   const sortedProd = [...top20Prod].sort((a, b) => { const av = prodGetVal(a), bv = prodGetVal(b); const c = typeof av === 'string' ? av.localeCompare(bv) : av - bv; return _prodSortDir === 'asc' ? c : -c; });
-  tbQ.innerHTML = sortedProd.map(([sku, v], i) => `<tr>
+  tbQ.onclick = e => { const r = e.target.closest('tr[data-pt]'); if (r) openProdTrend(r.dataset.pt); };   // (2026-12-04) กดแถว = แนวโน้มสินค้า
+  tbQ.innerHTML = sortedProd.map(([sku, v], i) => `<tr data-pt="${trEsc(sku)}" style="cursor:pointer;" title="กดเพื่อดูแนวโน้มสินค้านี้">
       <td class="rank ${i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':''}">${i+1}</td>
       <td style="font-family:'Sarabun',sans-serif;font-size:11px;color:var(--text3);">${trEsc(sku)}</td>
       <td style="color:var(--text);">${trEsc(skuToName(sku))}</td>
@@ -6328,6 +6337,27 @@ function loadSkuRevJs() {
 function renderSkuRev() {
   loadSkuRevJs().then(() => { if (currentPage === 'skurev') window.skuRev.render(); }).catch(e => showError(e.message));
 }
+// ===== ปฏิทินการตลาด + แผงแนวโน้มสินค้า (2026-12-04: mktcal.js / prodtrend.js โหลดครั้งแรกที่ใช้) =====
+function loadJsOnce(key, src, globalName) {
+  if (window[globalName]) return Promise.resolve();
+  if (window[key]) return window[key];
+  window[key] = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src;
+    s.onload = res; s.onerror = () => { window[key] = null; rej(new Error('โหลด ' + src.split('?')[0] + ' ไม่สำเร็จ — เช็คว่า push ไฟล์ขึ้น GitHub แล้ว')); };
+    document.body.appendChild(s);
+  });
+  return window[key];
+}
+const loadProdTrendJs = () => loadJsOnce('_ptJsP', 'prodtrend.js?v=1', 'prodTrend');
+function renderMktCal() {
+  Promise.all([loadJsOnce('_mcJsP', 'mktcal.js?v=1', 'mktCal'), loadProdTrendJs()]).then(() => { if (currentPage === 'mktcal') window.mktCal.render(); }).catch(e => showError(e.message));
+}
+window.mktCalOpen = (d, sku) => { window._mcNext = [d, sku]; const nav = document.querySelector('.nav-item[onclick*="mktcal"], [data-page="mktcal"]'); showPage('mktcal', null, nav); };
+// กดแถวในตาราง Top 20 สินค้าเดี่ยว → แผงแนวโน้มสินค้า (ตัวกรองเดียวกับตาราง)
+function openProdTrend(sku) {
+  const c = window._ptCtx || {};
+  loadProdTrendJs().then(() => window.prodTrend.open({ sku, from: c.from, to: c.to, ch: c.ch || null, sub: c.sub || null, chLabel: [c.ch || 'ทุกช่องทาง', c.sub].filter(Boolean).join(' · ') })).catch(e => showError(e.message));
+}
 function openSkuAnalysis(sku) {   // (2026-09-30) เปิดหน้าเจาะสินค้าใหม่ที่สินค้านี้
   window._skdSkuNext = sku;
   const nav = document.querySelector('.nav-item[onclick*="skuanalysis"]');
@@ -6959,7 +6989,7 @@ let _dg = null, _dgAt = 0;
 const DG_ADS = ['fb_ads_accounts', 'fb_cpas', 'tt_', 'sh_ads_', 'sh_manual', 'lz_ads'];
 const DG_PAGE = {
   home: ['orders_', ...DG_ADS], overview: ['orders_'], channel: ['orders_'], promotarget: ['orders_'], geo: ['orders_'],
-  skurev: ['orders_'], skuanalysis: ['orders_', ...DG_ADS, 'kol_file', 'stock_log'],
+  skurev: ['orders_'], mktcal: ['orders_', 'kol_file'], skuanalysis: ['orders_', ...DG_ADS, 'kol_file', 'stock_log'],
   fbhub: ['orders_Facebook', 'fb_ads_accounts'], crm: ['orders_Facebook'], flow: ['orders_Facebook'], neverbought: ['orders_Facebook'],
   fbads: ['fb_ads_accounts', 'fb_cpas'],
   tthub: ['orders_TikTok', 'tt_gmvmax', 'tt_insight'], ttads: ['tt_', 'orders_TikTok'], livesearch: ['orders_TikTok', 'api_tt_analytics', 'api_tt_affiliate'], creatorperf: ['orders_TikTok', 'tt_', 'kol_file', 'eq_kol_tt'],
