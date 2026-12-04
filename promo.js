@@ -714,16 +714,18 @@
   // (2026-10-29) สินค้าที่ยังไม่มีในไฟล์ต้นทุนขายรายเดือน (สินค้าใหม่) ใช้ราคาจากไฟล์ต้นทุนสินค้า → บอกที่มาให้ชัด
   const costMonthTxt = c => { const L = (c.lines || []).filter(l => l.unit_cost != null), m = L.map(l => l.cost_month).filter(Boolean).sort().pop(), fb = L.some(l => !l.cost_month);
     if (!m) return fb ? 'ไฟล์ต้นทุนสินค้า' : 'เดือนล่าสุด'; const d = new Date(m + 'T00:00:00'); return `${PV_M[d.getMonth()]} ${String(d.getFullYear() + 543).slice(2)}${fb ? ' + ไฟล์ต้นทุนสินค้า' : ''}`; };
+  // (2026-12-04) Konvy คิด GP จาก RSP: สินค้าที่ยังไม่มี RSP (ตั้งในหน้า สินค้า & ราคา) = ยังคำนวณไม่ได้
+  const rspBan = c => c && c.rsp_missing && +c.price ? `<div class="pv-ban warn"><b>ยังคำนวณกำไรไม่ได้</b><span>ช่องทางนี้คิด GP จาก RSP แต่ยังไม่มี RSP ของ ${((c.rsp_missing_skus || []).length ? c.rsp_missing_skus : ['สินค้าในโปร']).map(k => esc(typeof skuToName === 'function' ? skuToName(k) : k)).join(', ')} (ตั้งในหน้า สินค้า &amp; ราคา)</span></div>` : '';
   function calcView(c, C) {
     const nm = k => (C.products.find(p => p.sku === k) || { name: k }).name, tip = t => ` <span class="pr-i" data-tip="${esc(t)}">ⓘ</span>`;
     const miss = (c.missing_costs || []).map(nm), ok = !miss.length, vatR = +c.vat || 0.07, vp = Math.round(vatR * 100), vf = (1 + vatR).toFixed(2);
     const price = +c.price || 0, rex = +c.revenue_ex || 0, mm = pc(+c.min_markup || 0.05, 0), sum = a => a.reduce((t, x) => t + (+x || 0), 0);
     const fees = ly => (c.fees || []).filter(f => f.layer === ly), lines = c.lines || [], cogs = sum(lines.map(l => l.cost));
-    const how = f => (f.kind === 'pct' ? `${+(f.rate * 100).toFixed(2)}% × ${n2(price)} ÷ ${vf}` : `${n2(f.rate)} ÷ ${vf}`) + (f.src === 'actual' ? ' · ค่าจริง 30 วัน' : '');
+    const how = f => (f.kind === 'pct' ? `${+(f.rate * 100).toFixed(2)}% × ${f.base_amt != null ? (f.base === 'rsp' ? 'RSP ' : 'ราคาที่ร้านซื้อ ') + n2(f.base_amt) : n2(price)} ÷ ${vf}` : `${n2(f.rate)} ÷ ${vf}`) + (f.src === 'actual' ? ' · ค่าจริง 30 วัน' : '');   // (2026-12-04) Konvy: % จาก RSP / ราคาที่ร้านซื้อ
     // (2026-10-28 b) ไม่ใช้เกณฑ์กำไรขั้นต่ำ (5%) แล้ว: แถบบนขึ้นเฉพาะตอนขาดต้นทุน · ขาดทุนดูจากกำไรสุทธิที่เป็นสีแดง
     const fm = c.fee_actual_ok === false ? `<div class="pv-fm"><span>ค่าธรรมเนียมแพลตฟอร์ม</span><div class="pr-seg"><button type="button" disabled aria-pressed="false" style="opacity:.45;cursor:default">ค่าจริง 30 วัน</button><button type="button" aria-pressed="true">ค่าที่ตั้งไว้</button></div><span class="pv-fm-n">ช่องทางนี้ไม่มีค่าจริงจาก API จึงใช้ค่าที่ตั้งไว้ในหน้าค่าธรรมเนียมช่องทาง</span></div>`
       : c.fee_actual_ok ? `<div class="pv-fm"><span>ค่าธรรมเนียมแพลตฟอร์ม${tip('ค่าจริง 30 วัน = เฉลี่ยจากคำสั่งซื้อที่ได้เงินแล้ว 30 วันล่าสุด รวมรายการที่แพลตฟอร์มหักแต่ไม่ได้ตั้งไว้\nค่าที่ตั้งไว้ = ตัวเลขในหน้าค่าธรรมเนียมช่องทาง\nค่าใช้จ่ายบริษัท (Ads / ค่าบริหาร / Marketing) ใช้ค่าที่ตั้งไว้ทั้งสองแบบ')}</span><div class="pr-seg" data-fm><button type="button" data-v="actual" aria-pressed="${c.fee_mode === 'actual'}">ค่าจริง 30 วัน</button><button type="button" data-v="set" aria-pressed="${c.fee_mode !== 'actual'}">ค่าที่ตั้งไว้</button></div></div>` : '';
-    const ban = price && !ok ? `<div class="pv-ban warn"><b>ยังคำนวณกำไรไม่ได้</b><span>ยังไม่มีต้นทุนของ ${miss.map(esc).join(', ')} ในไฟล์ต้นทุนของบัญชี</span></div>` : '';
+    const ban = (price && !ok ? `<div class="pv-ban warn"><b>ยังคำนวณกำไรไม่ได้</b><span>ยังไม่มีต้นทุนของ ${miss.map(esc).join(', ')} ในไฟล์ต้นทุนของบัญชี</span></div>` : '') + rspBan(c);
     const dif = +c.rsp > 0 ? (price - +c.rsp) / +c.rsp : null;
     const tiles = `<div class="pv-k">
         <div><div class="l">ราคาขาย (รวม VAT)</div><div class="v">${n2(price)}</div><div class="s">${dif == null ? '&nbsp;' : (dif < 0 ? 'ต่ำกว่า' : dif > 0 ? 'สูงกว่า' : 'เท่า') + 'ราคาปกติ ' + (dif ? pc(Math.abs(dif)) : '') + tip('ราคาปกติ (RSP) ของทั้งเซ็ต ' + n2(c.rsp))}</div></div>
@@ -753,7 +755,7 @@
     const nm = k => (C.products.find(p => p.sku === k) || { name: k }).name, sum = a => a.reduce((t, x) => t + (+x || 0), 0);
     const miss = (c.missing_costs || []).map(nm), ok = !miss.length, vatR = +c.vat || 0.07, vp = Math.round(vatR * 100), vf = (1 + vatR).toFixed(2);
     const price = +c.price || 0, rex = +c.revenue_ex || 0, lines = c.lines || [], cogs = sum(lines.map(l => l.cost)), fees = ly => (c.fees || []).filter(f => f.layer === ly);
-    const how = f => (f.kind === 'pct' ? `${+(f.rate * 100).toFixed(2)}% × ${n2(price)} ÷ ${vf}` : `${n2(f.rate)} ÷ ${vf}`) + (f.src === 'actual' ? ' · ค่าจริง 30 วัน' : '');
+    const how = f => (f.kind === 'pct' ? `${+(f.rate * 100).toFixed(2)}% × ${f.base_amt != null ? (f.base === 'rsp' ? 'RSP ' : 'ราคาที่ร้านซื้อ ') + n2(f.base_amt) : n2(price)} ÷ ${vf}` : `${n2(f.rate)} ÷ ${vf}`) + (f.src === 'actual' ? ' · ค่าจริง 30 วัน' : '');   // (2026-12-04) Konvy: % จาก RSP / ราคาที่ร้านซื้อ
     const EXC = new Set((c.exclude || []).map(String));
     const cb = (key, on) => `<input type="checkbox" class="pv-x" data-x="${esc(key)}"${on ? ' checked' : ''} title="ติ๊กออก = ไม่นับรายการนี้">`;
     const amt = (v, off) => off ? '<span class="pv-off">0.00</span>' : '−' + n2(v);   // ติ๊กออก = 0
@@ -768,7 +770,7 @@
     const exN = (EXC.size ? `<div class="exd-exn">ไม่นับ ${[...EXC].map(x => x === 'cogs' ? 'ต้นทุนสินค้า' : esc(x)).join(' · ')}<button type="button" data-xreset title="กลับไปนับทุกรายการ">×</button></div>` : '')
       + (OVL.length ? `<div class="exd-exn">ปรับ ${OVL.join(' · ')}<button type="button" data-ovreset title="กลับไปใช้ค่าที่ตั้งไว้">×</button></div>` : '');
     const neg = ok && +c.profit < 0;
-    return `${!ok && price ? `<div class="pv-ban warn"><b>ยังคำนวณกำไรไม่ได้</b><span>ยังไม่มีต้นทุนของ ${miss.map(esc).join(', ')}</span></div>` : ''}
+    return `${!ok && price ? `<div class="pv-ban warn"><b>ยังคำนวณกำไรไม่ได้</b><span>ยังไม่มีต้นทุนของ ${miss.map(esc).join(', ')}</span></div>` : ''}${rspBan(c)}
       <div class="exd-kpi">
         <div><span>ราคาขาย</span><b>${n2(price)}</b>${+c.rsp > 0 ? `<i>ปกติ ${n2(c.rsp)}</i>` : ''}</div>
         <div class="${neg ? 'neg' : 'pos'}"><span>กำไรสุทธิ / ออเดอร์</span><b>${ok ? n2(c.profit) : '—'}</b>${ok ? `<i>${pc(c.margin)} ของรายได้</i>` : ''}</div>
@@ -955,7 +957,7 @@
       + subs.map(x => `<tr class="sub" data-ladp="${id}" hidden><td>${x[0]}</td><td class="num neg">−${n2(x[1])}</td></tr>`).join('');
     const tot = (t, v, extra) => `<tr class="sum"><td>${t}${extra ? ` <span class="xt">${extra}</span>` : ''}</td><td class="num" style="color:${v < 0 ? 'var(--red,#dc2626)' : 'var(--text)'}">${n2(v)}</td></tr>`;
     const costRows = lines.map(l => [`${l.kind === 'gift' ? 'แถม ' : ''}${esc(l.name || nm(l.sku))} ×${l.qty} <span class="xt">${l.unit_cost == null ? 'ไม่มีต้นทุน' : '@ ' + n2(l.unit_cost)}</span>`, l.cost]);
-    const feeRows = ly => fees(ly).map(f => [`${esc(f.item)} <span class="xt">${f.kind === 'pct' ? +(f.rate * 100).toFixed(2) + '%' : n2(f.rate) + ' บาท'}${f.src === 'actual' ? ' · ค่าจริง' : ''}</span>`, f.amount_ex]);
+    const feeRows = ly => fees(ly).map(f => [`${esc(f.item)} <span class="xt">${f.kind === 'pct' ? +(f.rate * 100).toFixed(2) + '%' + (f.base_amt != null ? ' ของ ' + n2(f.base_amt) : '') : n2(f.rate) + ' บาท'}${f.src === 'actual' ? ' · ค่าจริง' : ''}</span>`, f.amount_ex]);
     return `<table class="pr-tb pr-lad" data-no-sort data-no-page><tbody>
       <tr><td>ราคาขาย (รวม VAT)</td><td class="num">${n2(c.price)}</td></tr>
       ${tot('รายได้ไม่รวม VAT', c.revenue_ex)}
@@ -981,7 +983,7 @@
       const st = ST[r.status] || [r.status, ''], mm = pc(+c.min_markup, 0), k = S.rank, canEdit = r.status === 'pending';
       const changed = +S.price !== +r.price || JSON.stringify(S.gifts) !== JSON.stringify(r.gifts || []) || JSON.stringify(S.items) !== JSON.stringify(r.items || []) || S.exclude.length > 0 || Object.keys(S.override).length > 0;
       const pnm = x => (C.products.find(p => p.sku === x) || { name: x }).name;
-      const sig = c.signal === 'green' ? ['g', 'ผ่าน'] : c.signal === 'red' ? ['r', 'ไม่ผ่าน'] : ['', 'ขาดต้นทุน'];
+      const sig = c.signal === 'green' ? ['g', 'ผ่าน'] : c.signal === 'red' ? ['r', 'ไม่ผ่าน'] : ['', c.rsp_missing && !(c.missing_costs || []).length ? 'ขาด RSP' : 'ขาดต้นทุน'];
       const miss = (c.missing_costs || []).map(pnm);
       const rsp = +c.rsp, dif = rsp ? (+c.price - rsp) / rsp : null;
       const cm = (c.lines || [])[0] && c.lines[0].cost_month ? new Date(c.lines[0].cost_month + 'T00:00:00') : null;
@@ -1198,7 +1200,7 @@
       el.querySelectorAll('[data-goch]').forEach(b => b.onclick = () => { FE2.ch = +b.dataset.goch; renderFeeNew(); });
     };
     const pct = v => v == null ? '<span class="fe2-z">—</span>' : `${(+v).toFixed(2)}%`;
-    const perTxt = v => v ? ` + ${n2(v)} บาท` : '';
+    const perTxt = v => v && typeof v === 'object' ? (v.n ? ` + ${n2(v.n)} บาท` : '') + (v.r ? ` + ${v.r}` : '') : v ? ` + ${n2(v)} บาท` : '';   // (2026-12-04) v.r = % ที่คิดจาก RSP (Konvy) แยกจาก % ของราคาขาย
 
     // ---------- มุมมองเทียบทุกประเภท (TikTok) ----------
     if (FE2.ch === 'all') {
@@ -1246,11 +1248,11 @@
       const actTxt = act === 'merged' ? '<span class="fe2-z">รวมใน Platform Commission</span>' : x.isPct ? pct(act) + (x.tip && act != null ? ` <span class="pr-i" data-tip="${esc(x.tip)}">ⓘ</span>` : '') : act == null ? '<span class="fe2-z">—</span>' : `${n2(act)} บาท`;
       // (2026-11-10) รายการค่าธรรมเนียมช่องทาง: ไอคอนดินสอ เปลี่ยนชื่อ · × เอาออกจากช่องทางนี้ (ค่าใช้จ่ายบริษัทลบไม่ได้)
       const act2 = !L.company && !L.extra && L.item_id != null ? `<span class="fe2-act"><button type="button" data-ren="${L.item_id}" title="เปลี่ยนชื่อรายการ"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" data-rm="${L.item_id}" title="เอาออกจากช่องทางนี้">×</button></span>` : '';
-      return `<tr><td class="l">${esc(L.name)}${L.extra ? ' <span class="fe2-z">· ไม่ได้ตั้งไว้</span>' : ''}${act2}</td><td>${actTxt}</td><td>${input}</td><td>${x.isPct && act !== 'merged' ? dif(act, x.setPct) : '<span class="fe2-z">—</span>'}</td></tr>`;
+      return `<tr><td class="l">${esc(L.name)}${L.base === 'rsp' ? ' <span class="fe2-z">· % ของ RSP</span>' : L.base === 'rsp_net' ? ' <span class="fe2-z">· % ของราคาที่ร้านซื้อ (RSP หัก GP)</span>' : ''}${L.extra ? ' <span class="fe2-z">· ไม่ได้ตั้งไว้</span>' : ''}${act2}</td><td>${actTxt}</td><td>${input}</td><td>${x.isPct && act !== 'merged' ? dif(act, x.setPct) : '<span class="fe2-z">—</span>'}</td></tr>`;
     };
     // (2026-11-10 b) รายการเหมือนกันทุกร้านในแพลตฟอร์มเดียวกัน: รายการที่ร้านอื่นมีแต่ร้านนี้ยังไม่ได้ตั้ง → ขึ้นเป็นช่องว่างให้กรอก (พิมพ์ค่า = เพิ่มให้ร้านนี้)
     const haveIds = new Set(rows.map(x => x.L.item_id).filter(v => v != null)), sib = {};
-    tabChs.filter(x => x.id !== c.id).forEach(x => (ctx.RT[x.id] || []).forEach(L => { if (L.item_id != null && !L.extra && !haveIds.has(L.item_id) && !sib[L.item_id]) sib[L.item_id] = { ...L, from: x.name }; }));
+    tabChs.filter(x => x.id !== c.id).forEach(x => (ctx.RT[x.id] || []).forEach(L => { if (L.item_id != null && !L.extra && !haveIds.has(L.item_id) && !sib[L.item_id] && (!L.base || L.base === 'price')) sib[L.item_id] = { ...L, from: x.name }; }));
     const missRow = L => `<tr class="fe2-miss"><td class="l">${esc(L.name)} <span class="fe2-z">· ร้านนี้ยังไม่ได้ตั้ง (${esc(L.from)} มี)</span></td><td><span class="fe2-z">—</span></td><td><input class="fe2-in" type="number" step="any" data-item="${L.item_id}" data-kind="${L.kind}" placeholder="—"><span class="fe2-u">${L.kind === 'pct' ? '%' : 'บาท'}</span></td><td><span class="fe2-z">—</span></td></tr>`;
     const merge = (list, company) => [...list.map(x => ({ s: +x.L.sort || 0, h: rowHtml(x) })), ...Object.values(sib).filter(L => !!L.company === company).map(L => ({ s: +L.sort || 0, h: missRow(L) }))].sort((a, b) => a.s - b.s).map(x => x.h);
     const rowsCh = merge(rows.filter(x => !x.L.company), false), rowsCo = merge(rows.filter(x => x.L.company), true);
@@ -1323,14 +1325,16 @@
       return { L, act, tip, isPct, setPct: isPct ? +L.set * 100 : null, usePct: isPct ? +L.rate * 100 : null };
     });
     const S = { setCh: 0, actCh: 0, hasAct: false, useCh: 0, pSet: 0, pAct: 0, pUse: 0, setCo: 0, actCo: 0, useCo: 0 };
+    const RS = { set: [], use: [] };
     const PO = { set: { all: 0, single: 0, set: 0 }, act: { all: 0, single: 0, set: 0 }, use: { all: 0, single: 0, set: 0 } };   // บาท / ออเดอร์ แยกตามว่าใช้กับออเดอร์แบบไหน
     rows.forEach(x => {
       if (x.L.company) { S.setCo += x.setPct || 0; if (typeof x.act === 'number') S.actCo += x.act; S.useCo += x.usePct || 0; }
+      else if (x.isPct && x.L.base && x.L.base !== 'price') { const lb = x.L.base === 'rsp' ? 'ของ RSP' : 'ของราคาที่ร้านซื้อ'; if (x.setPct) RS.set.push(`${+x.setPct.toFixed(2)}% ${lb}`); if (x.usePct) RS.use.push(`${+x.usePct.toFixed(2)}% ${lb}`); }   // ไม่ใช่ % ของราคาขาย จึงไม่บวกรวม
       else if (x.isPct) { S.setCh += x.setPct; if (typeof x.act === 'number') { S.actCh += x.act; S.hasAct = true; } S.useCh += x.usePct; }
       else { const ap = PO.set[x.L.apply] == null ? 'all' : x.L.apply; PO.set[ap] += +x.L.set || 0; if (typeof x.act === 'number') PO.act[ap] += x.act; PO.use[ap] += +x.L.rate || 0; }
     });
     const po = o => o.all + Math.max(o.single, o.set);   // 1 ออเดอร์เป็นสินค้าเดี่ยวหรือเซตอย่างใดอย่างหนึ่ง
-    S.pSet = po(PO.set); S.pAct = po(PO.act); S.pUse = po(PO.use);
+    S.pSet = RS.set.length ? { n: po(PO.set), r: RS.set.join(' + ') } : po(PO.set); S.pAct = po(PO.act); S.pUse = RS.use.length ? { n: po(PO.use), r: RS.use.join(' + ') } : po(PO.use);
     S.actChV = S.hasAct || !g ? S.actCh : null;
     return { rows, S, g };
   }
