@@ -24,6 +24,12 @@
       #ptDrawer .hd{display:flex;align-items:flex-start;gap:10px} #ptDrawer .hd h3{margin:0;font-size:19px;font-weight:700}
       #ptDrawer .code{font-size:13px;color:var(--text3)}
       #ptDrawer .eb{font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.2px}
+      #ptDrawer .bq{font-size:13px;font-weight:500;color:var(--text3);margin-left:4px}
+      #ptDrawer .bx{margin:10px 0 8px;background:var(--bg3);border-radius:10px;padding:4px 14px}
+      #ptDrawer .br{display:grid;grid-template-columns:1fr auto 40px;gap:10px;align-items:center;padding:8px 0;font-size:15px;font-weight:600}
+      #ptDrawer .br + .br{border-top:1px solid var(--border)} #ptDrawer .br small{font-size:12px;font-weight:400;color:var(--text3)}
+      #ptDrawer .br b{text-align:right;color:var(--accent);font-variant-numeric:tabular-nums} #ptDrawer .br.free .bn,#ptDrawer .br.free b{color:var(--text2);font-weight:500}
+      #ptDrawer .bf{font-size:11.5px;font-weight:600;color:var(--text3);border:1px solid var(--border);border-radius:5px;padding:0 5px;margin-left:4px}
       #ptDrawer .bt{line-height:1.45;margin-top:3px} #ptDrawer .bt .bi{white-space:nowrap} #ptDrawer .bt em{font-style:normal;color:var(--accent);margin-left:3px}
       #ptDrawer .bt i{font-style:normal;font-weight:400;color:var(--text3);margin:0 7px} #ptDrawer .bt .free{font-weight:500;color:var(--text2)} #ptDrawer .bt .free em{color:var(--text3)}
       #ptDrawer .its{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
@@ -65,13 +71,13 @@
   const items = key => String(key).split('+').map(p => { const m = p.trim().match(/^(.+?)x(\d+)$/i); return m ? [m[1].trim(), +m[2]] : [p.trim(), 1]; })
     .sort((a, b) => (isFree(a[0]) - isFree(b[0])) || b[1] - a[1]);
   const headP = o => { const it = items(o.key), q = it.reduce((x, r) => x + r[1], 0);
-    return `<div class="eb">ตะกร้า Promotion · ${q} ชิ้น</div><h3 class="bt">${it.map(([k, n]) => `<span class="bi${isFree(k) ? ' free' : ''}">${esc(nmS(k))}<em>×${n}</em></span>`).join('<i>+</i>')}</h3>`
-      + `<div class="code">${it.map(([k, n]) => esc(k) + ' ×' + n).join(' · ')}</div>`; };
+    return `<h3>ตะกร้า Promotion <span class="bq">${it.length} รายการ · ${q} ชิ้น</span></h3>`
+      + `<div class="bx">${it.map(([k, n]) => `<div class="br${isFree(k) ? ' free' : ''}"><span class="bn">${esc(nmS(k))}${isFree(k) ? ' <span class="bf">ของแถม</span>' : ''}</span><small>${esc(k)}</small><b>×${n}</b></div>`).join('')}</div>`; };
   function shell(o) {
     css(); close();
     const w = document.createElement('div'); w.id = 'ptDrawer';
     w.innerHTML = `<div class="pt" role="dialog" aria-modal="true" aria-label="${isP(o) ? 'แนวโน้มตะกร้า' : 'แนวโน้มสินค้า'}">
-      <div class="hd"><div>${isP(o) ? headP(o) : `<h3>${esc(title(o))}</h3><div class="code">${esc(o.sku)}</div>`}
+      <div class="hd"><div style="flex:1;min-width:0">${isP(o) ? headP(o) : `<h3>${esc(title(o))}</h3><div class="code">${esc(o.sku)}</div>`}
         <div class="sub">${dLY(o.from)} – ${dLY(o.to)}${o.pfrom ? ` · เทียบ ${dLY(o.pfrom)} – ${dLY(o.pto)}` : ''} · ${esc(o.chLabel || 'ทุกช่องทาง')}</div></div>
         <button class="x" type="button" aria-label="ปิด">✕</button></div>
       <div id="ptBody"><div class="kp"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div><div class="sk" style="height:220px;margin-top:20px"></div><div class="sk" style="height:180px;margin-top:20px"></div></div></div>`;
