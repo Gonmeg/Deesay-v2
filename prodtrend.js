@@ -101,7 +101,7 @@
   }
 
   function draw(o, d) {
-    const P_ = isP(o), cur = d.cur || [], prev = d.prev || [];
+    const P_ = isP(o), td0 = today(), cur = (d.cur || []).filter(r => String(r.d).slice(0, 10) <= td0), prev = d.prev || [];   // ไม่แสดงวันที่ยังมาไม่ถึง
     const sum = (a, k) => a.reduce((x, r) => x + (+r[k] || 0), 0);
     const rev = sum(cur, 'rev'), prv = sum(prev, 'rev'), n = sum(cur, P_ ? 'ord' : 'qty'), pn = sum(prev, P_ ? 'ord' : 'qty');
     const ads = P_ ? 0 : sum(cur, 'ads'), pads = P_ ? 0 : sum(prev, 'ads'), adsOn = !P_ && !!d.ads_ch;
