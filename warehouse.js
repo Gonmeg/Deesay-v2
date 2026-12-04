@@ -889,19 +889,19 @@
   // (2026-12-02) ตัวกรอง วันที่พิมพ์ / Platform / เลขคำสั่งซื้อ (เดิมแสดงทุกรอบยาวเกินไป)
   const hisPlatOf = b => b.platform === 'shopee' ? 'shopee' : 'tiktok';
   function drawHistory() {
-    const day = $('hisDate').value, pf = S.hisPlat || '', qs = ($('hisQ').value || '').toUpperCase().split(/[\s,;]+/).filter(x => x.length >= 3);
-    const keep = HIS.map((b, i) => [b, i]).filter(([b]) => (S.hisById || !day || ymdL(new Date(b.at)) === day) && (!pf || hisPlatOf(b) === pf) && (!qs.length || qs.some(q => (b.order_ids || []).some(id => String(id).toUpperCase().includes(q)))));
+    const pf = S.hisPlat || '', qs = ($('hisQ').value || '').toUpperCase().split(/[\s,;]+/).filter(x => x.length >= 3);
+    const keep = HIS.map((b, i) => [b, i]).filter(([b]) => (!pf || hisPlatOf(b) === pf) && (!qs.length || qs.some(q => (b.order_ids || []).some(id => String(id).toUpperCase().includes(q)))));
     $('hisBody').innerHTML = keep.map(([b, i]) => `<tr><td>${fmtDT(new Date(b.at))}</td><td>${b.platform === 'shopee' ? 'Shopee ' + [...new Set(Object.values(b.shop_of || {}).map(x => SHOPNAME[x]))].join(' + ') : 'TikTok'}</td><td class="l">${esc(b.by || '—')}</td><td>${num(b.ship)}</td><td>${num(b.reprint)}</td><td>${b.fail ? `<span class="pc2" title="${esc((b.fails || []).map(f => f.id + ' — ' + (f.error || '')).join('\n'))}">${num(b.fail)}</span>` : '0'}</td><td style="white-space:nowrap">${b.order_ids.length ? `<button class="wh-btn sm" data-i="${i}" data-a="all" type="button">พิมพ์ซ้ำทั้งรอบ</button> <button class="wh-btn sm" data-i="${i}" data-a="pick" type="button">เลือกบางรายการ</button>` : ''}</td></tr>`).join('');
     $('hisEmpty').style.display = keep.length ? 'none' : 'block';
-    $('hisEmpty').textContent = HIS.length ? 'ไม่มีรอบพิมพ์ตามตัวกรอง' : 'ยังไม่มีประวัติการพิมพ์';
-    $('hisDate')._applied = $('hisDate').value; $('hisBtn').classList.remove('dirty');
+    $('hisEmpty').textContent = S.hisById ? 'ไม่พบเลขคำสั่งซื้อนี้ในประวัติการพิมพ์' : HIS.length ? 'ไม่มีรอบพิมพ์ตามตัวกรอง' : 'ยังไม่มีประวัติการพิมพ์';
+    if (!S.hisById) { $('hisDate')._applied = $('hisDate').value; $('hisBtn').classList.remove('dirty'); }   // ค้นด้วยเลขคำสั่งซื้อ = ค้นทุกวัน ไม่ใช้วันที่ → จุดแดงที่ปุ่มยังอยู่ถ้าเปลี่ยนวันไว้
   }
   function hisInit() {
     if (S.hisInit) return; S.hisInit = true;
     if (!$('hisDate').value) $('hisDate').value = ymdL(new Date());
     const pd = () => dd('hisPlat', [['', 'ทุก Platform'], ['tiktok', 'TikTok'], ['shopee', 'Shopee']], S.hisPlat || '', v => { S.hisPlat = v; pd(); drawHistory(); }); pd();
     $('hisBtn').addEventListener('click', loadHistory);   // (2026-12-04) ค้นหา = ดึงประวัติของวันที่เลือกจากระบบ (เดิมดึงแค่ 1,000 แถวล่าสุด → เกินเมื่อวานหาไม่เจอ)
-    let t; $('hisQ').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { if (S.hisById && !hisFullIds().length) loadHistory(); else drawHistory(); }, 200); });
+    let t; $('hisQ').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { if (hisFullIds().join(',') !== (S.hisKey || '')) loadHistory(); else drawHistory(); }, 300); });   // ชุดเลขเต็มเปลี่ยน (เพิ่ม / ลบ / เปลี่ยนเลข) = ค้นใหม่จากระบบ
     $('hisQ').addEventListener('keydown', e => { if (e.key === 'Enter') loadHistory(); });
     $('hisQ').addEventListener('paste', e => { const x = (e.clipboardData || window.clipboardData).getData('text'); if (!/[\r\n\t]/.test(x)) return; e.preventDefault(); const i = e.target; i.value = (i.value + ' ' + x.replace(/[\r\n\t]+/g, ' ')).trim(); loadHistory(); });
   }
@@ -910,13 +910,14 @@
   async function loadHistory() {
     hisInit();
     $('stHis').textContent = 'กำลังโหลด…'; $('stHis').classList.remove('bad');
+    const seq = S.hisSeq = (S.hisSeq || 0) + 1;   // คำตอบที่มาช้ากว่าคำขอใหม่ = ทิ้ง
     try {
-      const ids = hisFullIds();
-      const j = await api(ids.length ? { action: 'history', q: ids } : { action: 'history', day: $('hisDate').value || ymdL(new Date()) }); HIS = j.batches || [];
+      const ids = hisFullIds(); S.hisKey = ids.join(',');
+      const j = await api(ids.length ? { action: 'history', q: ids } : { action: 'history', day: $('hisDate').value || ymdL(new Date()) }); if (seq !== S.hisSeq) return; HIS = j.batches || [];
       S.hisById = ids.length > 0; drawHistory();
       $('stHis').textContent = 'Updated ' + fmtT(new Date());
       note('history', [['ประวัติการพิมพ์', '', fmtT(new Date()), 'ทันทีที่พิมพ์']], 'บันทึกทุกครั้งที่กดพิมพ์จากหน้านี้ · ดึงใหม่ทุกครั้งที่เปิดหน้า');
-    } catch (e) { $('stHis').textContent = '1 alert'; $('stHis').classList.add('bad'); $('hisBody').innerHTML = ''; $('hisEmpty').style.display = 'block'; $('hisEmpty').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; }
+    } catch (e) { if (seq !== S.hisSeq) return; $('stHis').textContent = '1 alert'; $('stHis').classList.add('bad'); $('hisBody').innerHTML = ''; $('hisEmpty').style.display = 'block'; $('hisEmpty').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; }
   }
 
   // (2026-11-26) พิมพ์ซ้ำ: เลือกเฉพาะบางเลขคำสั่งซื้อในรอบนั้น (ค้นเลขได้ · ติ๊กทั้งหมดได้)
