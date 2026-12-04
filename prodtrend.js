@@ -116,7 +116,7 @@
       ['จำนวนชิ้น', 'รวมชิ้นที่เป็นของแถม · ' + (o.ch ? 'ตัวเลขเดียวกับตาราง Top 20 สินค้าเดี่ยว' : 'ไม่นับตัวแทน / Modern Trade'), f(n), hasPrev ? chip(n, pn) : ''],
       ['ราคาเฉลี่ยต่อชิ้น', 'ยอดขาย ÷ จำนวนชิ้น', n ? f(rev / n) : '—', hasPrev && n && pn ? chip(rev / n, prv / pn) : '']];
     if (adsOn) cards.push(['% ค่า Ads ยิงตรง', `ค่า Ads ที่ยิงตรงสินค้านี้ (${d.ads_ch}) ÷ ยอดขาย · Facebook = Ads ที่ชีททีม Ads ผูกกับสินค้า (Ads ที่ผูกหลายสินค้าแบ่งตามยอดขาย) · TikTok = Product GMV Max ของสินค้า · Shopee = Ads สินค้า · ชุดเดียวกับ MKT Tracking ส่วน "ยิงตรง" · ไม่รวมส่วนกลาง (Live / PR / Coins)${o.ch ? '' : ' · ไม่รวม Ads Lazada (ยังไม่มีรายสินค้า)'}`,
-      rev && ads ? (ads / rev * 100).toFixed(1) + '%' : '—', `<small style="display:block;color:var(--text3);font-size:12.5px">ค่า Ads ${f(ads)}</small>`]);
+      rev && ads ? (ads / rev * 100).toFixed(1) + '%' : '—', '']);
     const kpi = `<div class="kp" style="grid-template-columns:repeat(${cards.length},1fr)">${cards.map(c => `<div><small>${c[0]}${tip(c[1])}</small><b>${c[2]}</b>${c[3]}</div>`).join('')}</div>`
       + (!adsOn && !P_ ? `<div class="note" style="color:var(--text3)">${o.sub ? 'ค่า Ads รายสินค้าแยกตาม Sub-channel ไม่ได้ (มีแค่ทั้งช่องทาง)' : esc(o.ch || '') + ' ยังไม่มีค่า Ads รายสินค้า'}</div>` : '')
       + (inc ? '<div class="note">รวมวันนี้ที่ยังไม่จบวัน ตัวเลขและป้ายเทียบยังเปลี่ยนได้</div>' : '');
@@ -124,10 +124,8 @@
     const daily = (pd(o.to) - pd(o.from)) / 864e5 < 31;   // ตามช่วงที่เลือก: ≤ 31 วัน = รายวัน
     const grp = (a, k) => { if (daily) return a.map(r => [r.d, +r[k] || 0]); const m = new Map(); a.forEach(r => { const x = String(r.d).slice(0, 7); m.set(x, (m.get(x) || 0) + (+r[k] || 0)); }); return [...m].map(([x, v]) => [x + '-01', v]); };
     const M = window._ptM === 'n' ? 'n' : 'rev', nK = P_ ? 'ord' : 'qty', nL = P_ ? 'ออเดอร์' : 'จำนวนชิ้น', mK = M === 'n' ? nK : 'rev', mL_ = M === 'n' ? nL : 'ยอดขาย';
-    const C = grp(cur, mK), P = grp(prev, mK), RV = grp(cur, 'rev'), A = adsOn ? grp(cur, 'ads') : [];
-    let aL = -1; A.forEach((r, i) => { if (r[1] > 0) aL = i; });   // เส้น % หยุดที่วันสุดท้ายที่มีค่า Ads (วันที่ค่า Ads ยังไม่เข้า ไม่ขึ้นเป็น 0%)
-    const AP = A.map((r, i) => i <= aL && RV[i] && RV[i][1] > 0 ? +((r[1] || 0) / RV[i][1] * 100).toFixed(1) : null);   // วันที่ไม่มี Ads = 0% · วันที่ไม่มียอด = เว้น   // % ค่า Ads ต่อยอดขายของวัน / เดือนนั้น
-    const chartH = `<div class="h4r"><h4>${mL_}${adsOn ? ' และ % ค่า Ads ' : ''}${daily ? 'รายวัน' : 'รายเดือน'}${tip((hasPrev ? 'เส้นทึบ = ช่วงที่เลือก · เส้นประ = ช่วงวันเดียวกันของเดือนก่อน' : 'ยังไม่มีช่วงก่อนให้เทียบ') + (adsOn ? ' · เส้นแดง = % ค่า Ads ยิงตรงสินค้า ÷ ยอดขายของสินค้า (แกนขวา)' : '') + (inc ? ' · วันนี้ยังไม่จบวัน ตัวเลขยังขึ้นอีก' : ''))}</h4>`
+    const C = grp(cur, mK), P = grp(prev, mK);
+    const chartH = `<div class="h4r"><h4>${mL_}${daily ? 'รายวัน' : 'รายเดือน'}${tip((hasPrev ? 'เส้นทึบ = ช่วงที่เลือก · เส้นประ = ช่วงวันเดียวกันของเดือนก่อน' : 'ยังไม่มีช่วงก่อนให้เทียบ') + (inc ? ' · วันนี้ยังไม่จบวัน ตัวเลขยังขึ้นอีก' : ''))}</h4>`
       + `<div class="sg" role="group" aria-label="ดูกราฟเป็น"><button type="button" data-m="rev" class="${M === 'rev' ? 'on' : ''}">ยอดขาย</button><button type="button" data-m="n" class="${M === 'n' ? 'on' : ''}">${nL}</button></div></div><div class="cv"><canvas id="ptChart"></canvas></div>`;
     const chs = d.ch || [], ct = chs.reduce((a, r) => a + (+r.rev || 0), 0);
     const chH = o.ch ? '' : `<h4>${P_ ? 'ตะกร้านี้' : 'สินค้านี้'}แยกช่องทาง${tip('ยอดของแต่ละช่องทางในช่วงเดียวกัน · ไม่นับตัวแทน / Modern Trade')}</h4>`
@@ -151,8 +149,7 @@
     document.querySelectorAll('#ptBody [data-m]').forEach(x => x.onclick = () => { if (window._ptM === x.dataset.m) return; window._ptM = x.dataset.m; draw(o, d); });
     if (P_ && !o.sub && (d.ads_sku || []).length && !d._ap) { d._ap = {}; adsPct(o, d); }
     const b = document.getElementById('ptCal'); if (b) b.onclick = () => { close(); window.mktCalOpen(o.from, o.sku); };
-    const light = document.body.classList.contains('light-theme'), col = light ? '#2563EB' : '#60A5FA';   // ยอดขาย = น้ำเงิน (ค่า Ads = แดง แยกกันชัด)
-    const red = (getComputedStyle(document.body).getPropertyValue('--bad') || '').trim() || '#EF4444';   // ค่า Ads = สีแดงของธีม
+    const light = document.body.classList.contains('light-theme'), col = light ? '#2563EB' : '#60A5FA';   // ยอดขาย = น้ำเงิน
     const cur0 = { label: mL_, data: C.map(r => Math.round(r[1])), borderColor: col, backgroundColor: col, borderWidth: 2, pointRadius: C.length > 20 ? 0 : 3, tension: .35 };
     const ds = [cur0];
     if (hasPrev) {
@@ -163,14 +160,12 @@
       } else ds.push({ label: mL_ + ' ' + (typeof PREV_TXT !== 'undefined' ? PREV_TXT : 'เดือนก่อน'), data: C.map((_, i) => P[i] ? Math.round(P[i][1]) : null), borderColor: col + '8C', backgroundColor: col + '8C', borderWidth: 1.3, borderDash: [3, 5], pointRadius: 0, tension: .35, _prev: true });
     }
     ds.forEach(x => { x._fmt = v => f(v); });
-    if (adsOn) ds.push({ label: '% ค่า Ads ยิงตรง', data: AP, borderColor: red, backgroundColor: red, borderWidth: 2, pointRadius: A.length > 20 ? 0 : 2, tension: .35, yAxisID: 'y1', spanGaps: true, _fmt: v => (+v).toFixed(1) + '%' });
     makeChart('ptChart', 'line', C.map(r => daily ? dL(r[0]) : mL(r[0])), ds, {
-      tooltip: { callbacks: { label: it => `${it.dataset.label}: ${it.raw == null ? '—' : it.dataset._fmt(+it.raw)}` } },
-      scales: adsOn ? { y1: { beginAtZero: true, position: 'right', border: { display: false }, grid: { display: false }, ticks: { color: red, maxTicksLimit: 6, font: { family: 'Sarabun', size: 10 }, callback: v => v + '%' } } } : {} });
+      tooltip: { callbacks: { label: it => `${it.dataset.label}: ${it.raw == null ? '—' : it.dataset._fmt(+it.raw)}` } } });
   }
 
   function apRow(r, x) {
-    return `<div class="rw" data-ap="${esc(r.sku)}" style="grid-template-columns:1fr 64px 104px"><span>${esc(nmS(r.sku))} <small style="color:var(--text3)">${esc(r.sku)}</small></span><span class="n pc">${!x ? '<span class="sk" style="display:inline-block;width:46px;height:16px"></span>' : x.rev > 0 ? (x.ads / x.rev * 100).toFixed(1) + '%' : '—'}</span><span class="s" style="width:auto">${x && x.rev > 0 ? 'Ads ' + f(x.ads) : ''}</span></div>`;
+    return `<div class="rw" data-ap="${esc(r.sku)}" style="grid-template-columns:1fr 70px"><span>${esc(nmS(r.sku))} <small style="color:var(--text3)">${esc(r.sku)}</small></span><span class="n pc">${!x ? '<span class="sk" style="display:inline-block;width:46px;height:16px"></span>' : x.rev > 0 ? (x.ads / x.rev * 100).toFixed(1) + '%' : '—'}</span></div>`;
   }
   // ตะกร้า: % ค่า Ads ของสินค้าแต่ละตัว = ดึงจาก prod_trend ชุดเดียวกับแผงสินค้า (ค่า Ads ÷ ยอดขายสินค้านั้นทุกตะกร้า)
   async function adsPct(o, d) {
