@@ -90,7 +90,8 @@
   // o = { kind: 'prod' (ค่าเริ่ม) | 'promo', sku | key, name, from, to, ch, sub, chLabel }
   async function open(o) {
     if (!o || !(o.sku || o.key) || !o.from || !o.to) return;
-    if (!o.pfrom && typeof getPrevPeriodRange === 'function') { const p = getPrevPeriodRange(o.from, o.to); if (p && p.from && (typeof SALES_DATA_START === 'undefined' || p.from >= SALES_DATA_START)) { o.pfrom = p.from; o.pto = p.to; } }
+    // ช่วงที่เลือกเกินวันนี้ = เทียบเฉพาะวันที่ผ่านมาแล้ว (1–4 ธ.ค. เทียบ 1–4 พ.ย.)
+    if (!o.pfrom && typeof getPrevPeriodRange === 'function') { const p = getPrevPeriodRange(o.from, o.to > today() && o.from <= today() ? today() : o.to); if (p && p.from && (typeof SALES_DATA_START === 'undefined' || p.from >= SALES_DATA_START)) { o.pfrom = p.from; o.pto = p.to; } }
     ctx = o; const my = ++seq; window._ptEvP = 1; window._ptM = 'rev'; shell(o);
     let d;
     const base = { p_from: o.from, p_to: o.to, p_pfrom: o.pfrom || null, p_pto: o.pto || null, p_ch: o.ch || null, p_sub: o.sub || null };
