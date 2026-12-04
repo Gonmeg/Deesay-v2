@@ -714,6 +714,8 @@
   // (2026-10-29) สินค้าที่ยังไม่มีในไฟล์ต้นทุนขายรายเดือน (สินค้าใหม่) ใช้ราคาจากไฟล์ต้นทุนสินค้า → บอกที่มาให้ชัด
   const costMonthTxt = c => { const L = (c.lines || []).filter(l => l.unit_cost != null), m = L.map(l => l.cost_month).filter(Boolean).sort().pop(), fb = L.some(l => !l.cost_month);
     if (!m) return fb ? 'ไฟล์ต้นทุนสินค้า' : 'เดือนล่าสุด'; const d = new Date(m + 'T00:00:00'); return `${PV_M[d.getMonth()]} ${String(d.getFullYear() + 543).slice(2)}${fb ? ' + ไฟล์ต้นทุนสินค้า' : ''}`; };
+  // (2026-12-04) Konvy คิด GP จาก RSP: สินค้าที่ยังไม่มี RSP (ตั้งในหน้า สินค้า & ราคา) = ยังคำนวณไม่ได้
+  const rspBan = c => c && c.rsp_missing && +c.price ? `<div class="pv-ban warn"><b>ยังคำนวณกำไรไม่ได้</b><span>ช่องทางนี้คิด GP จาก RSP แต่ยังไม่มี RSP ของ ${((c.rsp_missing_skus || []).length ? c.rsp_missing_skus : ['สินค้าในโปร']).map(k => esc(typeof skuToName === 'function' ? skuToName(k) : k)).join(', ')} (ตั้งในหน้า สินค้า &amp; ราคา)</span></div>` : '';
   function calcView(c, C) {
     const nm = k => (C.products.find(p => p.sku === k) || { name: k }).name, tip = t => ` <span class="pr-i" data-tip="${esc(t)}">ⓘ</span>`;
     const miss = (c.missing_costs || []).map(nm), ok = !miss.length, vatR = +c.vat || 0.07, vp = Math.round(vatR * 100), vf = (1 + vatR).toFixed(2);
@@ -723,7 +725,7 @@
     // (2026-10-28 b) ไม่ใช้เกณฑ์กำไรขั้นต่ำ (5%) แล้ว: แถบบนขึ้นเฉพาะตอนขาดต้นทุน · ขาดทุนดูจากกำไรสุทธิที่เป็นสีแดง
     const fm = c.fee_actual_ok === false ? `<div class="pv-fm"><span>ค่าธรรมเนียมแพลตฟอร์ม</span><div class="pr-seg"><button type="button" disabled aria-pressed="false" style="opacity:.45;cursor:default">ค่าจริง 30 วัน</button><button type="button" aria-pressed="true">ค่าที่ตั้งไว้</button></div><span class="pv-fm-n">ช่องทางนี้ไม่มีค่าจริงจาก API จึงใช้ค่าที่ตั้งไว้ในหน้าค่าธรรมเนียมช่องทาง</span></div>`
       : c.fee_actual_ok ? `<div class="pv-fm"><span>ค่าธรรมเนียมแพลตฟอร์ม${tip('ค่าจริง 30 วัน = เฉลี่ยจากคำสั่งซื้อที่ได้เงินแล้ว 30 วันล่าสุด รวมรายการที่แพลตฟอร์มหักแต่ไม่ได้ตั้งไว้\nค่าที่ตั้งไว้ = ตัวเลขในหน้าค่าธรรมเนียมช่องทาง\nค่าใช้จ่ายบริษัท (Ads / ค่าบริหาร / Marketing) ใช้ค่าที่ตั้งไว้ทั้งสองแบบ')}</span><div class="pr-seg" data-fm><button type="button" data-v="actual" aria-pressed="${c.fee_mode === 'actual'}">ค่าจริง 30 วัน</button><button type="button" data-v="set" aria-pressed="${c.fee_mode !== 'actual'}">ค่าที่ตั้งไว้</button></div></div>` : '';
-    const ban = price && !ok ? `<div class="pv-ban warn"><b>ยังคำนวณกำไรไม่ได้</b><span>ยังไม่มีต้นทุนของ ${miss.map(esc).join(', ')} ในไฟล์ต้นทุนของบัญชี</span></div>` : '';
+    const ban = (price && !ok ? `<div class="pv-ban warn"><b>ยังคำนวณกำไรไม่ได้</b><span>ยังไม่มีต้นทุนของ ${miss.map(esc).join(', ')} ในไฟล์ต้นทุนของบัญชี</span></div>` : '') + rspBan(c);
     const dif = +c.rsp > 0 ? (price - +c.rsp) / +c.rsp : null;
     const tiles = `<div class="pv-k">
         <div><div class="l">ราคาขาย (รวม VAT)</div><div class="v">${n2(price)}</div><div class="s">${dif == null ? '&nbsp;' : (dif < 0 ? 'ต่ำกว่า' : dif > 0 ? 'สูงกว่า' : 'เท่า') + 'ราคาปกติ ' + (dif ? pc(Math.abs(dif)) : '') + tip('ราคาปกติ (RSP) ของทั้งเซ็ต ' + n2(c.rsp))}</div></div>
@@ -768,7 +770,7 @@
     const exN = (EXC.size ? `<div class="exd-exn">ไม่นับ ${[...EXC].map(x => x === 'cogs' ? 'ต้นทุนสินค้า' : esc(x)).join(' · ')}<button type="button" data-xreset title="กลับไปนับทุกรายการ">×</button></div>` : '')
       + (OVL.length ? `<div class="exd-exn">ปรับ ${OVL.join(' · ')}<button type="button" data-ovreset title="กลับไปใช้ค่าที่ตั้งไว้">×</button></div>` : '');
     const neg = ok && +c.profit < 0;
-    return `${!ok && price ? `<div class="pv-ban warn"><b>ยังคำนวณกำไรไม่ได้</b><span>ยังไม่มีต้นทุนของ ${miss.map(esc).join(', ')}</span></div>` : ''}
+    return `${!ok && price ? `<div class="pv-ban warn"><b>ยังคำนวณกำไรไม่ได้</b><span>ยังไม่มีต้นทุนของ ${miss.map(esc).join(', ')}</span></div>` : ''}${rspBan(c)}
       <div class="exd-kpi">
         <div><span>ราคาขาย</span><b>${n2(price)}</b>${+c.rsp > 0 ? `<i>ปกติ ${n2(c.rsp)}</i>` : ''}</div>
         <div class="${neg ? 'neg' : 'pos'}"><span>กำไรสุทธิ / ออเดอร์</span><b>${ok ? n2(c.profit) : '—'}</b>${ok ? `<i>${pc(c.margin)} ของรายได้</i>` : ''}</div>
@@ -981,7 +983,7 @@
       const st = ST[r.status] || [r.status, ''], mm = pc(+c.min_markup, 0), k = S.rank, canEdit = r.status === 'pending';
       const changed = +S.price !== +r.price || JSON.stringify(S.gifts) !== JSON.stringify(r.gifts || []) || JSON.stringify(S.items) !== JSON.stringify(r.items || []) || S.exclude.length > 0 || Object.keys(S.override).length > 0;
       const pnm = x => (C.products.find(p => p.sku === x) || { name: x }).name;
-      const sig = c.signal === 'green' ? ['g', 'ผ่าน'] : c.signal === 'red' ? ['r', 'ไม่ผ่าน'] : ['', 'ขาดต้นทุน'];
+      const sig = c.signal === 'green' ? ['g', 'ผ่าน'] : c.signal === 'red' ? ['r', 'ไม่ผ่าน'] : ['', c.rsp_missing && !(c.missing_costs || []).length ? 'ขาด RSP' : 'ขาดต้นทุน'];
       const miss = (c.missing_costs || []).map(pnm);
       const rsp = +c.rsp, dif = rsp ? (+c.price - rsp) / rsp : null;
       const cm = (c.lines || [])[0] && c.lines[0].cost_month ? new Date(c.lines[0].cost_month + 'T00:00:00') : null;
@@ -1250,7 +1252,7 @@
     };
     // (2026-11-10 b) รายการเหมือนกันทุกร้านในแพลตฟอร์มเดียวกัน: รายการที่ร้านอื่นมีแต่ร้านนี้ยังไม่ได้ตั้ง → ขึ้นเป็นช่องว่างให้กรอก (พิมพ์ค่า = เพิ่มให้ร้านนี้)
     const haveIds = new Set(rows.map(x => x.L.item_id).filter(v => v != null)), sib = {};
-    tabChs.filter(x => x.id !== c.id).forEach(x => (ctx.RT[x.id] || []).forEach(L => { if (L.item_id != null && !L.extra && !haveIds.has(L.item_id) && !sib[L.item_id]) sib[L.item_id] = { ...L, from: x.name }; }));
+    tabChs.filter(x => x.id !== c.id).forEach(x => (ctx.RT[x.id] || []).forEach(L => { if (L.item_id != null && !L.extra && !haveIds.has(L.item_id) && !sib[L.item_id] && (!L.base || L.base === 'price')) sib[L.item_id] = { ...L, from: x.name }; }));
     const missRow = L => `<tr class="fe2-miss"><td class="l">${esc(L.name)} <span class="fe2-z">· ร้านนี้ยังไม่ได้ตั้ง (${esc(L.from)} มี)</span></td><td><span class="fe2-z">—</span></td><td><input class="fe2-in" type="number" step="any" data-item="${L.item_id}" data-kind="${L.kind}" placeholder="—"><span class="fe2-u">${L.kind === 'pct' ? '%' : 'บาท'}</span></td><td><span class="fe2-z">—</span></td></tr>`;
     const merge = (list, company) => [...list.map(x => ({ s: +x.L.sort || 0, h: rowHtml(x) })), ...Object.values(sib).filter(L => !!L.company === company).map(L => ({ s: +L.sort || 0, h: missRow(L) }))].sort((a, b) => a.s - b.s).map(x => x.h);
     const rowsCh = merge(rows.filter(x => !x.L.company), false), rowsCo = merge(rows.filter(x => x.L.company), true);
