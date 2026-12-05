@@ -1,0 +1,985 @@
+[
+  {
+    "id": "structure",
+    "name": "โครงหน้าเว็บ (dashboard.html)",
+    "issues": [],
+    "warn": [],
+    "errors": []
+  },
+  {
+    "id": "home",
+    "name": "หน้าแรก",
+    "issues": [],
+    "warn": [
+      "แผงที่มาเปิดช้า 3.6 วิ: #",
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.045"
+    ],
+    "load_s": 13.5,
+    "cls_load": 0.045,
+    "cls_src": [
+      "span.dg-wrap 15→15 (0.002)",
+      "div#homeDrp.ui-dd 10→10 (0.002)",
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)"
+    ],
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 15,
+      "ok": 6,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "overview",
+    "name": "ภาพรวมยอดขาย",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.051"
+    ],
+    "load_s": 12.8,
+    "cls_load": 0.051,
+    "cls_src": [
+      "div.ov-chart 267→289 (0.004)",
+      "td 694→694 (0.003)",
+      "td 786→786 (0.003)",
+      "td 740→740 (0.003)",
+      "td 832→832 (0.003)",
+      "th.auto-sort 661→661 (0.003)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 14,
+      "ok": 6,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "kpi",
+    "name": "เป้าหมาย KPI",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.045"
+    ],
+    "load_s": 11,
+    "cls_load": 0.045,
+    "cls_src": [
+      "span.dg-wrap 16→16 (0.001)",
+      "div#kpDrp.ui-dd 11→11 (0.001)",
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)"
+    ],
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 86,
+      "ok": 6,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "fbhub",
+    "name": "ภาพรวม Facebook",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.05"
+    ],
+    "load_s": 10.5,
+    "cls_load": 0.05,
+    "cls_src": [
+      "div.ov-chart 374→398 (0.005)",
+      "td 849→849 (0.001)",
+      "td 803→803 (0.001)",
+      "div.sb-ft 739→768 (0.001)",
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 17,
+      "ok": 6,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "crm",
+    "name": "CRM",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.046"
+    ],
+    "load_s": 11.1,
+    "cls_load": 0.046,
+    "cls_src": [
+      "button#sbGear.sb-ib 786→742 (0.000)",
+      "div.sb-ft 724→710 (0.000)",
+      "div.sb-ft 710→724 (0.000)",
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)",
+      "div.sb-ft 724→768 (0.001)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "flow",
+    "name": "เส้นทางซื้อซ้ำ",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.051"
+    ],
+    "load_s": 10.4,
+    "cls_load": 0.051,
+    "cls_src": [
+      "section#flowKPIs.ui-metrics 248→251 (0.000)",
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)",
+      "section.card 368→378 (0.004)",
+      "span.sa-md 350→340 (0.004)",
+      "section.card 378→368 (0.004)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "neverbought",
+    "name": "ลูกค้าที่ยังไม่ซื้อ",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.044"
+    ],
+    "load_s": 11.1,
+    "cls_load": 0.044,
+    "cls_src": [
+      "div 363→786 (0.044)",
+      "i 0→847 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "fbengage",
+    "name": "Engagement รายวัน",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.044"
+    ],
+    "load_s": 14.2,
+    "cls_load": 0.044,
+    "cls_src": [
+      "div.chart-wrap 250→256 (0.001)",
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "fbads",
+    "name": "Facebook Ads",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.044"
+    ],
+    "load_s": 11.3,
+    "cls_load": 0.044,
+    "cls_src": [
+      "div.chart-wrap 813→817 (0.000)",
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 19,
+      "ok": 6,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "tthub",
+    "name": "ภาพรวม TikTok",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.048"
+    ],
+    "load_s": 11.2,
+    "cls_load": 0.048,
+    "cls_src": [
+      "div#ttapi-traffic 898→0 (0.000)",
+      "div.ov-chart 295→307 (0.005)",
+      "div.card 592→604 (0.005)",
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "ttcontent",
+    "name": "ผลงานคอนเทนต์",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.044"
+    ],
+    "load_s": 10.4,
+    "cls_load": 0.044,
+    "cls_src": [
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "ttads",
+    "name": "TikTok Ads",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.045"
+    ],
+    "load_s": 9.9,
+    "cls_load": 0.045,
+    "cls_src": [
+      "div.sb-ft 724→739 (0.000)",
+      "div 838→0 (0.001)",
+      "div.sb-ft 739→768 (0.001)",
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 53,
+      "ok": 6,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "prtest",
+    "name": "PR Performance",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.044"
+    ],
+    "load_s": 9.7,
+    "cls_load": 0.044,
+    "cls_src": [
+      "div#prBaseGroup.filter-group 10→17 (0.000)",
+      "div 363→786 (0.044)",
+      "i 0→847 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "livesearch",
+    "name": "ค้นหา Live",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.052"
+    ],
+    "load_s": 10.1,
+    "cls_load": 0.052,
+    "cls_src": [
+      "td.l 466→466 (0.008)",
+      "td.l 356→356 (0.008)",
+      "td.l 521→521 (0.008)",
+      "td.l 614→614 (0.008)",
+      "td.l 411→411 (0.008)",
+      "div 363→786 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "creatorperf",
+    "name": "Creator Performance",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.045"
+    ],
+    "load_s": 10.5,
+    "cls_load": 0.045,
+    "cls_src": [
+      "button#sbGear.sb-ib 742→757 (0.000)",
+      "div.sb-ft 739→724 (0.000)",
+      "div.sb-ft 724→739 (0.000)",
+      "div.sb-ft 739→768 (0.001)",
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 93,
+      "ok": 6,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "shhub",
+    "name": "ภาพรวม Shopee",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.052"
+    ],
+    "load_s": 10.2,
+    "cls_load": 0.052,
+    "cls_src": [
+      "div.ov-chart 274→307 (0.007)",
+      "div.card 860→890 (0.007)",
+      "td 758→758 (0.001)",
+      "td 712→712 (0.001)",
+      "td 804→804 (0.001)",
+      "div 363→786 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 7,
+      "ok": 6,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "shads",
+    "name": "Shopee Ads",
+    "issues": [],
+    "warn": [],
+    "load_s": 11.8,
+    "cls_load": 0.004,
+    "cls_src": [
+      "button#shads-mo.toggle-btn 227→231 (0.003)",
+      "div.chart-wrap 286→290 (0.003)",
+      "section.card 618→626 (0.003)",
+      "button#sbGear.sb-ib 786→757 (0.000)",
+      "div.sb-ft 739→768 (0.001)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "lzhub",
+    "name": "ภาพรวม Lazada",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.047"
+    ],
+    "load_s": 10,
+    "cls_load": 0.047,
+    "cls_src": [
+      "div.ov-chart 297→307 (0.002)",
+      "div.card 883→890 (0.002)",
+      "td 712→712 (0.002)",
+      "td 758→758 (0.002)",
+      "td 804→804 (0.002)",
+      "div 363→786 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 7,
+      "ok": 6,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "mthub",
+    "name": "ภาพรวม Modern Trade",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.057",
+      "ข้อความล้นกล่อง: เดือนที่มียอด ⓘ · Eveandboy"
+    ],
+    "load_s": 10.5,
+    "cls_load": 0.057,
+    "cls_src": [
+      "button#mthub-yr.toggle-btn 744→0 (0.013)",
+      "button#mthub-mo.toggle-btn 744→0 (0.013)",
+      "div.chart-wrap 790→0 (0.013)",
+      "th.num 290→290 (0.000)",
+      "span.ui-i 288→288 (0.000)",
+      "div 363→786 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [
+      "เดือนที่มียอด ⓘ",
+      "Eveandboy"
+    ],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "skurev",
+    "name": "แนวโน้มสินค้า",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.044"
+    ],
+    "load_s": 9.9,
+    "cls_load": 0.044,
+    "cls_src": [
+      "div.sr-tw 866→870 (0.000)",
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [
+        "table#srTbl.ui-table",
+        "thead#srHead",
+        "tr",
+        "th.hg",
+        "th.hc"
+      ],
+      "tables": [
+        "srTbl 1240>1194"
+      ]
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 32,
+      "ok": 6,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "skuanalysis",
+    "name": "เจาะสินค้า",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.044"
+    ],
+    "load_s": 10.2,
+    "cls_load": 0.044,
+    "cls_src": [
+      "div 363→786 (0.044)",
+      "i 0→847 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "mktlive",
+    "name": "MKT Tracking",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.044"
+    ],
+    "load_s": 10.1,
+    "cls_load": 0.044,
+    "cls_src": [
+      "span.ads-info-wrap 249→253 (0.001)",
+      "div 280→284 (0.001)",
+      "span.ads-info-wrap 570→574 (0.001)",
+      "div 363→786 (0.044)",
+      "i 0→847 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 69,
+      "ok": 6,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "adperf",
+    "name": "Ad Performance",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.045"
+    ],
+    "load_s": 9.9,
+    "cls_load": 0.045,
+    "cls_src": [
+      "div 252→256 (0.001)",
+      "span.ads-info-wrap 582→590 (0.001)",
+      "div 363→786 (0.044)",
+      "i 0→847 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 7,
+      "ok": 6,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "kol",
+    "name": "KOL",
+    "issues": [],
+    "warn": [
+      "ข้อความล้นกล่อง: Engagement ⓘ"
+    ],
+    "load_s": 10.7,
+    "cls_load": 0.02,
+    "cls_src": [
+      "div.card 241→267 (0.012)",
+      "div.card 267→286 (0.008)"
+    ],
+    "cls_search": 0,
+    "overflow": [
+      "Engagement ⓘ"
+    ],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 10,
+      "ok": 6,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "mktcal",
+    "name": "ปฏิทินการตลาด",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.044"
+    ],
+    "load_s": 10.1,
+    "cls_load": 0.044,
+    "cls_src": [
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "supply",
+    "name": "Supply Chain",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.044",
+      "ข้อความล้นกล่อง: Modern trade"
+    ],
+    "load_s": 10.3,
+    "cls_load": 0.044,
+    "cls_src": [
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)"
+    ],
+    "cls_search": 0,
+    "overflow": [
+      "Modern trade"
+    ],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": [
+        "ตาราง 1161>1154"
+      ]
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "products",
+    "name": "สินค้า & ราคา",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.044"
+    ],
+    "load_s": 10.3,
+    "cls_load": 0.044,
+    "cls_src": [
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)"
+    ],
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "promo",
+    "name": "ขอ Promotion",
+    "issues": [],
+    "warn": [
+      "หน้าเด้งเล็กน้อยตอนโหลด CLS 0.044"
+    ],
+    "load_s": 9.8,
+    "cls_load": 0.044,
+    "cls_src": [
+      "div 363→786 (0.044)",
+      "i 0→848 (0.044)"
+    ],
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "upload",
+    "name": "อัปโหลดข้อมูล",
+    "issues": [],
+    "warn": [],
+    "load_s": 2,
+    "cls_load": 0,
+    "cls_src": [],
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "admin",
+    "name": "ตั้งค่า (Admin)",
+    "issues": [],
+    "warn": [],
+    "load_s": 2.1,
+    "cls_load": 0,
+    "cls_src": [],
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "health",
+    "name": "สถานะระบบข้อมูล",
+    "issues": [],
+    "warn": [],
+    "load_s": 2,
+    "cls_load": 0,
+    "cls_src": [],
+    "overflow": [],
+    "wide": {
+      "page": false,
+      "boxes": [],
+      "tables": []
+    },
+    "align": [],
+    "totals": [],
+    "clicks": {
+      "found": 0,
+      "ok": 0,
+      "fail": []
+    },
+    "errors": []
+  },
+  {
+    "id": "cross",
+    "name": "เทียบตัวเลขข้ามหน้า",
+    "issues": [],
+    "warn": [],
+    "errors": [],
+    "rows": [
+      "| ยอดขาย TikTok | ตรง | ภาพรวม TikTok · TikTok Ads · PR Performance · Creator Performance |",
+      "| ค่า Ads TikTok | ตรง | ภาพรวม TikTok · TikTok Ads |",
+      "| % ค่า Ads TikTok | — | อ่านตัวเลขได้ไม่ครบ 2 หน้า |",
+      "| ยอดขาย Facebook | ตรง | ภาพรวม Facebook · Facebook Ads |",
+      "| ค่า Ads Facebook | ตรง | ภาพรวม Facebook · Facebook Ads |",
+      "| % ค่า Ads Facebook | — | อ่านตัวเลขได้ไม่ครบ 2 หน้า |",
+      "| คนทักจาก Meta | ตรง | ภาพรวม Facebook · Facebook Ads |",
+      "| ลูกค้า Facebook | ตรง | ภาพรวม Facebook · CRM |",
+      "| ยอดขาย Shopee | ตรง | ภาพรวม Shopee · Shopee Ads |",
+      "| ค่า Ads Shopee | ตรง | ภาพรวม Shopee · Shopee Ads |",
+      "| % ค่า Ads Shopee | — | อ่านตัวเลขได้ไม่ครบ 2 หน้า |",
+      "| ยอดขายออนไลน์รวม | ตรง | แนวโน้มสินค้า · Ad Performance |",
+      "| ยอดสะสมเดือนนี้ (ออนไลน์) | — | อ่านตัวเลขได้ไม่ครบ 2 หน้า |",
+      "| ยอดขาย 4 Platform รวมกัน เทียบ แนวโน้มสินค้า | ตรง | รวม 4 หน้า · แนวโน้มสินค้า |"
+    ]
+  }
+]
