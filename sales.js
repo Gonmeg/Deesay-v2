@@ -15,8 +15,8 @@
   'use strict';
   const M = {
     rev: { k: 'rev', name: 'ยอดขาย', c: '--accent', tip: 'ยอดขายทุกช่องทาง <b>รวม</b>ตัวแทน / Modern Trade<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และ CN<br>ป้ายเทียบนับรวมทุกช่องทางเหมือนกัน · แหล่งเดียวกับทุกหน้า (ตารางสรุปยอดขาย)' },
-    ord: { k: 'ord', name: 'ออเดอร์', c: '--blue', tip: 'จำนวนออเดอร์ทุกช่องทาง <b>รวม</b>ตัวแทน / Modern Trade<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน' },
-    aov: { k: 'aov', name: 'AOV', c: '--purple', tip: '<b>AOV (Average Order Value)</b> ยอดขาย ÷ ออเดอร์<br><b>ไม่รวม</b> ตัวแทน / Modern Trade เพราะสั่งลอตใหญ่' },
+    ord: { k: 'ord', name: 'ออเดอร์', c: '--blue', tip: 'จำนวนออเดอร์ทุกช่องทาง <b>รวม</b>ตัวแทน / Modern Trade<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)' },
+    aov: { k: 'aov', name: 'AOV', c: '--purple', tip: '<b>AOV (Average Order Value)</b> ยอดขาย ÷ ออเดอร์<br><b>ไม่รวม</b> ตัวแทน / Modern Trade เพราะสั่งลอตใหญ่ และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)' },
     cust: { k: 'cust', name: 'ลูกค้า Facebook', c: '--cyan', tip: 'เบอร์โทรไม่ซ้ำ นับเฉพาะ Facebook / Line<br><b>ไม่รวม</b> TikTok / Shopee / Lazada (ไม่ส่งเบอร์โทรจริงมา) และตัวแทน / Modern Trade' },
     msg: { k: 'msg', name: 'คนทักจาก Meta', c: '--purple', tip: '<b>คนทักจาก Meta</b> จำนวนคนที่เริ่มคุยจาก Ads (Meta นับ) รวมทุกประเภท Ads<br>ตัวเลขเดียวกับการ์ด "ทักแชท" ในหน้า Facebook Ads<br><b>บาท / การทัก</b> = ค่า Ads Facebook ทั้งหมด ÷ จำนวนคนทัก<br>เลือกดูเฉพาะเพจ = ไม่แสดง (ดูรายเพจได้ที่หน้า Facebook Ads)' },
     ads: { k: 'ads', name: 'ค่า Ads', c: '--red', tip: '' },
@@ -27,7 +27,8 @@
   const tipOf = (o, m) => !o.hub ? m.tip
     : m.k === 'rev' ? `ยอดขาย ${esc(o.ch)} ทุก${o.ch === 'Facebook' ? 'เพจ' : 'ร้าน'}<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และ CN · แหล่งเดียวกับทุกหน้า (ตารางสรุปยอดขาย)`
     : m.k === 'ads' ? (o.adsTip || 'ค่า Ads ของช่องทางนี้').replace(/\n/g, '<br>') + '<br>% = ค่า Ads ÷ ยอดขาย'
-    : m.k === 'aov' ? '<b>AOV (Average Order Value)</b> ยอดขาย ÷ ออเดอร์' : m.tip;
+    : m.k === 'aov' ? '<b>AOV (Average Order Value)</b> ยอดขาย ÷ ออเดอร์<br><b>ไม่รวม</b> ออเดอร์ 0 บาท (เช่น ของแจกรีวิว)'
+    : m.k === 'ord' ? 'จำนวนออเดอร์<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)' : m.tip;
   const CH_ORDER = ['TikTok', 'Shopee', 'Facebook', 'ตัวแทน', 'Modern Trade', 'Lazada'];
   const CH_VAR = { TikTok: '--ch-tiktok', Shopee: '--ch-shopee', Facebook: '--ch-facebook', Lazada: '--ch-lazada', 'ตัวแทน': '--ch-dealer', 'Modern Trade': '--ch-mt' };
   const SUB_PAL = ['--accent', '--blue', '--purple', '--cyan', '--green', '--orange', '--pink'];   // สีเพจ / ร้าน (ตรงกันทั้งกราฟและตาราง) · เกิน 7 = รวมเป็น "อื่น ๆ"
@@ -267,7 +268,8 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
         <td>${isBulkChannel(ch) ? '<span style="color:var(--text3);" title="ตัวแทน / MT สั่งลอตใหญ่ ไม่คิด AOV">—</span>' : (t.ord ? fmt(t.rev / t.ord) : '—')}</td>
         <td class="${k.cls}">${k.t}</td><td>${cancCell(ch, sub, t.cr, t.co, t.rev)}</td></tr>`;
       if (canOpen) subs.forEach((s, si) => { const sr = g.subs[s], st = tot(sr), sk = cmpOf(ch, s === NOSUB ? null : s), sh = total.rev ? st.rev / total.rev : 0, sname = s === NOSUB ? '' : s;
-        h += `<tr class="ov-sub pg-child${si === subs.length - 1 ? ' ov-last' : ''}" data-ovp="${esc(ch)}" style="${open ? '' : 'display:none;'}"><td title="${esc(s)}">${esc(s)}</td>
+        const sLbl = (typeof MT_STORE_NAMES !== 'undefined' && MT_STORE_NAMES[s]) || s;   // (2026-12-07) MT-EVE → Eveandboy เหมือนหน้า Modern Trade
+        h += `<tr class="ov-sub pg-child${si === subs.length - 1 ? ' ov-last' : ''}" data-ovp="${esc(ch)}" style="${open ? '' : 'display:none;'}"><td title="${esc(sLbl)}">${esc(sLbl)}</td>
           <td>${sname ? tS(st.rev, ch, from, to, sname) : fmt(st.rev)}</td><td>${pct1(sh)}</td>
           <td>${sname ? tS(st.ord, ch, from, to, sname, 'orders') : fmt(st.ord)}</td><td>${isBulkChannel(ch) ? '—' : (st.ord && st.rev ? fmt(st.rev / st.ord) : '—')}</td>
           <td class="${sk.cls}">${sk.t}</td><td>${cancCell(ch, sname, st.cr, st.co, st.rev)}</td></tr>`; });

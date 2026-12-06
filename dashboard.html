@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.06-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.07-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -8523,8 +8523,8 @@ async function renderHome() {
   el.innerHTML = `
     <section class="ui-metrics hm-metrics" aria-label="ตัวเลขหลัก">
       ${metric('sales', 'ยอดขายรวม', money(cur.rev), chip(pct(curC.rev, prv.rev)), baseTxt(money(prv.rev), true), info('hm-i-sales', 'ยอดขายทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade · <b>ไม่รวม</b>ออเดอร์ที่ยกเลิก / คืน<br>ป้ายเทียบและค่าปกติ<b>ไม่รวม</b>ตัวแทน / Modern Trade เพราะสั่งเป็นก้อน ไม่ตรงวัน', true))}
-      ${metric('orders', 'ออเดอร์', fmt(cur.ord), chip(pct(curC.ord, prv.ord)), baseTxt(fmt(Math.round(prv.ord)), true), info('hm-i-ord', 'ออเดอร์ทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade · <b>ไม่รวม</b>ที่ยกเลิก / คืน<br>ป้ายเทียบและค่าปกติ<b>ไม่รวม</b>ตัวแทน / Modern Trade', true))}
-      ${metric('aov', 'AOV', cur.aov ? money(cur.aov) : '—', chip(pct(curC.aov, prv.aov)), baseTxt(prv.aov ? money(prv.aov) : '—'), info('hm-i-aov', '<b>AOV (Average Order Value)</b> ราคาเฉลี่ยต่อออเดอร์ = ยอดขาย ÷ ออเดอร์<br>ไม่นับตัวแทนและ Modern Trade เพราะสั่งเป็นก้อนใหญ่', true))}
+      ${metric('orders', 'ออเดอร์', fmt(cur.ord), chip(pct(curC.ord, prv.ord)), baseTxt(fmt(Math.round(prv.ord)), true), info('hm-i-ord', 'ออเดอร์ทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade · <b>ไม่รวม</b>ที่ยกเลิก / คืน และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)<br>ป้ายเทียบและค่าปกติ<b>ไม่รวม</b>ตัวแทน / Modern Trade', true))}
+      ${metric('aov', 'AOV', cur.aov ? money(cur.aov) : '—', chip(pct(curC.aov, prv.aov)), baseTxt(prv.aov ? money(prv.aov) : '—'), info('hm-i-aov', '<b>AOV (Average Order Value)</b> ราคาเฉลี่ยต่อออเดอร์ = ยอดขาย ÷ ออเดอร์<br>ไม่นับตัวแทนและ Modern Trade เพราะสั่งเป็นก้อนใหญ่ และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)', true))}
       ${metric('ads', 'ค่า Ads รวม', money(cur.ads), chip(pct(curC.ads, prv.ads), true), baseTxt(money(prv.ads), true), info('hm-i-ads', `ค่า Ads ทุกแหล่ง (Meta / TikTok / Shopee / Lazada) <b>รวม</b>Facebook PR / KOL${prAds ? ' ' + money(prAds) : ''}<br>ป้ายเทียบและค่าปกติ<b>ไม่รวม</b>ค่า Ads ของ Modern Trade · ป้ายสีแดง = ใช้เงินมากกว่าปกติ`, true))}
       ${metric('roas', '% ค่า Ads', cur.roas ? `<span class="ui-adp"><b>${(100 / cur.roas).toFixed(1)}%</b><small>ROAS ${cur.roas.toFixed(2)}x</small></span>` : '—', window.adPctChip(curC.roas ? 100 / curC.roas : null, prv.roas ? 100 / prv.roas : null), baseTxt(prv.roas ? (100 / prv.roas).toFixed(1) + '% · ' + prv.roas.toFixed(2) + 'x' : '—'), info('hm-i-roas', '<b>% ค่า Ads</b> = ค่า Ads ที่ใช้ขาย ÷ ยอดขายออนไลน์ (ยิ่งต่ำยิ่งดี · ป้ายเทียบเป็นจุด % ที่เปลี่ยน ลดลง = ดีขึ้น)<br>ตัวเล็กข้าง ๆ คือ <b>ROAS (Return on Ad Spend)</b> = ยอดขายออนไลน์ ÷ ค่า Ads ที่ใช้ขาย<br>ไม่นับยอดตัวแทนและ Modern Trade (สั่งเป็นก้อน) และไม่นับค่า Ads ของ Facebook PR / KOL และ Modern Trade<br>ช่องทางที่ยอดยังเข้าไม่ครบ ไม่นับทั้งยอดขายและค่า Ads', true))}
       <div class="ui-metric is-static"><span class="ui-metric-l">สะสมเดือนนี้${info('hm-i-mtd', `ยอดขายออนไลน์ (Facebook / TikTok / Shopee / Lazada) ตั้งแต่วันที่ 1 เทียบเดือนก่อนช่วงวันเดียวกัน<br>ไม่นับตัวแทนและ Modern Trade เพราะลงยอดเป็นก้อนไม่ตรงวัน<br>แต่ละช่องทางนับถึงวันที่ยอดเข้าครบ`)}</span><span class="ui-metric-v">${money(T.mtd)}</span><span class="hm-md">${chip(pct(T.mtd, T.mtdp))}<span>เดือนก่อน ${money(T.mtdp)}</span></span></div>
