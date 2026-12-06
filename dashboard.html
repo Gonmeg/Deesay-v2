@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.04-g"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.06-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -2631,9 +2631,16 @@ async function fetchMV(viewName, selectCols, orderCols) {
   return fetchPaginatedConcurrent(baseUrl, headers);
 }
 const fetchPromoMonthly = () => fetchMV('mv_promo_monthly', 'date,channel,sub_channel,sku_promotion,total_orders,total_revenue,aov', 'date.asc,channel.asc,sku_promotion.asc');
-const fetchSkuParentMonthly = () => fetchMV('mv_sku_parent_monthly', 'date,channel,sub_channel,parent_sku,total_qty,total_revenue,total_orders', 'date.asc,channel.asc,sub_channel.asc,parent_sku.asc');
 const fetchProvinceMonthly = () => fetchMV('mv_province_monthly', 'date,channel,province,total_orders,total_revenue,aov', 'date.asc,channel.asc,province.asc');
-const fetchDailyChannelSummary = () => fetchMV('mv_daily_channel_summary', 'date,channel,sub_channel,province,net_orders,net_revenue,total_orders,total_revenue,cancelled_orders,cancelled_revenue,unique_customers_fb', 'date.asc,channel.asc,sub_channel.asc,province.asc');
+// (2026-12-06) ตาราง Promotion / จังหวัด รายเดือน (~116,000 แถว) ใช้แค่หน้า "ตั้งเป้า Promotion" / "จังหวัด" ที่ไม่อยู่ในเมนูแล้ว
+//   → โหลดตอนเปิดหน้านั้นเท่านั้น (เดิมโหลดทุกครั้งที่เปิดเว็บ รวม SKU รายเดือนที่ไม่มีหน้าไหนใช้แล้ว ~152 คำขอ)
+let _legacyMvP = null;
+function ensureLegacyMonthly() {
+  if (window._promoMonthlyCache && window._provinceMonthlyCache) return Promise.resolve();
+  return _legacyMvP || (_legacyMvP = Promise.all([fetchPromoMonthly(), fetchProvinceMonthly()])
+    .then(([p, v]) => { window._promoMonthlyCache = p; window._provinceMonthlyCache = v; })
+    .catch(e => { _legacyMvP = null; throw e; }));
+}
 let dailyChannelSummaryAll = []; // แคชไว้ในตัวแปรเดียว ดึงครั้งเดียวตอนโหลด แล้วกรองใหม่ทุกครั้งที่เปลี่ยน filter (ข้อมูลเบากว่า orders ดิบมาก ~53,852 แถว จาก 217,658)
 
 // คืนรายการเดือน "YYYY-MM" ที่อยู่ในช่วง from-to (inclusive)
@@ -2827,10 +2834,7 @@ function populateMonthFilter() {
   const selFrom = document.getElementById('filterMonthFrom');
   const selTo = document.getElementById('filterMonthTo');
   if (!selFrom || selFrom.options.length > 1) return;
-  const months = new Set();
-  (window._promoMonthlyCache || []).forEach(r => months.add(String(r.date).substring(0,7)));
-  (window._skuParentMonthlyCache || []).forEach(r => months.add(String(r.date).substring(0,7)));
-  (window._provinceMonthlyCache || []).forEach(r => months.add(String(r.date).substring(0,7)));
+  const months = new Set((_filterOptions && _filterOptions.months) || []);   // (2026-12-06) รายการเดือนจาก filter_options
   const sorted = [...months].sort().reverse();
   const options = sorted.map(m => {
     const [y, mo] = m.split('-');
@@ -2943,7 +2947,8 @@ function showPage(page, lockCh, el) {
     } }
 
   if (page === 'overview' || page === 'channel') {
-    if (chFilter) chFilter.value = '';
+    if (chFilter) { chFilter.value = window._ovNextCh || ''; if (window._ovNextCh) onChannelChange(); }   // (2026-12-06) กดชื่อช่องทางจากหน้าแรก (ตัวแทน) → เลือกช่องทางนั้นให้
+    window._ovNextCh = null;
     const subSel = document.getElementById('filterSubChannel');
     if (subSel) subSel.value = '';
     setDefaultDateFilter();
@@ -5573,6 +5578,8 @@ function getPtActualWindows(latestDate) {
 }
 
 async function initPromoTargetPage() {
+  try { await ensureLegacyMonthly(); } catch (e) { showError('โหลดยอด Promotion ไม่สำเร็จ: ' + e.message); return; }   // (2026-12-06)
+  if (currentPage !== 'promotarget') return;
   // AOV คำนวณจากยอดขายทั้งหมดเท่าที่มี เฉพาะ Facebook (ไม่ผูกกับช่วงวันที่ที่เลือกไว้เทียบยอดจริง — กันค่าไม่นิ่งเวลาบางช่วงไม่มีออเดอร์)
   // ใช้ sku_promotion ดิบ (พฤติกรรมการสั่งซื้อจริงจากไฟล์ที่อัพโหลด) — ไม่ใช่ base_promotion ที่คำนวณย้อนหลังจากการ match กับ Google Sheet
   _ptAovCache = {};
@@ -5774,6 +5781,7 @@ function renderGeo() {
   const ch = document.getElementById('filterChannel').value;
   const from = getDateValue('From'), to = getDateValue('To');
   const provData = window._provinceMonthlyCache || [];
+  if (!window._provinceMonthlyCache) ensureLegacyMonthly().then(() => { if (currentPage === 'geo') renderGeo(); }).catch(e => showError('โหลดยอดรายจังหวัดไม่สำเร็จ: ' + e.message));   // (2026-12-06)
 
   if (!provData.length) {
     document.getElementById('tbodyTopProvince').innerHTML = '<tr><td colspan="5" class="empty">กำลังโหลดข้อมูล...</td></tr>';
@@ -8169,12 +8177,12 @@ function exportPl() {
 // ===== หน้าแรก — สรุปประจำวัน (RPC home_brief) =====
 // (2026-10-07) หน้าตาใหม่ตาม ui.css · เลือกวันที่อยู่แถบบน (homeDayGroup) · ตัวเลขหลักแผงเดียว · ตารางช่องทางมีแถวรวม = ตัวเลขหลักเสมอ
 // สูตรทุกตัวเหมือนเดิม (ยอดขาย / ค่า Ads / ROAS / สะสมเดือนนี้ / Ads ดี-แย่ / สินค้า / สต็อก) — เปลี่ยนแค่การแสดงผล
-const HM_CH = { Facebook: ['var(--ch-facebook)', 'fbhub'], TikTok: ['var(--ch-tiktok)', 'tthub'], Shopee: ['var(--ch-shopee)', 'shhub'], Lazada: ['var(--ch-lazada)', 'lzhub'], 'Modern Trade': ['var(--ch-mt)', 'mthub'], 'ตัวแทน': ['var(--ch-dealer)', 'channel'] };
+const HM_CH = { Facebook: ['var(--ch-facebook)', 'fbhub'], TikTok: ['var(--ch-tiktok)', 'tthub'], Shopee: ['var(--ch-shopee)', 'shhub'], Lazada: ['var(--ch-lazada)', 'lzhub'], 'Modern Trade': ['var(--ch-mt)', 'mthub'], 'ตัวแทน': ['var(--ch-dealer)', 'overview', 'ตัวแทน'] };   // [สี, หน้า, ช่องทางที่เลือกให้ในหน้านั้น]
 const HM_CUM = ['Modern Trade', 'ตัวแทน'];
 // (2026-10-08) ROAS ไม่นับตัวแทน / Modern Trade (สั่งเป็นก้อน) และ Facebook PR / KOL (ไม่ได้ขายของโดยตรง) · ช่องทางออนไลน์ที่ต้องรอยอดเข้า
 const HM_ROAS_X = ['Modern Trade', 'ตัวแทน', 'Facebook PR'], HM_ONLINE = ['Facebook', 'TikTok', 'Shopee', 'Lazada'];
    // (2026-09-30) ห้างส่งยอดรายเดือน / ตัวแทนสั่งเป็นก้อน → ดูยอดสะสมเดือนนี้ ไม่นับเป็น "ยังไม่อัปยอด"
-function homeGo(page) { const el = document.querySelector(`.nav-item[onclick*="'${page}'"]`); if (el || Auth.canPage(page)) showPage(page, null, el); }
+function homeGo(page, ch) { const el = document.querySelector(`.nav-item[onclick*="'${page}'"]`); if (el || Auth.canPage(page) || (page === 'overview' && Auth.canPage('channel'))) { window._ovNextCh = ch || null; showPage(page, null, el); } }
 function homeIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 const HOME_SKEL = `  <div class="skeleton" style="height:106px;border-radius:10px;"></div><div class="hm-gap"></div><div class="skeleton" style="height:300px;border-radius:10px;"></div>`;
 let _homeLatest = null, _homeBrief0 = null, _homeRange = { p: 'd', a: null, b: null };
@@ -8410,7 +8418,7 @@ async function renderHome() {
   const dShort = v => new Date(v + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
   const dLong = v => new Date(v + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
   // (2026-09-28) หน้าแรกแสดงทุกส่วนให้ทุกคน · ลิงก์ "ดูรายละเอียด" โชว์เฉพาะหน้าที่คนนั้นเข้าได้
-  const can = pg => { try { return Auth.canPage(pg); } catch (e) { return true; } };
+  const can = pg => { try { return Auth.canPage(pg) || (pg === 'overview' && Auth.canPage('channel')); } catch (e) { return true; } };   // (2026-12-06) สิทธิ์ 'channel' เดิม = เข้าภาพรวมยอดขายได้
   const link = (pg, txt) => can(pg) ? `<span class="ui-link" onclick="homeGo('${pg}')">${txt || 'ดูรายละเอียด'}</span>` : '';
   const dot = c => `<span class="ui-chdot${c === 'TikTok' ? ' ui-tt' : ''}" style="--c:${(HM_CH[c] || ['var(--ch-dealer)'])[0]};"></span>`;
   const info = (id, html, stop) => `<span class="ads-info-wrap" style="position:relative;display:inline-block;"><span class="hm-info" onclick="${stop ? 'event.stopPropagation();' : ''}toggleFbeInfo('${id}')" aria-label="ดูคำอธิบายเพิ่มเติม">ⓘ</span><div id="${id}" class="ads-info-popover hm-info-pop" style="display:none;"${stop ? ' onclick="event.stopPropagation()"' : ''}>${html}</div></span>`;
@@ -8451,14 +8459,14 @@ async function renderHome() {
   const chData = chNames.map(c => ({ c, g: homeAgg(rows, A, B, c), p: homeAgg(rows, pA, pB, c) }));
   const chRow = ({ c, g, p }) => {
     const cum = HM_CUM.includes(c), pg = HM_CH[c][1], sx = cum ? '' : stOf(c), st = !!sx;
-    const name = `<span class="hm-ch-name${can(pg) ? ' is-link' : ''}"${can(pg) ? ` onclick="homeGo('${pg}')"` : ''}>${dot(c)}${esc(c)}</span>`;
+    const name = `<span class="hm-ch-name${can(pg) ? ' is-link' : ''}"${can(pg) ? ` onclick="homeGo('${pg}'${HM_CH[c][2] ? `,'${HM_CH[c][2]}'` : ''})"` : ''}>${dot(c)}${esc(c)}</span>`;
     const tag = st ? `<span class="ui-badge warn" data-tip="${sx === 'pending' ? 'ยังไม่ได้อัปไฟล์ยอดของ ' + dShort(B) : 'ยอดของ ' + dShort(B) + ' ยังเข้าไม่ครบ (ไฟล์ที่อัปยังไม่ครอบทั้งวัน)'} · ไม่นับในการเทียบและ ROAS">${stName(sx)}</span>`
       : cum && one ? `<span class="ui-badge is-click" onclick="homePreset('m0')" data-tip="${c === 'Modern Trade' ? 'ห้างส่งรายงานยอดเป็นรายเดือน' : 'ตัวแทนสั่งเป็นก้อน ไม่ได้สั่งทุกวัน'} กดเพื่อดูยอดเดือนนี้">ดูยอดเดือนนี้</span>` : '';
     const share = cur.rev ? g.rev / cur.rev * 100 : 0, pp = one ? p.rev / 7 : p.rev;
     return `<tr class="${st ? 'is-stale' : cum && one ? 'is-cum' : ''}"><td class="l">${name}${tag}</td>
       <td class="l"><span class="hm-bar"><b style="width:${Math.min(100, share).toFixed(1)}%;background:${HM_CH[c][0]};"></b></span>${share.toFixed(0)}%</td>
       <td class="num">${g.rev ? `<span class="pl-trace" data-tsales="${c}|${A}|${B}">${money(g.rev)}</span>` : money(g.rev)}</td>
-      <td class="num ui-muted">${cum ? dash : money(pp)}</td>
+      <td class="num ui-muted">${cum || st ? dash : money(pp)}</td>
       <td class="num">${cum || st ? dash : chip(pct(g.rev, pp))}</td>
       <td class="num">${g.ads ? `<span class="pl-trace" data-tads="${c}|${A}|${B}">${money(g.ads)}</span>` : dash}</td>
       <td class="num">${g.ads && g.rev ? roasTxt(g.roas) : dash}</td>
@@ -8555,7 +8563,7 @@ async function renderHome() {
           ${(b.top_products || []).map((x, i) => `<tr><td class="l hm-rank">${i + 1}</td><td class="l w">${esc(x.product_name || x.parent_sku)}</td><td class="num">${fmt(Math.round(+x.qty_d || 0))}</td>
             <td class="num"><span class="pl-trace" data-tsales="|${B}|${B}|${esc(x.parent_sku)}" data-tip="ปกติวันละ ${money(x.avg7)}">${money(x.rev_d)}</span></td><td class="num">${chip(pct(+x.rev_d, +x.avg7))}</td></tr>`).join('') || '<tr><td colspan="5" class="l ui-muted">ยังไม่มียอด</td></tr>'}
           <tr class="ui-grp"><td colspan="5">ยอดเปลี่ยนแรง</td></tr>
-          ${(b.movers || []).map(x => `<tr><td class="l hm-rank"></td><td class="l w">${esc(x.product_name || x.parent_sku)}</td><td class="num"></td><td class="num" data-tip="ปกติวันละ ${money(x.avg7)}">${money(x.rev_d)}</td><td class="num">${chip(+x.chg * 100)}</td></tr>`).join('') || '<tr><td colspan="5" class="l ui-muted">—</td></tr>'}
+          ${(b.movers || []).map(x => `<tr><td class="l hm-rank"></td><td class="l w">${esc(x.product_name || x.parent_sku)}</td><td class="num">${x.qty_d != null ? fmt(Math.round(+x.qty_d || 0)) : ''}</td><td class="num"><span class="pl-trace" data-tsales="|${B}|${B}|${esc(x.parent_sku)}" data-tip="ปกติวันละ ${money(x.avg7)}">${money(x.rev_d)}</span></td><td class="num">${chip(+x.chg * 100)}</td></tr>`).join('') || '<tr><td colspan="5" class="l ui-muted">—</td></tr>'}
         </tbody></table></section>
       <section class="hm-panel"><div class="hm-panel-h"><h2>${dot('Facebook')}Ads Facebook ${info('hm-i-fb', fbInfo)}${dayTag}</h2>${link('fbads', 'ดูทั้งหมด')}</div>
         ${b.fb_msg && b.fb_msg.msg_d != null ? `<div class="hm-msg">คนทักทั้งหมด <b>${fmt(+b.fb_msg.msg_d)}</b> ${chip(pct(+b.fb_msg.msg_d, +b.fb_msg.msg_avg7))}<span>ปกติ ${fmt(Math.round(+b.fb_msg.msg_avg7 || 0))}</span></div>` : ''}${adTable(b.fb_best, b.fb_worst, false)}</section>
@@ -8699,9 +8707,6 @@ function applySnapshot(snap) {
   productsMap = snap.productsMap
   provinceRegionMap = snap.provinceRegionMap
   promotionsMap = snap.promotionsMap
-  window._promoMonthlyCache = snap.promoMonthlyCache
-  window._skuParentMonthlyCache = snap.skuParentMonthlyCache
-  window._provinceMonthlyCache = snap.provinceMonthlyCache
   dailyChannelSummaryAll = snap.dailyChannelSummaryCache || dailyChannelSummaryAll
   skuRevenueAll = snap.skuRevenueAll
   freeSampleRows = snap.freeSampleRows || []
@@ -8750,15 +8755,12 @@ function updateLoadingProgress(msg, pct) {
 
 async function fetchFreshSnapshot() {
   let loadedCount = 0;
-  const totalSteps = 9;
+  const totalSteps = 6;
   const tick = (label) => (r) => { loadedCount++; updateLoadingProgress(`โหลด${label}แล้ว (${loadedCount}/${totalSteps})`, Math.round(loadedCount/totalSteps*100)); return r; };
-  const [orders, prods, regions, promoMonthly, skuParentMonthly, provinceMonthly, promosMap, skuRevRows, dailyChannelSummary] = await Promise.all([
+  const [orders, prods, regions, promosMap, skuRevRows, dailyChannelSummary] = await Promise.all([
     Promise.resolve([]).then(tick('ออเดอร์')), // เฟส 4: ไม่โหลด orders ทั้งก้อนอีก
     fetchProducts().then(tick('รายชื่อสินค้า')),
     fetchProvinceRegion().then(tick('จังหวัด/ภูมิภาค')),
-    fetchPromoMonthly().then(tick('Promotion รายเดือน')),
-    fetchSkuParentMonthly().then(tick('SKU รายเดือน')),
-    fetchProvinceMonthly().then(tick('ยอดขายรายจังหวัด')),
     fetchPromotionsMap().then(tick('ชื่อ Promotion')),
     Promise.resolve([]).then(tick('รายการ SKU ต่อออเดอร์')), // เฟส 3: ไม่โหลด sku_revenue 278k แถวอีก
     Promise.resolve([]).then(tick('สรุปยอดรายวัน')) // เฟส 1: หน้าภาพรวมใช้ sales_summary() แล้ว ไม่ต้องโหลด MV 53k แถว
@@ -8781,7 +8783,6 @@ async function fetchFreshSnapshot() {
   return {
     allData: ordersFiltered, lastOrderDate,
     productsMap: prods, provinceRegionMap: regions, promotionsMap: promosMap,
-    promoMonthlyCache: promoMonthly, skuParentMonthlyCache: skuParentMonthly, provinceMonthlyCache: provinceMonthly,
     dailyChannelSummaryCache: dailyChannelSummary,
     skuRevenueAll: skuRevFiltered,
     freeSampleRows: freeSampleRowsSnap,
