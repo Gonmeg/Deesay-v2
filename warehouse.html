@@ -119,6 +119,9 @@ body.light-theme .ui-datebtn{background:#FFFFFF;border:1px solid #C9D1DC}
 .wh-pill.cod{background:var(--warn-bg);color:var(--warn)}
 .wh-pill.mix{margin-left:6px}
 .wh-pill.bad{background:var(--dn-bg);color:var(--bad)}
+.wh-cxin{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);cursor:pointer;margin-right:8px;white-space:nowrap}.wh-cxin b{color:var(--bad)}
+tr.cxa td,tr.cxa.sel td{background:var(--dn-bg)}.wh-dlg.wide{width:860px}tr.cxa td:first-child{box-shadow:inset 3px 0 0 var(--bad)}
+.wh-pk .wh-xq{color:var(--bad);font-weight:600}.wh-kpx b{color:var(--bad)}
 /* (2026-11-23) dropdown แบบเว็บ (ui.css .ui-dd) แทน <select> ของ browser */
 .wh-sel{display:block;width:100%}.wh-sel .ui-dd-btn{width:100%;justify-content:space-between;font-size:13px;font-weight:600}.wh-sel .ui-dd-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wh-sel .ui-dd-menu{width:max(100%,240px);max-height:360px;overflow:auto}.wh-sel .ui-dd-item{white-space:normal;font-size:13px}#fBasket .ui-dd-menu{width:max(100%,440px)}#fPrinted .ui-dd-menu,#fPlatform .ui-dd-menu{left:auto;right:0}
@@ -239,6 +242,7 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
         <button data-tab="cancel" class="lz-hide" type="button">ยกเลิกหลังพิมพ์<small id="nCancel"></small></button>
       </div>
       <div class="wh-bar"><span class="n" id="selN"></span><span class="m" id="selM"></span><span class="sp"></span>
+        <label class="wh-cxin" id="cxIn" style="display:none"><input type="checkbox" checked> รวมยกเลิกหลังพิมพ์ <b id="cxInN"></b> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รวมยกเลิกหลังพิมพ์</b><br>เพิ่มคำสั่งซื้อที่พิมพ์ใบปะหน้าแล้วแต่ถูกยกเลิก (พิมพ์ตั้งแต่วันแรกที่ยังรอเข้ารับ ย้อนได้ไม่เกินเมื่อวาน · เลขบนแท็บไม่นับรวม) เพื่อให้รายการเตรียมสินค้าตรงกับใบที่พิมพ์จริง<br>หยิบสินค้าครบตามรายการ แล้วแยกตัวที่ยกเลิกเข้าตีกลับ<br>พิมพ์ใบปะหน้าซ้ำไม่ได้ เพราะคำสั่งซื้อถูกยกเลิกแล้ว</span></span></label>
         <button class="wh-btn" id="pickBtn" type="button">รายการเตรียมสินค้า</button>
         <button class="wh-btn" id="backBtn" type="button" style="display:none">ย้ายกลับรอจัดส่ง</button>
         <button class="wh-btn pri" id="goBtn" type="button">จัดส่ง + พิมพ์ใบปะหน้า</button></div>
