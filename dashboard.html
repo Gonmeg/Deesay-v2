@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.08-b"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.08-c"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -4386,7 +4386,7 @@ async function renderCreatorPerf() {
 
   const skel = '<span class="skeleton" style="display:inline-block;width:70%;height:22px;border-radius:4px;"></span>';
   document.getElementById('cp-kpis').innerHTML =
-    `<div class="ui-metric is-static">${cpMetricInner('ยอดขายรวม', fmt(totalRev), `<span>${fmt(totalOrd)} ออเดอร์ · เฉลี่ย ${fmt(aov)} · ก่อนหักลดหนี้ (CN)</span>`, 'ยอดขาย TikTok ที่มี Creator / บัญชีร้านกำกับ ตามช่วงวันที่ด้านบน · ออเดอร์จริง หักยกเลิก / คืนแล้ว · รวมทุกแถวของตาราง Creator ทั้งหมด<br><b>ไม่หัก</b> ลดหนี้ (CN) ที่บัญชีออกหลังปิดเดือน (แบ่งให้ Creator ไม่ได้) — หน้าภาพรวม TikTok หักแล้ว ตัวเลขที่นั่นจึงน้อยกว่าเท่ายอด CN')}</div>`
+    `<div class="ui-metric is-static">${cpMetricInner('ยอดขายรวม', fmt(totalRev), `<span>${fmt(totalOrd)} ออเดอร์ · เฉลี่ย ${fmt(aov)} · ก่อนหักลดหนี้ (CN)</span>`, 'ออเดอร์ / AOV <b>ไม่รวม</b> ออเดอร์ 0 บาท (ตัวอย่างฟรี)<br>ยอดขาย TikTok ที่มี Creator / บัญชีร้านกำกับ ตามช่วงวันที่ด้านบน · ออเดอร์จริง หักยกเลิก / คืนแล้ว · รวมทุกแถวของตาราง Creator ทั้งหมด<br><b>ไม่หัก</b> ลดหนี้ (CN) ที่บัญชีออกหลังปิดเดือน (แบ่งให้ Creator ไม่ได้) — หน้าภาพรวม TikTok หักแล้ว ตัวเลขที่นั่นจึงน้อยกว่าเท่ายอด CN')}</div>`
     + `<div class="ui-metric is-static" id="cp-kpi-roi">${cpMetricInner('% ต้นทุนต่อยอดขาย', skel, '<span>&nbsp;</span>')}</div>`
     + `<div class="ui-metric is-static" id="cp-kpi-cost">${cpMetricInner('ต้นทุนรวม', skel, '<span>&nbsp;</span>')}</div>`
     + `<div class="ui-metric is-static">${cpMetricInner('ยอดยกเลิก / คืน', fmt(cancelledRev), `<span>${cancelledOrd ? fmt(cancelledOrd) + ' ออเดอร์' : ((totalRev + cancelledRev) ? (cancelledRev / (totalRev + cancelledRev) * 100).toFixed(1) + '% ของยอดก่อนหักยกเลิก' : '—')}</span>`, 'ยอดของออเดอร์ที่ยกเลิก / คืนเงิน · ไม่รวมในยอดขายรวม แยกไว้ให้ดู', cancelledRev ? 'var(--red)' : '')}</div>`;
@@ -4653,7 +4653,7 @@ async function ensureCreatorData(from, to, onFresh) {
   const ty = cpType === 'all' ? null : cpType;   // (2026-10-06) ตัวกรอง KOL / Affiliate: กราฟรายวัน + Top SKU กรองที่ฐานข้อมูล · สรุปต่อคนกรองในหน้า
   const key = (sfx ? 'api' : 'file') + '|' + from + '|' + to + (ty ? '|' + ty : '');
   if (cpCreator.rangeKey === key) return;
-  const apply = d => { cpCreator.rangeKey = key; cpCreator.summary = d.summary; cpCreator.trend = d.trend; cpCreator.topSku = d.topSku; cpCreator.daily = d.daily; cpCreator.detail = {}; };
+  const apply = d => { cpCreator.rangeKey = key; cpCreator.summary = (d.summary || []).map(r => ({ ...r, orders: Math.max(0, (+r.orders || 0) - (+r.free_sample_orders || 0)) })); /* (2026-12-08) ไม่นับออเดอร์ 0 บาท (ตัวอย่างฟรี) ในออเดอร์ / AOV */ cpCreator.trend = d.trend; cpCreator.topSku = d.topSku; cpCreator.daily = d.daily; cpCreator.detail = {}; };
   const load = async () => {
     setBgSync('รวมยอด creator (Supabase)...', 30);
     // Pro plan: 4 RPC พร้อมกัน (เดิมเรียงคิว)
@@ -9597,7 +9597,7 @@ async function renderTtaHero(totalSpend, spendTip) {
   const cell = (label, value, d, inf) => `<div class="ui-metric is-static"><span class="ui-metric-l">${label}${inf || ''}</span><span class="ui-metric-v" data-fit>${value}</span><span class="sa-md">${d}</span></div>`;
   el.innerHTML =
     cell('ยอดขายจริง TikTok', fmt(real), `<span>ทั้งร้าน · มียอด ${fmt(withSales)}${withSales < days ? ` จาก ${fmt(days)}` : ''} วัน</span>`, fbeInfoIcon('tta-h-real', 'ยอดขายทั้งร้าน TikTok จากออเดอร์ (สูตรเดียวกับหน้าภาพรวมยอดขาย)<br><b>รวม</b> ทุกช่องทางของร้าน (คลิป · LIVE · หน้าร้าน · Affiliate)<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน · วันที่ยังไม่มียอดไม่นับ')) +
-    cell('ค่า Ads รวม', fmt(totalSpend), `<span>เฉลี่ย ${fmt(totalSpend / days)} / วัน</span>`, fbeInfoIcon('tta-kpi-spend', '<b>รวม</b> ' + spendTip)) +
+    cell('ค่า Ads รวม', fmt(totalSpend), `<span>เฉลี่ย ${fmt(totalSpend / Math.max(1, rows.filter(r => +r.spend > 0).length))} / วัน</span>`, fbeInfoIcon('tta-kpi-spend', '<b>รวม</b> ' + spendTip)) +
     cell('% ค่า Ads', window.adPctHtml(rR, aR), '<span>ค่า Ads ÷ ยอดขายจริง</span>', fbeInfoIcon('tta-h-pct', '<b>% ค่า Ads</b> = ค่า Ads รวม ÷ ยอดขายจริง TikTok ทั้งร้าน (ยิ่งต่ำยิ่งดี)<br>ตัวเล็กข้าง ๆ คือ <b>ROAS (Return on Ad Spend)</b> = ยอดขายจริง ÷ ค่า Ads รวม — <b>ไม่ใช่</b> ROAS Ads ด้านล่าง (ROAS Ads ใช้ยอดที่ TikTok นับให้ Ads เท่านั้น)' + capNote));
   if (window.UI && UI.fit) UI.fit();
 }

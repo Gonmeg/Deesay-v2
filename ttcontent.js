@@ -66,7 +66,7 @@
                    v: c => +c.comments || 0,              f: c => fmtN(c.comments) },
     shares:      { label: 'Shares',      tip: 'จำนวนครั้งที่ถูกแชร์ต่อ',
                    v: c => +c.shares || 0,                f: c => fmtN(c.shares) },
-    eng_rate:    { label: 'ER%',         tip: 'Engagement Rate = (ไลก์ + คอมเมนต์ + แชร์) ÷ วิว — ค่าเฉลี่ยวงการความงามอยู่ที่ 1.01%',
+    eng_rate:    { label: 'ER%',         tip: 'Engagement Rate = (ไลก์ + คอมเมนต์ + แชร์) ÷ วิว',
                    v: c => engOf(c),                      f: c => pct(engOf(c), 2) },
     like_rate:   { label: 'Like rate',   tip: 'ไลก์ ÷ วิว — คนดูแล้วชอบมากแค่ไหน',
                    v: c => rate(c.likes, c.video_views),  f: c => pct(rate(c.likes, c.video_views), 2) },
@@ -195,13 +195,13 @@
     const bioClicks = daily.reduce((s, x) => s + (+x.bio_link_clicks || 0), 0);
     const engRate = t.views ? ((+t.likes + +t.comments + +t.shares) / +t.views) : null;
 
-    const kpis = [
-      ['ผู้ติดตามตอนนี้', fmtN(p.followers_count), netFollow != null ? `${netFollow >= 0 ? '+' : '−'}${fmtN(Math.abs(netFollow))} ใน ${fc.length} วัน (สุทธิ)` : ''],
-      ['คลิปในช่วงนี้', fmtN(t.clips), `ยอดวิวรวม ${fmtN(t.views)}`],
-      ['Engagement rate', pct(engRate, 2), b.average_engagement_rate ? `ค่าเฉลี่ยวงการ ${pct(b.average_engagement_rate, 2)}` : ''],
-      ['ดูจนจบเฉลี่ย', pct(t.avg_watched_rate, 1), `ดูเฉลี่ย ${fmtN(t.avg_time, 1)} วินาที`],
-      ['คนเข้าดูโปรไฟล์', fmtN(profileViews), `กดลิงก์ในไบโอ ${fmtN(bioClicks)} ครั้ง`],
-      ['คอมเมนต์ค้างตอบ', `<span style="color:${d.unanswered_count ? 'var(--orange)' : 'var(--green)'};">${fmtN(d.unanswered_count)}</span>`, 'กดแท็บคอมเมนต์เพื่อดู'],
+    const kpis = [   // (2026-12-08) ⓘ ทุกการ์ด (ตัวเลขจาก TikTok บัญชีร้าน)
+      ['ผู้ติดตามตอนนี้', fmtN(p.followers_count), netFollow != null ? `${netFollow >= 0 ? '+' : '−'}${fmtN(Math.abs(netFollow))} ใน ${fc.length} วัน (สุทธิ)` : '', 'จำนวนผู้ติดตามบัญชีร้านล่าสุด · สุทธิ = ติดตามใหม่ − เลิกติดตาม ในช่วงที่เลือก'],
+      ['คลิปในช่วงนี้', fmtN(t.clips), `ยอดวิวรวม ${fmtN(t.views)}`, 'คลิปของบัญชีร้านที่โพสต์ในช่วงที่เลือก · <b>ไม่รวม</b> คลิปของ Creator / KOL'],
+      ['Engagement rate', pct(engRate, 2), b.average_engagement_rate ? `ค่าเฉลี่ยวงการ ${pct(b.average_engagement_rate, 2)}` : '', 'Engagement rate = (ไลก์ + คอมเมนต์ + แชร์) ÷ ยอดวิว ของคลิปในช่วงนี้ · ค่าเฉลี่ยวงการจาก TikTok'],
+      ['ดูจนจบเฉลี่ย', pct(t.avg_watched_rate, 1), `ดูเฉลี่ย ${fmtN(t.avg_time, 1)} วินาที`, '% คนที่ดูคลิปจนจบ เฉลี่ยทุกคลิปในช่วงนี้ (TikTok นับ)'],
+      ['คนเข้าดูโปรไฟล์', fmtN(profileViews), `กดลิงก์ในไบโอ ${fmtN(bioClicks)} ครั้ง`, 'จำนวนครั้งที่มีคนเข้าดูหน้าโปรไฟล์บัญชีร้านในช่วงที่เลือก (TikTok นับ)'],
+      ['คอมเมนต์ค้างตอบ', `<span style="color:${d.unanswered_count ? 'var(--orange)' : 'var(--green)'};">${fmtN(d.unanswered_count)}</span>`, 'กดแท็บคอมเมนต์เพื่อดู', 'คอมเมนต์ในคลิปบัญชีร้านที่ร้านยังไม่ได้ตอบ'],
     ];
 
     // ---- เทียบกับวงการ ----
@@ -218,7 +218,7 @@
       <div id="ttcDebug" style="display:none;"></div>
       ${freshnessNote()}
       <section class="ui-metrics sa-hero" aria-label="ตัวเลขหลัก" style="grid-template-columns:repeat(6, minmax(0, 1fr)) !important;">
-        ${kpis.map(([l, v, s]) => `<div class="ui-metric is-static"><span class="ui-metric-l">${l}</span><span class="ui-metric-v" data-fit>${v}</span><span class="sa-md"><span>${s || '&nbsp;'}</span></span></div>`).join('')}
+        ${kpis.map(([l, v, s, tip], i) => `<div class="ui-metric is-static"><span class="ui-metric-l">${l}${tip && window.fbeInfoIcon ? ' ' + fbeInfoIcon('ttc-k' + i, tip) : ''}</span><span class="ui-metric-v" data-fit>${v}</span><span class="sa-md"><span>${s || '&nbsp;'}</span></span></div>`).join('')}
       </section>
 
       <div class="ttc-grid2">
