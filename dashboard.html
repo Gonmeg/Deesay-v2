@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.07-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.08-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -2250,8 +2250,8 @@ function cancelPending(to, ch) {
   const F = (_salesDone && _salesDone.cancel_from) || {};
   const chs = ['Shopee', 'Lazada'].filter(c => (!ch || ch === c) && F[c] && F[c] <= to);
   if (!chs.length) return null;
-  const m = chs.map(c => F[c]).sort()[0];
-  return { chs, from: m, mon: MONTHS_TH[parseInt(m.slice(5, 7)) - 1] };
+  const m = chs.map(c => F[c]).sort()[0], mt = to.slice(0, 7) + '-01';   // (2026-12-07) บอกเดือนของช่วงที่เลือก (เดิมบอกเดือนแรกที่ยังไม่เข้า เช่น เลือก ธ.ค. แต่ขึ้น "พ.ย.")
+  return { chs, from: m, mon: MONTHS_TH[parseInt((mt > m ? mt : m).slice(5, 7)) - 1] };
 }
 // แจ้งที่ปุ่มสถานะข้อมูลของหน้า (ที่เดียว ไม่ทำแถบในหน้า)
 function noteSalesStatus(page, R, P) {
@@ -5399,7 +5399,7 @@ function renderPromotion(idSuffix, forceChannel) {
   const dash = '<span style="color:var(--text3);">—</span>';
   const noCmpTip = 'ระบบมีข้อมูลตั้งแต่ 1 ม.ค. 69 จึงยังไม่มีช่วงก่อนให้เทียบ';
   const cmpCell = (cur, prev) => noPrev ? `<span title="${noCmpTip}">${dash}</span>`
-    : prev > 0 ? (() => { const p = ((cur - prev) / prev * 100).toFixed(1); const up = parseFloat(p) >= 0; return `<span style="color:${up?'var(--green)':'var(--red)'};font-weight:600;">${up?'▲':'▼'}${Math.abs(p)}%</span>`; })()
+    : prev > 0 ? (() => { const p = ((cur - prev) / prev * 100).toFixed(1); const up = parseFloat(p) >= 0, flat = Math.abs(p) < 3; return `<span style="color:${flat ? 'var(--text3)' : up ? 'var(--green)' : 'var(--red)'};font-weight:600;">${flat ? '' : up ? '▲' : '▼'}${Math.abs(p)}%</span>`; })()   // (2026-12-07) เปลี่ยน < 3% = เทา (กติกาป้ายเทียบ)
     : `<span style="color:var(--accent);font-weight:600;">★ NEW</span>`;
   const rankCell = (prevRank, currRank) => noPrev ? dash
     : !prevRank ? `<span style="color:var(--accent);font-size:11px;">NEW</span>`

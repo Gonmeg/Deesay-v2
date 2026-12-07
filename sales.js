@@ -381,7 +381,9 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     const badgeW = (a, b, none, tip, inv, fv) => { if (none) return `<span class="ui-chip" title="${esc(tip)}">—</span>`;
       const x = cmpBadge(a, b, tip); if (x.text === '—') return `<span class="ui-chip" title="${esc(x.tip || '')}">—</span>`;
       return chipOf((a - b) / b * 100, inv, x.tip) + `<span>ช่วงก่อน ${(fv || fmt)(b)}</span>`; };
-    const badge = (a, b, fv) => badgeW(a, b, noCmp, R.tip, false, fv);
+    // (2026-12-07) ป้ายเทียบนับถึงวันที่ยอดเข้าครบ (R.ct) แต่ตัวเลขใหญ่รวมถึงวันสุดท้ายที่เลือก → บอกบนการ์ดว่านับถึงวันไหน + ยอดของช่วงที่เทียบจริง
+    const cutTxt = (at, a, b, fv) => `<span>ถึง ${dLbl(at)}: ${(fv || fmt)(a)} · ช่วงก่อน ${(fv || fmt)(b)}</span>`;
+    const badge = (a, b, fv) => { const h = badgeW(a, b, noCmp, R.tip, false, fv); return !noCmp && R.ct && R.ct < to && /ช่วงก่อน /.test(h) ? h.replace(/<span>ช่วงก่อน [^<]*<\/span>$/, cutTxt(R.ct, a, b, fv)) : h; };
     const custOk = !ch || ch === 'Facebook';
     const vals = { rev: fmt(total.rev), ord: fmt(total.ord), aov: total.aov ? fmt(total.aov) : '—', cust: custOk ? '…' : '—', canc: fmt(total.cr) };
     const deltas = { rev: badge(cC && cC.rev, cP && cP.rev), ord: badge(cC && cC.ord, cP && cP.ord), aov: badge(cC && cC.aov, cP && cP.aov),
@@ -423,10 +425,11 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       const prCur = noneA ? 0 : sumAds(prBy(from, capC)), prPrev = noneA ? 0 : sumAds(prBy(pA.from, pA.to));
       const adsSub = totPR > 0 ? `Conversion ${fmt(totAds)} · PR ${fmt(totPR)}` : adsPct;
       deltas.ads = noneA ? (adsSub ? `<span>${adsSub}</span>` : badgeW(0, 0, true, tipA)) : (adsSub ? badgeW(aCur + prCur, aPrev + prPrev, false, tipA, true).replace(/<span>ช่วงก่อน [^<]*<\/span>$/, '') + `<span>${adsSub}</span>` : badgeW(aCur + prCur, aPrev + prPrev, false, tipA, true));
+      if (!noneA && !adsSub && capC < to) deltas.ads = deltas.ads.replace(/<span>ช่วงก่อน [^<]*<\/span>$/, cutTxt(capC, aCur + prCur, aPrev + prPrev));   // ค่า Ads บางแหล่งเข้าช้า → เทียบถึงวันที่เข้าครบ
       // (2026-11-17) ROAS / % ค่า Ads นับถึงวันล่าสุดที่ทั้งยอดขายและค่า Ads เข้าครบ (capC) — ไม่เอายอดขายของวันที่ค่า Ads ยังไม่เข้ามาหาร · เท่ากันทั้งการ์ด แถวรวม และหน้า Ads
       vals.roas = roasTxt(rRo, aRo);
       { const pc = window.adPctOf(rCur, aCur), pp = window.adPctOf(rPrev, aPrev), ok = !noneA && pc != null && pp != null;
-        deltas.roas = window.adPctChip(ok ? pc : null, ok ? pp : null, ok ? tipA + ' · % ลดลง = ดีขึ้น' : 'ช่วงนี้หรือช่วงก่อนไม่มีค่า Ads ให้เทียบ') + (ok ? `<span>ช่วงก่อน ${pp.toFixed(1)}% · ${(rPrev / aPrev).toFixed(2)}x</span>` : ''); }
+        deltas.roas = window.adPctChip(ok ? pc : null, ok ? pp : null, ok ? tipA + ' · % ลดลง = ดีขึ้น' : 'ช่วงนี้หรือช่วงก่อนไม่มีค่า Ads ให้เทียบ') + (ok ? (capC < (RC.cap || to) ? `<span>ถึง ${dLbl(capC)}: ${pc.toFixed(1)}% · ช่วงก่อน ${pp.toFixed(1)}%</span>` : `<span>ช่วงก่อน ${pp.toFixed(1)}% · ${(rPrev / aPrev).toFixed(2)}x</span>`) : ''); }
       // ค่า Ads ที่เข้าช้ากว่ายอดขาย → แจ้งที่ปุ่มสถานะของหน้า (ที่เดียว ไม่ทำแถบในหน้า)
       // (2026-10-19) ค่า Ads แต่ละแหล่งมีถึงวันไหน แจ้งที่ Data Guard ของหน้า (Ads …) ที่เดียว ไม่ซ้ำที่นี่
       if (window.pageNote) window.pageNote(page, 'adsstale', null);
