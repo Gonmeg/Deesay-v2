@@ -294,6 +294,7 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
       <div class="wh-pager"><span id="stkPgInfo"></span><span class="pg" id="stkPgBtns"></span></div></div>
     <div class="wh-card" id="mvCard" style="margin-top:14px"><div style="font-weight:600;margin-bottom:10px">บันทึก เบิก / ตีกลับ / รับเข้า / ของหาย <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>บันทึกรายการสต๊อก</b><br>เบิกจากใหญ่ → เล็ก = สต๊อกใหญ่ลด สต๊อกเล็กเพิ่ม<br>ตีกลับ / คืนเข้าเล็ก = พัสดุตีกลับ / ยกเลิกหลังพิมพ์ ที่เอากลับเข้าสต๊อกเล็ก<br>รับเข้าสต๊อกใหญ่ = ของเข้าจากโรงงาน / คลังอื่น<br>ของหาย = แจ้งของที่หาย / เสียหาย (ไม่หักสต๊อก) · ใส่สาเหตุในหมายเหตุ<br>บันทึกแล้วตัวเลขในตารางสต๊อกจริงเปลี่ยนทันที · บันทึกผิดกดลบในรายการ</span></span></div>
       <div class="mv-bar">
+        <div class="f" style="width:170px"><label>วันที่</label><input class="wh-in" type="date" id="mvDate" min="2026-12-01"></div><!-- (2026-12-07) ลงย้อนหลังได้ ไม่ต้องเปลี่ยนวันที่ด้านบน -->
         <div class="f" style="width:200px"><label>ประเภท</label><div class="ui-dd wh-sel" id="mvKind"></div></div>
         <div class="f" style="flex:1.6;min-width:260px;position:relative"><label>สินค้า</label><input class="wh-in" id="mvSku" placeholder="พิมพ์ SKU หรือชื่อสินค้า" autocomplete="off"><div class="mv-pop" id="mvPop" hidden></div></div>
         <div class="f" style="width:110px"><label>จำนวน (ชิ้น)</label><input class="wh-in" id="mvQty" inputmode="numeric" placeholder="0" autocomplete="off"></div>
