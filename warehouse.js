@@ -703,9 +703,10 @@
   const todayL = () => ymdL(new Date());
   // (2026-12-07) ยกเลิกหลังพิมพ์ = ยังนับเป็นยอดออกของวันที่พิมพ์ (น้องลงตีกลับเอง) — Platform ตัดออกจากรายการจัดส่งของวันนั้น จึงเติมจากแท็บยกเลิกหลังพิมพ์ (ย้อนหลัง 7 วัน)
   async function cxLists() {
-    if (STK.cxc && Date.now() - STK.cxc.at < FRESH) return STK.cxc;
-    const [t, p] = await Promise.all([api({ action: 'cancelled', sc: true }), api({ action: 'cancelled', sc: true, shop: 'all' }, 'wh-shopee')]);   // ดึงไม่ได้ = throw (ไม่เก็บค่าว่างไว้ · กันปิดวันโดยขาดยกเลิกหลังพิมพ์)
-    return (STK.cxc = { at: Date.now(), t: (t && t.orders) || [], p: (p && p.orders) || [] });
+    if (STK.cxc && Date.now() - STK.cxc.at < FRESH) return STK.cxc.p;   // เก็บเป็น promise · หลายวันเรียกพร้อมกันดึงครั้งเดียว
+    const p = Promise.all([api({ action: 'cancelled', sc: true }), api({ action: 'cancelled', sc: true, shop: 'all' }, 'wh-shopee')]).then(([t, sp]) => ({ t: (t && t.orders) || [], p: (sp && sp.orders) || [] }));
+    STK.cxc = { at: Date.now(), p }; p.catch(() => { if (STK.cxc && STK.cxc.p === p) STK.cxc = null; });   // ดึงไม่ได้ = throw (ไม่เก็บค่าว่างไว้ · กันปิดวันโดยขาดยกเลิกหลังพิมพ์)
+    return p;
   }
   async function cxFill(day, j, js) {
     const c = await cxLists();
@@ -717,9 +718,9 @@
   async function stockFill(days) {
     const ago = d => Math.round((new Date(todayL() + 'T00:00:00') - new Date(d + 'T00:00:00')) / 864e5), miss = [];
     STK.fillErr = '';
-    for (const d of (days || [])) {   // (2026-12-02) แจ้งทุกวันที่ขาด (เดิมดูแค่ 7 วันล่าสุด)
-      if (ago(d) > 3) { miss.push(d); continue; }
-      if (ago(d) < 2 && STK.filled && Date.now() - (STK.filled[d] || 0) < 30 * 60000) continue;   // เมื่อวาน (ยังไม่ปิด) คิดใหม่ไม่เกินทุก 30 นาที
+    await Promise.all((days || []).map(async d => {   // (2026-12-07) ดึงทุกวันพร้อมกัน (เดิมทีละวัน วันละ ~20 วินาที)   // (2026-12-02) แจ้งทุกวันที่ขาด (เดิมดูแค่ 7 วันล่าสุด)
+      if (ago(d) > 3) { miss.push(d); return; }
+      if (ago(d) < 2 && STK.filled && Date.now() - (STK.filled[d] || 0) < 30 * 60000) return;   // เมื่อวาน (ยังไม่ปิด) คิดใหม่ไม่เกินทุก 30 นาที
       (STK.filled ||= {})[d] = Date.now();   // TikTok ย้อนหลังได้ราว 3 วัน — เก่ากว่านั้นไม่เก็บ (กันบันทึกยอดออก 0 แล้วปิดวัน)
       $('stkSt').textContent = `กำลังเก็บยอดออกของวันที่ ${dayLabel(d)}…`;
       const d0 = Math.floor(new Date(d + 'T00:00:00').getTime() / 1000);
@@ -729,8 +730,8 @@
         await cxFill(d, j, js);
         await Auth.rpc('wh_stock_out_put', { p_day: d, p_rows: locOut(j, js, lz, fb), p_final: ago(d) >= 2 });   // ปิดวันเมื่อผ่านไป 2 วัน · อัปไฟล์ Lazada / Facebook ของวันนั้นทีหลัง = เปิดวันให้คิดใหม่ (wh_stock_reopen)
       } catch (e) { STK.fillErr = `ดึงยอดออกวันที่ ${dayLabel(d)} ไม่ครบ (ลองกดค้นหาอีกครั้ง)`; delete STK.filled[d]; }   // ปิดวันเมื่อผ่านไป 2 วัน (ไฟล์ Upload Lazada / Facebook ของวันนั้นเข้าครบแล้ว) · เมื่อวานยังคิดใหม่ทุกครั้ง
-    }
-    return miss;
+    }));
+    return miss.sort();
   }
   // (2026-12-01 รอบ 3) สต๊อกจริง = สต๊อกเล็ก + สต๊อกใหญ่ · ยอดออกทุกช่องทางหักที่สต๊อกเล็กก้อนเดียว (ไม่แยกคลังตามช่องทาง)
   //   ต้องเหลือ (เล็ก) = เหลือเมื่อวาน + เบิกจากใหญ่ + ตีกลับ − ออกวันนี้ (ออนไลน์จากระบบ + ตัวแทน / Modern Trade จาก Sold ในไฟล์ตัดสต็อก)
@@ -750,7 +751,8 @@
       const ago = Math.round((new Date(todayL() + 'T00:00:00') - new Date(day + 'T00:00:00')) / 864e5);
       const putLive = () => live && ago <= 3 ? Auth.rpc('wh_stock_out_put', { p_day: day, p_rows: live, p_final: ago >= 2 }).catch(() => null) : null;   // (2026-12-07) เก็บหลังเติมวันก่อนหน้า (คำสั่งซื้อผูกวันแรกที่พบ) · ย้อนหลังได้ 3 วัน   // เก็บเฉพาะวันนี้ / เมื่อวาน (วันเก่ากว่านั้นปิดโดย stockFill · กันทับวันที่ปิดแล้วด้วยข้อมูลไม่ครบ)
       let [g, pl, mv, hid] = await Promise.all([Auth.rpc('wh_small_get', { p_day: day }), stockSkus(), Auth.rpc('wh_small_moves', { p_day: day }), Auth.rpc('wh_stock_hidden').catch(() => [])]);
-      let miss = []; if ((g.need || []).length) miss = await stockFill(g.need);
+      const fp = STK.fillP && STK.fillP.day === day ? STK.fillP.p : null; if (fp) STK.fillP = null;
+      let miss = fp ? await fp : []; if (!fp && (g.need || []).length) miss = await stockFill(g.need);
       if (live && ago <= 3) await putLive();
       if ((g.need || []).length || (live && ago <= 3)) g = await Auth.rpc('wh_small_get', { p_day: day });
       const so = await Auth.rpc('wh_stock_out_orders', { p_day: day }).catch(() => null);   // (2026-12-07) ยอดออกที่เก็บไว้ (ตารางบน)
@@ -905,6 +907,7 @@
       const d0 = Math.floor(new Date(day + 'T00:00:00').getTime() / 1000), old = Math.round((new Date(todayL() + 'T00:00:00') - new Date(day + 'T00:00:00')) / 864e5) > 3;
       // (2026-11-30) TikTok + Shopee 2 ร้าน (ชุดเดียวกับหน้าสรุปการจัดส่ง) · Shopee โหลดไม่ได้ = ยังแสดง TikTok แล้วแจ้งที่ปุ่มสถานะ
       // (2026-12-07) เกิน 3 วัน = ใช้ยอดที่เก็บไว้ ไม่ดึงสด (Platform ดูย้อนหลังได้จำกัด)
+      STK.fillP = old ? null : { day, p: Auth.rpc('wh_small_get', { p_day: day }).then(g => (g.need || []).length ? stockFill(g.need) : []).catch(() => []) };   // (2026-12-07) เติมวันก่อนหน้าพร้อมกับดึงวันนี้ (ไม่ต้องรอต่อกัน)
       const [j, js, sh, lz, fbAll] = old ? [{ orders: [], names: {} }, { orders: [], names: {} }, {}, [], []] : await Promise.all([track(api({ action: 'outday', day_start: d0 }), pop, 'TikTok'), track(api({ action: 'outday', day_start: d0 }, 'wh-shopee'), pop, 'Shopee').catch(e => ({ error: e.message })), Promise.resolve({}), window.LZ ? track(LZ.day(day), pop, 'Lazada').catch(e => { STK.lzErr = 'Lazada โหลดไม่ได้: ' + e.message; return []; }) : Promise.resolve([]), window.FBW ? track(FBW.day(day), pop, 'Facebook').catch(e => { STK.fbErr = 'Facebook โหลดไม่ได้: ' + e.message; return []; }) : Promise.resolve([])]);   // (2026-12-01) + Lazada จากไฟล์ที่น้องคลังอัป   // (2026-11-30) เอาการเทียบชีทตัดสต็อกออก (น้องคลังเช็คเอง)
       let cxOk = true; if (!old) await cxFill(day, j, js).catch(() => { cxOk = false; });   // ดึงยกเลิกหลังพิมพ์ไม่ได้ = ไม่บันทึกยอดออกรอบนี้
       if (my !== STK.seq) { if (pop) pop.close(); return; } STK.pend = null;   // (2026-12-02) ป๊อปอัปค้างจนสต๊อกจริงโหลดเสร็จ แล้วทั้งหน้าขึ้นพร้อมกัน
