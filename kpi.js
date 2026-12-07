@@ -1,3 +1,4 @@
+// kpi.js (v20261207a) — คาดการณ์สิ้นเดือน = ทำได้ + ยอดเฉลี่ยของวันที่เหลือใน 3 เดือนก่อน (dom_hist จาก kpi_page) · สินค้าแบ่งตามสัดส่วนยอด 3 เดือนก่อน · Modern Trade ยังไม่มียอดเดือนนี้ = ไม่นับใน "ควรได้ถึงวันนี้" + คาดการณ์ = เฉลี่ยทั้งเดือน 3 เดือนก่อน
 // kpi.js (v20261125a) — คิดรวมทุกช่องทาง ไม่แยกออนไลน์ / ตัวแทน / MT แล้ว (เมฆขอ): การ์ด · กราฟ · ตารางช่องทาง · ตารางสินค้า ใช้สูตรเดียวกันทุกช่องทาง · การ์ดสรุป 4 ใบไม่ซ้ำกัน (ยอดขาย · เทียบเป้าถึงวันนี้ · คาดการณ์ · ต้องได้วันละ) · ⓘ สั้นลง
 // kpi.js (v20261120a) — ตารางสินค้า: คำอธิบายตอนชี้ที่ช่องเหลือบรรทัดเดียว (คาดการณ์สิ้นเดือน)
 // kpi.js (v20261118a) — ตารางสินค้า: ป้าย % = ทำได้ ÷ เป้าทั้งเดือน (เดิม = เทียบกับที่ควรได้ถึงวันนี้ ดูแล้วงง) · สียังบอกว่าเร็ว / ช้ากว่าที่ควรได้ถึงวันนี้
@@ -47,7 +48,7 @@
 
   /* ───── ข้อมูล (ชุดละเดือน จาก kpi_page) ───── */
   const CACHE = {};                              // CACHE[เดือน] = { A, DL, P, T, LOCK, HIST, me, at }
-  let A = {}, DL = {}, P = {}, T = {}, LOCK = {}, HIST = [], ME = { can_edit: false, is_admin: false };
+  let A = {}, DL = {}, HD = {}, P = {}, T = {}, LOCK = {}, HIST = [], ME = { can_edit: false, is_admin: false };
   function build(mo, d) {
     const a = {}, put = (m, s, c, q, r) => { ((a[m] ||= {})[s] ||= {})[c] = [+q, +r]; };
     (d.monthly || []).forEach(x => put(x[2], x[0], x[1], x[3], x[4]));
@@ -62,9 +63,10 @@
     const t = {}; (d.targets || []).forEach(x => { ((t[x[0]] ||= {})[x[1]] ||= {})[x[2]] = +x[3]; });
     const lock = {}; (d.locks || []).forEach(x => { lock[x[0] + '|' + x[1]] = { v: +x[2], src: x[3] }; });
     const hist = (d.history || []).map(x => ({ ts: new Date(x[0]), who: x[1] || '', how: x[2] || '', mo, s: x[3], c: x[4], old: x[5], nu: x[6] }));
-    return { A: a, DL: dl, P: p, T: t, LOCK: lock, HIST: hist, me: d.me || {}, at: Date.now() };
+    const hd = {}; (d.dom_hist || []).forEach(x => { (hd[x[0]] ||= {})[+x[1]] = +x[2]; });   // (2026-12-07) ยอดเฉลี่ยต่อวันที่ของเดือน 3 เดือนก่อน
+    return { A: a, DL: dl, HD: hd, P: p, T: t, LOCK: lock, HIST: hist, me: d.me || {}, at: Date.now() };
   }
-  function use(mo) { const c = CACHE[mo]; A = c.A; DL = c.DL; P = c.P; T = c.T; LOCK = c.LOCK; HIST = c.HIST; ME = c.me; }
+  function use(mo) { const c = CACHE[mo]; A = c.A; DL = c.DL; HD = c.HD || {}; P = c.P; T = c.T; LOCK = c.LOCK; HIST = c.HIST; ME = c.me; }
   async function load(mo, force) {   // mo ว่าง = เดือนปัจจุบัน (เวลาไทยจากเซิร์ฟเวอร์)
     if (mo && !force && CACHE[mo] && Date.now() - CACHE[mo].at < 5 * 60 * 1000) { use(mo); return mo; }
     const n = new Date(), here = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-01';
@@ -127,9 +129,22 @@
         if (med > 0 && v < med * 0.5) { const f = Math.max(0, v / med); el[c] = +L.slice(8) - 1 + f; partial[c] = { d: L, f, v, med }; }
       }
     });
-    return { mo, st, n, el, last, now, partial };
+    // (2026-12-07) คาดการณ์: ยอดที่น่าจะได้ในวันที่เหลือ = ผลรวมยอดเฉลี่ยวันที่เดียวกันของ 3 เดือนก่อน (หักส่วนของวันล่าสุดที่เข้ามาแล้ว)
+    //   Modern Trade ยอดมาเป็นก้อนหลังจบเดือน: ยังไม่มียอดเดือนนี้ = คาดการณ์ทั้งเดือนจากเฉลี่ย 3 เดือนก่อน และไม่นับใน "ควรได้ถึงวันนี้"
+    const rest = {}, exOff = {}, b3 = {};
+    if (st === 'cur') CH.forEach(c => {
+      const H = HD[c]; if (!H || !Object.keys(H).length) return;
+      if (isMonthly(c) && !last[c]) { exOff[c] = true; rest[c] = Object.values(H).reduce((a, v) => a + v, 0); }
+      else { const e = el[c], w = Math.floor(e), fr = e - w; let r = 0; for (let d = w + 1; d <= n; d++) r += H[d] || 0; rest[c] = Math.max(0, r - fr * (H[w + 1] || 0)); }
+      b3[c] = chP3(mo, c)[1];
+    });
+    return { mo, st, n, el, last, now, partial, rest, exOff, b3 };
   }
-  function cell(mo, s, c) { const [aq, ar] = act(mo, s, c), t = tq(mo, s, c), p = price(mo, s, c); return { aq, ar, tq: t, tr: t == null ? null : Math.round(t * p.v), p }; }
+  const isMonthly = c => c === 'Modern Trade';
+  // ยอด 3 เดือนก่อน [ชิ้น, บาท] — ใช้แบ่ง "วันที่เหลือ" ของช่องทางให้แต่ละสินค้าตามสัดส่วน
+  const p3 = (mo, s, c) => prev3(mo).reduce((a, m) => { const v = act(m, s, c); return [a[0] + v[0], a[1] + v[1]]; }, [0, 0]);
+  const chP3 = (mo, c, skip) => prev3(mo).reduce((a, m) => { Object.keys(A[m] || {}).forEach(s => { if (skip && skip.has(s)) return; const v = act(m, s, c); a[0] += v[0]; a[1] += v[1]; }); return a; }, [0, 0]);
+  function cell(mo, s, c) { const [aq, ar] = act(mo, s, c), t = tq(mo, s, c), p = price(mo, s, c), [q3, r3] = p3(mo, s, c); return { aq, ar, tq: t, tr: t == null ? null : Math.round(t * p.v), p, q3, r3 }; }
 
   // รวมหลายช่องทาง: a ทำได้ · t เป้า · ex ควรได้ถึงวันนี้ (ออนไลน์) · pj คาดการณ์ (ออนไลน์) · ot/oa เป้า/ทำได้ ออนไลน์ · rate ต่อวัน
   function agg(K, cells, u) {
@@ -139,8 +154,11 @@
       a += av; if (tv != null) { t += tv; has = true; }
       if (K.st === 'cur') {   // (2026-11-25) ทุกช่องทาง
         const e = K.el[c]; oa += av;
-        if (tv != null) { ot += tv; ex += tv * e / K.n; }
-        if (e > 0) { pj += av / e * K.n; rate += av / e; }
+        if (tv != null) { ot += tv; if (!K.exOff[c]) ex += tv * e / K.n; }
+        const rs = K.rest[c];
+        if (rs != null && K.b3[c] > 0 && (x.r3 > 0 || isMonthly(c))) pj += av + rs * ((u === 'rev' ? x.r3 : x.q3) || 0) / K.b3[c];   // (2026-12-07) ทำได้ + วันที่เหลือ (เฉลี่ย 3 เดือนก่อน)
+        else if (e > 0) pj += av / e * K.n;
+        if (e > 0) rate += av / e;
       }
     });
     return { a, t: has ? t : null, ex, pj, ot, oa, rate, online: cells.some(x => !isBulk(x.c)) };
@@ -150,7 +168,8 @@
       let aq = 0, ar = 0; Object.keys(A[K.mo] || {}).forEach(s => { const v = act(K.mo, s, c); aq += v[0]; ar += v[1]; });
       let q = 0, r = 0, has = false;
       Object.keys(T[K.mo] || {}).forEach(s => { const t = tq(K.mo, s, c); if (t != null) { has = true; q += t; r += Math.round(t * price(K.mo, s, c).v); } });
-      return { c, x: { aq, ar, tq: has ? q : null, tr: has ? r : null } };
+      const [q3, r3] = chP3(K.mo, c);
+      return { c, x: { aq, ar, tq: has ? q : null, tr: has ? r : null, q3, r3 } };
     });
     return agg(K, cells, u);
   }
@@ -188,13 +207,13 @@
   const paceLegend = () => `<div class="kp-plg"><span class="kp-bar" style="--c:var(--good)"><b style="width:80%"></b><i style="left:66.7%"></i></span> <b>ขีด</b> = ควรได้ถึงวันนี้ (100%) · แถบ<b>เลยขีด</b> = นำเป้า · <b>ไม่ถึงขีด</b> = ช้ากว่าเป้า</div>`;
   const subL = t => `<div style="font-size:10.5px;color:var(--text3);font-weight:400;">${t}</div>`;
   const PACE_INFO = `<b>เทียบเป้าถึงวันนี้</b> = ทำได้ ÷ ควรได้ถึงวันนี้<br>ควรได้ = เป้าเดือน ÷ วันในเดือน × วันที่ผ่านไป · เขียว = ตั้งแต่ 100% · แดง = ต่ำกว่า`;
-  const FC_INFO = `<b>คาดการณ์สิ้นเดือน</b> = ทำได้ ÷ วันที่ผ่านไป × วันในเดือน (ถ้าขายได้เฉลี่ยเท่านี้ไปจนสิ้นเดือน)`;
+  const FC_INFO = `<b>คาดการณ์สิ้นเดือน</b> = ทำได้ + ยอดเฉลี่ยของวันที่เหลือ ใน 3 เดือนก่อน`;
   const T_INFO = `<b>เป้าเดือน</b> = จำนวนชิ้นที่ตั้ง × ราคาเฉลี่ยต่อชิ้นจริง 3 เดือนก่อน (ในช่องทางนั้น) · ราคาล็อกเมื่อเดือนจบ`;
   // (2026-10-12) บรรทัดเล็กใต้ตัวเลข: โหมดยอดเงิน → แสดงชิ้น · โหมดชิ้น → แสดงยอดเงิน
   const oU = u => u === 'rev' ? 'qty' : 'rev';
   const uLine = (g2, u) => g2.a || g2.t ? `<div class="kp-u">${u === 'rev' ? (g2.t ? `${fmt(g2.a)} / ${fmt(g2.t)} ชิ้น` : `${fmt(g2.a)} ชิ้น`) : (g2.t ? `${money(g2.a)} / ${money(g2.t)}` : money(g2.a))}</div>` : '';
   const tgtLine = (g, fm, u) => g.t != null ? `<div class="kp-u">เป้า ${fm(g.t)}${u === 'qty' ? ' ชิ้น' : ''}</div>` : '';   // (2026-10-13)
-  const fcTip = (gR, gQ) => `ถ้าขายเฉลี่ยวันละ ${money(gR.rate)}${gQ ? ` (≈ ${fmt(gQ.rate)} ชิ้น)` : ''} เท่าที่ผ่านมา ไปจนสิ้นเดือน`;
+  const fcTip = (gR, gQ) => `ทำได้ + ยอดเฉลี่ยของวันที่เหลือ ใน 3 เดือนก่อน`;
   const gapTxt = (v, fm) => Math.round(v) === 0 ? '<span class="ui-chip">ตรงเป้า</span>'
     : v > 0 ? `<span class="ui-chip up">นำ ${fm(v)}</span>` : `<span class="ui-chip dn">ช้ากว่า ${fm(-v)}</span>`;
   const diffTxt = (v, fm) => Math.round(v) === 0 ? '<span class="ui-chip">ตรงเป้า</span>'
@@ -289,9 +308,9 @@
       const scope = S.F ? 'ช่อง ' + esc(S.F) : 'ทุกช่องทาง', rem = K.n - K.now, need = G.t > 0 && rem > 0 ? Math.max(0, (G.t - G.a) / rem) : null;
       h += m('ยอดขายถึงวันนี้', money(R.a), vsTxt(R, stR), info('kp-i-a', `ยอดขายจริง${scope} 1 ${mShort(S.mo)} – ${dShort(YEST)} ÷ เป้าทั้งเดือน<br>ขีดบนแถบ = เดือนผ่านไปแล้วกี่ %`), mbar(R, stR));
       h += m('เทียบเป้าถึงวันนี้', G.t > 0 && G.ex > 0 ? (G.a / G.ex * 100).toFixed(1) + '%' : '—', G.t > 0 ? `${gapTxt(G.a - G.ex, fm)} <span>ควรได้ ${fm(G.ex)}</span>` : 'ยังไม่ได้ตั้งเป้า',
-        info('kp-i-ex', `ควรได้ = เป้า ${fm(G.t || 0)} ÷ ${K.n} วัน × ${K.now} วันที่ผ่านไป<br>นำ = ขายได้มากกว่าที่ควรได้ · ช้ากว่า = ยังขาด`));
-      h += m('คาดการณ์สิ้นเดือน', G.a > 0 ? fm(G.pj) : '—', G.t > 0 && G.a > 0 ? `<span class="ui-chip ${G.pj >= G.t ? 'up' : 'dn'}">${(G.pj / G.t * 100).toFixed(0)}% ของเป้า</span> <span>เป้า ${fm(G.t)}</span>` : G.t > 0 ? `<span>เป้า ${fm(G.t)}</span>` : 'ยังไม่ได้ตั้งเป้า',
-        info('kp-i-pj', `= ยอดเฉลี่ยต่อวันที่ผ่านมา (${fm(G.rate)}) × ${K.n} วัน<br>ช่วง Campaign ใหญ่ อาจสูงเกินจริง`));
+        info('kp-i-ex', `ควรได้ = เป้า ÷ ${K.n} วัน × ${K.now} วันที่ผ่านไป<br>นำ = ขายได้มากกว่าที่ควรได้ · ช้ากว่า = ยังขาด${Object.keys(K.exOff).length && (!S.F || K.exOff[S.F]) ? '<br>ไม่นับ Modern Trade จนกว่ายอดเดือนนี้จะเข้า' : ''}`));
+      h += m('คาดการณ์สิ้นเดือน', G.pj > 0 ? fm(G.pj) : '—', G.t > 0 && G.pj > 0 ? `<span class="ui-chip ${G.pj >= G.t ? 'up' : 'dn'}">${(G.pj / G.t * 100).toFixed(0)}% ของเป้า</span> <span>เป้า ${fm(G.t)}</span>` : G.t > 0 ? `<span>เป้า ${fm(G.t)}</span>` : 'ยังไม่ได้ตั้งเป้า',
+        info('kp-i-pj', `= ทำได้ + ยอดเฉลี่ยของวันที่เหลือ ใน 3 เดือนก่อน<br>Modern Trade ใช้เฉลี่ยทั้งเดือน 3 เดือนก่อน`));
       h += m('ต้องได้วันละ', need != null ? fm(need) : '—', need == null ? (G.t > 0 ? 'วันสุดท้ายของเดือนแล้ว' : 'ยังไม่ได้ตั้งเป้า') : need === 0 ? '<span class="ui-chip up">ถึงเป้าเดือนแล้ว</span>'
         : `<span class="ui-chip ${G.rate >= need ? 'up' : 'dn'}">ตอนนี้ได้วันละ ${fm(G.rate)}</span> <span>อีก ${rem} วัน</span>`,
         info('kp-i-need', `= (เป้า − ทำได้) ÷ ${rem} วันที่เหลือ<br>เขียว = ตอนนี้ขายได้ต่อวันถึงแล้ว · แดง = ยังไม่ถึง`));
@@ -341,7 +360,9 @@
     if (K.st === 'cur' && !bulk && lastD > 0 && lastD < n) { const s0 = actual[lastD - 1], e = G.pj; proj = days.map(d => d < lastD ? null : s0 + (e - s0) * (d - lastD) / (n - lastD)); }
     const col = S.F ? css(CHC[S.F]) : css('--accent'), t3 = css('--text3'), grid = css('--grid'), font = { family: 'Sarabun', size: 12 };
     // (2026-11-03) สรุปสั้นเหนือกราฟ: ทำได้ / เป้าถึงวันล่าสุด (ตัวเลขเดียวกับตาราง)
-    const cumT = G.t != null && lastD > 0 ? (bulk ? G.t : G.t * lastD / n) : null, cumA = lastD > 0 ? actual[lastD - 1] : 0;
+    // (2026-12-07) ควรได้ถึงวันล่าสุดของกราฟ · ไม่นับ Modern Trade ที่ยอดเดือนนี้ยังไม่เข้า (เหมือนการ์ด)
+    const tOn = K.st === 'cur' ? scope.filter(c => !K.exOff[c]).reduce((a, c) => a + (tot(K, [c], u).t || 0), 0) : G.t;
+    const cumT = G.t != null && lastD > 0 ? (bulk ? G.t : tOn * lastD / n) : null, cumA = lastD > 0 ? actual[lastD - 1] : 0;
     const sumEl = $('kpChartSum');
     if (sumEl) sumEl.innerHTML = K.st === 'future' || cumT == null ? '' : `${bulk ? 'ทำได้ทั้งเดือน' : lastD < n ? `ทำได้ถึง ${dShort(iso(lastD))}` : 'ทำได้ทั้งเดือน'} <b>${fm(cumA)}</b> · ${bulk ? 'เป้าทั้งเดือน' : lastD < n ? 'ควรได้ถึงวันนี้' : 'เป้าทั้งเดือน'} <b>${fm(cumT)}</b> <span class="ui-chip ${bulk ? '' : cumA >= cumT ? 'up' : 'dn'}">${(cumA / cumT * 100).toFixed(1)}%</span>`
       + (S.cv !== 'cum' && G.t != null && !bulk ? ` · เป้าต่อวัน <b>${fm(G.t / n)}</b>` : '');
@@ -404,10 +425,12 @@
         : (K.last[c] ? dShort(K.last[c]) : dash) + (K.partial[c] ? ` <span class="ui-badge warn" data-tip="${esc(`${dShort(K.partial[c].d)} ยอดเข้ามา ${money(K.partial[c].v)} จากวันปกติ ~${money(K.partial[c].med)} · นับวันนั้นตามสัดส่วนที่เข้ามา`)}">เข้า ${Math.round(K.partial[c].f * 100)}%</span>` : '') + (lag > 0 ? ` <span class="ui-badge warn" data-tip="ข้อมูลยังมาไม่ถึงเมื่อวาน · การเทียบเป้าคิดถึงวันที่ข้อมูลมี จึงยังเทียบได้ยุติธรรม">ขาด ${lag} วัน</span>` : '');
       const exTip = !bulk && g.ot ? ` data-tip="${esc('ควรได้ถึง' + (isTot ? 'วันที่ข้อมูลแต่ละช่องทางมี' : ' ' + dShort(K.last[c] || YEST)) + ' ' + fm(g.ex) + ' · ทำได้ ' + fm(g.oa))}"` : '';
       const gR = u === 'rev' ? g : g2, gQ = u === 'rev' ? g2 : g;
+      const off = !isTot && !!K.exOff[c];   // (2026-12-07) Modern Trade ยังไม่มียอดเดือนนี้ — ไม่เทียบถึงวันนี้ · คาดการณ์ = เฉลี่ยทั้งเดือน 3 เดือนก่อน
+      const pjOk = !bulk && (g.oa || (off && g.pj));
       return `<tr><td>${name}</td><td class="num">${t}${tU}</td><td class="num">${fm(g.a)}${aU}${ofT}</td>
-        <td class="num"${exTip}>${bulk ? ofTarget(g, true) : paceProg(g, st, true)}</td>
-        <td class="num">${bulk || !g.ot ? dash : gapTxt(g.oa - g.ex, fm)}</td>
-        <td class="num"${!bulk && g.oa ? ` data-tip="${esc(fcTip(g, null))}"` : ''}>${bulk || !g.oa ? dash : fm(g.pj)}</td><td class="num">${upto}</td><td>${badge(st)}</td></tr>`;
+        <td class="num"${off ? '' : exTip}>${off ? dash : bulk ? ofTarget(g, true) : paceProg(g, st, true)}</td>
+        <td class="num">${bulk || !g.ot || off ? dash : gapTxt(g.oa - g.ex, fm)}</td>
+        <td class="num"${pjOk ? ` data-tip="${esc(off ? 'เฉลี่ยทั้งเดือน 3 เดือนก่อน (ยอดมาหลังจบเดือน)' : fcTip(g, null))}"` : ''}>${pjOk ? fm(g.pj) : dash}</td><td class="num">${upto}</td><td>${badge(st)}</td></tr>`;
     };
     const body = CH.map(c => row(c, tot(K, [c], u), '')).join('');
     const foot = row('', tot(K, CH, u), 'tot');   // (2026-11-25) แถวรวมเดียว = ทุกช่องทาง
@@ -471,7 +494,7 @@
     let head, body, foot;
     // แถว "สินค้าอื่น" + "รวม" (= ตัวเลขหลัก)
     const chs = S.F ? [S.F] : CH, shown = new Set(rowSkus(S.mo));
-    const others = chs.map(c => { let aq = 0, ar = 0; Object.keys(A[S.mo] || {}).forEach(s => { if (!shown.has(s)) { const v = act(S.mo, s, c); aq += v[0]; ar += v[1]; } }); return { c, x: { aq, ar, tq: null, tr: null } }; });
+    const others = chs.map(c => { let aq = 0, ar = 0; Object.keys(A[S.mo] || {}).forEach(s => { if (!shown.has(s)) { const v = act(S.mo, s, c); aq += v[0]; ar += v[1]; } }); const [q3, r3] = chP3(S.mo, c, shown); return { c, x: { aq, ar, tq: null, tr: null, q3, r3 } }; });
     const oG = agg(K, others, u);
     if (!S.F) {
       head = `<tr>${th('สินค้า', 'name', '')}${CH.map(c => th(`${dot(c)}${c === 'Modern Trade' ? 'MT' : esc(c)}`, 'ch:' + c)).join('')}${th('รวม', 't')}</tr>`;
