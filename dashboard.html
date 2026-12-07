@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.08-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.08-b"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1316,8 +1316,8 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
       <!-- (2026-11-03) หน้าตาแบบ C: แถบตัวเลข (คง id เดิม) -->
       <section class="ui-metrics sa-hero" aria-label="ตัวเลขหลัก" style="grid-template-columns:repeat(3, minmax(0, 1fr)) !important;">
         <div class="ui-metric is-static"><span class="ui-metric-l"><span id="crm-total-label">ลูกค้า Facebook ทั้งหมด</span> <span id="crmInfoTotal"></span></span><span class="ui-metric-v" id="crm-total">—</span><span class="sa-md"><span>นับคนละ 1 จากเบอร์โทร</span></span></div>
-        <div class="ui-metric is-static"><span class="ui-metric-l">ลูกค้าซื้อซ้ำ (2 ครั้งขึ้นไป)</span><span class="ui-metric-v" id="crm-repeat">—</span><span class="sa-md"><span id="crm-repeat-pct">—% ของทั้งหมด</span></span></div>
-        <div class="ui-metric is-static" id="crm-max-card"><span class="ui-metric-l">ยอดซื้อเฉลี่ยต่อลูกค้า <span class="pr-i" data-tip="ยอดซื้อรวมของลูกค้าในช่วงที่เลือก ÷ จำนวนลูกค้า · ไม่รวมออเดอร์ยกเลิก / ตีกลับ" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></span><span class="ui-metric-v" id="crm-avg-rev">—</span><span class="sa-md"><span>ซื้อบ่อยสุด <span id="crm-max">—</span> ครั้ง</span></span></div>
+        <div class="ui-metric is-static"><span class="ui-metric-l">ลูกค้าเก่าที่กลับมาซื้อ <span class="pr-i" data-tip="ลูกค้าที่เคยซื้อก่อนวันแรกของช่วงที่เลือก แล้วกลับมาซื้อในช่วงนี้ (นับคนละ 1 จากเบอร์โทร) · ไม่รวม ออเดอร์ยกเลิก / ตีกลับ" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></span><span class="ui-metric-v" id="crm-repeat">—</span><span class="sa-md"><span id="crm-repeat-pct">—% ของทั้งหมด</span></span></div>
+        <div class="ui-metric is-static" id="crm-max-card"><span class="ui-metric-l">ยอดซื้อเฉลี่ยต่อลูกค้า <span class="pr-i" data-tip="ยอดซื้อรวมของลูกค้าในช่วงที่เลือก ÷ จำนวนลูกค้า · ไม่รวมออเดอร์ยกเลิก / ตีกลับ" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></span><span class="ui-metric-v" id="crm-avg-rev">—</span><span class="sa-md"><span>ซื้อมากสุด <span id="crm-max">—</span> ครั้ง (ตลอดประวัติ)</span></span></div>
       </section>
       <div class="grid-2" id="crmAvgRepurchaseRow" style="display:none;margin-top:16px;">
         <div class="card" style="border-color:rgba(74,222,128,0.3);background:rgba(74,222,128,0.04);">
@@ -1334,7 +1334,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
       <div class="grid-2">
         <section class="card sa-panel"><div class="sa-ph"><h2 id="ttlCRMTrend">ลูกค้าใหม่ vs ลูกค้าเก่าที่กลับมาซื้อ (รายเดือน)</h2></div><div class="chart-wrap chart-wrap-lg"><canvas id="chartCRMTrend"></canvas></div></section>
         <div class="card sa-panel">
-          <div class="sa-ph"><h2>แบ่งกลุ่มตามจำนวนครั้งที่ซื้อ <span class="sa-note">กดกลุ่มเพื่อดูรายชื่อ</span></h2></div>
+          <div class="sa-ph"><h2>แบ่งกลุ่มตามจำนวนครั้งที่ซื้อ (ตลอดประวัติ) <span class="sa-note">กดกลุ่มเพื่อดูรายชื่อ</span></h2></div>
           <div id="crmGroups"></div>
         </div>
       </div>
@@ -1342,7 +1342,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
         <div class="section-header"><div class="section-title" id="crmDetailTitle">รายชื่อลูกค้า</div><button class="btn btn-primary" onclick="exportCRMDetail()">⬇ Export CSV (ทั้งหมด)</button></div>
         <div class="table-wrap">
           <table id="tblCRMDetail" data-no-page>
-            <thead><tr id="crmDetailHead"><th>#</th><th>เบอร์โทร</th><th>ชื่อลูกค้า</th><th>จำนวนซื้อ</th><th>ประวัติการซื้อ (วันที่ / โปรที่ซื้อ / ยอด)</th><th>ยอดรวมทั้งหมด</th><th>ซื้อล่าสุด</th><th>ห่างมาแล้ว (วัน)</th><th>สถานะรอบซื้อซ้ำ</th></tr></thead>
+            <thead><tr id="crmDetailHead"><th>#</th><th>เบอร์โทร</th><th>ชื่อลูกค้า</th><th>ซื้อมาแล้ว (ครั้ง)</th><th>ประวัติการซื้อในช่วงนี้ (วันที่ / โปรที่ซื้อ / ยอด)</th><th>ยอดรวมทั้งหมด</th><th>ซื้อล่าสุด</th><th>ห่างมาแล้ว (วัน)</th><th>สถานะรอบซื้อซ้ำ</th></tr></thead>
             <tbody id="tbodyCRMDetail"></tbody>
           </table>
         </div>
@@ -6127,9 +6127,14 @@ function renderCRM() {
   }
 
   crmRawData = byPhone;
+  // (2026-12-08) นับตลอดประวัติ (ถึงวันสุดท้ายของช่วง): ซื้อครั้งแรกเมื่อไร + ซื้อมาแล้วกี่ครั้ง → "ลูกค้าเก่าที่กลับมาซื้อ" นับแบบเดียวกับกราฟ / หน้าเส้นทางซื้อซ้ำ (เดิมนับเฉพาะซื้อ 2 ครั้งในช่วงที่เลือก)
+  const crmFrom = getDateValue('From'), crmTo = getDateValue('To'), life = {};
+  fbOrders.forEach(r => { const p = r.phone || ''; if (!byPhone[p] || !r.date || r.date > crmTo || !shouldIncludeRow(r)) return;
+    const L = life[p] || (life[p] = { first: r.date, ids: new Set() }); if (r.date < L.first) L.first = r.date; L.ids.add(r.order_id || `${r.date}-${r.sku_promotion}-${r.revenue}`); });
+  const lifeN = p => Math.max((life[p] && life[p].ids.size) || 0, byPhone[p].orders.length);
   const totalCustomers = Object.keys(byPhone).length;
-  const repeatCustomers = Object.values(byPhone).filter(v => v.orders.length >= 2).length;
-  const maxPurchases = Math.max(...Object.values(byPhone).map(v => v.orders.length), 0);
+  const repeatCustomers = Object.keys(byPhone).filter(p => life[p] && life[p].first < crmFrom).length;
+  const maxPurchases = Math.max(...Object.keys(byPhone).map(lifeN), 0);
 
   document.getElementById('crm-total-label').textContent = crmSelectedSKUs.length ? `ลูกค้าที่ซื้อ "${crmSelectedSKUs.map(skuToName).join(' / ')}"` : 'ลูกค้า Facebook ทั้งหมด';
   document.getElementById('crm-total').textContent = fmt(totalCustomers);
@@ -6164,22 +6169,22 @@ function renderCRM() {
 
   const headRow = document.getElementById('crmDetailHead');
   if (headRow) {
-    const base = '<th>#</th><th>เบอร์โทร</th><th>ชื่อลูกค้า</th><th>จำนวนซื้อ</th><th>ประวัติการซื้อ (วันที่ / โปรที่ซื้อ / ยอด)</th><th>ยอดรวมทั้งหมด</th><th>ซื้อล่าสุด</th><th>ห่างมาแล้ว (วัน)</th>';
+    const base = '<th>#</th><th>เบอร์โทร</th><th>ชื่อลูกค้า</th><th>ซื้อมาแล้ว (ครั้ง)</th><th>ประวัติการซื้อในช่วงนี้ (วันที่ / โปรที่ซื้อ / ยอด)</th><th>ยอดรวมทั้งหมด</th><th>ซื้อล่าสุด</th><th>ห่างมาแล้ว (วัน)</th>';
     headRow.innerHTML = base + (window._crmAvgGap !== null ? '<th>สถานะรอบซื้อซ้ำ</th>' : '');
   }
 
   const groups = {};
   Object.entries(byPhone).forEach(([phone, v]) => {
-    const cnt = v.orders.length;
+    const cnt = lifeN(phone);   // ซื้อมาแล้วกี่ครั้ง (ตลอดประวัติ)
     const key = cnt <= 5 ? String(cnt) : cnt <= 10 ? '6-10' : cnt <= 20 ? '11-20' : '21+';
     if (!groups[key]) groups[key] = [];
-    groups[key].push({ phone, ...v });
+    groups[key].push({ phone, ...v, life: cnt });
   });
   const sortedKeys = Object.keys(groups).sort((a, b) => {
     const toNum = k => k === '21+' ? 100 : k === '11-20' ? 15 : k === '6-10' ? 8 : parseInt(k);
     return toNum(a) - toNum(b);
   });
-  const groupLabels = { '1':'ซื้อ 1 ครั้ง','2':'ซื้อ 2 ครั้ง','3':'ซื้อ 3 ครั้ง','4':'ซื้อ 4 ครั้ง','5':'ซื้อ 5 ครั้ง','6-10':'ซื้อ 6-10 ครั้ง','11-20':'ซื้อ 11-20 ครั้ง','21+':'ซื้อ 21+ ครั้ง' };
+  const groupLabels = { '1':'ซื้อครั้งแรก (ลูกค้าใหม่)','2':'ซื้อมาแล้ว 2 ครั้ง','3':'ซื้อมาแล้ว 3 ครั้ง','4':'ซื้อมาแล้ว 4 ครั้ง','5':'ซื้อมาแล้ว 5 ครั้ง','6-10':'ซื้อมาแล้ว 6-10 ครั้ง','11-20':'ซื้อมาแล้ว 11-20 ครั้ง','21+':'ซื้อมาแล้ว 21+ ครั้ง' };
 
   // (2026-11-03) กล่องสีหลายใบ → ตารางเดียว (กลุ่ม · ลูกค้า · สัดส่วน) กดแถวเพื่อดูรายชื่อ · แถวรวมล่างสุด = ลูกค้าทั้งหมด
   const gRev = k => groups[k].reduce((a, c) => a + (c.orders || []).reduce((b, o) => b + (+o.revenue || 0), 0), 0), allRev = sortedKeys.reduce((a, k) => a + gRev(k), 0);
@@ -6187,7 +6192,7 @@ function renderCRM() {
       return `<tr style="cursor:pointer;" onclick="showCRMDetail('${k}')" title="กดเพื่อดูรายชื่อ"><td class="l">${groupLabels[k] || 'ซื้อ ' + k + ' ครั้ง'}</td><td class="num">${fmt(n)}</td><td class="l"><span class="sa-bar"><b style="width:${Math.min(100, sh).toFixed(1)}%;background:var(--ch-facebook,#1877F2);"></b></span>${sh.toFixed(1)}%</td><td class="num">${fmt(rv)}</td><td class="num">${allRev ? (rv / allRev * 100).toFixed(1) + '%' : '—'}</td></tr>`; }).join('')}</tbody>
     <tfoot><tr><td class="l">รวม</td><td class="num">${fmt(totalCustomers)}</td><td class="l">100%</td><td class="num">${fmt(allRev)}</td><td class="num">100%</td></tr></tfoot></table>
     <div class="crm-gnote">${(() => { const av = document.getElementById('crm-avg-rev'); if (av) av.textContent = totalCustomers ? fmt(allRev / totalCustomers) : '—'; const rep = sortedKeys.filter(k => k !== '1'), rc = rep.reduce((a, k) => a + groups[k].length, 0), rr = rep.reduce((a, k) => a + gRev(k), 0);
-      return totalCustomers && allRev ? `ลูกค้าที่ซื้อซ้ำ <b>${(rc / totalCustomers * 100).toFixed(0)}%</b> ของลูกค้า สร้างยอด <b>${(rr / allRev * 100).toFixed(0)}%</b> ของยอดซื้อทั้งหมดในช่วงนี้` : ''; })()}</div>` : '<div class="empty">ไม่มีข้อมูลลูกค้า' + (crmSelectedSKUs.length ? 'ที่ซื้อสินค้านี้' : ' Facebook') + (crmMaxDaysSince !== null ? ` (ในช่วง ${crmMaxDaysSince} วัน)` : '') + '</div>';
+      return totalCustomers && allRev ? `ลูกค้าที่เคยซื้อมากกว่า 1 ครั้ง <b>${(rc / totalCustomers * 100).toFixed(0)}%</b> ของลูกค้า สร้างยอด <b>${(rr / allRev * 100).toFixed(0)}%</b> ของยอดซื้อทั้งหมดในช่วงนี้` : ''; })()}</div>` : '<div class="empty">ไม่มีข้อมูลลูกค้า' + (crmSelectedSKUs.length ? 'ที่ซื้อสินค้านี้' : ' Facebook') + (crmMaxDaysSince !== null ? ` (ในช่วง ${crmMaxDaysSince} วัน)` : '') + '</div>';
 
   window._crmGroups = groups;
   window._crmGroupLabels = groupLabels;
@@ -6231,7 +6236,7 @@ function showCRMDetail(key) {
       if (diff >= 0) { statusText = `เกินรอบไปแล้ว ${Math.round(diff)} วัน`; statusColor = 'var(--red)'; }
       else { statusText = `ยังไม่ถึงรอบ (อีก ${Math.round(-diff)} วัน)`; statusColor = 'var(--green)'; }
     }
-    return { phone: c.phone, name: c.name, count: c.orders.length, history, revenue, lastDate: lastDate || '—', daysSince, statusText, statusColor };
+    return { phone: c.phone, name: c.name, count: c.life || c.orders.length, history, revenue, lastDate: lastDate || '—', daysSince, statusText, statusColor };
   }).sort((a, b) => b.count - a.count);
 
   _crmDetAvg = avgGap; crmDetGo(1);
@@ -6259,7 +6264,7 @@ function crmDetGo(p) {   // (2026-12-03) แบ่งหน้าแทนตั
 function exportCRMDetail() {
   if (!crmDetailData.length) return;
   const avgGap = window._crmAvgGap;
-  const headers = ['เบอร์โทร','ชื่อลูกค้า','จำนวนซื้อ','ประวัติการซื้อ','ยอดรวมทั้งหมด','ซื้อล่าสุด','ห่างมาแล้ว(วัน)'];
+  const headers = ['เบอร์โทร','ชื่อลูกค้า','ซื้อมาแล้ว (ครั้ง)','ประวัติการซื้อในช่วงนี้','ยอดรวมทั้งหมด','ซื้อล่าสุด','ห่างมาแล้ว(วัน)'];
   if (avgGap !== null) headers.push('สถานะรอบซื้อซ้ำ');
   const rows = [headers];
   crmDetailData.forEach(c => {
