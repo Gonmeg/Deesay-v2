@@ -852,7 +852,6 @@
     $('mvQty').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('mvNote').focus(); } });
     $('mvNote').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saveMoves(); } });
     $('mvSave').onclick = saveMoves;
-    $('mvDate').max = todayL(); $('mvDate').addEventListener('change', e => { e.target.dataset.u = '1'; });
     $('mvPgBtns').onclick = e => { const b = e.target.closest('button[data-p]'); if (b) { STK.mvPage = (STK.mvPage || 1) + Number(b.dataset.p); drawMoves(); } };
     $('mvPgSize').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; STK.mvSize = Number(b.dataset.v); try { localStorage.setItem('wh_mv_size', String(STK.mvSize)); } catch (e2) { } STK.mvPage = 1; drawMoves(); };
     $('mvList').addEventListener('click', async e => { const b = e.target.closest('[data-mdel]'); if (!b) return; if (!(await uiConfirm('ลบรายการนี้', { text: b.dataset.t, ok: 'ลบ', tone: 'bad' }))) return;
@@ -860,14 +859,12 @@
   }
   async function saveMoves() {
     const pl = mvSkus(), sku = ($('mvSku').dataset.s || $('mvSku').value).trim().toUpperCase(), q = $('mvQty').value.trim(), note = $('mvNote').value.trim();
-    const day = $('mvDate').value || STK.d;   // (2026-12-07) วันที่ของรายการ (ค่าเริ่ม = วันที่ดูอยู่ · เปลี่ยนได้เพื่อลงย้อนหลัง)
-    if (day < '2026-12-01' || day > todayL()) { toast('เลือกวันที่ระหว่าง 1 ธ.ค. 2569 ถึงวันนี้'); $('mvDate').focus(); return; }
     if (!pl.includes(sku)) { toast('เลือกสินค้าจากรายการก่อน'); $('mvSku').focus(); return; }
     if (!/^\d+$/.test(q) || Number(q) <= 0) { toast('กรอกจำนวนชิ้น'); $('mvQty').focus(); return; }
     $('mvSave').disabled = true;
     try {
-      await Auth.rpc('wh_small_move_add', { p_day: day, p_rows: [{ sku, qty: q, note, kind: STK.mvKind }] });
-      toast(`บันทึก ${MK[STK.mvKind]} · ${sku} × ${num(q)}` + (day !== STK.d ? ` · ลงวันที่ ${dayLabel(day)} (รายการด้านล่างแสดงเฉพาะวันที่ดูอยู่)` : ''));
+      await Auth.rpc('wh_small_move_add', { p_day: STK.d, p_rows: [{ sku, qty: q, note, kind: STK.mvKind }] });
+      toast(`บันทึก ${MK[STK.mvKind]} · ${sku} × ${num(q)}`);
       $('mvSku').value = ''; $('mvSku').dataset.s = ''; $('mvQty').value = ''; $('mvNote').value = ''; $('mvSku').focus();
       STK.mvPage = 1; await reloadSmall();
     } catch (e) { toast('บันทึกไม่สำเร็จ: ' + e.message); }
@@ -877,7 +874,6 @@
   const mvRow = m => `<tr><td>${fmtT(new Date(m.at))}</td><td class="l"><span class="mv-k">${esc(MK[m.kind] || m.kind)}</span></td><td class="l"><b>${esc(m.sku)}</b></td><td class="l">${esc(S.names[m.sku] || '—')}</td><td><b>${num(m.qty)}</b></td><td class="l">${esc(m.note || '')}</td><td>${esc(String(m.by || '—').split('@')[0])}</td><td><button class="wh-btn sm lz-del" type="button" data-mdel="${m.id}" data-t="${esc((MK[m.kind] || '') + ' · ' + m.sku + ' × ' + m.qty)}">ลบ</button></td></tr>`;
   function drawMoves() {
     mvInit();
-    { const md = $('mvDate'); if (md && md.dataset.d !== STK.d) { md.dataset.d = STK.d; md.value = STK.d; md.dataset.u = ''; } }   // เปลี่ยนวันที่ดู = วันที่ลงเริ่มที่วันนั้น
     const all = (STK.real || {}).mv || [];   // (2026-12-04) แบ่งหน้า · ค่าเริ่ม 10 รายการ เลือก 10 / 25 / 50 / 100 ได้
     if (!STK.mvSize) { STK.mvSize = 10; try { const z = Number(localStorage.getItem('wh_mv_size')); if ([10, 25, 50, 100].includes(z)) STK.mvSize = z; } catch (e) { } }
     const pages = Math.max(1, Math.ceil(all.length / STK.mvSize)); STK.mvPage = Math.min(Math.max(1, STK.mvPage || 1), pages);
