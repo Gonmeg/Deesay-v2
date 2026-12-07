@@ -269,7 +269,7 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
   <section class="wh-page" id="v-stock">
     <div class="wh-top"><h1>สต็อกวันนี้</h1><span class="wh-status" id="stStk">—</span><span class="wh-pill cod">ทดลองใช้ · ยังไม่ใช้ตัดสต็อกจริง</span><span class="sp"></span>
       <div style="width:170px"><input class="wh-in" type="date" id="stkDate"></div><button class="wh-btn pri" id="stkBtn" type="button">ค้นหา</button></div>
-    <div class="wh-kp cards">
+    <div class="wh-kp cards" style="display:none">
       <div><small>สินค้าออกตามใบปะหน้า (ชิ้น) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>สินค้าออกตามใบปะหน้า</b><br>จำนวนชิ้นของคำสั่งซื้อ TikTok และ Shopee (2 ร้าน) ที่จัดส่ง / พิมพ์ใบปะหน้าในวันที่เลือก<br>+ Lazada (2 ร้าน) และ Facebook ตามไฟล์ที่อัปในเมนู Upload แยกชุดสินค้าเป็น SKU จริงแล้ว<br><b>รวม</b> คำสั่งซื้อที่ถูกยกเลิกภายหลัง (หยิบสินค้าออกจากคลังแล้ว)<br>ใช้ข้อมูลชุดเดียวกับหน้าสรุปการจัดส่ง · TikTok ดูย้อนหลังได้ 3 วัน</span></span></small><b id="kOut">—</b><span class="wh-sub" id="kOutS"></span></div>
       <div><small>ยกเลิกหลังพิมพ์ใบปะหน้า (ชิ้น) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ยกเลิกหลังพิมพ์ใบปะหน้า</b><br>จำนวนชิ้นของคำสั่งซื้อที่พิมพ์ใบปะหน้าในวันที่เลือก แล้วลูกค้ายกเลิกภายหลัง<br>ขนส่งสแกนรับไม่ได้ ต้องรับคืนเข้าคลัง</span></span></small><b id="kCx">—</b><span class="wh-sub" id="kCxS"></span></div>
       <div class="kreal"><small>ต้องเบิกจากสต๊อกใหญ่ (SKU) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ต้องเบิก</b><br>SKU ที่สต๊อกเล็กไม่พอกับยอดออกวันนี้ (ต้องเหลือติดลบ) · กดเพื่อกรองตาราง</span></span></small><b id="kNeed" class="kq" data-f="need">—</b><span class="wh-sub" id="kNeedS"></span></div>
@@ -279,6 +279,7 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
         <span class="sp"></span>
         <div class="ui-dd wh-sel" id="stkBr" style="width:150px" title="แบรนด์ (ตั้งในหน้า สินค้า &amp; ราคา) · มีผลทั้งหน้าสต็อก"></div>
         <input class="wh-in" id="realQ" placeholder="ค้นหา SKU / ชื่อสินค้า" style="width:170px;height:34px" autocomplete="off">
+        <span class="wh-seg" id="realLoc"><button data-v="s" type="button" class="on">สต๊อกเล็ก</button><button data-v="b" type="button">สต๊อกใหญ่</button></span>
         <span class="wh-seg" id="realF"><button data-v="" type="button">ทั้งหมด</button><button data-v="mv" type="button">มีความเคลื่อนไหว</button><button data-v="need" type="button">ต้องเบิก</button><button data-v="bad" type="button">นับไม่ตรง</button><button data-v="todo" type="button">ยังไม่นับ</button><button data-v="hid" type="button">ซ่อนไว้</button></span>
         <button class="wh-btn pri" id="cntSave" type="button">บันทึกผลนับ</button></div>
       <div id="stkSt" class="wh-sub" style="margin-bottom:8px"></div>
