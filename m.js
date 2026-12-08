@@ -35,7 +35,7 @@
   const rpc = (name, args) => Auth.rpc(name, args);
 
   // ---------- หน้า 1: สรุปภาพรวม ----------
-  const CH = [['TikTok', '#111827', '#e5e7eb'], ['Facebook', '#1877f2', '#5b8def'], ['Shopee', '#ee4d2d', '#f2643f'], ['Lazada', '#f0168c', '#ff4fb0'], ['ตัวแทน', '#0f9d8a', '#2dd4bf'], ['Modern Trade', '#7c5cff', '#a78bfa']];
+  const CH = [['TikTok', '#111827', '#e5e7eb'], ['Facebook', '#1877f2', '#5b8def'], ['Shopee', '#ee4d2d', '#f2643f'], ['Lazada', '#f0168c', '#ff4fb0'], ['ตัวแทน', '#0f9d8a', '#facc15'], ['Modern Trade', '#7c5cff', '#a78bfa']];
   const ONLINE = ['TikTok', 'Facebook', 'Shopee', 'Lazada'];
   const today = () => iso(new Date());
   const PRESETS = { month: ['เดือนนี้', () => { const t = today(); return [t.slice(0, 8) + '01', t]; }], last: ['เดือนก่อน', () => { const t = pD(today()); return [iso(new Date(t.getFullYear(), t.getMonth() - 1, 1)), iso(new Date(t.getFullYear(), t.getMonth(), 0))]; }],

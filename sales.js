@@ -448,14 +448,15 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     } else tbody.innerHTML = rowsAll.length ? tableHtml(I, { from, to, ch, sub, R, P, rowsAll, total, totCmp }) : '<tr><td colspan="7" class="empty">ไม่มียอดขายในช่วงนี้</td></tr>';
 
     // กราฟ: รายวัน (≤ 1 เดือน) / รายเดือน · เส้นประหลังวันที่ยอดเข้าครบล่าสุด · เส้นประจาง = ช่วงก่อนที่ยาวเท่ากัน (เฉพาะรายวัน)
-    const B = buckets(from, to);
-    $(o, 'ovGrain').textContent = B.monthly ? 'รายเดือน' : 'รายวัน';
-    const cur = series(rowsAll, B, A && A.adsIn, A && A.capC, A && A.prIn);
+    const one = from === to && !o.hub, CF = one ? dayAdd(to, -13) : from;   // (2026-12-08) เลือกวันเดียว: กราฟ 14 วันถึงวันที่เลือก (เหมือนหน้าแรก)
+    const B = buckets(CF, to);
+    $(o, 'ovGrain').textContent = B.monthly ? 'รายเดือน' : one ? 'รายวัน · 14 วันถึงวันที่เลือก' : 'รายวัน';
+    const cur = series(one ? salesRows(CF, to, ch, sub) : rowsAll, B, A && A.adsIn, A && A.capC, A && A.prIn);
     // คนทักจาก Meta รายวัน (จาก o.msg ที่หน้า Facebook ส่งมา) · วันหลังวันล่าสุดที่มีข้อมูล = ไม่วาด
     const msgSer = (rows, BB) => { if (!rows || !rows.length) return null; const ix = Object.fromEntries(BB.list.map((b, i) => [b, i])), a = BB.list.map(() => 0); let last = -1; rows.forEach(r => { const i = ix[BB.key(r)]; if (i == null) return; a[i] += r.msg; if (i > last) last = i; }); return a.map((v, i) => i > last ? null : v); };
     if (o.msg && !sub) cur.msg = msgSer(o.msg.cur, B);
     // ช่วงที่ยอดยังเข้าไม่ครบ = เส้นประ: รายวัน = หลังวันที่ครบล่าสุด · รายเดือน = เดือนสุดท้าย (ยังไม่จบเดือน)
-    const capIdx = !R.cut ? B.list.length : R.none ? -1 : B.monthly ? B.list.length - 2 : B.list.indexOf(R.ct);
+    const capIdx = !R.cut ? B.list.length : R.none ? (one ? B.list.length - 2 : -1) : B.monthly ? B.list.length - 2 : B.list.indexOf(R.ct);
     // (2026-11-17) รายวัน: วันหลังวันที่ยอดเข้าครบล่าสุด ที่ยังไม่มียอดเลย (ยังไม่ได้อัปโหลด / ยังไม่ถึง) ไม่วาดเส้น — เดิมลากเส้นประลงไปที่ 0 ดูเหมือนยอดขายร่วง
     //   วันที่มียอดเข้ามาแล้วบางส่วนยังเป็นเส้นประเหมือนเดิม
     if (!B.monthly && R.cut && !R.none) {
@@ -474,7 +475,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       if (rest.length) { const d = B.list.map((_, i) => rest.reduce((s, k) => s + ((cur.sub[k] || [])[i] || 0), 0)); if (d.some(v => v)) subLines.push({ name: `อื่น ๆ (${rest.length})`, data: d, v: '--text3' }); }
     }
     let prv = null, prevLbl = null;
-    const showPrev = !B.monthly && !R.noPrev;
+    const showPrev = !B.monthly && !R.noPrev && !one;
     if (showPrev) { const pr = getPrevPeriodRange(from, to);
       if (pr && pr.from) { const PL = prevDayList(from, to), PB = { monthly: false, list: PL.map((d, i) => d || '-' + i), key: r => r.date };   // (2026-11-20) เส้นประ = วันเดียวกันของเดือนก่อน จับคู่ทีละวัน
         prv = series(salesRows(pr.from, pr.to, ch, sub), PB, A && A.adsBy(pr.from, pr.to), A && pr.to, A && A.prBy(pr.from, pr.to)); prevLbl = PL.map(d => d ? dLbl(d) : '');
@@ -493,11 +494,11 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
         const [n, nc, np, ser, pser] = await Promise.all([
           fetchUniqueCustomers(from, to, 'Facebook', sub),
           noCmp ? null : fetchUniqueCustomers(R.cf, R.ct, 'Facebook', sub), noCmp ? null : fetchUniqueCustomers(R.pf, R.pt, 'Facebook', sub),
-          supaRpc('fb_customers_series', { p_from: from, p_to: to, p_sub: sub || null, p_month: B.monthly }),
+          supaRpc('fb_customers_series', { p_from: CF, p_to: to, p_sub: sub || null, p_month: B.monthly }),
           showPrev && I.ctx.prevLbl ? supaRpc('fb_customers_series', { p_from: getPrevPeriodRange(from, to).from, p_to: getPrevPeriodRange(from, to).to, p_sub: sub || null, p_month: false }) : null]);
         if (!alive()) return;
         const tile = $(o, 'ovTiles').querySelector('[data-ovk="cust"]');
-        if (tile) { tile.querySelector('.ui-metric-v').textContent = fmt(n); tile.querySelector('.ui-metric-d').innerHTML = noCmp ? '&nbsp;' : badge(nc, np); }
+        if (tile) { tile.querySelector('.ui-metric-v').textContent = n || salesRows(from, to, 'Facebook', sub).length ? fmt(n) : '—';   /* (2026-12-08) ยังไม่มีไฟล์ Facebook ของช่วงนี้ = — */ tile.querySelector('.ui-metric-d').innerHTML = noCmp ? '&nbsp;' : badge(nc, np); }
         const m = Object.fromEntries((ser || []).map(x => [x[0], x[1]]));
         I.ctx.cust = B.list.map((b, i) => i > I.ctx.capIdx ? null : (m[b] || 0));
         if (pser) { const pm = Object.fromEntries(pser.map(x => [x[0], x[1]])); I.ctx.prvCust = prevDayList(from, to).map(d => d ? (pm[d] || 0) : null); }

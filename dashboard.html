@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.08-d"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.08-e"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -4564,7 +4564,8 @@ const salesSum = { rangeKey: null, rows: [] };   // rows ครอบคลุ�
 const SALES_CACHE_MAX_AGE = 30 * 60 * 1000;
 async function ensureSalesSummary(from, to, onFresh) {
   const prev = getPrevPeriodRange(from, to);
-  const loadFrom = prev.from || from;
+  let loadFrom = prev.from || from;
+  if (from === to) { const d14 = dayAdd(to, -13); if (d14 < loadFrom) loadFrom = d14; }   // (2026-12-08) เลือกวันเดียว: โหลด 14 วันสำหรับกราฟ
   const key = loadFrom + '|' + to;
   salesSum.want = key;   // ตั้งก่อน return — กลับมาช่วงเดิมที่โหลดไว้แล้ว ผลของช่วงอื่นที่ค้างอยู่จะไม่มาทับ
   if (salesSum.rangeKey === key) return;   // (2026-12-03) ช่วงล่าสุดที่ขอ — ผลของช่วงเก่าที่โหลดเสร็จทีหลังไม่ทับ
