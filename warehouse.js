@@ -550,6 +550,8 @@
     S.sel.clear(); showTab();
     toast(on ? `ย้าย ${num(list.length)} คำสั่งซื้อไปกำลังแพ็คแล้ว` : `ย้าย ${num(list.length)} คำสั่งซื้อออกจากกำลังแพ็คแล้ว`);
   }
+  const EYE_OFF = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10 10 0 0 1 12 20c-7 0-10-8-10-8a18 18 0 0 1 4.1-5.9"/><path d="M9.9 4.2A9 9 0 0 1 12 4c7 0 10 8 10 8a18 18 0 0 1-2.2 3.2"/><path d="M14.1 14.1a3 3 0 1 1-4.2-4.2"/><path d="M2 2l20 20"/></svg>';
+  const EYE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-8 10-8 10 8 10 8-3 8-10 8-10-8-10-8z"/><circle cx="12" cy="12" r="3"/></svg>';
   function toast(msg) { const t = $('whToast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 2600); }
   // พิมพ์เสร็จ: อัปเดตในหน้าทันที (ไม่ต้องรอโหลดใหม่) แล้วค่อยดึงสดเบื้องหลัง
   function afterPrintLocal(action, okIds, plat) {
@@ -786,6 +788,7 @@
     const loc = STK.loc || 's';
     const body = skus.map(s => {
       if (STK.br && brOf(s) !== STK.br) return '';
+      if ((rf === 'hid') !== hs.has(s)) return '';   // (2026-12-08) ปุ่มซ่อนกลับมา: SKU ที่ซ่อน ไม่แสดง / ไม่นับ · ดูได้ที่ตัวกรอง "ซ่อนไว้"
       const x = row[s] || { open: null, big: null, w: 0, r: 0, rc: 0, ls: 0, ls_m: 0, dealer: 0 }, o = on[s] || { TikTok: 0, Marketplace: 0, Online: 0, Fasai: 0 };
       const cnt = val('cnt', s, x.cnt), cntb = val('cntb', s, x.cntb), w = x.w || 0, r = x.r || 0, rc = x.rc || 0, ls = x.ls || 0, lsm = x.ls_m || 0;
       const out = R.noLive ? null : o.TikTok + o.Marketplace + o.Online + (o.Fasai || 0) + (x.dealer || 0), base = x.open != null, exp = base && out != null ? x.open + w + r - out : null;   // (2026-12-07) ของหาย = แจ้งเท่านั้น ไม่หักสต๊อก   // (2026-12-02) ยอดออกวันนี้โหลดไม่ครบ = ไม่คิดต้องเหลือ (เดิมใช้ 0 ตัวเลขผิดทั้งตาราง)
@@ -798,7 +801,8 @@
       if (base) T.open += x.open; else noBase++;
       T.w += w; T.r += r; T.ls += ls; T.lsm += lsm; T.out += out || 0; T.rc += rc; if (exp != null && exp < 0) T.need++; if (d) T.bad++; if (x.big != null) { T.bopen += x.big; T.big += bigNow; } if (db) T.badb++;
       const tip = `TikTok ${num(o.TikTok)} · Shopee + Lazada ${num(o.Marketplace)} · ไฟล์ Facebook (รวมตัวแทน / MT / เคลม / รีวิว) ${num(o.Online)} · Fasai TikTok / Shopee ${num(o.Fasai || 0)}`;
-      const hideBtn = '';   // (2026-12-07) เลิกปุ่มซ่อน — ดูเฉพาะที่มีความเคลื่อนไหวด้วยตัวกรองแทน
+      const hideBtn = rf === 'hid' ? `<td class="hc"><button type="button" class="wh-hide un" data-hide="${esc(s)}" title="แสดง SKU นี้กลับในตาราง">${EYE}<span>แสดง</span></button></td>`
+        : `<td class="hc"><button type="button" class="wh-hide" data-hide="${esc(s)}" title="ซ่อน SKU นี้ (เช่น ไม่มีสต๊อกแล้ว) · ดูได้ที่ตัวกรอง ซ่อนไว้" aria-label="ซ่อน ${esc(s)}">${EYE_OFF}</button></td>`;   // (2026-12-08) ปุ่มซ่อนกลับมา (น้องคลังถนัด) · ไอคอนจาง ชี้แถวแล้วชัด
       const head2 = `<tr><td class="l"><b>${esc(s)}</b></td><td class="l nm" title="${esc(S.names[s] || '')}">${esc(S.names[s] || '—')}</td>`;
       // (2026-12-07) แยกมุมมอง สต๊อกเล็ก / สต๊อกใหญ่ (เดิม 17 คอลัมน์ล้นจอ) · ของหาย = แจ้งเท่านั้น อยู่ท้ายตาราง
       if (loc === 'b') return head2 + `<td class="gs">${x.big != null ? num(x.big) : dash}</td><td>${z(rc)}</td><td>${z(w)}</td><td><b>${bigNow != null ? num(bigNow) : dash}</b></td>`
@@ -809,18 +813,18 @@
         + `<td class="gs">${z(ls)}</td><td>${z(lsm)}</td>` + hideBtn + `</tr>`;
     }).join('');
     $('realHead').innerHTML = loc === 'b'
-      ? `<tr><th class="l">SKU</th><th class="l">ชื่อสินค้า</th><th class="gs">เหลือเมื่อวาน</th><th>รับเข้า</th><th>เบิกออก</th><th>คงเหลือ</th><th>นับได้จริง</th><th>ต่าง</th></tr>`
-      : `<tr><th class="l" rowspan="2">SKU</th><th class="l" rowspan="2">ชื่อสินค้า</th><th class="gs" rowspan="2">เหลือเมื่อวาน</th><th rowspan="2">เบิกเข้า</th><th rowspan="2">ตีกลับ</th><th rowspan="2">ออกวันนี้</th><th rowspan="2">ต้องเหลือ</th><th rowspan="2">นับได้จริง</th><th rowspan="2">ต่าง</th><th colspan="2" class="wh-gh gs" title="แจ้งเท่านั้น ไม่หักสต๊อก">ของหาย</th></tr>`
+      ? `<tr><th class="l">SKU</th><th class="l">ชื่อสินค้า</th><th class="gs">เหลือเมื่อวาน</th><th>รับเข้า</th><th>เบิกออก</th><th>คงเหลือ</th><th>นับได้จริง</th><th>ต่าง</th><th class="hc"></th></tr>`
+      : `<tr><th class="l" rowspan="2">SKU</th><th class="l" rowspan="2">ชื่อสินค้า</th><th class="gs" rowspan="2">เหลือเมื่อวาน</th><th rowspan="2">เบิกเข้า</th><th rowspan="2">ตีกลับ</th><th rowspan="2">ออกวันนี้</th><th rowspan="2">ต้องเหลือ</th><th rowspan="2">นับได้จริง</th><th rowspan="2">ต่าง</th><th colspan="2" class="wh-gh gs" title="แจ้งเท่านั้น ไม่หักสต๊อก">ของหาย</th><th class="hc" rowspan="2"></th></tr>`
       + `<tr><th class="gs">วันนี้</th><th title="ตั้งแต่วันที่ 1 ของเดือน · เริ่มนับใหม่ทุกเดือน">สะสมเดือนนี้</th></tr>`;
-    el.innerHTML = body || `<tr><td colspan="${loc === 'b' ? 8 : 11}" class="wh-sub" style="text-align:center;padding:14px">${rf === 'hid' ? 'ยังไม่มี SKU ที่ซ่อนไว้' : 'ไม่มีรายการตามตัวกรอง'}</td></tr>`;
+    el.innerHTML = body || `<tr><td colspan="${loc === 'b' ? 9 : 12}" class="wh-sub" style="text-align:center;padding:14px">${rf === 'hid' ? 'ยังไม่มี SKU ที่ซ่อนไว้' : 'ไม่มีรายการตามตัวกรอง'}</td></tr>`;
     { $('kNeed').textContent = num(nNeed); $('kNeedS').textContent = nNeed ? 'สต๊อกเล็กไม่พอ ต้องเบิกจากใหญ่' : 'สต๊อกเล็กพอทุก SKU';
     $('kBad').textContent = num(nBad); $('kBadS').textContent = `ยังไม่นับ ${num(nTodo)} SKU`; }   // ตัวกรองซ่อนไว้: การ์ดคงค่าของ SKU ที่แสดงอยู่
     [...$('realF').children].forEach(b => b.classList.toggle('on', b.dataset.v === rf));
     const hb = $('realF').querySelector('[data-v="hid"]'); if (hb) hb.textContent = nHid ? `ซ่อนไว้ ${num(nHid)}` : 'ซ่อนไว้';
     [['need', 'ต้องเบิก', nNeed], ['bad', 'นับไม่ตรง', nBad], ['todo', 'ยังไม่นับ', nTodo]].forEach(([v, t, n]) => { const b = $('realF').querySelector(`[data-v="${v}"]`); if (b) b.textContent = n ? `${t} ${num(n)}` : t; });   // (2026-12-07) จำนวนอยู่ที่ปุ่มกรอง (เอาการ์ดออก)
     $('realFoot').innerHTML = loc === 'b'
-      ? `<tr><td class="l" colspan="2">รวม ${num(shown)} SKU</td><td class="gs">${num(T.bopen)}</td><td>${num(T.rc)}</td><td>${num(T.w)}</td><td>${num(T.big)}</td><td></td><td>${T.badb ? `<span class="pc2">ไม่ตรง ${num(T.badb)}</span>` : ''}</td></tr>`
-      : `<tr><td class="l" colspan="2">รวม ${num(shown)} SKU</td><td class="gs">${num(T.open)}</td><td>${num(T.w)}</td><td>${num(T.r)}</td><td>${num(T.out)}</td><td>${T.need ? `<span class="pc2">ต้องเบิก ${num(T.need)} SKU</span>` : ''}</td><td></td><td>${T.bad ? `<span class="pc2">ไม่ตรง ${num(T.bad)}</span>` : ''}</td><td class="gs">${num(T.ls)}</td><td>${num(T.lsm)}</td></tr>`;
+      ? `<tr><td class="l" colspan="2">รวม ${num(shown)} SKU</td><td class="gs">${num(T.bopen)}</td><td>${num(T.rc)}</td><td>${num(T.w)}</td><td>${num(T.big)}</td><td></td><td>${T.badb ? `<span class="pc2">ไม่ตรง ${num(T.badb)}</span>` : ''}</td><td class="hc"></td></tr>`
+      : `<tr><td class="l" colspan="2">รวม ${num(shown)} SKU</td><td class="gs">${num(T.open)}</td><td>${num(T.w)}</td><td>${num(T.r)}</td><td>${num(T.out)}</td><td>${T.need ? `<span class="pc2">ต้องเบิก ${num(T.need)} SKU</span>` : ''}</td><td></td><td>${T.bad ? `<span class="pc2">ไม่ตรง ${num(T.bad)}</span>` : ''}</td><td class="gs">${num(T.ls)}</td><td>${num(T.lsm)}</td><td class="hc"></td></tr>`;
     [...$('realLoc').children].forEach(b => b.classList.toggle('on', b.dataset.v === loc));
     if (fk) { const i = el.querySelector(`input.cnt[data-k="${CSS.escape(fk)}"]`); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) { /* */ } } }
  const warn = [R.nost ? 'วันนี้ไม่มียอดออกที่เก็บไว้ (ก่อนเริ่มใช้ระบบ)' : '', STK.fillErr || '', R.noLive ? 'ยอดออกของวันนี้โหลดไม่ครบ — ยังคิดต้องเหลือไม่ได้ กดค้นหาอีกครั้ง' : '', (R.miss || []).length ? `ยังไม่มียอดออกของ ${R.miss.map(dayLabel).join(', ')} (เกิน 3 วัน ดึงย้อนหลังไม่ได้) — ให้นับใหม่แล้วบันทึกเป็นยอดตั้งต้น` : ''].filter(Boolean);
@@ -1096,7 +1100,7 @@
     $('realQ').addEventListener('input', e => { STK.rq = e.target.value; drawReal(); });
     document.querySelectorAll('#v-stock .kq').forEach(k => { k.onclick = () => { STK.rf = STK.rf === k.dataset.f ? '' : k.dataset.f; drawReal(); $('realTbl').scrollIntoView({ behavior: 'smooth', block: 'start' }); }; });
     $('realBody').addEventListener('click', async e => { const b = e.target.closest('button[data-hide]'); if (!b || !STK.real) return; const s = b.dataset.hide, on = STK.rf !== 'hid'; b.disabled = true; STK.rseq = (STK.rseq || 0) + 1;
-      try { await Auth.rpc('wh_stock_hide_set', { p_sku: s, p_hide: on }); const h = new Set(STK.real.hid || []); if (on) h.add(s); else h.delete(s); STK.real.hid = [...h]; drawReal(); } catch (er) { b.disabled = false; b.textContent = 'ไม่สำเร็จ'; b.title = er.message; } });   // (2026-12-02) ซ่อน / แสดง SKU (ใช้ร่วมทุกคนที่มีสิทธิ์หน้านี้)
+      try { await Auth.rpc('wh_stock_hide_set', { p_sku: s, p_hide: on }); const h = new Set(STK.real.hid || []); if (on) h.add(s); else h.delete(s); STK.real.hid = [...h]; drawReal(); toast(on ? `ซ่อน ${s} แล้ว · ดูได้ที่ตัวกรอง "ซ่อนไว้"` : `แสดง ${s} กลับในตารางแล้ว`); } catch (er) { b.disabled = false; b.textContent = 'ไม่สำเร็จ'; b.title = er.message; } });   // (2026-12-02) ซ่อน / แสดง SKU (ใช้ร่วมทุกคนที่มีสิทธิ์หน้านี้)
     $('realBody').addEventListener('keydown', e => { if (e.key !== 'Enter') return; const ins = [...$('realBody').querySelectorAll('input.cnt')], i = ins.indexOf(e.target); if (i >= 0) { e.preventDefault(); const nx = ins[i + 1]; if (nx) nx.focus(); else e.target.blur(); } });
     $('cntSave').onclick = saveCount;
     $('stkPgBtns').onclick = e => { const b = e.target.closest('button[data-p]'); if (b) { STK.page += Number(b.dataset.p); renderStock(); } };
