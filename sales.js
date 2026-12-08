@@ -206,7 +206,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       Object.keys(scales).filter(k => k.startsWith('y_')).forEach((k, i) => { scales[k].grid.display = i === 0; });   // เส้นตารางตามแกนซ้ายแกนเดียว
     } else {
       scales.y = { beginAtZero: true, grid: { color: css('--grid') || 'rgba(127,127,127,.12)' }, ticks: { color: css('--text3'), callback: v => fmt(v) } };
-      const lines = o.hub ? ctx.subLines.map(s => [s.name, s.data, s.v]) : CH_ORDER.filter(c => cur.ch[c] && cur.ch[c].some(v => v)).map(c => [c, cur.ch[c], CH_VAR[c] || '--text2']);
+      const lines = o.hub ? ctx.subLines.map(s => [s.name, s.data, s.v]) : CH_ORDER.filter(c => cur.ch[c] && cur.ch[c].some(v => v) && (B.monthly || c !== 'Modern Trade')).map(c => [c, cur.ch[c], CH_VAR[c] || '--text2']);
       lines.forEach(([name, data, v]) => {
         const col = css(v);
         ds.push({ label: name, data, yAxisID: 'y', borderColor: col, backgroundColor: col, borderWidth: 2, pointRadius: 0, pointHoverRadius: 4, tension: .25, segment: { borderDash: dashFor('rev') } });
@@ -256,7 +256,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     const totRow = `<tr class="ov-tot"><td>รวม${c.ch ? ' ' + esc(c.ch) : 'ทุกช่องทาง'}</td><td>${tS(total.rev, c.ch, from, to, sub)}</td><td>100%</td><td>${tS(total.ord, c.ch, from, to, sub, 'orders')}</td><td>${total.aov ? fmt(total.aov) : '—'}</td><td class="${c.totCmp.cls}">${c.totCmp.t}</td><td>${fmt(total.cr)} · ${pct1(total.cpct)}</td></tr>`;
     let h = '';
     chs.forEach(ch => {
-      const g = byCh[ch], t = tot(g.rows), subs = Object.keys(g.subs).sort((a, b) => sumOf(g.subs[b], 'net_revenue') - sumOf(g.subs[a], 'net_revenue'));
+      const g = byCh[ch], t = tot(g.rows), subs = Object.keys(g.subs).filter(k => { const x = tot(g.subs[k]); return x.rev || x.ord || x.co; }).sort((a, b) => sumOf(g.subs[b], 'net_revenue') - sumOf(g.subs[a], 'net_revenue'));   // (2026-12-08) ไม่แสดงเพจ / ร้านที่ไม่มียอดเลยในช่วงนี้
       const canOpen = subs.length > 1 || (subs.length === 1 && subs[0] !== NOSUB && subs[0] !== ch && !sub);
       const open = canOpen && (S.open[ch] != null ? S.open[ch] : !!c.ch);
       const share = total.rev ? t.rev / total.rev : 0, k = cmpOf(ch, sub), col = `var(${CH_VAR[ch] || '--text2'})`;
@@ -312,7 +312,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
   // ===== โครงหน้า =====
   function shell(o) {
     const unit = o.ch === 'Facebook' ? 'เพจ' : 'ร้าน';
-    const segAlt = o.hub ? 'แยก' + unit : 'แยกช่องทาง';
+    const segAlt = o.hub ? 'แยก' + unit : 'แยกช่องทาง';   // (2026-12-08) กราฟรายวันแยกช่องทางไม่แสดง Modern Trade (ห้างส่งยอดเป็นรายเดือน ลงวันที่ 1)
     const go = o.hub && o.adsPage ? `<button class="btn btn-ghost" type="button" data-ovgo="${o.adsPage}">ดูหน้า ${esc(o.adsName || 'Ads')} →</button>` : '';
     const head = o.hub
       ? `<th>${unit}</th><th>ยอดขาย</th><th title="ยอดขายของแถว ÷ ยอดขายรวม ${esc(o.ch)}">สัดส่วน</th><th>ออเดอร์</th><th title="ยอดขาย ÷ ออเดอร์">AOV</th>
@@ -324,7 +324,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     return `<div class="ov" data-mode="${mode}">
       <section class="ui-metrics ov-sk" id="${idOf(o, 'ovTiles')}" aria-label="ตัวเลขหลัก"${L ? ` style="min-height:${L.t}px;"` : ''}>${metList(o).map(m => `<div class="ui-metric is-static"><span class="ui-metric-l">${m.name}</span><span class="ui-metric-v">—</span><span class="ui-metric-d">&nbsp;</span></div>`).join('') + (o.extraTiles || []).map(x => `<div class="ui-metric is-static"><span class="ui-metric-l">${x.name}</span><span class="ui-metric-v">—</span><span class="ui-metric-d">&nbsp;</span></div>`).join('')}</section>
       <div class="${o.hub ? 'ov-row' : ''}" style="${o.hub ? '' : 'display:contents;'}"><div class="ov-card"><div class="ov-head"><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;"><h2>แนวโน้ม<span id="${idOf(o, 'ovGrain')}">รายวัน</span></h2>
-        <div class="ov-seg" role="group" aria-label="มุมมองกราฟ"><button type="button" data-ovmode="metric" aria-pressed="${mode === 'metric'}">ตัวเลขที่เลือก</button><button type="button" data-ovmode="channel" aria-pressed="${mode === 'channel'}"${noTbl ? ' hidden' : ''}>${segAlt}</button></div>${go}</div>
+        <div class="ov-seg" role="group" aria-label="มุมมองกราฟ"><button type="button" data-ovmode="metric" aria-pressed="${mode === 'metric'}">ตัวเลขที่เลือก</button><button type="button" data-ovmode="channel" aria-pressed="${mode === 'channel'}"${noTbl ? ' hidden' : ''}${o.hub ? '' : ' data-tip="กราฟรายวัน<b>ไม่รวม</b> Modern Trade (ห้างส่งยอดเป็นรายเดือน) · กราฟรายเดือนรวม"'}>${segAlt}</button></div>${go}</div>
         <div class="ov-leg" id="${idOf(o, 'ovLegend')}"></div></div><div class="ov-chart"><canvas id="${idOf(o, 'ovChart')}"></canvas></div></div>
       <div class="ov-card" id="${idOf(o, 'ovTblCard')}" style="padding:16px 0 4px;${noTbl ? 'display:none;' : ''}"><div class="ov-head" style="padding:0 18px;"><h2>${o.hub ? 'แยกตาม' + unit : 'แยกตามช่องทาง'}</h2><button class="btn btn-ghost" type="button" onclick="exportTable('${idOf(o, 'ovTbl')}')">⬇ Export</button></div>
         <div style="overflow-x:auto;${L && L.w ? `min-height:${L.w}px;` : ''}"><table class="ov-tbl" id="${idOf(o, 'ovTbl')}" data-no-page><thead><tr>${head}</tr></thead>
