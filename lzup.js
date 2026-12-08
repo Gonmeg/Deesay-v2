@@ -287,11 +287,12 @@
     const j = L.data || {}, lz = (j.log || []).map(r => ({ ...r, p: 'lz' })), seen = {};
     lz.sort((a, b) => new Date(b.at) - new Date(a.at)).forEach(r => { if (seen[r.shop]) return; seen[r.shop] = 1; if (r.action === 'upload' && (j.shops || {})[r.shop]) r.del = r.shop; });
     const fb = ((window.FBW && FBW.log()) || []).map(r => ({ ...r, p: 'fb', fdel: r.action === 'upload' && !r.removed && r.live > 0 ? r.id : null }));
-    const lg = [...lz, ...fb].sort((a, b) => new Date(b.at) - new Date(a.at));
-    const nm = r => r.p === 'fb' ? '<span class="lz-logo fb">Facebook</span>' : `<span class="lz-logo">Lazada</span> ${esc(SHORT[r.shop] || r.shop)}`;
-    const cnt = r => r.p === 'fb' && r.action === 'upload' && !r.removed && r.live < r.n ? `${num(r.live)}<div class="wh-sub">อัป ${num(r.n)} · ${num(r.n - r.live)} ใช้ไฟล์ที่อัปทีหลัง</div>` : num(r.n);
+    const fs = ((window.FSW && FSW.log()) || []).map(r => ({ ...r, fsp: r.p, p: 'fs', sdel: r.action === 'upload' && !r.removed && r.live > 0 ? r.id : null }));   // (2026-12-08) Fasai TikTok / Shopee (fsup.js)
+    const lg = [...lz, ...fb, ...fs].sort((a, b) => new Date(b.at) - new Date(a.at));
+    const nm = r => r.p === 'fb' ? '<span class="lz-logo fb">Facebook</span>' : r.p === 'fs' ? `${FSW.logo(r.fsp)} Fasai` : `<span class="lz-logo">Lazada</span> ${esc(SHORT[r.shop] || r.shop)}`;
+    const cnt = r => (r.p === 'fb' || r.p === 'fs') && r.action === 'upload' && !r.removed && r.live < r.n ? `${num(r.live)}<div class="wh-sub">อัป ${num(r.n)} · ${num(r.n - r.live)} ใช้ไฟล์ที่อัปทีหลัง</div>` : num(r.n);
     $('lzLog').innerHTML = lg.length ? lg.map(r => `<tr><td>${fmtT(r.at)}</td><td class="l">${nm(r)}</td><td>${r.action === 'delete' ? '<span class="pc2">ลบ</span>' : r.removed ? 'Upload <span class="wh-sub">(ลบแล้ว)</span>' : 'Upload'}</td><td class="l">${esc(r.file || '—')}</td><td>${cnt(r)}</td><td>${num(r.q)}</td><td>${esc(String(r.by || '—').split('@')[0])}</td>`
-      + `<td>${r.del ? `<button class="wh-btn sm lz-del" type="button" data-del="${esc(r.del)}">ลบ</button>` : r.fdel ? `<button class="wh-btn sm lz-del" type="button" data-fdel="${r.fdel}">ลบ</button>` : ''}</td></tr>`).join('')
+      + `<td>${r.del ? `<button class="wh-btn sm lz-del" type="button" data-del="${esc(r.del)}">ลบ</button>` : r.fdel ? `<button class="wh-btn sm lz-del" type="button" data-fdel="${r.fdel}">ลบ</button>` : r.sdel ? `<button class="wh-btn sm lz-del" type="button" data-sdel="${r.sdel}">ลบ</button>` : ''}</td></tr>`).join('')
       : '<tr><td colspan="8" class="wh-sub" style="text-align:center;padding:14px">ยังไม่มีประวัติของวันนี้</td></tr>';
   }
   async function del(shop) {
@@ -306,7 +307,7 @@
   }
   function bind() {
     $('upBtn').onclick = () => load(true);
-    $('lzLog').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) return del(b.dataset.del); const fb = e.target.closest('[data-fdel]'); if (fb && window.FBW) FBW.del(fb.dataset.fdel); });
+    $('lzLog').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) return del(b.dataset.del); const fb = e.target.closest('[data-fdel]'); if (fb && window.FBW) return FBW.del(fb.dataset.fdel); const fs = e.target.closest('[data-sdel]'); if (fs && window.FSW) FSW.del(fs.dataset.sdel); });
     $('lzShops').addEventListener('change', e => { const f = e.target.closest('input[type=file]'); if (!f || !f.files[0]) return; const file = f.files[0]; f.value = ''; upload(f.dataset.shop, file); });
   }
   const tsec = v => { if (!v) return 0; const d = new Date(String(v).replace(' ', 'T')); return isNaN(d) ? 0 : Math.floor(d.getTime() / 1000); };
