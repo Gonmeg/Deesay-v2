@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.08-c"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.08-d"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -8286,7 +8286,7 @@ function renderHomeChart() {
   let ds = [], yScales = {};
   if (_homeView === 'ch') {
     ds = Object.keys(HM_CH).map(c => { const col = css(HM_CH[c][0].replace(/^var\((.*)\)$/, '$1'));
-      return { label: c, data: buckets.map(k => homeAgg(tr.rows, k.a, k.b, c).rev), borderColor: col, backgroundColor: col, _fmt: money, _tt: c === 'TikTok' }; }).filter(x => x.data.some(v => v));
+      return { label: c, data: buckets.map(k => homeAgg(tr.rows, k.a, k.b, c).rev), borderColor: col, backgroundColor: col, _fmt: money, _tt: c === 'TikTok' }; }).filter(x => x.data.some(v => v) && (monthly || x.label !== 'Modern Trade'));   // (2026-12-08) MT ได้ยอดเป็นรายเดือน (ลงวันที่ 1) → ไม่แสดงในกราฟรายวัน
     yScales.y = { grid: { color: grid }, border: { display: false }, ticks: { color: t3, font, maxTicksLimit: 5, callback: v => money(v) } };
   } else {
     const keys = Object.keys(HM_MET).filter(k => _homeSel.includes(k));
@@ -8455,7 +8455,10 @@ async function renderHome() {
   // (2026-11-02) หน้าตาใหม่แบบ C: แถบสรุปขอบไล่สี · ป้ายเทียบสีเขียว/แดง · ตารางช่องทางแบ่งกลุ่ม + แถวรวมเส้นเข้ม · สต็อกต้องจัดการ (แถบเวลา) · สินค้า / Ads แบบตาราง
   const chip = (p, inv) => p === null || !isFinite(p) ? '<span class="ui-chip">—</span>'
     : `<span class="ui-chip ${Math.abs(p) < 3 ? '' : ((p > 0) !== !!inv ? 'up' : 'dn')}">${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p).toFixed(1)}%</span>`;
-  const baseTxt = (v, onl) => `${one ? 'ปกติ' : 'ช่วงก่อน'}${onl ? 'ออนไลน์' : ''} ${v}`;   // onl = ค่าเทียบนับเฉพาะออนไลน์ (บอกบนหน้าเลย ไม่ซ่อนใน ⓘ)
+  const baseTxt = (v, onl) => `${one ? 'ปกติ' : 'ช่วงก่อน'}${onl ? 'ออนไลน์' : ''} ${v}`;
+  // (2026-12-08) ตัวเลขหลักรวมตัวแทน / MT แต่ป้ายเทียบนับเฉพาะออนไลน์ → บอกยอดที่ใช้เทียบบนการ์ดเลย
+  const cmpLbl = inc.length ? 'ยอดที่นำมาเทียบ' : 'ออนไลน์';
+  const baseCmp = (curV, cmpV, prvV, f) => Math.round(curV) !== Math.round(cmpV) ? `${cmpLbl} ${f(cmpV)}<br>${one ? 'ปกติ' : 'ช่วงก่อน'} ${f(prvV)}` : baseTxt(f(prvV), true);   // onl = ค่าเทียบนับเฉพาะออนไลน์ (บอกบนหน้าเลย ไม่ซ่อนใน ⓘ)
   const metric = (k, label, value, d, base, inf) => `<div class="ui-metric" role="button" tabindex="0" data-k="${k}" style="--m:var(${HM_MET[k].color});" onclick="homeToggleMetric('${k}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeToggleMetric('${k}')}">
       <span class="ui-metric-l"><span class="ui-tick"></span>${label}${inf || ''}</span><span class="ui-metric-v">${value}</span><span class="hm-md">${d}<span>${base}</span></span></div>`;
 
@@ -8527,8 +8530,8 @@ async function renderHome() {
     : dShort(A) + ' – ' + dLong(B) + ' (' + n + ' วัน) · เทียบ ' + dShort(pA) + ' – ' + dShort(pB)} ${info('hm-i-page', '<b>ยอดขาย</b> ยอดรวม VAT สูตรเดียวกับหน้ายอดขาย<br><b>ค่า Ads</b> รวมทุกแหล่ง (Meta / TikTok / Shopee / Lazada) รวม Facebook PR / KOL<br><b>เปิดหน้า</b> แสดงเมื่อวานเสมอ ช่องทางที่ยอดยังไม่เข้าติดป้าย Pending upload / Partial<br><b>เลือกวันที่</b> ใช้ปุ่มด้านบน (วันล่าสุด / 7 วัน / 30 วัน / เดือนนี้ / เดือนก่อน) หรือเลือกเองในปฏิทิน<br><b>เทียบ</b> วันเดียวเทียบกับค่าเฉลี่ย 7 วันก่อน · หลายวันเทียบกับช่วงวันเดียวกันของเดือนก่อน · นับเฉพาะออนไลน์ (ไม่นับตัวแทน / Modern Trade ที่สั่งเป็นก้อน)<br><b>ป้ายสี</b> เขียว = ดีขึ้น · แดง = แย่ลง · เทา = เปลี่ยนไม่ถึง 3%')}`;
   el.innerHTML = `
     <section class="ui-metrics hm-metrics" aria-label="ตัวเลขหลัก">
-      ${metric('sales', 'ยอดขายรวม', money(cur.rev), chip(pct(curC.rev, prv.rev)), baseTxt(money(prv.rev), true), info('hm-i-sales', 'ยอดขายทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade · <b>ไม่รวม</b>ออเดอร์ที่ยกเลิก / คืน<br>ป้ายเทียบและค่าปกติ<b>ไม่รวม</b>ตัวแทน / Modern Trade เพราะสั่งเป็นก้อน ไม่ตรงวัน', true))}
-      ${metric('orders', 'ออเดอร์', fmt(cur.ord), chip(pct(curC.ord, prv.ord)), baseTxt(fmt(Math.round(prv.ord)), true), info('hm-i-ord', 'ออเดอร์ทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade · <b>ไม่รวม</b>ที่ยกเลิก / คืน และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)<br>ป้ายเทียบและค่าปกติ<b>ไม่รวม</b>ตัวแทน / Modern Trade', true))}
+      ${metric('sales', 'ยอดขายรวม', money(cur.rev), chip(pct(curC.rev, prv.rev)), baseCmp(cur.rev, curC.rev, prv.rev, money), info('hm-i-sales', 'ยอดขายทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade · <b>ไม่รวม</b>ออเดอร์ที่ยกเลิก / คืน<br>ป้ายเทียบและค่าปกติ<b>ไม่รวม</b>ตัวแทน / Modern Trade เพราะสั่งเป็นก้อน ไม่ตรงวัน', true))}
+      ${metric('orders', 'ออเดอร์', fmt(cur.ord), chip(pct(curC.ord, prv.ord)), baseCmp(cur.ord, curC.ord, prv.ord, v => fmt(Math.round(v))), info('hm-i-ord', 'ออเดอร์ทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade · <b>ไม่รวม</b>ที่ยกเลิก / คืน และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)<br>ป้ายเทียบและค่าปกติ<b>ไม่รวม</b>ตัวแทน / Modern Trade', true))}
       ${metric('aov', 'AOV', cur.aov ? money(cur.aov) : '—', chip(pct(curC.aov, prv.aov)), baseTxt(prv.aov ? money(prv.aov) : '—'), info('hm-i-aov', '<b>AOV (Average Order Value)</b> ราคาเฉลี่ยต่อออเดอร์ = ยอดขาย ÷ ออเดอร์<br>ไม่นับตัวแทนและ Modern Trade เพราะสั่งเป็นก้อนใหญ่ และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)', true))}
       ${metric('ads', 'ค่า Ads รวม', money(cur.ads), chip(pct(curC.ads, prv.ads), true), baseTxt(money(prv.ads), true), info('hm-i-ads', `ค่า Ads ทุกแหล่ง (Meta / TikTok / Shopee / Lazada) <b>รวม</b>Facebook PR / KOL${prAds ? ' ' + money(prAds) : ''}<br>ป้ายเทียบและค่าปกติ<b>ไม่รวม</b>ค่า Ads ของ Modern Trade · ป้ายสีแดง = ใช้เงินมากกว่าปกติ`, true))}
       ${metric('roas', '% ค่า Ads', cur.roas ? `<span class="ui-adp"><b>${(100 / cur.roas).toFixed(1)}%</b><small>ROAS ${cur.roas.toFixed(2)}x</small></span>` : '—', window.adPctChip(curC.roas ? 100 / curC.roas : null, prv.roas ? 100 / prv.roas : null), baseTxt(prv.roas ? (100 / prv.roas).toFixed(1) + '% · ' + prv.roas.toFixed(2) + 'x' : '—'), info('hm-i-roas', '<b>% ค่า Ads</b> = ค่า Ads ที่ใช้ขาย ÷ ยอดขายออนไลน์ (ยิ่งต่ำยิ่งดี · ป้ายเทียบเป็นจุด % ที่เปลี่ยน ลดลง = ดีขึ้น)<br>ตัวเล็กข้าง ๆ คือ <b>ROAS (Return on Ad Spend)</b> = ยอดขายออนไลน์ ÷ ค่า Ads ที่ใช้ขาย<br>ไม่นับยอดตัวแทนและ Modern Trade (สั่งเป็นก้อน) และไม่นับค่า Ads ของ Facebook PR / KOL และ Modern Trade<br>ช่องทางที่ยอดยังเข้าไม่ครบ ไม่นับทั้งยอดขายและค่า Ads', true))}
@@ -8538,7 +8541,7 @@ async function renderHome() {
     <section class="hm-panel">
       <div class="hm-panel-h">
         <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;"><h2>${n > 31 ? 'แนวโน้มรายเดือน' : 'แนวโน้มรายวัน'}${one ? '<span class="hm-daytag">14 วันถึงวันที่เลือก</span>' : ''}</h2>
-          <div class="ui-presets" id="hmView"><button type="button" data-v="m" onclick="homeChartView('m')">ตัวเลขที่เลือก</button><button type="button" data-v="ch" onclick="homeChartView('ch')">ยอดขายแยกช่องทาง</button></div></div>
+          <div class="ui-presets" id="hmView"><button type="button" data-v="m" onclick="homeChartView('m')">ตัวเลขที่เลือก</button><button type="button" data-v="ch" onclick="homeChartView('ch')"${n > 31 ? '' : ' data-tip="กราฟรายวัน<b>ไม่รวม</b> Modern Trade (ห้างส่งยอดเป็นรายเดือน)"'}>ยอดขายแยกช่องทาง</button></div></div>
         <div class="ui-legend" id="homeLegend"></div></div>
       <div class="chart-wrap" id="homeTrendBox" style="height:260px;"></div>
     </section>
@@ -8549,10 +8552,10 @@ async function renderHome() {
         <div class="table-wrap"><table class="ui-table hm-tbl" data-no-sort data-no-page>
           <thead><tr><th class="l">ช่องทาง</th><th class="l">สัดส่วน</th><th class="num">ยอดขาย</th><th class="num">${one ? 'ปกติวันละ' : 'ช่วงก่อน'}</th><th class="num">เทียบ</th><th class="num">ค่า Ads</th><th class="num">% ค่า Ads</th><th class="num">ออเดอร์</th></tr></thead>
           <tbody>${chRows}</tbody>
-          <tfoot><tr><td class="l">รวม</td><td class="l">100%</td><td class="num">${money(cur.rev)}</td><td class="num">${money(prv.rev)}</td><td class="num">${chip(pct(curC.rev, prv.rev))}</td><td class="num">${money(cur.ads)}</td><td class="num">${roasTxt(cur.roas)}</td><td class="num">${fmt(cur.ord)}</td></tr></tfoot>
+          <tfoot><tr><td class="l">รวม</td><td class="l">100%</td><td class="num">${money(cur.rev)}</td><td class="num">${money(prv.rev)}${Math.round(cur.rev) !== Math.round(curC.rev) ? `<small style="display:block;font-weight:400;" class="ui-muted">${cmpLbl} ${money(curC.rev)}</small>` : ''}</td><td class="num">${chip(pct(curC.rev, prv.rev))}</td><td class="num">${money(cur.ads)}</td><td class="num">${roasTxt(cur.roas)}</td><td class="num">${fmt(cur.ord)}</td></tr></tfoot>
         </table></div>
       </section>
-      <section class="hm-panel ui-alertbox"><div class="hm-panel-h"><h2>สต็อกต้องจัดการ${dayTag}</h2><span style="display:flex;align-items:center;gap:12px;">${nSt ? `<span class="ui-muted" style="font-size:12.5px;">${nSt} รายการ</span>` : ''}${link('supply', 'ไป Supply Chain')}</span></div>
+      <section class="hm-panel ui-alertbox"><div class="hm-panel-h"><h2>สต็อกต้องจัดการ${one && B === _homeLatest ? '' : '<span class="hm-daytag">ข้อมูลล่าสุด</span>'}</h2><span style="display:flex;align-items:center;gap:12px;">${nSt ? `<span class="ui-muted" style="font-size:12.5px;">${nSt} รายการ</span>` : ''}${link('supply', 'ไป Supply Chain')}</span></div>
         <div class="hm-lv">ทั้งบริษัท · ต้องสั่งผลิต / ตามของ ${info('hm-i-l1', 'นับของทุกคลัง รวมของที่ผลิตเสร็จฝากไว้ที่โรงงาน<br>แสดงเฉพาะตัวที่พอขายได้ไม่ถึง 30 วัน<br><b>แถบ</b> สีทึบ = ช่วงที่ยังมีของ · ลายแดง = ช่วงที่ของจะขาด · ขีดดำ = วันของล็อตใหม่เข้า · เส้นประ = ยังไม่รู้วันของเข้า')}</div>
         ${(b.stock_l1 || []).length ? '<div class="hm-ax"><i>วันนี้</i><i>+10 วัน</i><i>+20</i><i>+30</i><i>+40</i></div>' : ''}
         ${stockL1}
