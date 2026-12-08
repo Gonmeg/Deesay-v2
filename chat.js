@@ -276,7 +276,7 @@
     tx.closest('.cmp').classList.toggle('notemode', nm); $('noteBtn').classList.toggle('on', nm); $('noteBtn').disabled = S.sending;
     tx.disabled = !w.open || S.sending;
     $('emoBtn').disabled = !w.open || S.sending; $('imgBtn').disabled = nm || !w.open || S.sending;
-    tx.placeholder = nm ? 'Note ภายใน — ทีมเห็น ลูกค้าไม่เห็น · Enter บันทึก' : w.open ? 'พิมพ์ข้อความตอบลูกค้า · พิมพ์ / เพื่อใช้คีย์ลัด · Enter ส่ง' : 'ตอบจากหน้านี้ไม่ได้แล้ว — กด "เปิดใน Facebook" ด้านบน';
+    tx.placeholder = nm ? 'Note ภายใน (ทีมเห็น ลูกค้าไม่เห็น) · Enter บันทึก' : w.open ? 'พิมพ์ตอบลูกค้า · / = คีย์ลัด · Enter ส่ง' : 'ตอบจากหน้านี้ไม่ได้แล้ว — กด "เปิดใน Facebook" ด้านบน';
     bt.disabled = !w.open || S.sending || (!tx.value.trim() && (nm || (!img && !qi.length)));
     bt.textContent = S.sending ? 'กำลังส่ง…' : nm ? 'บันทึก Note' : 'ส่ง';
     nt.className = w.cls; nt.textContent = w.txt;
@@ -506,8 +506,7 @@
     if (Number(f.disc) > Number(f.price)) m.push('ส่วนลดเกินราคา');
     if (!f.name.trim()) m.push('ชื่อผู้รับ');
     if (!phoneOk(f.phone)) m.push('เบอร์โทร');
-    if (!f.line.trim()) m.push('บ้านเลขที่ / ถนน');
-    if (!addrValid(f)) m.push('ตำบล / อำเภอ / จังหวัด / รหัสไปรษณีย์');
+    if (!f.line.trim() || !addrValid(f)) m.push('ที่อยู่');   // (2026-12-08) รวมเป็นคำเดียว ให้ข้อความไม่ล้น · ช่องที่ขาดเป็นสีแดงในฟอร์มอยู่แล้ว
     return m;
   }
 
@@ -706,7 +705,7 @@
     $('ofBill').textContent = bills.length ? `แชทนี้เปิดบิลแล้ว ${bills.join(', ')} (สรุปคำสั่งซื้อในแชท) · ตรวจก่อนสร้างซ้ำ` : '';
     const miss = missing(f);
     $('btnCreate').disabled = !!miss.length || S.busy;
-    $('ofMiss').className = miss.length ? 'no' : ''; $('ofMiss').textContent = miss.length ? 'ยังขาด: ' + miss.join(' · ') : '';
+    $('ofMiss').className = miss.length ? 'no' : ''; $('ofMiss').textContent = miss.length ? 'ยังขาด: ' + miss.join(' · ') : ''; $('ofMiss').title = $('ofMiss').textContent;
   }
   // อัปเดตเฉพาะส่วนที่แสดงผล ไม่สร้างช่องกรอกใหม่ (ช่องที่กำลังพิมพ์ / Tab ไปช่องถัดไป ไม่หลุด)
   function syncForm(f) {
@@ -968,25 +967,52 @@
   function bindResize() {
     const g = document.querySelector('.ch-grid'); if (!g) return;
     let W = {}; try { W = JSON.parse(localStorage.getItem('chat_cols') || '{}') || {}; } catch (e) {}
-    const apply = () => { const mx = Math.max(300, g.getBoundingClientRect().width * 0.42);   // จอเล็กลง = ไม่ให้ช่องแชทตรงกลางแคบจนใช้ไม่ได้
-      ['l', 'r'].forEach(k => { const v = W[k] ? Math.min(W[k], mx) : 0; if (v) g.style.setProperty(k === 'l' ? '--cl' : '--cr', v + 'px'); else g.style.removeProperty(k === 'l' ? '--cl' : '--cr'); }); };
-    window.addEventListener('resize', apply);
     const save = () => { try { localStorage.setItem('chat_cols', JSON.stringify(W)); } catch (e) {} };
+    // (2026-12-08) ขนาดตัวอักษรทั้งหน้า (zoom ที่ .ch-main) · ความกว้างที่ลากเก็บเป็นค่าก่อนย่อ/ขยาย จึงต้องหารด้วย zoom ตอนลาก
+    const Z = { s: .88, m: 1, l: 1.1 }, zOf = () => Z[W.z] || 1;
+    const MIN = { l: 220, r: 260 }, FOLD = 40;
+    const apply = () => { const z = zOf(); document.documentElement.style.setProperty('--chz', z);
+      const mx = Math.max(300, g.getBoundingClientRect().width / z * 0.45);   // จอเล็กลง = ไม่ให้ช่องแชทตรงกลางแคบจนใช้ไม่ได้
+      ['l', 'r'].forEach(k => { const v = W['f' + k] ? FOLD : W[k] ? Math.min(W[k], mx) : 0, cv = k === 'l' ? '--cl' : '--cr';
+        if (v) g.style.setProperty(cv, v + 'px'); else g.style.removeProperty(cv);
+        const col = k === 'l' ? g.children[0] : $('ordCard'); col.classList.toggle('folded', !!W['f' + k]);
+        g.querySelector(`.ch-rs[data-rs="${k}"]`).classList.toggle('off', !!W['f' + k]); }); };
+    window.addEventListener('resize', apply);
     apply();
     g.querySelectorAll('.ch-rs').forEach(h => {
       const side = h.dataset.rs, col = side === 'l' ? g.children[0] : $('ordCard');
       h.addEventListener('pointerdown', e => {
+        if (W['f' + side]) return;
         e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add('on'); document.body.classList.add('ch-rsz');
-        const x0 = e.clientX, w0 = col.getBoundingClientRect().width, max = g.getBoundingClientRect().width * 0.42;
-        const mv = ev => { const w = Math.round(Math.max(side === 'l' ? 260 : 300, Math.min(max, w0 + (side === 'l' ? 1 : -1) * (ev.clientX - x0)))); W[side] = w; apply(); };
+        const z = zOf(), x0 = e.clientX, w0 = col.getBoundingClientRect().width / z, max = g.getBoundingClientRect().width / z * 0.45;
+        const mv = ev => { const w = Math.round(Math.max(MIN[side], Math.min(max, w0 + (side === 'l' ? 1 : -1) * (ev.clientX - x0) / z))); W[side] = w; apply(); };
         const up = () => { h.classList.remove('on'); document.body.classList.remove('ch-rsz'); h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); save(); };
         h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
       });
       h.addEventListener('dblclick', () => { delete W[side]; apply(); save(); });   // ดับเบิลคลิก = ค่าเริ่มต้น
     });
+    // พับ / กาง รายการแชท และช่องสร้างคำสั่งซื้อ
+    g.addEventListener('click', e => { const f = e.target.closest('[data-fold],[data-unfold]'); if (!f) return;
+      const k = f.dataset.fold || f.dataset.unfold; W['f' + k] = !!f.dataset.fold; apply(); save(); drawZ(); });
+    // ปุ่ม Aa: ขนาดตัวอักษร + พับ / กาง
+    const box = $('chz'), menu = $('chzM');
+    function drawZ() {
+      menu.innerHTML = '<b>ขนาดตัวอักษร</b>' + [['s', 'เล็ก', 'เห็นแชทได้มากขึ้น'], ['m', 'กลาง', 'ค่าเริ่มต้น'], ['l', 'ใหญ่', '']].map(([k, t, d]) =>
+        `<button type="button" data-z="${k}" class="${(W.z || 'm') === k ? 'on' : ''}"><span>${t}</span><small style="color:var(--text3);font-weight:400">${d}</small></button>`).join('')
+        + '<hr><button type="button" data-tg="l"><span>' + (W.fl ? 'กาง' : 'พับ') + 'รายการแชท</span></button><button type="button" data-tg="r"><span>' + (W.fr ? 'กาง' : 'พับ') + 'ช่องสร้างคำสั่งซื้อ</span></button>'
+        + '<button type="button" data-rst><span>คืนค่าเริ่มต้นทั้งหมด</span></button><b style="font-weight:400">จำค่าไว้ที่เครื่องนี้</b>';
+    }
+    drawZ();
+    $('chzBtn').onclick = e => { e.stopPropagation(); box.classList.toggle('on'); };
+    document.addEventListener('click', e => { if (!box.contains(e.target)) box.classList.remove('on'); });
+    menu.onclick = e => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.z) W.z = b.dataset.z;
+      else if (b.dataset.tg) W['f' + b.dataset.tg] = !W['f' + b.dataset.tg];
+      else if ('rst' in b.dataset) W = {};
+      apply(); save(); drawZ(); };
     const tx = $('cmpTx');
-    try { const hh = Number(localStorage.getItem('chat_tx_h')); if (hh >= 44 && hh <= 280) tx.style.height = hh + 'px'; } catch (e) {}
-    tx.addEventListener('pointerup', () => { const hh = Math.round(tx.getBoundingClientRect().height); if (hh >= 44) try { localStorage.setItem('chat_tx_h', String(hh)); } catch (e) {} });
+    try { const hh = Number(localStorage.getItem('chat_tx_h2')); if (hh >= 44 && hh <= 320) tx.style.height = hh + 'px'; } catch (e) {}
+    tx.addEventListener('pointerup', () => { const hh = Math.round(tx.getBoundingClientRect().height / zOf()); if (hh >= 44) try { localStorage.setItem('chat_tx_h2', String(hh)); } catch (e) {} });
   }
 
   // ───── ออเดอร์จากแชท ─────
