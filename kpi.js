@@ -306,7 +306,7 @@
       const stR = status(K, R), stQ = status(K, Q);
       // (2026-11-25) คิดรวมทุกช่องทาง · การ์ดละ 1 คำถาม ไม่ซ้ำกัน · ⓘ = สูตรสั้น ๆ
       const scope = S.F ? 'ช่อง ' + esc(S.F) : 'ทุกช่องทาง', rem = K.n - K.now, need = G.t > 0 && rem > 0 ? Math.max(0, (G.t - G.a) / rem) : null;
-      h += m('ยอดขายถึงวันนี้', money(R.a), vsTxt(R, stR), info('kp-i-a', `ยอดขายจริง${scope} 1 ${mShort(S.mo)} – ${dShort(YEST)} ÷ เป้าทั้งเดือน<br>ขีดบนแถบ = เดือนผ่านไปแล้วกี่ %`), mbar(R, stR));
+      h += m(`ยอดขายถึง ${dShort(YEST)}`, money(R.a), vsTxt(R, stR), info('kp-i-a', `ยอดขายจริง${scope} 1 ${mShort(S.mo)} – ${dShort(YEST)} ÷ เป้าทั้งเดือน<br>ขีดบนแถบ = เดือนผ่านไปแล้วกี่ %`), mbar(R, stR));
       h += m('เทียบเป้าถึงวันนี้', G.t > 0 && G.ex > 0 ? (G.a / G.ex * 100).toFixed(1) + '%' : '—', G.t > 0 ? `${gapTxt(G.a - G.ex, fm)} <span>ควรได้ ${fm(G.ex)}</span>` : 'ยังไม่ได้ตั้งเป้า',
         info('kp-i-ex', `ควรได้ = เป้า ÷ ${K.n} วัน × ${K.now} วันที่ผ่านไป<br>นำ = ขายได้มากกว่าที่ควรได้ · ช้ากว่า = ยังขาด${Object.keys(K.exOff).length && (!S.F || K.exOff[S.F]) ? '<br>ไม่นับ Modern Trade จนกว่ายอดเดือนนี้จะเข้า' : ''}`));
       h += m('คาดการณ์สิ้นเดือน', G.pj > 0 ? fm(G.pj) : '—', G.t > 0 && G.pj > 0 ? `<span class="ui-chip ${G.pj >= G.t ? 'up' : 'dn'}">${(G.pj / G.t * 100).toFixed(0)}% ของเป้า</span> <span>เป้า ${fm(G.t)}</span>` : G.t > 0 ? `<span>เป้า ${fm(G.t)}</span>` : 'ยังไม่ได้ตั้งเป้า',
@@ -332,7 +332,7 @@
   function renderTrack(K) {
     const u = S.unit;
     let h = `<section class="hm-panel">
-      <div class="hm-panel-h"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><h2>${S.cv === 'cum' ? 'ยอดสะสมเทียบเป้า' : 'ยอดรายวันเทียบเป้าต่อวัน'} ${info('kp-i-ch', `<b>ยอดจริงสะสม</b> ยอดตั้งแต่วันที่ 1 รวมขึ้นไปทุกวัน<br><b>เป้าสะสม</b> เป้าเดือนแบ่งเท่าๆ กันทุกวัน${S.F && isBulk(S.F) ? ' (ตัวแทน / Modern Trade แสดงเป็นเส้นเป้าทั้งเดือน เพราะยอดเข้าเป็นก้อน)' : ''}<br><b>คาดการณ์</b> ถ้าขายต่อด้วยความเร็วเท่าตอนนี้ สิ้นเดือนจะได้เท่าไหร่<br>เส้นยอดจริงหยุดที่วันล่าสุดที่ทุกช่องทางในกราฟมีข้อมูลครบ`)}</h2>
+      <div class="hm-panel-h"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;"><h2>${S.cv === 'cum' ? 'ยอดสะสมเทียบเป้า' : 'ยอดรายวันเทียบเป้าต่อวัน'} ${info('kp-i-ch', `<b>ยอดจริงสะสม</b> ยอดตั้งแต่วันที่ 1 รวมขึ้นไปทุกวัน<br><b>เป้าสะสม</b> เป้าเดือนแบ่งเท่าๆ กันทุกวัน${S.F && isBulk(S.F) ? ' (ตัวแทน / Modern Trade แสดงเป็นเส้นเป้าทั้งเดือน เพราะยอดเข้าเป็นก้อน)' : ''}<br><b>คาดการณ์</b> = ทำได้ + ยอดเฉลี่ยของวันที่เหลือใน 3 เดือนก่อน (ตัวเลขเดียวกับการ์ด)<br>เส้นยอดจริงหยุดที่วันล่าสุดที่ทุกช่องทางในกราฟมีข้อมูลครบ`)}</h2>
         <span class="kp-scope-l">${S.F ? dot(S.F) + esc(S.F) : 'ทุกช่องทาง'} · ${unitWord(u)}</span></div>
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;"><div class="ui-legend" id="kpLegend"></div>
           <div class="ui-presets" id="kpCv" role="group" aria-label="มุมมองกราฟ"><button type="button" data-cv="day" aria-pressed="${S.cv !== 'cum'}">รายวัน</button><button type="button" data-cv="cum" aria-pressed="${S.cv === 'cum'}">สะสม</button></div></div></div>
@@ -507,7 +507,7 @@
         if (!g.a && g.t == null) return '<td class="num kp-cell"><span class="ui-muted">—</span></td>';
         if (g.t == null || g.t <= 0) return `<td class="num kp-cell"${tip ? ` data-tip="${esc(tip)}"` : ''}><span class="ui-chip kp-pc">—</span>${pairLine(aV, g)}</td>`;
         const bulkCur = K.st === 'cur' && isBulk(c), pace = K.st === 'cur' && !bulkCur ? paceOf(g) : null;
-        const r = g.a / g.t, cls = bulkCur ? '' : r >= 1 ? 'up' : 'dn';   // (2026-11-18) ป้าย % = ทำได้ ÷ เป้าทั้งเดือน (ตรงกับบรรทัด ทำได้ / เป้า) · สี = เทียบกับที่ควรได้ถึงวันนี้
+        const r = g.a / g.t, cls = bulkCur || (K.st === 'cur' && K.exOff && K.exOff[c]) ? '' : (pace != null ? pace >= 1 : r >= 1) ? 'up' : 'dn';   // (2026-12-08) สีตามที่ควรได้ถึงวันนี้ (เดิมเทียบเป้าทั้งเดือน → ต้นเดือนแดงทุกช่อง)   // (2026-11-18) ป้าย % = ทำได้ ÷ เป้าทั้งเดือน (ตรงกับบรรทัด ทำได้ / เป้า) · สี = เทียบกับที่ควรได้ถึงวันนี้
         return `<td class="num kp-cell"${tip ? ` data-tip="${esc(tip)}"` : ''}>${pctChip(r, cls)}${pairLine(aV, g)}</td>`;
       };
       const mcell = (c, x, sku) => {
@@ -574,7 +574,7 @@
     const empty = !N ? `<tr><td colspan="9"><div class="ui-empty"><b>ไม่พบสินค้า</b>${S.q || S.st ? 'ลองล้างคำค้นหาหรือตัวกรองสถานะ' : 'เดือนนี้ยังไม่มีสินค้าที่ตั้งเป้า'}</div></td></tr>` : '';
     const cta = K.st === 'future' && !Object.keys(T[S.mo] || {}).length && ME.can_edit
       ? `<div class="ui-status warn" style="margin:4px 0 10px;"><b>เดือนนี้ยังไม่มีเป้า</b><span>กด "✏️ ตั้งเป้า" ด้านบน แล้วใช้ปุ่ม "คัดลอกเป้าเดือนก่อน" หรือ "ตั้งจากยอดจริง" เพื่อเริ่มเร็วๆ</span></div>` : '';
-    return `<div class="hm-panel-h"><h2>แยกตามสินค้า${S.F ? ` <span class="kp-scope-l">${dot(S.F)}${esc(S.F)}</span>` : ''} ${info('kp-i-pt', infoTxt)}</h2>${tools}</div>${K.st === 'cur' ? '<div class="kp-plg"><b>%</b> = ทำได้ ÷ เป้าทั้งเดือน · <b>เขียว</b> = ถึงเป้าแล้ว (100% ขึ้นไป) · <b>แดง</b> = ยังไม่ถึงเป้า</div>' : ''}${cta}
+    return `<div class="hm-panel-h"><h2>แยกตามสินค้า${S.F ? ` <span class="kp-scope-l">${dot(S.F)}${esc(S.F)}</span>` : ''} ${info('kp-i-pt', infoTxt)}</h2>${tools}</div>${K.st === 'cur' ? '<div class="kp-plg"><b>%</b> = ทำได้ ÷ เป้าทั้งเดือน · <b>เขียว</b> = ถึง / นำที่ควรได้ถึงวันนี้ · <b>แดง</b> = ช้ากว่าที่ควรได้ถึงวันนี้ · เทา = MT ที่ยอดเดือนนี้ยังไม่เข้า</div>' : ''}${cta}
       <div class="table-wrap"><table class="ui-table hm-tbl kp-tbl${S.F ? '' : ' kp-mx'}" id="kpProdTbl" data-no-sort data-no-page><thead>${head}</thead><tbody>${body || empty}</tbody><tfoot>${foot}</tfoot></table></div>${pager(N)}`;
   }
 
