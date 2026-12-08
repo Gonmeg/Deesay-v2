@@ -136,12 +136,12 @@
     } catch (e) { if (my === listSeq) box.innerHTML = `<div class="empty">โหลดรายการแชทไม่ได้<br>${esc(e.message)}</div>`; }
   }
   // (2026-12-03) สถานะแชท (คิดจากฐานข้อมูล chat_inbox_list): ยังไม่เคยตอบ / ลูกค้าทักล่าสุด / เพจตอบล่าสุด / มีบิลใน 7 วัน
-  const STT = { new: 'แชทใหม่', wait_admin: 'รอแอดมิน', wait_cust: 'รอลูกค้า', closed: 'ปิดการขายแล้ว', done: 'ไม่ต้องตอบ', unreachable: 'ติดต่อไม่ได้' };   // (2026-12-08) ไม่ต้องตอบ / ติดต่อไม่ได้ (ลูกค้าบล็อกเพจ)
+  const STT = { new: 'แชทใหม่', wait_admin: 'รอแอดมิน', wait_cust: 'รอลูกค้า', closed: 'ปิดการขายแล้ว', done: 'ไม่ต้องตอบ', unreachable: 'ติดต่อไม่ได้', sent: 'ลูกค้ายังไม่ตอบ' };   // (2026-12-08) ไม่ต้องตอบ / ติดต่อไม่ได้ (ลูกค้าบล็อกเพจ)
   // ลิงก์ Ads Manager ของ Ads ตัวนั้น (บัญชี act_xxx → ตัวเลข)
   const amUrl = (acct, ad) => acct && ad ? `https://adsmanager.facebook.com/adsmanager/manage/ads?act=${encodeURIComponent(String(acct).replace(/^act_/, ''))}&selected_ad_ids=${encodeURIComponent(ad)}` : '';
   function renderList() {
     const box = $('lst');
-    if (!S.list.length) { box.innerHTML = `<div class="empty">${S.q ? 'ไม่พบแชทที่ตรงกับคำค้น' : S.tab === 'waiting' ? 'ไม่มีแชทที่รอตอบ' : 'ยังไม่มีแชท'}</div>`; return; }
+    if (!S.list.length) { box.innerHTML = `<div class="empty">${S.q ? 'ไม่พบแชทที่ตรงกับคำค้น' : S.tab === 'waiting' ? 'ไม่มีแชทที่รอตอบ' : S.tab === 'sent' ? 'ไม่มีแชทที่เพจส่งไปแล้วลูกค้ายังไม่ตอบ (7 วัน)' : 'ยังไม่มีแชท'}</div>`; return; }
     box.innerHTML = S.list.map(t => {
       const on = S.sel && S.sel.page_id === t.page_id && S.sel.psid === t.psid;
       const tm = t.waiting ? `<span class="tm wt">รอ ${mins(t.last_in_at)} นาที</span>` : `<span class="tm">${esc(fmtWhen(t.last_at))}</span>`;
