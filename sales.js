@@ -25,7 +25,7 @@
   };
   const metList = o => o.hub ? (o.ch === 'Facebook' ? [M.rev, M.ord, M.msg, M.aov, M.ads, M.roas, M.canc, M.cust] : [M.rev, M.ord, M.aov, M.ads, M.roas, M.canc])   /* (2026-11-18) Facebook: คนทักจาก Meta ต่อจากออเดอร์ (ติ๊กดูกราฟได้) · ลูกค้า Facebook ไว้ท้ายสุด */ : [M.rev, M.ord, M.aov, M.cust, M.canc];
   const tipOf = (o, m) => !o.hub ? m.tip
-    : m.k === 'rev' ? `ยอดขาย ${esc(o.ch)} ทุก${o.ch === 'Facebook' ? 'เพจ' : 'ร้าน'}<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และ CN · แหล่งเดียวกับทุกหน้า (ตารางสรุปยอดขาย)`
+    : m.k === 'rev' ? `ยอดขาย ${esc(o.ch)} ทุก${o.ch === 'Facebook' ? 'เพจขาย' : 'ร้าน'}<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และ CN${o.ch === 'Facebook' ? ' · เพจที่ไม่ใช่ยอดขาย Deesay (ตัวแทน / Modern Trade / เคลม / รีวิว / ใช้ภายใน / เพจ Fasai)' : ''} · แหล่งเดียวกับทุกหน้า (ตารางสรุปยอดขาย)`   /* (2026-12-08) บอกเพจที่ไม่นับ */
     : m.k === 'ads' ? (o.adsTip || 'ค่า Ads ของช่องทางนี้').replace(/\n/g, '<br>') + '<br>% = ค่า Ads ÷ ยอดขาย'
     : m.k === 'aov' ? '<b>AOV (Average Order Value)</b> ยอดขาย ÷ ออเดอร์<br><b>ไม่รวม</b> ออเดอร์ 0 บาท (เช่น ของแจกรีวิว)'
     : m.k === 'ord' ? 'จำนวนออเดอร์<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)' : m.tip;
@@ -295,7 +295,8 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     let h = '';
     SG.keys.forEach(k => {
       // แถว "(ไม่ระบุ)" กดดูที่มา / เทียบช่วงก่อนไม่ได้ (ตัวกรองว่าง = ทั้งช่องทาง)
-      const x = SG.g[k], t = tot(x.rows), named = k !== NOSUB && x.rows.length > 0, share = total.rev ? t.rev / total.rev : 0, cm = named ? cmpOf(ch, k) : { t: '—', cls: '' }, v = subVar(SG.keys, k);
+      const x = SG.g[k], t = tot(x.rows); if (!t.rev && !t.ord && !t.co && !x.ads) return;   // (2026-12-08) ไม่แสดงเพจ / ร้านที่ไม่มียอด ไม่มียกเลิก ไม่มีค่า Ads ในช่วงนี้ (เหมือนตารางหน้าภาพรวมยอดขาย)
+      const named = k !== NOSUB && x.rows.length > 0, share = total.rev ? t.rev / total.rev : 0, cm = named ? cmpOf(ch, k) : { t: '—', cls: '' }, v = subVar(SG.keys, k);
       const tr = (val, kind) => named ? tS(val, ch, from, to, k, kind) : (val ? fmt(val) : '<span class="ov-mute">0</span>');
       h += `<tr><td><span class="ov-nm"><span class="ov-dot" style="background:var(${v})"></span><span class="ui-trunc" title="${esc(k)}">${esc(k)}</span></span></td>
         <td>${tr(t.rev)}</td>
@@ -410,7 +411,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       const rCur = noneA ? 0 : sumOf(salesRows(from, capC, ch, sub), 'net_revenue'), rPrev = noneA ? 0 : sumOf(salesRows(pA.from, pA.to, ch, sub), 'net_revenue');
       vals.ads = fmt(totAds + totPR);
       if (o.ch === 'Facebook') {   // (2026-11-18) คนทักจาก Meta — ชุดเดียวกับการ์ด ทักแชท หน้า Facebook Ads
-        const mc = o.msg && !sub ? o.msg.cur : null, mp = o.msg && !sub ? (o.msg.prev || []) : [], sm = (a, f) => a.reduce((t, r) => t + (+r[f] || 0), 0);
+        const mc = o.msg && !sub ? o.msg.cur.filter(r => r.date >= from && r.date <= to) : null,   /* (2026-12-08) เลือกวันเดียว: ข้อมูลกราฟ 14 วัน การ์ดนับเฉพาะช่วงที่เลือก */ mp = o.msg && !sub ? (o.msg.prev || []) : [], sm = (a, f) => a.reduce((t, r) => t + (+r[f] || 0), 0);
         if (!mc) { vals.msg = '—'; deltas.msg = `<span>${sub ? 'ดูรายเพจได้ที่หน้า Facebook Ads' : (o.msg === null ? 'โหลดไม่สำเร็จ' : '&nbsp;')}</span>`; }
         else { const n = sm(mc, 'msg'), sp = sm(mc, 'spend'), pn = sm(mp, 'msg'); vals.msg = fmt(n);
           deltas.msg = (pn > 0 && !R.noPrev ? chipOf((n - pn) / pn * 100, false, 'เทียบกับช่วงวันเดียวกันของเดือนก่อน · ช่วงก่อน ' + fmt(pn)) : '') + `<span>${n > 0 ? fmt(sp / n) + ' บาท / การทัก' : 'ไม่มีในช่วงนี้'}</span>`; }
@@ -448,10 +449,10 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     } else tbody.innerHTML = rowsAll.length ? tableHtml(I, { from, to, ch, sub, R, P, rowsAll, total, totCmp }) : '<tr><td colspan="7" class="empty">ไม่มียอดขายในช่วงนี้</td></tr>';
 
     // กราฟ: รายวัน (≤ 1 เดือน) / รายเดือน · เส้นประหลังวันที่ยอดเข้าครบล่าสุด · เส้นประจาง = ช่วงก่อนที่ยาวเท่ากัน (เฉพาะรายวัน)
-    const one = from === to && !o.hub, CF = one ? dayAdd(to, -13) : from;   // (2026-12-08) เลือกวันเดียว: กราฟ 14 วันถึงวันที่เลือก (เหมือนหน้าแรก)
+    const one = from === to, CF = one ? dayAdd(to, -13) : from;   // (2026-12-08) หน้าภาพรวมช่องทาง (hub) ด้วย   // (2026-12-08) เลือกวันเดียว: กราฟ 14 วันถึงวันที่เลือก (เหมือนหน้าแรก)
     const B = buckets(CF, to);
     $(o, 'ovGrain').textContent = B.monthly ? 'รายเดือน' : one ? 'รายวัน · 14 วันถึงวันที่เลือก' : 'รายวัน';
-    const cur = series(one ? salesRows(CF, to, ch, sub) : rowsAll, B, A && A.adsIn, A && A.capC, A && A.prIn);
+    const cur = series(one ? salesRows(CF, to, ch, sub) : rowsAll, B, A && (one ? A.adsBy(CF, to) : A.adsIn), A && A.capC, A && (one ? A.prBy(CF, to) : A.prIn));
     // คนทักจาก Meta รายวัน (จาก o.msg ที่หน้า Facebook ส่งมา) · วันหลังวันล่าสุดที่มีข้อมูล = ไม่วาด
     const msgSer = (rows, BB) => { if (!rows || !rows.length) return null; const ix = Object.fromEntries(BB.list.map((b, i) => [b, i])), a = BB.list.map(() => 0); let last = -1; rows.forEach(r => { const i = ix[BB.key(r)]; if (i == null) return; a[i] += r.msg; if (i > last) last = i; }); return a.map((v, i) => i > last ? null : v); };
     if (o.msg && !sub) cur.msg = msgSer(o.msg.cur, B);
