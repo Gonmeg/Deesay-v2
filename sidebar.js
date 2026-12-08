@@ -52,6 +52,7 @@
     truck: '<path d="M3 6h11v10H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
     chat: '<path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L3 21l1.5-5A8.5 8.5 0 1 1 21 12z"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
     grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
   };
   const svg = k => `<svg class="sb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k] || ''}</svg>`;
@@ -118,7 +119,7 @@
   if (CTX === 'mgmt') nav += build(MGMT);
   // หน้า Warehouse / แชท: เมนูงานของหน้า → กดเมนูเดิมที่ซ่อนไว้ (.wh-side a[data-view])
   if (CTX === 'wh' || CTX === 'chat') {
-    const ic = { print: 'receipt', summary: 'chart', stock: 'box', history: 'layers', inbox: 'chat', orders: 'receipt', upload: 'upload' };
+    const ic = { print: 'receipt', summary: 'chart', stock: 'box', history: 'layers', inbox: 'chat', orders: 'receipt', upload: 'upload', bcast: 'spark' };
     const its = [...document.querySelectorAll('.wh-side a[data-view]')];
     if (its.length) nav += sec(CTX === 'chat' ? 'งาน' : 'งานประจำวัน') + its.map(a => {
       const l = [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), tag = a.querySelector('.wh-pill');
@@ -151,6 +152,7 @@
       ${legacy}
     </div>
     <div class="sb-pop sb-gpop" id="sbGearPop" hidden><div class="sb-poph">ระบบ</div>
+      ${gi('sbProf', 'user', 'โปรไฟล์ของฉัน', 'ชื่อ · ธีม · ขนาดตัวอักษร')}
       ${gi('sbWn', 'spark', 'มีอะไรใหม่', 'บันทึกอัปเดตของเว็บ', ' style="display:none;"').replace('</span></button>', '</span><span class="wn-dot" id="wnDot" style="display:none;"></span></button>')}
       ${gi('sbSet', 'sliders', 'ตั้งค่า', 'ผู้ใช้ & สิทธิ์ · ลบข้อมูล', ' style="display:none;"')}
       ${gi('sbHealth', 'heart', 'สถานะระบบ', 'รอบดึงข้อมูล · Data Guard', ' style="display:none;"')}
@@ -184,6 +186,21 @@
   .sb-ck { margin-left: auto; color: var(--accent-text, var(--accent)); font-weight: 700; }
   .sb-gi .wn-dot { margin-left: auto; }
   .sb-popsep { height: 1px; background: var(--border); margin: 6px 4px; }
+  .sb-pf-bg { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.45); display: grid; place-items: center; font-family: 'Sarabun', sans-serif; }
+  .sb-pf { width: min(420px, calc(100vw - 32px)); background: var(--bg2); color: var(--text); border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.35); overflow: hidden; }
+  .sb-pf-h { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 700; }
+  .sb-pf-h button { border: 0; background: none; color: var(--text3); font-size: 18px; cursor: pointer; }
+  .sb-pf-b { padding: 14px 18px; display: flex; flex-direction: column; gap: 14px; }
+  .sb-pf-l { font-size: 12.5px; color: var(--text2); font-weight: 600; margin-bottom: 6px; display: block; }
+  .sb-pf-l small { font-weight: 400; color: var(--text3); }
+  .sb-pf input { width: 100%; box-sizing: border-box; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg3); color: var(--text); font: inherit; font-size: 14px; outline: none; }
+  .sb-pf input:focus { border-color: var(--accent); }
+  .sb-pf-seg { display: flex; gap: 6px; } .sb-pf-seg button { flex: 1; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: none; color: var(--text2); font: inherit; font-size: 13px; cursor: pointer; }
+  .sb-pf-seg button.on { border-color: var(--accent); background: var(--accent-soft, rgba(184,134,11,.12)); color: var(--text); font-weight: 600; }
+  .sb-pf-f { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); }
+  .sb-pf-f button { height: 34px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .sb-pf-f button.pri { background: var(--accent); border-color: var(--accent); color: #fff; } .sb-pf-f button:disabled { opacity: .6; cursor: default; }
+  .sb-pf-err { color: var(--bad, #e5484d); font-size: 12.5px; min-height: 0; }
   .sb-gpop .sb-gi:not([id="sbWn"]):not([id="sbSet"]):not([id="sbHealth"]) .sb-gic { background: none; color: var(--text2); }
   .sb-gear { position: relative; margin-left: auto; } .sb-gear[aria-expanded="true"] { border-color: var(--accent); color: var(--text); }
   .sb-gdot { position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--red, #ef4444); border: 2px solid var(--bg2); } .sb-gdot[hidden] { display: none; }
@@ -304,13 +321,58 @@
   document.addEventListener('click', closePops); document.addEventListener('keydown', e => { if (e.key === 'Escape') closePops(); });
   window.addEventListener('resize', closePops);
   const pick = ids => ids.map(id => document.getElementById(id)).find(Boolean);
-  document.getElementById('sbTheme').onclick = () => {
-    closePops();
+  const toggleThemeNow = () => {
     if (DASH && typeof window.toggleTheme === 'function') return window.toggleTheme();
     const b = pick(['themeBtnSide', 'themeBtn', 'themeToggleBtn']);
     if (b) return b.click();
     const light = B.classList.toggle('light-theme'); try { localStorage.setItem('deesay_theme', light ? 'light' : 'dark'); } catch (e) {}
   };
+  // (2026-12-08) ธีม / ขนาดตัวอักษร / ชื่อ จำตามบัญชี (user_profiles.ui_prefs) — เข้าเครื่องไหนก็ได้ค่าเดิม
+  const curTheme = () => B.classList.contains('light-theme') ? 'light' : 'dark';
+  const setTheme = t => { if (t && t !== curTheme()) toggleThemeNow(); };
+  const savePrefs = (prefs, name) => window.Auth && Auth.rpc ? Auth.rpc('my_profile_set', { p_name: name == null ? null : name, p_prefs: prefs || null })
+    .then(r => { const p = Auth.perm; if (p && r) { p.prefs = r.prefs || {}; if (r.name) p.name = r.name; } window.dispatchEvent(new CustomEvent('deesay-prefs', { detail: r })); return r; }) : Promise.reject(new Error('ยังไม่ได้เข้าสู่ระบบ'));
+  window.deesayPrefs = () => (window.Auth && Auth.perm && Auth.perm.prefs) || {};
+  document.getElementById('sbTheme').onclick = () => {
+    closePops(); toggleThemeNow();
+    setTimeout(() => savePrefs({ theme: curTheme() }).catch(() => {}), 50);
+  };
+  document.getElementById('sbProf').onclick = () => { closePops(); openProfile(); };
+  function openProfile() {
+    const p = (window.Auth && Auth.perm) || {}, pr = p.prefs || {};
+    const st = { name: p.name || '', theme: curTheme(), font: pr.font || 'm' };
+    const bg = document.createElement('div'); bg.className = 'sb-pf-bg';
+    const seg = (k, opts) => `<div class="sb-pf-seg" data-k="${k}">${opts.map(([v, t]) => `<button type="button" data-v="${v}" class="${st[k] === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+    bg.innerHTML = `<div class="sb-pf" role="dialog" aria-modal="true" aria-label="โปรไฟล์ของฉัน"><div class="sb-pf-h">โปรไฟล์ของฉัน<button type="button" data-x aria-label="ปิด">✕</button></div>
+      <div class="sb-pf-b">
+        <div><label class="sb-pf-l" for="sbPfName">ชื่อที่แสดง <small>· ขึ้นในแชท / Note / ระบบ (ลูกค้าไม่เห็น)</small></label><input id="sbPfName" maxlength="40" value="${esc(st.name)}" autocomplete="off"></div>
+        <div><span class="sb-pf-l">ธีม</span>${seg('theme', [['dark', 'มืด'], ['light', 'สว่าง']])}</div>
+        <div><span class="sb-pf-l">ขนาดตัวอักษร <small>· ตอนนี้ใช้กับหน้าแชท</small></span>${seg('font', [['s', 'เล็ก'], ['m', 'กลาง'], ['l', 'ใหญ่']])}</div>
+        <div class="sb-pf-err" id="sbPfErr"></div>
+        <small style="color:var(--text3);font-size:11.5px">${esc(p.email || '')} · จำค่าตามบัญชี เข้าเครื่องไหนก็ได้ค่าเดิม</small>
+      </div>
+      <div class="sb-pf-f"><button type="button" data-x>ยกเลิก</button><button type="button" class="pri" id="sbPfOk">บันทึก</button></div></div>`;
+    document.body.appendChild(bg);
+    const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = e => { if (e.key === 'Escape') close(); }; document.addEventListener('keydown', onKey);
+    bg.addEventListener('click', e => {
+      if (e.target === bg || e.target.closest('[data-x]')) return close();
+      const b = e.target.closest('.sb-pf-seg button'); if (b) { const k = b.parentNode.dataset.k; st[k] = b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }
+    });
+    const ok = bg.querySelector('#sbPfOk'), err = bg.querySelector('#sbPfErr'), inp = bg.querySelector('#sbPfName');
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') ok.click(); });
+    ok.onclick = async () => {
+      const name = inp.value.trim(); if (!name) { err.textContent = 'ยังไม่ได้ใส่ชื่อ'; inp.focus(); return; }
+      ok.disabled = true; err.textContent = '';
+      try {
+        const r = await savePrefs({ theme: st.theme, font: st.font }, name === (p.name || '') ? null : name);
+        setTheme(st.theme);
+        if (r && r.name) { const nm = document.getElementById('sbName'), av = document.getElementById('sbAv'); if (nm) nm.textContent = r.name; if (av) av.textContent = (r.name.trim()[0] || '·').toUpperCase(); }
+        close();
+      } catch (e) { err.textContent = 'บันทึกไม่สำเร็จ: ' + (e.message || e); ok.disabled = false; }
+    };
+    setTimeout(() => inp.focus(), 0);
+  }
   document.getElementById('sbLogout').onclick = () => {
     const b = DASH ? null : pick(['logoutBtnSide', 'logoutBtn']);
     if (b) return b.click();
@@ -353,6 +415,10 @@
     const name = p.name || String(p.email || '').split('@')[0] || '—';
     const setT = (id, v) => { const x = document.getElementById(id); if (x) x.textContent = v; };   // (2026-10-28) หน้าที่ไม่มีสิทธิ์อาจไม่มีกล่องนี้
     setT('sbName', name);
+    { const t = p.prefs && p.prefs.theme; if (t && t !== curTheme()) {   // (2026-12-08) ธีมตามบัญชี (เครื่องใหม่ / เปลี่ยนจากเครื่องอื่น)
+      if (DASH) { B.classList.toggle('light-theme', t === 'light'); try { localStorage.setItem('deesay_theme', t); } catch (e) {} const tb = document.getElementById('themeToggleBtn'); if (tb) tb.textContent = t === 'light' ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด'; }   // ยังไม่วาดหน้าใหม่ — กราฟที่วาดหลังจากนี้ใช้สีตามธีมเอง
+      else setTheme(t);
+    } }
     setT('sbRole', p.is_admin ? 'ผู้ดูแลระบบ' : (p.email || 'ผู้ใช้งาน'));
     setT('sbAv', (name.trim()[0] || '·').toUpperCase());
     // ระบบที่เข้าได้ (Auth.apps ตัวเดียวกับหน้าเลือกระบบ) · เข้าได้ระบบเดียว = หัวเมนูเป็นชื่อเฉย ๆ ไม่มีรายการให้สลับ

@@ -67,8 +67,8 @@
   function setView(v) {
     S.view = v;
     document.querySelectorAll('.wh-side a[data-view]').forEach(a => a.classList.toggle('on', a.dataset.view === v));
-    $('v-inbox').classList.toggle('on', v === 'inbox'); $('v-orders').classList.toggle('on', v === 'orders'); document.body.classList.toggle('ch-ord', v === 'orders');
-    if (v === 'orders') loadOrders(); else refreshInbox(false);
+    $('v-inbox').classList.toggle('on', v === 'inbox'); $('v-orders').classList.toggle('on', v === 'orders'); $('v-bcast').classList.toggle('on', v === 'bcast'); document.body.classList.toggle('ch-ord', v !== 'inbox');
+    if (v === 'orders') loadOrders(); else if (v === 'bcast') openBcast(); else refreshInbox(false);
   }
 
   // ───── dropdown แบบเว็บ (ui.css .ui-dd) · items = [[ค่า, ข้อความ]] · กดซ้ำ = ปิด ─────
@@ -136,7 +136,7 @@
     } catch (e) { if (my === listSeq) box.innerHTML = `<div class="empty">โหลดรายการแชทไม่ได้<br>${esc(e.message)}</div>`; }
   }
   // (2026-12-03) สถานะแชท (คิดจากฐานข้อมูล chat_inbox_list): ยังไม่เคยตอบ / ลูกค้าทักล่าสุด / เพจตอบล่าสุด / มีบิลใน 7 วัน
-  const STT = { new: 'แชทใหม่', wait_admin: 'รอแอดมิน', wait_cust: 'รอลูกค้า', closed: 'ปิดการขายแล้ว' };
+  const STT = { new: 'แชทใหม่', wait_admin: 'รอแอดมิน', wait_cust: 'รอลูกค้า', closed: 'ปิดการขายแล้ว', done: 'ไม่ต้องตอบ', unreachable: 'ติดต่อไม่ได้' };   // (2026-12-08) ไม่ต้องตอบ / ติดต่อไม่ได้ (ลูกค้าบล็อกเพจ)
   // ลิงก์ Ads Manager ของ Ads ตัวนั้น (บัญชี act_xxx → ตัวเลข)
   const amUrl = (acct, ad) => acct && ad ? `https://adsmanager.facebook.com/adsmanager/manage/ads?act=${encodeURIComponent(String(acct).replace(/^act_/, ''))}&selected_ad_ids=${encodeURIComponent(ad)}` : '';
   function renderList() {
@@ -151,7 +151,7 @@
         <div class="av">${esc(initials(t.name))}</div>
         <div class="bd"><div class="r1"><span class="nm">${esc(t.name || 'ลูกค้า ··' + String(t.psid).slice(-4))}</span>${tm}</div>
           <div class="r2">${stt}<span class="tag pg" style="--c:${esc(t.page_color || 'var(--ch-facebook)')}" title="${esc(pgName(t.page_id) || t.page_label || '')}"><span>${esc(pgName(t.page_id) || t.page_label || t.page_id)}</span></span>${ad}</div>
-          <div class="pv">${esc(t.preview || '')}</div>${(t.tags || []).length ? `<div class="r3">${t.tags.slice(0, 3).map(g => `<button type="button" class="tgs" data-tq="${esc(g)}" title="ค้นหาแท็กนี้">#${esc(g)}</button>`).join('')}${t.tags.length > 3 ? `<span class="tgs more">+${t.tags.length - 3}</span>` : ''}</div>` : ''}</div></div>`;
+          <div class="pv">${esc(t.preview || '')}</div>${t.last_by && !t.waiting ? `<div class="lby">ตอบล่าสุด · ${esc(t.last_by)}</div>` : ''}${(t.tags || []).length ? `<div class="r3">${t.tags.slice(0, 3).map(g => `<button type="button" class="tgs" data-tq="${esc(g)}" title="ค้นหาแท็กนี้">#${esc(g)}</button>`).join('')}${t.tags.length > 3 ? `<span class="tgs more">+${t.tags.length - 3}</span>` : ''}</div>` : ''}</div></div>`;
     }).join('') + (S.more ? `<div class="lst-more"><button class="wh-btn" id="lstMore">โหลดแชทเก่าเพิ่ม</button></div>` : '');
   }
 
@@ -164,7 +164,7 @@
     try {
       const d = await Auth.rpc('chat_thread', { p_page: page, p_psid: psid });
       if (!S.sel || S.sel.page_id !== page || S.sel.psid !== psid) return;
-      const last = (d.messages.length ? d.messages[d.messages.length - 1].id : '') + ':' + (d.notes || []).length;   // (2026-12-03) Note ใหม่ = วาดใหม่
+      const last = (d.messages.length ? d.messages[d.messages.length - 1].id : '') + ':' + (d.notes || []).map(n => n.id + (n.edited || '')).join(',') + ':' + (d.thread.done ? d.thread.done.at : '');   // Note ใหม่ / แก้ / ลบ · กดไม่ต้องตอบ = วาดใหม่
       const changed = !silent || last !== S.lastMsgId, was = curThread();   // was = แชทที่โหลดไว้ตรงกับที่เลือกอยู่แล้ว (ถ้าครั้งแรกโหลดพลาด รอบเงียบต้องวาดฟอร์มให้)
       S.thread = d; S.lastMsgId = last;
       const full = !silent || !same || !was;
@@ -175,16 +175,53 @@
   }
 
   // (2026-12-03) แถบ Note ทั้งหมดของลูกค้าคนนี้ ด้านบนแชท — เห็นทันทีที่เปิดแชท (ล่าสุดก่อน · เกิน 2 อัน = กดดูทั้งหมด)
-  S.ntOpen = false;
+  S.ntOpen = false; S.ntEdit = null;
+  const ntTools = n => n.can_edit ? `<span class="ntt"><button type="button" data-ned="${n.id}" title="แก้ Note">แก้</button><button type="button" data-ndel="${n.id}" title="ลบ Note">ลบ</button></span>` : '';
   function renderNoteBar() {
     const bar = $('ntBar'); if (!bar) return;
     const ns = (S.thread && S.thread.notes || []).slice().reverse();
     if (!ns.length) { bar.innerHTML = ''; bar.style.display = 'none'; return; }
-    const show = S.ntOpen ? ns : ns.slice(0, 2);
+    const keep = $('ntEdTx') ? $('ntEdTx').value : null;   // กำลังแก้อยู่ แล้วแชทวาดใหม่ (ข้อความใหม่เข้า) = ไม่ให้ที่พิมพ์ค้างหาย
+    const ei = S.ntEdit ? ns.findIndex(n => n.id === S.ntEdit) : -1;
+    const show = S.ntOpen || ei >= 2 ? ns : ns.slice(0, 2);
     bar.style.display = '';
-    bar.innerHTML = `<div class="nh"><b>Note ภายใน (${ns.length})</b><span>ทีมเห็น ลูกค้าไม่เห็น</span>${ns.length > 2 ? `<button type="button" class="lnk" id="ntMore">${S.ntOpen ? 'ย่อ' : 'ดูทั้งหมด'}</button>` : ''}</div>`
-      + show.map(n => `<div class="ni"><span class="nm2">${esc(fmtWhen(n.at))} · ${esc(n.by || '')}</span>${esc(n.text)}</div>`).join('');
+    bar.innerHTML = `<div class="nh"><b>Note ภายใน (${ns.length})</b><span>ทีมเห็น ลูกค้าไม่เห็น · แก้ / ลบได้เฉพาะคนเขียน</span>${ns.length > 2 ? `<button type="button" class="lnk" id="ntMore">${S.ntOpen ? 'ย่อ' : 'ดูทั้งหมด'}</button>` : ''}</div>`
+      + show.map(n => n.id === S.ntEdit
+        ? `<div class="ni ned"><textarea class="wh-in" id="ntEdTx" maxlength="2000">${esc(n.text)}</textarea><div class="nedf"><button type="button" class="wh-btn sm" id="ntEdNo">ยกเลิก</button><button type="button" class="wh-btn sm pri" id="ntEdOk">บันทึก</button></div></div>`
+        : `<div class="ni"><span class="nm2">${esc(fmtWhen(n.at))} · ${esc(n.by || '')}${n.edited ? ' · แก้ไขแล้ว' : ''}${ntTools(n)}</span>${esc(n.text)}</div>`).join('');
     const mb = $('ntMore'); if (mb) mb.onclick = () => { S.ntOpen = !S.ntOpen; renderNoteBar(); };
+    const et = $('ntEdTx');
+    if (et) {
+      if (keep != null) et.value = keep;
+      et.focus(); et.setSelectionRange(et.value.length, et.value.length);
+      $('ntEdNo').onclick = () => { S.ntEdit = null; renderNoteBar(); };
+      $('ntEdOk').onclick = () => saveNote(S.ntEdit, et.value);
+      et.addEventListener('keydown', e => { if (e.key === 'Escape') { S.ntEdit = null; renderNoteBar(); } else if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); saveNote(S.ntEdit, et.value); } });
+    }
+  }
+  async function reloadThread() { if (!S.sel) return; S.lastMsgId = null; await openThread(S.sel.page_id, S.sel.psid, true); }
+  async function saveNote(id, text) {
+    if (!text.trim()) return uiAlert('ยังไม่ได้พิมพ์ Note', { tone: 'bad' });
+    try { await Auth.rpc('chat_notes_edit', { p_id: id, p_body: text }); S.ntEdit = null; await reloadThread(); }
+    catch (e) { uiAlert('แก้ Note ไม่สำเร็จ', { text: e.message, tone: 'bad' }); }
+  }
+  // ปุ่มแก้ / ลบ Note (ทั้งในแถบ Note ด้านบน และ Note ที่แทรกในแชท)
+  document.addEventListener('click', async e => {
+    const ed = e.target.closest('[data-ned]'), dl = e.target.closest('[data-ndel]');
+    if (ed) { S.ntEdit = Number(ed.dataset.ned); renderNoteBar(); $('ntBar').scrollTop = 0; return; }
+    if (dl) {
+      const id = Number(dl.dataset.ndel), n = (S.thread && S.thread.notes || []).find(x => x.id === id);
+      if (!(await uiConfirm('ลบ Note นี้?', { text: n ? n.text.slice(0, 120) : '', ok: 'ลบ', tone: 'bad' }))) return;
+      try { await Auth.rpc('chat_notes_del', { p_id: id }); if (S.ntEdit === id) S.ntEdit = null; await reloadThread(); }
+      catch (x) { uiAlert('ลบ Note ไม่สำเร็จ', { text: x.message, tone: 'bad' }); }
+    }
+  });
+  // (2026-12-08) ไม่ต้องตอบ: เอาออกจากรอตอบ (เช่น ลูกค้าบล็อก / แบน / ข้อความที่ไม่ต้องตอบ) · ลูกค้าทักมาใหม่ = กลับเข้ารอตอบเอง
+  async function setDone(on) {
+    if (!curThread()) return;
+    const { page_id, psid } = S.thread.thread;
+    try { await Auth.rpc('chat_thread_done', { p_page: page_id, p_psid: psid, p_on: on }); await reloadThread(); refreshInbox(false); }
+    catch (e) { uiAlert('บันทึกไม่สำเร็จ', { text: e.message, tone: 'bad' }); }
   }
   // บิลที่เปิดในโปรแกรมเปิดบิลแล้ว (ส่งสรุปคำสั่งซื้อเข้าแชท "เลขที่คำสั่งซื้อ: OD…") → เตือนก่อนสร้างซ้ำ
   const billsOf = msgs => [...new Set(msgs.filter(m => m.dir === 'out' && m.text).map(m => (m.text.match(/เลขที่คำสั่งซื้อ\s*[:：]\s*([A-Z]{2}\d{8,})/) || [])[1]).filter(Boolean))];
@@ -193,14 +230,15 @@
     // (2026-12-03) Note ภายใน แทรกตามเวลา (ทีมเห็น ลูกค้าไม่เห็น)
     // แชทยาวเกิน 300 ข้อความ: Note ที่เก่ากว่าข้อความที่โหลดมา ไม่แทรกในแชท (ดูได้ที่แถบ Note ด้านบน)
     const from0 = S.thread.more && S.thread.messages.length ? new Date(S.thread.messages[0].at) : null;
-    const messages = S.thread.messages.concat((S.thread.notes || []).filter(n => !from0 || new Date(n.at) >= from0).map(n => ({ id: 'n' + n.id, kind: 'note', dir: 'note', at: n.at, text: n.text, by: n.by })))
+    const messages = S.thread.messages.concat((S.thread.notes || []).filter(n => !from0 || new Date(n.at) >= from0).map(n => ({ id: n.id, kind: 'note', dir: 'note', at: n.at, text: n.text, by: n.by, edited: n.edited, can_edit: n.can_edit })))
       .sort((a, b) => new Date(a.at) - new Date(b.at));
     renderNoteBar();
     const ords = S.thread.orders || [];
     S.thread.bills = billsOf(messages);
     $('cvH').innerHTML = `<div class="av">${esc(initials(t.name))}</div>
       <div class="who"><div class="t1">${esc(t.name || 'ลูกค้า ··' + String(t.psid).slice(-4))}</div><div class="t2" title="${esc(t.sub_channel || '')}">เพจ ${esc(pgName(t.page_id) || t.page_label || t.sub_channel || '')}</div></div>
-      <div class="meta">ทักครั้งแรก ${esc(fmtWhen(t.first_at))}${S.thread.bills.length ? ` · <span class="billed">เปิดบิลแล้ว ${esc(S.thread.bills.join(', '))}</span>` : ''}${ords.length ? ` · สร้างจากหน้านี้ ${ords.length} ครั้ง` : ''}<br>${t.link ? `<a class="fbl" href="${esc(t.link)}" target="_blank" rel="noopener">เปิดใน Facebook ↗</a>` : ''}</div>`;
+      <div class="meta">ทักครั้งแรก ${esc(fmtWhen(t.first_at))}${S.thread.bills.length ? ` · <span class="billed">เปิดบิลแล้ว ${esc(S.thread.bills.join(', '))}</span>` : ''}${ords.length ? ` · สร้างจากหน้านี้ ${ords.length} ครั้ง` : ''}<br>${t.done ? `<span class="dn">${t.done.reason === 'unreachable' ? 'ติดต่อไม่ได้' : 'ไม่ต้องตอบ'} · ${esc(t.done.by || '')} <button type="button" class="lnk" id="doneOff">เอากลับเข้ารอตอบ</button></span> ` : t.waiting ? `<button type="button" class="fbl dnb" id="doneOn" title="เอาแชทนี้ออกจากรอตอบ (เช่น ลูกค้าบล็อก / แบนเพจ หรือข้อความที่ไม่ต้องตอบ) · ลูกค้าทักมาใหม่จะกลับเข้ารอตอบเอง">ไม่ต้องตอบ</button> ` : ''}${t.link ? `<a class="fbl" href="${esc(t.link)}" target="_blank" rel="noopener">เปิดใน Facebook ↗</a>` : ''}</div>`;
+    { const a = $('doneOn'), b = $('doneOff'); if (a) a.onclick = () => setDone(true); if (b) b.onclick = () => setDone(false); }
     const box = $('msgs'), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     let html = '';
     if (ad) {
@@ -213,7 +251,7 @@
       const m = messages[i], d = new Date(m.at), dk = dayKey(d);
       if (dk !== lastDay) { html += `<div class="day">${esc(fmtDay(d))}</div>`; lastDay = dk; }
       if (m.kind === 'referral') { html += `<div class="note-c">ลูกค้ากดมาจาก Ads · ${esc(fmtT(d))}</div>`; i++; continue; }
-      if (m.kind === 'note') { html += `<div class="b nt"><span class="nb">Note ภายใน · ${esc(m.by || '')} · ${esc(fmtT(d))}</span>${esc(m.text)}</div>`; i++; continue; }
+      if (m.kind === 'note') { html += `<div class="b nt"><span class="nb">Note ภายใน · ${esc(m.by || '')} · ${esc(fmtT(d))}${m.edited ? ' · แก้ไขแล้ว' : ''}${ntTools(m)}</span>${esc(m.text)}</div>`; i++; continue; }
       // กลุ่มข้อความติดกันจากฝั่งเดียวกัน ภายใน 5 นาที → เวลาใต้กลุ่ม
       let j = i; const grp = [];
       while (j < messages.length && messages[j].kind !== 'referral' && messages[j].kind !== 'note' && messages[j].dir === m.dir && dayKey(new Date(messages[j].at)) === dk
@@ -276,7 +314,7 @@
     tx.closest('.cmp').classList.toggle('notemode', nm); $('noteBtn').classList.toggle('on', nm); $('noteBtn').disabled = S.sending;
     tx.disabled = !w.open || S.sending;
     $('emoBtn').disabled = !w.open || S.sending; $('imgBtn').disabled = nm || !w.open || S.sending;
-    tx.placeholder = nm ? 'Note ภายใน — ทีมเห็น ลูกค้าไม่เห็น · Enter บันทึก' : w.open ? 'พิมพ์ข้อความตอบลูกค้า · พิมพ์ / เพื่อใช้คีย์ลัด · Enter ส่ง' : 'ตอบจากหน้านี้ไม่ได้แล้ว — กด "เปิดใน Facebook" ด้านบน';
+    tx.placeholder = nm ? 'Note ภายใน (ทีมเห็น ลูกค้าไม่เห็น) · Enter บันทึก' : w.open ? 'พิมพ์ตอบลูกค้า · / = คีย์ลัด · Enter ส่ง' : 'ตอบจากหน้านี้ไม่ได้แล้ว — กด "เปิดใน Facebook" ด้านบน';
     bt.disabled = !w.open || S.sending || (!tx.value.trim() && (nm || (!img && !qi.length)));
     bt.textContent = S.sending ? 'กำลังส่ง…' : nm ? 'บันทึก Note' : 'ส่ง';
     nt.className = w.cls; nt.textContent = w.txt;
@@ -356,6 +394,7 @@
     } catch (e) {
       tmps.forEach(t => t.remove()); S.sending = false;
       uiAlert(sentImg ? 'ส่งรูปแล้ว แต่ข้อความยังไม่ได้ส่ง' : 'ส่งไม่สำเร็จ', { text: e.message, tone: 'bad' });
+      if (/รับข้อความไม่ได้/.test(e.message)) { refreshInbox(false); if (S.sel && S.sel.psid === psid) { S.lastMsgId = null; openThread(page_id, psid, true); } }   // (2026-12-08) ลูกค้าบล็อกเพจ → ออกจากรอตอบแล้ว
       if (sentImg && S.sel && S.sel.psid === psid) { S.lastMsgId = null; openThread(page_id, psid, true); }
     } finally { S.sending = false; syncComposer(false); if (keyOf() === k) tx.focus(); }
   }
@@ -506,8 +545,7 @@
     if (Number(f.disc) > Number(f.price)) m.push('ส่วนลดเกินราคา');
     if (!f.name.trim()) m.push('ชื่อผู้รับ');
     if (!phoneOk(f.phone)) m.push('เบอร์โทร');
-    if (!f.line.trim()) m.push('บ้านเลขที่ / ถนน');
-    if (!addrValid(f)) m.push('ตำบล / อำเภอ / จังหวัด / รหัสไปรษณีย์');
+    if (!f.line.trim() || !addrValid(f)) m.push('ที่อยู่');   // (2026-12-08) รวมเป็นคำเดียว ให้ข้อความไม่ล้น · ช่องที่ขาดเป็นสีแดงในฟอร์มอยู่แล้ว
     return m;
   }
 
@@ -706,7 +744,7 @@
     $('ofBill').textContent = bills.length ? `แชทนี้เปิดบิลแล้ว ${bills.join(', ')} (สรุปคำสั่งซื้อในแชท) · ตรวจก่อนสร้างซ้ำ` : '';
     const miss = missing(f);
     $('btnCreate').disabled = !!miss.length || S.busy;
-    $('ofMiss').className = miss.length ? 'no' : ''; $('ofMiss').textContent = miss.length ? 'ยังขาด: ' + miss.join(' · ') : '';
+    $('ofMiss').className = miss.length ? 'no' : ''; $('ofMiss').textContent = miss.length ? 'ยังขาด: ' + miss.join(' · ') : ''; $('ofMiss').title = $('ofMiss').textContent;
   }
   // อัปเดตเฉพาะส่วนที่แสดงผล ไม่สร้างช่องกรอกใหม่ (ช่องที่กำลังพิมพ์ / Tab ไปช่องถัดไป ไม่หลุด)
   function syncForm(f) {
@@ -968,25 +1006,114 @@
   function bindResize() {
     const g = document.querySelector('.ch-grid'); if (!g) return;
     let W = {}; try { W = JSON.parse(localStorage.getItem('chat_cols') || '{}') || {}; } catch (e) {}
-    const apply = () => { const mx = Math.max(300, g.getBoundingClientRect().width * 0.42);   // จอเล็กลง = ไม่ให้ช่องแชทตรงกลางแคบจนใช้ไม่ได้
-      ['l', 'r'].forEach(k => { const v = W[k] ? Math.min(W[k], mx) : 0; if (v) g.style.setProperty(k === 'l' ? '--cl' : '--cr', v + 'px'); else g.style.removeProperty(k === 'l' ? '--cl' : '--cr'); }); };
-    window.addEventListener('resize', apply);
     const save = () => { try { localStorage.setItem('chat_cols', JSON.stringify(W)); } catch (e) {} };
+    // (2026-12-08) ขนาดตัวอักษรทั้งหน้า (zoom ที่ .ch-main) · ความกว้างที่ลากเก็บเป็นค่าก่อนย่อ/ขยาย จึงต้องหารด้วย zoom ตอนลาก
+    const Z = { s: .88, m: 1, l: 1.1 }, zOf = () => Z[((window.Auth && Auth.perm && Auth.perm.prefs) || {}).font] || 1;   // ขนาดตัวอักษร: ตั้งที่ โปรไฟล์ของฉัน (เมนูฟันเฟือง)
+    const MIN = { l: 220, r: 260 }, FOLD = 40;
+    const apply = () => { const z = zOf(); document.documentElement.style.setProperty('--chz', z);
+      const gw = g.getBoundingClientRect().width / z, side = k => W['f' + k] ? FOLD : (W[k] || 340);
+      const mxOf = k => Math.max(MIN[k], gw - 28 - 380 - side(k === 'l' ? 'r' : 'l'));   // ช่องแชทกลางเหลืออย่างน้อย 380 px เสมอ
+      ['l', 'r'].forEach(k => { const v = W['f' + k] ? FOLD : W[k] ? Math.min(W[k], mxOf(k)) : 0, cv = k === 'l' ? '--cl' : '--cr';
+        if (v) g.style.setProperty(cv, v + 'px'); else g.style.removeProperty(cv);
+        const col = k === 'l' ? g.children[0] : $('ordCard'); col.classList.toggle('folded', !!W['f' + k]);
+        g.querySelector(`.ch-rs[data-rs="${k}"]`).classList.toggle('off', !!W['f' + k]); }); };
+    window.addEventListener('resize', apply);
     apply();
     g.querySelectorAll('.ch-rs').forEach(h => {
       const side = h.dataset.rs, col = side === 'l' ? g.children[0] : $('ordCard');
       h.addEventListener('pointerdown', e => {
+        if (W['f' + side]) return;
         e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add('on'); document.body.classList.add('ch-rsz');
-        const x0 = e.clientX, w0 = col.getBoundingClientRect().width, max = g.getBoundingClientRect().width * 0.42;
-        const mv = ev => { const w = Math.round(Math.max(side === 'l' ? 260 : 300, Math.min(max, w0 + (side === 'l' ? 1 : -1) * (ev.clientX - x0)))); W[side] = w; apply(); };
+        const z = zOf(), x0 = e.clientX, w0 = col.getBoundingClientRect().width / z, other = (side === 'l' ? $('ordCard') : g.children[0]).getBoundingClientRect().width / z, max = Math.max(MIN[side], g.getBoundingClientRect().width / z - 28 - 380 - other);
+        const mv = ev => { const w = Math.round(Math.max(MIN[side], Math.min(max, w0 + (side === 'l' ? 1 : -1) * (ev.clientX - x0) / z))); W[side] = w; apply(); };
         const up = () => { h.classList.remove('on'); document.body.classList.remove('ch-rsz'); h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); save(); };
         h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
       });
       h.addEventListener('dblclick', () => { delete W[side]; apply(); save(); });   // ดับเบิลคลิก = ค่าเริ่มต้น
     });
+    // พับ / กาง รายการแชท และช่องสร้างคำสั่งซื้อ
+    g.addEventListener('click', e => { const f = e.target.closest('[data-fold],[data-unfold]'); if (!f) return;
+      const k = f.dataset.fold || f.dataset.unfold; W['f' + k] = !!f.dataset.fold; apply(); save(); });
+    window.addEventListener('deesay-prefs', apply);   // เปลี่ยนขนาดตัวอักษรที่โปรไฟล์ = เห็นทันที
     const tx = $('cmpTx');
-    try { const hh = Number(localStorage.getItem('chat_tx_h')); if (hh >= 44 && hh <= 280) tx.style.height = hh + 'px'; } catch (e) {}
-    tx.addEventListener('pointerup', () => { const hh = Math.round(tx.getBoundingClientRect().height); if (hh >= 44) try { localStorage.setItem('chat_tx_h', String(hh)); } catch (e) {} });
+    try { const hh = Number(localStorage.getItem('chat_tx_h2')); if (hh >= 44 && hh <= 320) tx.style.height = hh + 'px'; } catch (e) {}
+    tx.addEventListener('pointerup', () => { const hh = Math.round(tx.getBoundingClientRect().height / zOf()); if (hh >= 44) try { localStorage.setItem('chat_tx_h2', String(hh)); } catch (e) {} });
+  }
+
+  // ───── (2026-12-08) บรอดแคส: ส่งหาลูกค้าที่ทักมาใน 24 ชม. พร้อมกัน · ตั้งเวลาได้ (ส่งจริงโดย Edge Function fb-broadcast ทุก 1 นาที) ─────
+  const BC = { page: '', tags: [], body: '', imgs: [], when: 'now', at: '', cnt: null, list: [], busy: false, timer: null };
+  const BST = { scheduled: 'รอส่ง', sending: 'กำลังส่ง', done: 'ส่งเสร็จ', cancelled: 'ยกเลิก' };
+  const pad2 = n => String(n).padStart(2, '0'), dtLocal = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  function openBcast() {
+    if (!BC.page) BC.page = S.page || (S.pages[0] && S.pages[0].id) || '';
+    renderBcForm(); bcCount(); bcLoad();
+    clearInterval(BC.timer); BC.timer = setInterval(() => { if (S.view !== 'bcast') { clearInterval(BC.timer); return; } if (!document.hidden) { bcLoad(); bcCount(); } }, 15000);
+  }
+  function renderBcForm() {
+    const box = $('bcForm'), tags = S.allTags || [];
+    box.innerHTML = `
+      <div><span class="lb">เพจ</span><div class="ui-dd" id="bcPage"></div></div>
+      <div><span class="lb">ส่งหาลูกค้าที่มีแท็ก <small>· ไม่เลือก = ทุกคนที่ส่งได้</small></span>${tags.length ? `<div class="bc-tags" id="bcTags">${tags.slice(0, 40).map(g => { const k = g.tag || g; return `<button type="button" data-tg="${esc(k)}" class="${BC.tags.includes(k) ? 'on' : ''}">#${esc(k)}</button>`; }).join('')}</div>` : '<small style="color:var(--text3)">ยังไม่มีแท็ก</small>'}</div>
+      <div class="bc-cnt" id="bcCnt">กำลังนับ…</div>
+      <div><label class="lb" for="bcTx">ข้อความ <small>· พิมพ์ {ชื่อ} = ชื่อลูกค้า</small></label><textarea class="wh-in" id="bcTx" maxlength="2000" placeholder="เช่น สวัสดีค่ะ คุณ{ชื่อ} โปรส่งท้ายปี...">${esc(BC.body)}</textarea></div>
+      <div><span class="lb">รูป <small>· ไม่เกิน 3 รูป ส่งก่อนข้อความ</small></span><div class="bc-imgs" id="bcImgs">${BC.imgs.map((u, i) => `<div class="im"><img src="${esc(u)}" alt=""><button type="button" data-rm="${i}" aria-label="เอารูปออก">×</button></div>`).join('')}${BC.imgs.length < 3 ? '<button type="button" class="add" id="bcAdd" title="เพิ่มรูป">+</button>' : ''}<input type="file" id="bcFile" accept="image/jpeg,image/png,image/gif" hidden></div></div>
+      <div><span class="lb">เวลาส่ง</span><div class="bc-when"><span class="wh-seg" id="bcWhen"><button type="button" data-w="now" class="${BC.when === 'now' ? 'on' : ''}">ส่งทันที</button><button type="button" data-w="later" class="${BC.when === 'later' ? 'on' : ''}">ตั้งเวลา</button></span>${BC.when === 'later' ? `<input class="wh-in" type="datetime-local" id="bcAt" value="${esc(BC.at)}" min="${dtLocal(new Date())}" max="${dtLocal(new Date(Date.now() + 7 * 864e5))}">` : ''}</div></div>
+      <button class="wh-btn pri" id="bcGo" style="height:40px">${BC.when === 'later' ? 'ตั้งเวลาส่ง' : 'ส่งบรอดแคส'}</button>`;
+    dd($('bcPage'), S.pages.map(p => [p.id, p.name || p.label]), BC.page, v => { BC.page = v; renderBcForm(); bcCount(); }, '100%');
+    const tx = $('bcTx'); tx.oninput = () => { BC.body = tx.value; };
+    const tg = $('bcTags'); if (tg) tg.onclick = e => { const b = e.target.closest('[data-tg]'); if (!b) return; const k = b.dataset.tg; BC.tags = BC.tags.includes(k) ? BC.tags.filter(x => x !== k) : [...BC.tags, k]; b.classList.toggle('on'); bcCount(); };
+    $('bcWhen').onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; BC.when = b.dataset.w; if (BC.when === 'later' && !BC.at) BC.at = dtLocal(new Date(Date.now() + 3600e3)); renderBcForm(); renderBcCnt(); };
+    const at = $('bcAt'); if (at) at.onchange = () => { BC.at = at.value; };
+    $('bcImgs').onclick = e => { const rm = e.target.closest('[data-rm]'); if (rm) { BC.imgs.splice(Number(rm.dataset.rm), 1); renderBcForm(); renderBcCnt(); return; } if (e.target.closest('#bcAdd')) $('bcFile').click(); };
+    $('bcFile').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; if (f.size > 8 * 1024 * 1024) return uiAlert('รูปใหญ่เกิน 8 MB', { tone: 'bad' }); try { BC.imgs.push(await shrinkImg(f)); renderBcForm(); renderBcCnt(); } catch (x) { uiAlert('อ่านรูปไม่ได้', { text: x.message, tone: 'bad' }); } };
+    $('bcGo').onclick = bcCreate;
+    renderBcCnt();
+  }
+  function renderBcCnt() {
+    const el = $('bcCnt'); if (!el) return;
+    const c = BC.cnt;
+    el.innerHTML = !c ? 'กำลังนับ…' : `ส่งได้ตอนนี้ <b>${num(c.now)}</b> คน <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ใครได้รับบ้าง</b><br>ลูกค้าของเพจนี้ที่ทักมาใน 24 ชม. ล่าสุด${BC.tags.length ? ' และมีแท็กที่เลือก' : ''}<br><b>ไม่รวม</b> แชทที่รอตอบ ${num(c.waiting)} คน (ตอบก่อนแล้วค่อยส่ง) และลูกค้าที่รับข้อความไม่ได้</span></span>`
+      + (BC.when === 'later' ? '<br><small>ตั้งเวลาไว้ = ระบบเลือกคนที่ทักมาใน 24 ชม. ณ เวลาที่ส่งจริง จำนวนอาจต่างจากตอนนี้</small>' : '');
+  }
+  let bcCntSeq = 0;
+  async function bcCount() {
+    if (!BC.page) return; const my = ++bcCntSeq;
+    try { const c = await Auth.rpc('chat_bc_count', { p_page: BC.page, p_tags: BC.tags }); if (my === bcCntSeq) { BC.cnt = c; renderBcCnt(); } }
+    catch (e) { const el = $('bcCnt'); if (el) el.textContent = 'นับไม่ได้: ' + e.message; }
+  }
+  async function bcCreate() {
+    const body = ($('bcTx').value || '').trim();
+    if (!BC.page) return uiAlert('ยังไม่ได้เลือกเพจ', { tone: 'bad' });
+    if (!body && !BC.imgs.length) return uiAlert('ยังไม่ได้พิมพ์ข้อความหรือใส่รูป', { tone: 'bad' });
+    let at = null;
+    if (BC.when === 'later') { const d = new Date(BC.at); if (!BC.at || isNaN(d)) return uiAlert('ยังไม่ได้เลือกเวลาส่ง', { tone: 'bad' }); if (d < new Date()) return uiAlert('เวลาส่งผ่านไปแล้ว', { tone: 'bad' }); at = d.toISOString(); }
+    const n = BC.cnt ? BC.cnt.now : 0;
+    if (BC.when === 'now' && !n) return uiAlert('ตอนนี้ยังไม่มีลูกค้าที่ส่งได้', { text: 'ส่งได้เฉพาะลูกค้าที่ทักมาใน 24 ชม. และไม่ได้รอตอบ', tone: 'bad' });
+    const pg = (S.pages.find(p => p.id === BC.page) || {}).name || '';
+    const ok = await uiConfirm(BC.when === 'now' ? `ส่งบรอดแคสหา ${num(n)} คน?` : 'ตั้งเวลาส่งบรอดแคส?', { text: `เพจ ${pg}${BC.tags.length ? ' · แท็ก ' + BC.tags.map(t => '#' + t).join(' ') : ''}${BC.when === 'later' ? ' · ส่ง ' + fmtWhen(at) : ''}${BC.imgs.length ? ' · รูป ' + BC.imgs.length + ' รูป' : ''} · ส่งแล้วยกเลิกข้อความที่ถึงลูกค้าแล้วไม่ได้`, ok: BC.when === 'now' ? 'ส่งเลย' : 'ตั้งเวลา' });
+    if (!ok) return;
+    const b = $('bcGo'); b.disabled = true;
+    try {
+      await Auth.rpc('chat_bc_create', { p_page: BC.page, p_body: body, p_images: BC.imgs, p_tags: BC.tags, p_at: at });
+      if (BC.when === 'now') fnCall('fb-broadcast', {}).catch(() => {});   // เริ่มทันที (ถ้าไม่ทัน รอบ 1 นาทีจะส่งต่อเอง)
+      BC.body = ''; BC.imgs = []; BC.when = 'now'; BC.at = ''; renderBcForm(); bcLoad(); toastMsg && toastMsg(at ? 'ตั้งเวลาส่งแล้ว' : 'เริ่มส่งแล้ว');
+      setTimeout(bcLoad, 4000);
+    } catch (e) { uiAlert('สร้างบรอดแคสไม่สำเร็จ', { text: e.message, tone: 'bad' }); b.disabled = false; }
+  }
+  async function bcLoad() {
+    try {
+      BC.list = await Auth.rpc('chat_bc_list') || [];
+      setStatus('stBc', 'Updated ' + fmtT(new Date()));
+      const box = $('bcList');
+      box.innerHTML = !BC.list.length ? '<div class="empty">ยังไม่มีบรอดแคส</div>' : `<table class="or-t bc-t"><thead><tr><th>เวลาส่ง</th><th>เพจ / ข้อความ</th><th>สถานะ</th><th>ส่งแล้ว</th><th>ข้าม <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ข้าม</b><br>ตอนจะส่ง ลูกค้าเกิน 24 ชม. แล้ว / ทักมาใหม่รอแอดมินตอบ / บล็อกเพจ</span></span></th><th>ไม่สำเร็จ</th><th>โดย</th><th></th></tr></thead><tbody>`
+        + BC.list.map(x => `<tr><td>${esc(fmtWhen(x.at))}</td><td class="bc-tx" title="${esc(x.body)}"><small>${esc(pgName(x.page_id) || '')}${x.n_img ? ' · รูป ' + x.n_img : ''}${(x.tags || []).length ? ' · ' + esc(x.tags.map(t => '#' + t).join(' ')) : ''}</small><div class="tx">${esc(x.body || '(รูปอย่างเดียว)')}</div></td>
+          <td><span class="bc-st ${esc(x.status)}" title="${esc(x.err || (x.cancelled_by ? 'ยกเลิกโดย ' + x.cancelled_by : ''))}">${BST[x.status] || x.status}</span></td>
+          <td>${x.status === 'scheduled' ? '—' : num(x.sent) + ' / ' + num(x.total)}</td><td>${x.status === 'scheduled' ? '—' : num(x.skipped)}</td><td>${x.status === 'scheduled' ? '—' : (x.failed ? `<b style="color:var(--bad)">${num(x.failed)}</b>` : '0')}</td>
+          <td>${esc(x.by || '')}</td><td>${x.can_cancel ? `<button type="button" class="wh-btn sm" data-bcx="${x.id}">ยกเลิก</button>` : ''}</td></tr>`).join('') + '</tbody></table>';
+      box.onclick = async e => { const c = e.target.closest('[data-bcx]'); if (!c) return;
+        if (!(await uiConfirm('ยกเลิกบรอดแคสนี้?', { text: 'ข้อความที่ส่งถึงลูกค้าไปแล้วยกเลิกไม่ได้ · คนที่ยังไม่ได้ส่งจะไม่ได้รับ', ok: 'ยกเลิกบรอดแคส', tone: 'bad' }))) return;
+        try { await Auth.rpc('chat_bc_cancel', { p_id: Number(c.dataset.bcx) }); bcLoad(); } catch (x) { uiAlert('ยกเลิกไม่สำเร็จ', { text: x.message, tone: 'bad' }); } };
+    } catch (e) { setStatus('stBc', 'โหลดไม่ได้: ' + e.message, 'bad'); }
   }
 
   // ───── ออเดอร์จากแชท ─────

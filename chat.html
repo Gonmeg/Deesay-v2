@@ -21,7 +21,7 @@ body.ch-boot{transition:none!important}   /* กันเนื้อหาเ�
 body{margin:0;font-family:var(--font);background:var(--pg);color:var(--text);font-size:14px;overflow:hidden}
 button,input,textarea,select{font-family:inherit}
 .wh-side{display:none}
-.ch-main{height:100vh;display:flex;flex-direction:column;padding:0 22px 18px;min-width:0}
+.ch-main{height:calc(100vh / var(--chz,1));zoom:var(--chz,1);display:flex;flex-direction:column;padding:0 22px 18px;min-width:0}   /* (2026-12-08) ขนาดตัวอักษรทั้งหน้า ตั้งที่โปรไฟล์ของฉัน (จำตามบัญชี) */
 .ch-view{display:none;flex:1;min-height:0;flex-direction:column}
 .ch-view.on{display:flex}
 body.ch-ord{overflow:auto}body.ch-ord .ch-main{height:auto;min-height:100vh}
@@ -58,6 +58,7 @@ body.light-theme .wh-in:focus{border-color:var(--accent)}
 /* 3 คอลัมน์ */
 .ch-grid{flex:1;min-height:0;display:grid;grid-template-columns:var(--cl,410px) 14px minmax(0,1fr) 14px var(--cr,370px);gap:0}   /* (2026-12-03) ลากเส้นแบ่งปรับความกว้างได้ (จำต่อคน) */   /* (2026-11-27) รายการแชทกว้างขึ้น ช่องแชทแคบลง (เมฆขอ) */
 @media (max-width:1500px){.ch-grid{grid-template-columns:var(--cl,360px) 14px minmax(0,1fr) 14px var(--cr,340px)}.kp{gap:14px}}
+@media (max-width:1400px){.ch-grid{grid-template-columns:var(--cl,320px) 14px minmax(0,1fr) 14px var(--cr,320px)}}   /* (2026-12-08) โน้ตบุ๊ก: ช่องแชทกลางกว้างขึ้นตั้งแต่แรก */
 .ch-col{background:var(--bg2);border:1px solid var(--panel-line);border-radius:10px;box-shadow:var(--sh);min-height:0;display:flex;flex-direction:column;overflow:hidden}
 /* ซ้าย: รายการแชท */
 .tabs{display:flex;gap:12px;padding:8px 14px 0;border-bottom:1px solid var(--border);flex:none}
@@ -121,12 +122,12 @@ body.light-theme .b.out{background:#DCE8FD}
 .det button{border:0;background:none;color:var(--accent-text);font-size:11.5px;font-weight:600;cursor:pointer;padding:0}
 .cmp{border-top:1px solid var(--border);padding:10px 14px 12px;flex:none}
 .cmp{position:relative}
-.cmp .row{display:flex;gap:8px;align-items:flex-end}
-.cmp-tools{display:flex;gap:2px;flex:none;height:44px;align-items:center}
-.cmp-tools button{width:34px;height:34px;border:0;border-radius:8px;background:none;color:var(--text2);cursor:pointer;display:grid;place-items:center;padding:0}
+.cmp .row{display:flex;gap:8px;align-items:center;margin-top:6px}
+.cmp-tools{display:flex;gap:0;flex:none;align-items:center}
+.cmp-tools button{width:28px;height:28px;border:0;border-radius:8px;background:none;color:var(--text2);cursor:pointer;display:grid;place-items:center;padding:0}
 .cmp-tools button:hover:not(:disabled){background:var(--bg3);color:var(--text)}
 .cmp-tools button:disabled{opacity:.4;cursor:default}
-.cmp-tools svg{width:21px;height:21px}
+.cmp-tools svg{width:17px;height:17px}
 .emo-pop{display:none;position:absolute;left:14px;bottom:100%;margin-bottom:-6px;z-index:40;background:var(--bg2);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-pop);padding:8px;width:316px;grid-template-columns:repeat(8,1fr);gap:2px}
 .emo-pop.on{display:grid}
 .emo-pop button{border:0;background:none;font-size:20px;line-height:1;height:34px;border-radius:7px;cursor:pointer}
@@ -152,12 +153,14 @@ body.light-theme .b.out{background:#DCE8FD}
 .it .r3{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .tgs{border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:none;color:var(--accent-text);border-radius:999px;padding:0 7px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .tgs.more{cursor:default;border-color:var(--border);color:var(--text3)}
-.cmp textarea{flex:1;height:44px;min-height:44px;max-height:280px;resize:vertical;padding:10px 12px;border-radius:8px;border:1px solid transparent;background:var(--bg3);color:var(--text);font-size:13.5px;outline:none}
+.cmp textarea{display:block;width:100%;box-sizing:border-box;height:76px;min-height:44px;max-height:320px;resize:vertical;line-height:1.5;padding:10px 12px;border-radius:8px;border:1px solid transparent;background:var(--bg3);color:var(--text);font-size:13.5px;outline:none}
 body.light-theme .cmp textarea{background:#fff;border-color:#C9D1DC}
 .cmp textarea:disabled{opacity:.6}
-.cmp .note{font-size:11.5px;color:var(--text3);margin-top:6px;display:flex;align-items:center;gap:4px}
+.cmp .note{font-size:11.5px;color:var(--text3);display:flex;align-items:center;gap:4px;flex:1;min-width:0}
+.cmp .note>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.cmp #cmpBtn{height:32px;padding:0 18px}
 .cmp .note .bad{color:var(--bad);font-weight:600}.cmp .note .warn{color:var(--warn);font-weight:600}
-.cmp .note .cnt{margin-left:auto;font-variant-numeric:tabular-nums}
+.cmp .note .cnt{margin-left:auto;font-variant-numeric:tabular-nums;flex:none}
 .b.sending{opacity:.6}
 /* ขวา: ฟอร์มสร้างคำสั่งซื้อ */
 .of-h{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex:none;min-height:50px}
@@ -246,6 +249,8 @@ i.gift{font-style:normal;font-size:10.5px;font-weight:600;color:var(--good);back
 .of-f{border-top:1px solid var(--border);padding:12px 16px;flex:none}
 .of-f .wh-btn{width:100%;height:42px;font-size:14px}
 .of-f small{display:block;text-align:center;color:var(--text3);font-size:11.5px;margin-top:6px;line-height:1.5}
+.of-f #ofMiss{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.of-f .trial{display:flex;justify-content:center;align-items:center;gap:3px}
 .of-f small.no{color:var(--bad)}
 .of-f small.bill{color:var(--warn);font-weight:600;margin:0 0 8px}
 .ord-ok{font-size:12px;background:var(--up-bg);color:var(--text);border-radius:8px;padding:8px 10px;margin:10px 0}
@@ -297,6 +302,13 @@ body.ch-rsz{cursor:col-resize;user-select:none}
 .stt.wait_admin{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
 .stt.wait_cust{background:var(--bg3);color:var(--text3)}
 .stt.closed{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
+.stt.done,.stt.unreachable{background:var(--bg3);color:var(--text3)}
+.it .lby{font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntt{display:inline-flex;gap:2px;margin-left:6px;vertical-align:baseline}.ntt button{border:0;background:none;color:var(--accent-text,var(--accent));font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:0 3px;opacity:.75}.ntt button:hover{opacity:1;text-decoration:underline}
+.ntbar .ned textarea{width:100%;box-sizing:border-box;height:64px;padding:6px 8px;resize:vertical;font-size:12.5px;line-height:1.5}
+.ntbar .nedf{display:flex;justify-content:flex-end;gap:6px;margin-top:4px}
+.cv-h .dn{font-size:11.5px;color:var(--text3)}.cv-h .dn .lnk{border:0;background:none;color:var(--accent-text,var(--accent));cursor:pointer;font:inherit;font-size:11.5px;text-decoration:underline;padding:0}
+.cv-h .dnb{background:none;cursor:pointer;color:var(--text2);font-family:inherit}
 .b.nt{align-self:stretch;max-width:none;background:color-mix(in srgb,#f2c230 16%,var(--bg2));border:1px dashed color-mix(in srgb,#c9970a 55%,transparent);border-radius:10px;font-size:13px}
 .b.nt .nb{display:block;font-size:11px;font-weight:700;color:#b8860b;margin-bottom:2px}
 .cmp.notemode textarea{background:color-mix(in srgb,#f2c230 14%,var(--bg3))!important}
@@ -333,6 +345,34 @@ body.light-theme .qm textarea{background:#fff;border-color:#C9D1DC}
 .oq{width:300px}
 .ntbar{flex:none;max-height:180px;overflow:auto;padding:8px 16px;border-bottom:1px solid var(--border);background:color-mix(in srgb,#f2c230 10%,var(--bg2));font-size:12.5px}
 .ntbar .nh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.ntbar .nh b{color:#b8860b;font-size:12px}.ntbar .nh span{color:var(--text3);font-size:11.5px}.ntbar .nh .lnk{margin-left:auto;border:0;background:none;color:var(--accent-text,var(--accent));cursor:pointer;font-size:12px;text-decoration:underline;padding:0}
+.fold{margin-left:auto;flex:none;width:24px;height:24px;border:0;border-radius:6px;background:none;color:var(--text3);cursor:pointer;display:grid;place-items:center;padding:0}
+.fold:hover{background:var(--bg3);color:var(--text)}.fold svg{width:16px;height:16px}
+.of-h>b{flex:1}.of-h .fold{margin-left:6px}
+.unfold{display:none;flex:1;flex-direction:column;border:0;background:none;color:var(--text2);cursor:pointer;font-size:12.5px;font-weight:600;padding:14px 0;align-items:center;gap:10px}
+.unfold svg{width:18px;height:18px;flex:none}.unfold span{writing-mode:vertical-rl;letter-spacing:.5px}
+.unfold:hover{color:var(--text);background:var(--bg3)}
+.ch-col.folded>*:not(.unfold){display:none!important}.ch-col.folded>.unfold{display:flex}
+.ch-rs.off{pointer-events:none}
+.bc-grid{display:grid;grid-template-columns:minmax(320px,380px) minmax(0,1fr);gap:16px;align-items:start;min-height:0;overflow:auto;padding-bottom:4px}
+.bc-form{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.bc-form .lb{display:block;font-size:12.5px;font-weight:600;color:var(--text2);margin-bottom:6px}.bc-form .lb small{font-weight:400;color:var(--text3)}
+.bc-form textarea{width:100%;box-sizing:border-box;height:140px;resize:vertical;padding:10px 12px;line-height:1.5;font-size:13.5px}
+.bc-tags{display:flex;flex-wrap:wrap;gap:6px}.bc-tags button{border:1px solid var(--border);background:none;color:var(--text2);border-radius:999px;padding:2px 10px;font-size:12px;cursor:pointer}
+.bc-tags button.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.bc-imgs{display:flex;gap:8px;flex-wrap:wrap}.bc-imgs .im{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;background:var(--bg3)}.bc-imgs img{width:100%;height:100%;object-fit:cover}
+.bc-imgs .im button{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-size:12px;line-height:1}
+.bc-imgs .add{width:64px;height:64px;border:1px dashed var(--border);border-radius:8px;background:none;color:var(--text3);font-size:22px;cursor:pointer}
+.bc-cnt{border-radius:10px;background:var(--bg3);padding:10px 12px;font-size:12.5px;color:var(--text2);line-height:1.6}.bc-cnt b{font-size:18px;color:var(--text)}
+.bc-when{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bc-lh{display:flex;align-items:baseline;gap:8px;padding:14px 16px 6px}.bc-lh small{color:var(--text3);font-size:12px}
+.bc-st{font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.bc-st.scheduled{background:color-mix(in srgb,var(--ch-facebook) 16%,transparent);color:var(--ch-facebook)}.bc-st.sending{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.bc-st.done{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}.bc-st.cancelled{background:var(--bg3);color:var(--text3)}
+.bc-list{padding:0}.bc-list .or-wrap{padding:0 12px 8px}
+.bc-t th,.bc-t td{white-space:nowrap;padding:8px 8px}
+.bc-t td.bc-tx{text-align:left;white-space:normal;min-width:180px}.bc-t td.bc-tx .tx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.bc-t td.bc-tx small{color:var(--text3)}
+#bcPage{display:block}#bcPage .ui-dd-btn{width:100%}
 .ntbar .ni{padding:3px 0;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}.ntbar .nm2{display:block;font-size:11px;color:var(--text3)}
 </style>
 </head>
@@ -343,6 +383,7 @@ body.light-theme .qm textarea{background:#fff;border-color:#C9D1DC}
   <div class="grp">งานประจำวัน</div>
   <a data-view="inbox" class="on">กล่องแชท</a>
   <a data-view="orders">ออเดอร์จากแชท</a>
+  <!-- (2026-12-08) บรอดแคส: พักไว้ก่อน (เมฆสั่ง) · เปิดใช้ = ใส่ <a data-view="bcast">บรอดแคส</a> กลับ + เปิด cron fb-broadcast-send -->
 </aside>
 <div id="sbMount" data-page="chat"></div>
 <script src="sidebar.js?v=1"></script>
@@ -357,8 +398,8 @@ body.light-theme .qm textarea{background:#fff;border-color:#C9D1DC}
         <div><small>ลูกค้าทักวันนี้ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ลูกค้าทักวันนี้</b><br>จำนวนลูกค้า (นับคน ไม่ใช่ข้อความ) ที่พิมพ์หรือกดปุ่มหาเพจตั้งแต่ 00:00 วันนี้ (เวลาไทย)<br><b>รวม</b> ทุกเพจที่เลือก · <b>ไม่รวม</b> แชทที่เพจส่งหาลูกค้าฝ่ายเดียว (เช่น ข้อความถึงลูกค้าหลายคนพร้อมกัน)</span></span></small><b id="kCust">—</b></div>
         <div><small>มาจาก Ads <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>มาจาก Ads (Click-to-Messenger)</b><br>ลูกค้าในข้อแรกที่กดจาก Ads เข้ามาแชท — Meta ส่งรหัส Ads มากับแชท · <b>ไม่รวม</b> ลูกค้าที่เห็น Ads แล้วไปพิมพ์ในแชทเดิมเอง (Meta ไม่ส่งรหัสมา)</span></span></small><b id="kAds">—</b></div>
         <div><small>ไม่ได้มาจาก Ads</small><b id="kNoAds">—</b></div>
-        <div><small>รอตอบ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รอตอบ</b><br>แชทที่ข้อความล่าสุดเป็นของลูกค้า และยังไม่มีใครตอบ (นับเฉพาะ 24 ชม. ล่าสุด เพราะ Meta ให้ตอบได้ภายใน 24 ชม.) · ตอบจาก Business Suite ก็นับว่าตอบแล้ว</span></span></small><b id="kWait" class="bad">—</b></div>
-        <div><small>ตอบครั้งแรก (กลาง) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>เวลาตอบครั้งแรก (ค่ากลาง · Median)</b><br>จากข้อความแรกของลูกค้าวันนี้ ถึงข้อความแรกที่เพจตอบ เรียงทุกแชทแล้วเอาค่าตรงกลาง · <b>รวม</b> ข้อความตอบอัตโนมัติของเพจ</span></span></small><b id="kFirst">—</b></div>
+        <div><small>รอตอบ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รอตอบ</b><br>แชทที่ข้อความล่าสุดเป็นของลูกค้า และยังไม่มีใครตอบ (นับเฉพาะ 24 ชม. ล่าสุด เพราะ Meta ให้ตอบได้ภายใน 24 ชม.) · ตอบจาก Business Suite ก็นับว่าตอบแล้ว<br><b>ไม่รวม</b> แชทที่กด "ไม่ต้องตอบ" และลูกค้าที่รับข้อความไม่ได้ (บล็อกเพจ / ปิดบัญชี — ระบบย้ายออกให้เองเมื่อส่งไม่ผ่าน) · ลูกค้าทักมาใหม่จะกลับเข้ารอตอบเอง</span></span></small><b id="kWait" class="bad">—</b></div>
+        <div><small>ตอบครั้งแรก (กลาง) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>เวลาตอบครั้งแรก (ค่ากลาง · Median)</b><br>จากข้อความแรกของลูกค้าวันนี้ ถึงข้อความแรกที่เพจตอบ เรียงทุกแชทแล้วเอาค่าตรงกลาง<br><b>นับเฉพาะ 07:00–24:00</b> · ลูกค้าทักก่อน 07:00 เริ่มจับเวลาตอน 07:00<br><b>รวม</b> ข้อความตอบอัตโนมัติของเพจ (Business Suite) และข้อความที่ตอบจากหน้านี้</span></span></small><b id="kFirst">—</b></div>
       </div>
       <span class="sp"></span>
       <div class="ui-dd" id="fPage"></div>
@@ -367,11 +408,13 @@ body.light-theme .qm textarea{background:#fff;border-color:#C9D1DC}
     <div class="ch-grid">
       <section class="ch-col">
         <div class="lsrch"><input class="wh-in" id="fQ" placeholder="ค้นหาชื่อลูกค้า / ข้อความ / #แท็ก" autocomplete="off"></div>
+        <button type="button" class="unfold" data-unfold="l" title="กางรายการแชท"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg><span>รายการแชท</span></button>
         <div class="tabs" id="tabs">
           <button data-t="all" class="on">ทั้งหมด</button>
           <button data-t="waiting">รอตอบ<small id="tWait"></small></button>
           <button data-t="ads">Ads</button>
           <button data-t="noads">ไม่ใช่ Ads</button>
+          <button type="button" class="fold" data-fold="l" title="พับรายการแชท (ให้ช่องแชทกว้างขึ้น)" aria-label="พับรายการแชท"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
         </div>
         <div class="lst" id="lst"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
       </section>
@@ -386,20 +429,21 @@ body.light-theme .qm textarea{background:#fff;border-color:#C9D1DC}
           <div class="cmp-att" id="cmpAtt" style="display:none"></div>
           <div class="emo-pop" id="emoPop"></div>
           <div class="qr-pop" id="qrPop"></div>
-          <div class="row"><div class="cmp-tools"><button type="button" id="emoBtn" title="ใส่อีโมจิ" aria-label="ใส่อีโมจิ" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button><button type="button" id="imgBtn" title="แนบรูป (jpg / png / gif ไม่เกิน 5 MB · วางรูปในช่องพิมพ์ได้)" aria-label="แนบรูป" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></button><button type="button" id="qrBtn" title="คีย์ลัด — พิมพ์ / ในช่องพิมพ์เพื่อเลือก · กดปุ่มนี้เพื่อตั้งคีย์ลัด" aria-label="คีย์ลัด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z"/></svg></button><button type="button" id="noteBtn" title="Note ภายใน — ทีมเห็น ลูกค้าไม่เห็น" aria-label="Note ภายใน" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12h7M8.5 16h5"/></svg></button><input type="file" id="cmpFile" accept="image/jpeg,image/png,image/gif" hidden></div><textarea id="cmpTx" placeholder="เลือกแชทก่อน" maxlength="2000" disabled></textarea><button class="wh-btn pri" id="cmpBtn" style="height:44px" disabled>ส่ง</button></div>
-          <div class="note"><span id="cmpNote">ตอบลูกค้าได้ภายใน 24 ชม. หลังลูกค้าทักล่าสุด</span> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ตอบแชทจากหน้านี้ (Messenger)</b><br>ส่งข้อความตัวอักษรในนามเพจ ลูกค้าเห็นเหมือนแอดมินตอบปกติ · ข้อความขึ้นในแชทนี้ทันที พร้อมชื่อคนตอบ (ลูกค้าไม่เห็นชื่อ)<br>กติกาของ Meta: ตอบจากระบบได้ภายใน 24 ชม. หลังลูกค้าทักล่าสุด · แชทที่เริ่มจากกด Ads อาจได้ถึง 7 วัน · เกินนั้นตอบใน Business Suite (ปุ่ม "เปิดใน Facebook")<br>Enter = ส่ง · Shift + Enter = ขึ้นบรรทัดใหม่</span></span><span class="cnt" id="cmpCnt"></span></div>
+          <textarea id="cmpTx" placeholder="เลือกแชทก่อน" maxlength="2000" disabled></textarea>
+          <div class="row"><div class="cmp-tools"><button type="button" id="emoBtn" title="ใส่อีโมจิ" aria-label="ใส่อีโมจิ" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5c.9 1.2 2.1 1.8 3.5 1.8s2.6-.6 3.5-1.8"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></button><button type="button" id="imgBtn" title="แนบรูป (jpg / png / gif ไม่เกิน 5 MB · วางรูปในช่องพิมพ์ได้)" aria-label="แนบรูป" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/></svg></button><button type="button" id="qrBtn" title="คีย์ลัด — พิมพ์ / ในช่องพิมพ์เพื่อเลือก · กดปุ่มนี้เพื่อตั้งคีย์ลัด" aria-label="คีย์ลัด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z"/></svg></button><button type="button" id="noteBtn" title="Note ภายใน — ทีมเห็น ลูกค้าไม่เห็น" aria-label="Note ภายใน" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M15 4v4h4M8.5 12h7M8.5 16h5"/></svg></button><input type="file" id="cmpFile" accept="image/jpeg,image/png,image/gif" hidden></div><div class="note"><span id="cmpNote">ตอบลูกค้าได้ภายใน 24 ชม. หลังลูกค้าทักล่าสุด</span> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ตอบแชทจากหน้านี้ (Messenger)</b><br>ส่งข้อความตัวอักษรในนามเพจ ลูกค้าเห็นเหมือนแอดมินตอบปกติ · ข้อความขึ้นในแชทนี้ทันที พร้อมชื่อคนตอบ (ลูกค้าไม่เห็นชื่อ)<br>กติกาของ Meta: ตอบจากระบบได้ภายใน 24 ชม. หลังลูกค้าทักล่าสุด · แชทที่เริ่มจากกด Ads อาจได้ถึง 7 วัน · เกินนั้นตอบใน Business Suite (ปุ่ม "เปิดใน Facebook")<br>Enter = ส่ง · Shift + Enter = ขึ้นบรรทัดใหม่</span></span><span class="cnt" id="cmpCnt"></span></div><button class="wh-btn pri" id="cmpBtn" disabled>ส่ง</button></div>
         </div>
       </section>
       <div class="ch-rs" data-rs="r" title="ลากเพื่อปรับความกว้าง · ดับเบิลคลิก = ค่าเริ่มต้น"></div>
 
       <section class="ch-col" id="ordCard">
-        <div class="of-h"><b>สร้างคำสั่งซื้อ</b><span class="chip-new" id="custChip" style="display:none"></span></div>
+        <button type="button" class="unfold" data-unfold="r" title="กางช่องสร้างคำสั่งซื้อ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span>สร้างคำสั่งซื้อ</span></button>
+        <div class="of-h"><b>สร้างคำสั่งซื้อ</b><span class="chip-new" id="custChip" style="display:none"></span><button type="button" class="fold" data-fold="r" title="พับช่องสร้างคำสั่งซื้อ (ให้ช่องแชทกว้างขึ้น)" aria-label="พับช่องสร้างคำสั่งซื้อ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
         <div class="of" id="of"><div class="empty">เลือกแชทก่อน แล้วสร้างคำสั่งซื้อของลูกค้าคนนั้นได้ที่นี่</div></div>
         <div class="of-f" id="ofF" style="display:none">
           <small class="bill" id="ofBill" style="display:none"></small>
           <button class="wh-btn pri" id="btnCreate" disabled>สร้างคำสั่งซื้อ</button>
           <small id="ofMiss"></small>
-          <small>ระยะทดลอง: บันทึกไว้ที่ "ออเดอร์จากแชท" ยังไม่เข้ายอดขายและ Warehouse</small>
+          <small class="trial">ระยะทดลอง · ยังไม่เข้ายอดขาย / Warehouse <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ระยะทดลอง</b><br>คำสั่งซื้อที่สร้างจากหน้านี้บันทึกไว้ที่เมนู "ออเดอร์จากแชท" ยังไม่เข้ายอดขายและ Warehouse</span></span></small>
         </div>
       </section>
     </div>
@@ -418,6 +462,15 @@ body.light-theme .qm textarea{background:#fff;border-color:#C9D1DC}
       <div class="or-wrap" id="oWrap"><div class="empty">กำลังโหลด…</div></div>
       <div class="wh-pager" id="oPagerBox" style="display:none"><span id="oPgInfo"></span><span class="pg" id="oPgBtns"></span>
         <span>แสดงต่อหน้า &nbsp;<span class="wh-seg" id="oPgSize"><button data-v="50" type="button">50</button><button data-v="100" type="button">100</button><button data-v="250" type="button">250</button></span></span></div>
+    </div>
+  </section>
+
+  <!-- (2026-12-08) บรอดแคส: ส่งข้อความหาลูกค้าที่ทักมาใน 24 ชม. พร้อมกัน · ตั้งเวลาได้ -->
+  <section class="ch-view" id="v-bcast">
+    <div class="wh-top"><h1>บรอดแคส</h1><span class="tag-pilot">ทดลอง</span><span class="wh-status ld" id="stBc">กำลังโหลด…</span><span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>บรอดแคส (ส่งหาลูกค้าหลายคนพร้อมกัน)</b><br>กติกาของ Meta: ส่งข้อความ (รวมโปรโมชัน) จากระบบได้เฉพาะลูกค้าที่ทักเพจมาใน 24 ชม. ล่าสุด · ลูกค้าที่เกิน 24 ชม. ส่งไม่ได้ (ต้องใช้ Marketing Messages ของ Meta ซึ่งลูกค้าต้องกดยอมรับก่อนและมีค่าใช้จ่าย)<br><b>ไม่รวม</b> แชทที่รอตอบ (ต้องตอบลูกค้าก่อน) และลูกค้าที่รับข้อความไม่ได้ (บล็อกเพจ)<br>รายชื่อผู้รับเลือกตอนเริ่มส่งจริง · ตั้งเวลาไว้ล่วงหน้า จำนวนคนอาจต่างจากตอนสร้าง</span></span></div>
+    <div class="bc-grid">
+      <div class="wh-card bc-form" id="bcForm"></div>
+      <div class="wh-card bc-list"><div class="bc-lh"><b>ประวัติบรอดแคส</b><small>30 รายการล่าสุด</small></div><div class="or-wrap" id="bcList"><div class="empty">กำลังโหลด…</div></div></div>
     </div>
   </section>
 </main>
