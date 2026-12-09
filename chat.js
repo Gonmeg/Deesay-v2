@@ -1008,7 +1008,7 @@
     let W = {}; try { W = JSON.parse(localStorage.getItem('chat_cols') || '{}') || {}; } catch (e) {}
     const save = () => { try { localStorage.setItem('chat_cols', JSON.stringify(W)); } catch (e) {} };
     // (2026-12-08) ขนาดตัวอักษรทั้งหน้า (zoom ที่ .ch-main) · ความกว้างที่ลากเก็บเป็นค่าก่อนย่อ/ขยาย จึงต้องหารด้วย zoom ตอนลาก
-    const Z = { s: .88, m: 1, l: 1.1 }, zOf = () => Z[((window.Auth && Auth.perm && Auth.perm.prefs) || {}).font] || 1;   // ขนาดตัวอักษร: ตั้งที่ โปรไฟล์ของฉัน (เมนูฟันเฟือง)
+    const zOf = () => (window.deesayZoom ? window.deesayZoom() : 1);   // ขนาดตัวอักษร: ตั้งที่ โปรไฟล์ของฉัน (เมนูฟันเฟือง)
     const MIN = { l: 220, r: 260 }, FOLD = 40;
     const apply = () => { const z = zOf(); document.documentElement.style.setProperty('--chz', z);
       const gw = g.getBoundingClientRect().width / z, side = k => W['f' + k] ? FOLD : (W[k] || 340);
@@ -1034,7 +1034,7 @@
     // พับ / กาง รายการแชท และช่องสร้างคำสั่งซื้อ
     g.addEventListener('click', e => { const f = e.target.closest('[data-fold],[data-unfold]'); if (!f) return;
       const k = f.dataset.fold || f.dataset.unfold; W['f' + k] = !!f.dataset.fold; apply(); save(); });
-    window.addEventListener('deesay-prefs', apply);   // เปลี่ยนขนาดตัวอักษรที่โปรไฟล์ = เห็นทันที
+    window.addEventListener('deesay-zoom', apply);   // เปลี่ยนขนาดตัวอักษรที่โปรไฟล์ = เห็นทันที
     const tx = $('cmpTx');
     try { const hh = Number(localStorage.getItem('chat_tx_h2')); if (hh >= 44 && hh <= 320) tx.style.height = hh + 'px'; } catch (e) {}
     tx.addEventListener('pointerup', () => { const hh = Math.round(tx.getBoundingClientRect().height / zOf()); if (hh >= 44) try { localStorage.setItem('chat_tx_h2', String(hh)); } catch (e) {} });

@@ -193,14 +193,16 @@
   .sb-pf-b { padding: 14px 18px; display: flex; flex-direction: column; gap: 14px; }
   .sb-pf-l { font-size: 12.5px; color: var(--text2); font-weight: 600; margin-bottom: 6px; display: block; }
   .sb-pf-l small { font-weight: 400; color: var(--text3); }
-  .sb-pf input { width: 100%; box-sizing: border-box; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg3); color: var(--text); font: inherit; font-size: 14px; outline: none; }
-  .sb-pf input:focus { border-color: var(--accent); }
+  .sb-pf input:not([type]) { width: 100%; box-sizing: border-box; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg3); color: var(--text); font: inherit; font-size: 14px; outline: none; }
+  .sb-pf input:not([type]):focus { border-color: var(--accent); }
   .sb-pf-seg { display: flex; gap: 6px; } .sb-pf-seg button { flex: 1; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: none; color: var(--text2); font: inherit; font-size: 13px; cursor: pointer; }
   .sb-pf-seg button.on { border-color: var(--accent); background: var(--accent-soft, rgba(184,134,11,.12)); color: var(--text); font-weight: 600; }
   .sb-pf-f { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); }
   .sb-pf-f button { height: 34px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
   .sb-pf-f button.pri { background: var(--accent); border-color: var(--accent); color: #fff; } .sb-pf-f button:disabled { opacity: .6; cursor: default; }
   .sb-pf-err { color: var(--bad, #e5484d); font-size: 12.5px; min-height: 0; }
+  .sb-pf-fz { display: flex; align-items: center; gap: 12px; } .sb-pf-fz input { flex: 1; height: 20px; margin: 0; accent-color: var(--accent); } .sb-pf-fz b { min-width: 46px; text-align: right; font-size: 14px; }
+  .sb-pf-auto input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); flex: none; } .sb-pf-auto { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--text2); cursor: pointer; } .sb-pf-auto small { color: var(--text3); }
   .sb-gpop .sb-gi:not([id="sbWn"]):not([id="sbSet"]):not([id="sbHealth"]) .sb-gic { background: none; color: var(--text2); }
   .sb-gear { position: relative; margin-left: auto; } .sb-gear[aria-expanded="true"] { border-color: var(--accent); color: var(--text); }
   .sb-gdot { position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--red, #ef4444); border: 2px solid var(--bg2); } .sb-gdot[hidden] { display: none; }
@@ -255,7 +257,10 @@
   body.sb-mini .sb .sb-nav .wn-dot { position: absolute; top: 6px; right: 8px; }
   body.sb-mini .sb-sw { flex: none; border: 0; padding: 0; background: none; } body.sb-mini .sb-cv { display: none; } body.sb-mini .sb-usr { flex-direction: column; gap: 8px; } body.sb-mini .sb-gear { margin: 0; }
   body.sb-mini .sb-usr { justify-content: center; padding: 6px 0; } body.sb-mini .sb-st { border: 0; background: none; padding: 4px 0 8px; margin: 0; } body.sb-mini .sb-st1 { justify-content: center; } body.sb-mini .sb-ib { width: 100%; } body.sb-mini .sb-acts { flex-direction: column; }
-  @media (max-width: 760px) { body.has-sb { --sb-w: 64px; } }`;
+  @media (max-width: 760px) { body.has-sb { --sb-w: 64px; } }
+  /* (2026-12-09) ขนาดตัวอักษรตามโปรไฟล์ (เล็ก / กลาง / ใหญ่) = ย่อ / ขยายเฉพาะเนื้อหา ไม่รวมเมนูซ้าย · เมนูซ้ายกว้างเท่าเดิม จึงต้องหารระยะเว้นด้วย zoom */
+  .sb-zc { zoom: var(--uiz, 1); }
+  .main.sb-zc { margin-left: calc(var(--sb-w, 208px) / var(--uiz, 1)); min-height: calc(100vh / var(--uiz, 1)); }`;
 
   const st = document.createElement('style'); st.id = 'sbStyle'; st.textContent = css; document.head.appendChild(st);
   M.outerHTML = html;
@@ -263,6 +268,35 @@
   // (2026-12-03) โน้ตบุ๊กจอเล็ก (กว้าง ≤ 1366px เช่น MacBook 13") เริ่มแบบเมนูย่อเหลือไอคอน ให้ตาราง / กราฟมีที่พอโดยไม่ต้องย่อตัวหนังสือ · ถ้าเคยกดขยายเองจะจำตามที่เลือก
   const nq = window.matchMedia ? matchMedia('(max-width: 1366px)') : null;
   B.classList.add('has-sb'); if (DASH) B.classList.add('sb-dash');
+  // (2026-12-09) ขนาดตัวอักษรทั้งเว็บ: จำตามบัญชี (ui_prefs.font) + จำไว้ในเครื่องให้ใช้ได้ทันทีตอนเปิดหน้า (ไม่ต้องรอโหลดสิทธิ์)
+  // ค่าที่เก็บ: 'auto' (ค่าเริ่มต้น · ตามความกว้างจอ) หรือ % 80–120 · ค่าเดิม s / m / l = 90 / 100 / 110
+  const FZ = { s: 90, m: 100, l: 110 };
+  const autoPct = () => { const w = window.innerWidth || 1440; return w >= 1440 ? 100 : w >= 1280 ? 95 : 90; };   // จอเล็ก = ย่อนิดเดียว (เคยย่อ 90 / 82% ทั้งเว็บแล้วตัวเล็กเกินบน Mac)
+  const pctOf = f => f == null || f === '' || f === 'auto' ? autoPct() : FZ[f] || (Number(f) >= 80 && Number(f) <= 120 ? Number(f) : 100);
+  let fontPref = 'auto';
+  const applyFont = (f, keep) => {
+    if (!keep) { fontPref = f == null || f === '' ? 'auto' : f; try { localStorage.setItem('deesay_font', String(fontPref)); } catch (e) {} }
+    const z = pctOf(f) / 100;
+    document.documentElement.style.setProperty('--uiz', z);
+    window.dispatchEvent(new CustomEvent('deesay-zoom', { detail: z }));
+    if (document.querySelector('.ch-main')) return;   // หน้าแชทย่อเอง (chat.js · ต้องคิดความกว้างช่องที่ลากด้วย)
+    const el = document.querySelector('.main') || document.querySelector('.wh-main') || document.querySelector('body > main') || document.querySelector('main');
+    if (el) el.classList.toggle('sb-zc', z !== 1);
+  };
+  window.deesayZoom = () => pctOf(fontPref) / 100;
+  try { applyFont(localStorage.getItem('deesay_font') || 'auto'); } catch (e) {}
+  window.addEventListener('resize', () => { if (fontPref === 'auto') applyFont('auto', true); });
+  window.addEventListener('deesay-prefs', () => applyFont(((window.Auth && Auth.perm && Auth.perm.prefs) || {}).font));
+  // กราฟ Chart.js ในเนื้อหาที่ถูกย่อ / ขยาย: คิดตำแหน่งเมาส์จากขนาดที่เห็นจริง (ตัวเดียวกับ dashboard.html · ลงทะเบียนครั้งเดียว)
+  try { if (window.Chart && Chart.register && !(Chart.registry && Chart.registry.plugins.get && Chart.registry.plugins.get('zoomFix'))) Chart.register({ id: 'zoomFix', beforeEvent(chart, args) {
+    const e = args.event, n = e && e.native; if (!n) return;
+    const p = n.touches && n.touches.length ? n.touches[0] : n.changedTouches && n.changedTouches.length ? n.changedTouches[0] : n;
+    if (p.clientX == null) return;
+    const r = chart.canvas.getBoundingClientRect(); if (!r.width || !r.height) return;
+    const sx = chart.width / r.width, sy = chart.height / r.height; if (Math.abs(sx - 1) < 0.005 && Math.abs(sy - 1) < 0.005) return;
+    e.x = (p.clientX - r.left) * sx; e.y = (p.clientY - r.top) * sy;
+    if (typeof chart.isPointInArea === 'function') args.inChartArea = chart.isPointInArea(e);
+  } }); } catch (e) {}
   const setMini = on => { B.classList.toggle('sb-mini', !!on); };
   const autoMini = () => { let pref = null; try { pref = localStorage.getItem('sbMini'); } catch (x) {} return (mq && mq.matches) || pref === '1' || (pref == null && nq && nq.matches); };
   try { setMini(autoMini()); } catch (e) {}
@@ -340,20 +374,26 @@
   document.getElementById('sbProf').onclick = () => { closePops(); openProfile(); };
   function openProfile() {
     const p = (window.Auth && Auth.perm) || {}, pr = p.prefs || {};
-    const st = { name: p.name || '', theme: curTheme(), font: pr.font || 'm' };
+    const st = { name: p.name || '', theme: curTheme(), font: pr.font == null ? 'auto' : pr.font }, font0 = st.font;
+    const pctNow = () => pctOf(st.font);
     const bg = document.createElement('div'); bg.className = 'sb-pf-bg';
     const seg = (k, opts) => `<div class="sb-pf-seg" data-k="${k}">${opts.map(([v, t]) => `<button type="button" data-v="${v}" class="${st[k] === v ? 'on' : ''}">${t}</button>`).join('')}</div>`;
     bg.innerHTML = `<div class="sb-pf" role="dialog" aria-modal="true" aria-label="โปรไฟล์ของฉัน"><div class="sb-pf-h">โปรไฟล์ของฉัน<button type="button" data-x aria-label="ปิด">✕</button></div>
       <div class="sb-pf-b">
         <div><label class="sb-pf-l" for="sbPfName">ชื่อที่แสดง <small>· ขึ้นในแชท / Note / ระบบ (ลูกค้าไม่เห็น)</small></label><input id="sbPfName" maxlength="40" value="${esc(st.name)}" autocomplete="off"></div>
         <div><span class="sb-pf-l">ธีม</span>${seg('theme', [['dark', 'มืด'], ['light', 'สว่าง']])}</div>
-        <div><span class="sb-pf-l">ขนาดตัวอักษร <small>· ตอนนี้ใช้กับหน้าแชท</small></span>${seg('font', [['s', 'เล็ก'], ['m', 'กลาง'], ['l', 'ใหญ่']])}</div>
+        <div><span class="sb-pf-l">ขนาดตัวอักษร <small>· ทุกหน้า (ไม่รวมเมนูซ้าย)</small></span><div class="sb-pf-fz"><input type="range" id="sbPfFz" min="80" max="120" step="5" value="${pctNow()}" aria-label="ขนาดตัวอักษร (%)"><b id="sbPfFzV">${pctNow()}%</b></div>
+          <label class="sb-pf-auto"><input type="checkbox" id="sbPfAuto" ${st.font === 'auto' ? 'checked' : ''}> ตามขนาดจออัตโนมัติ <small>(จอนี้ = ${autoPct()}%)</small></label></div>
         <div class="sb-pf-err" id="sbPfErr"></div>
         <small style="color:var(--text3);font-size:11.5px">${esc(p.email || '')} · จำค่าตามบัญชี เข้าเครื่องไหนก็ได้ค่าเดิม</small>
       </div>
       <div class="sb-pf-f"><button type="button" data-x>ยกเลิก</button><button type="button" class="pri" id="sbPfOk">บันทึก</button></div></div>`;
     document.body.appendChild(bg);
-    const close = () => { bg.remove(); document.removeEventListener('keydown', onKey); };
+    let saved = false;
+    const close = () => { if (!saved) applyFont(font0, true); bg.remove(); document.removeEventListener('keydown', onKey); };   // ยกเลิก = กลับขนาดเดิม
+    const fz = bg.querySelector('#sbPfFz'), fzv = bg.querySelector('#sbPfFzV'), au = bg.querySelector('#sbPfAuto');
+    fz.addEventListener('input', () => { st.font = Number(fz.value); au.checked = false; fzv.textContent = fz.value + '%'; applyFont(st.font, true); });   // ลากแล้วเห็นทันที
+    au.addEventListener('change', () => { st.font = au.checked ? 'auto' : Number(fz.value); if (au.checked) { fz.value = autoPct(); fzv.textContent = autoPct() + '%'; } applyFont(st.font, true); });
     const onKey = e => { if (e.key === 'Escape') close(); }; document.addEventListener('keydown', onKey);
     bg.addEventListener('click', e => {
       if (e.target === bg || e.target.closest('[data-x]')) return close();
@@ -366,7 +406,7 @@
       ok.disabled = true; err.textContent = '';
       try {
         const r = await savePrefs({ theme: st.theme, font: st.font }, name === (p.name || '') ? null : name);
-        setTheme(st.theme);
+        setTheme(st.theme); saved = true; applyFont(st.font);
         if (r && r.name) { const nm = document.getElementById('sbName'), av = document.getElementById('sbAv'); if (nm) nm.textContent = r.name; if (av) av.textContent = (r.name.trim()[0] || '·').toUpperCase(); }
         close();
       } catch (e) { err.textContent = 'บันทึกไม่สำเร็จ: ' + (e.message || e); ok.disabled = false; }
@@ -415,6 +455,7 @@
     const name = p.name || String(p.email || '').split('@')[0] || '—';
     const setT = (id, v) => { const x = document.getElementById(id); if (x) x.textContent = v; };   // (2026-10-28) หน้าที่ไม่มีสิทธิ์อาจไม่มีกล่องนี้
     setT('sbName', name);
+    applyFont((p.prefs || {}).font);   // (2026-12-09) ขนาดตัวอักษรตามบัญชี
     { const t = p.prefs && p.prefs.theme; if (t && t !== curTheme()) {   // (2026-12-08) ธีมตามบัญชี (เครื่องใหม่ / เปลี่ยนจากเครื่องอื่น)
       if (DASH) { B.classList.toggle('light-theme', t === 'light'); try { localStorage.setItem('deesay_theme', t); } catch (e) {} const tb = document.getElementById('themeToggleBtn'); if (tb) tb.textContent = t === 'light' ? '☀️ โหมดสว่าง' : '🌙 โหมดมืด'; }   // ยังไม่วาดหน้าใหม่ — กราฟที่วาดหลังจากนี้ใช้สีตามธีมเอง
       else setTheme(t);
