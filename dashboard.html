@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.09-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.11-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -2696,7 +2696,9 @@ function onChannelChange() {
   if (subSel && subSel.dataset.mt) return;   // (2026-09-30) หน้า Modern Trade ใช้ช่องนี้เลือกห้าง — ไม่เขียนทับด้วยรหัส MT-xxx
   if (ch) {
     const subs = _filterOptions ? (_filterOptions.subs[ch] || []) : [...new Set(allData.filter(r => r.channel === ch).map(r => r.sub_channel).filter(Boolean))].sort();
-    subSel.innerHTML = '<option value="">ทั้งหมด</option>' + subs.map(s => `<option value="${trEsc(s)}">${trEsc(s)}</option>`).join('');   // (2026-11-30) ชื่อจากไฟล์ / ชีท ใส่แบบปลอดภัย
+    const keep = subSel.value;   // (2026-12-11) สร้างตัวเลือกใหม่แล้วคงเพจที่เลือกไว้ (เดิมเด้งกลับ "ทั้งหมด" ถ้าตัวเลือกโหลดเสร็จทีหลัง)
+    subSel.innerHTML = '<option value="">ทั้งหมด</option>' + subs.map(s => `<option value="${trEsc(s)}">${trEsc(ch === 'Facebook' ? subLabel(s) : s)}</option>`).join('');
+    if (keep && subs.includes(keep)) subSel.value = keep;   // (2026-12-11) Facebook แสดงชื่อเพจจริง ค่าที่กรองยังเป็นชื่อเดิม   // (2026-11-30) ชื่อจากไฟล์ / ชีท ใส่แบบปลอดภัย
   } else {
     subSel.innerHTML = '<option value="">ทั้งหมด</option>';
   }
@@ -4701,11 +4703,24 @@ async function ensureFreeSamples(from, to) {
   freeSample.rows = await supaRpc('free_sample_by_sku', { p_from: from, p_to: to }, true);
   freeSample.rangeKey = key;
 }
+// (2026-12-11) ชื่อเพจ Facebook จริง (fb_page_map) แทนชื่อ Sub-channel จากไฟล์ออเดอร์ เช่น "01. FB - N - Deesay Thailand - บริษัท" → "Deesay Thailand - บริษัท"
+//   LINE → "LINE · ชื่อ" · ไม่อยู่ในตาราง = ตัดเลข / FB - X - ออก · ใช้แค่แสดงผล ค่าที่ใช้กรอง / ค้นหายังเป็นชื่อเดิม
+let FB_PAGE_NAMES = {};
+function subLabel(s) {
+  if (!s) return s; if (FB_PAGE_NAMES[s]) return FB_PAGE_NAMES[s];
+  let m = String(s).match(/^\d+\.\s*Line\s*-\s*(.+)$/i); if (m) return 'LINE · ' + m[1].trim();
+  m = String(s).match(/^\d+\.\s*FB\s*-\s*[A-Z]\s*-\s*(.+)$/i); return m ? m[1].trim() : s;
+}
+window.subLabel = subLabel;
+async function loadFbPageNames() {
+  try { await Auth.ready; const { data } = await Auth.client.from('fb_page_map').select('sub_channel,page_name');
+    (data || []).forEach(r => { if (r.sub_channel && r.page_name) FB_PAGE_NAMES[r.sub_channel] = r.page_name.trim(); }); } catch (e) { console.warn('fb page names', e); }
+}
 // ตัวเลือกกรอง (เดือนที่มีข้อมูล / sub-channel ต่อช่อง) — โหลดครั้งเดียว
 let _filterOptions = null;
 async function ensureFilterOptions() {
   if (_filterOptions) return _filterOptions;
-  const rows = await supaRpc('filter_options', {}, true);
+  const [rows] = await Promise.all([supaRpc('filter_options', {}, true), loadFbPageNames()]);
   const o = { months: [], subs: {} };
   rows.forEach(r => { if (r.kind === 'month') o.months.push(r.value); else { (o.subs[r.channel] = o.subs[r.channel] || []).push(r.value); } });
   o.months.sort().reverse(); Object.values(o.subs).forEach(a => a.sort());

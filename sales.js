@@ -52,6 +52,8 @@
   const laySet = (o, t, w) => { const v = { t: Math.round(t), w: Math.round(w) }, c = layMem[o.page];
     if (c && c.t === v.t && c.w === v.w) return; layMem[o.page] = v; try { localStorage.setItem(LAY_KEY, JSON.stringify(layMem)); } catch (e) {} };
   const roasTxt = (rev, ads) => window.adPctHtml(rev, ads);   // (2026-11-18) % ค่า Ads ตัวหลัก + ROAS ตัวเล็ก
+  // (2026-12-11) ชื่อเพจ Facebook จริงแทนชื่อ Sub-channel จากไฟล์ออเดอร์ (window.subLabel ใน dashboard.html) · ค่าที่ใช้กรอง / กดดูที่มายังเป็นชื่อเดิม
+  const subLbl = (ch, s) => ch === 'Facebook' && window.subLabel ? window.subLabel(s) : s;
   // (2026-11-02) ป้ายเทียบแบบเดียวกับหน้าแรก: เขียว = ดีขึ้น · แดง = แย่ลง · เทา = เปลี่ยนไม่ถึง 3% · inv = ยิ่งมากยิ่งไม่ดี (ค่า Ads)
   // (2026-11-18) ตัวเลขยอดขาย / ออเดอร์ / ค่า Ads ในตาราง กดดูที่มาได้ (แผงกลาง traceSales / traceAds ของ dashboard.html)
   const tS = (v, ch, from, to, sub, mode) => v ? `<span class="pl-trace" data-tsales="${esc(ch || '')}|${from}|${to}||${esc(sub || '')}${mode ? '|' + mode : ''}">${fmt(v)}</span>` : fmt(v);
@@ -94,6 +96,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .ov-tbl th:first-child,.ov-tbl td:first-child{text-align:left}
 .ov-tbl td{padding:10px 12px;text-align:right;border-bottom:1px solid var(--row-border,var(--border));white-space:nowrap}
 .ov-tbl tr.ov-tot td{font-weight:700;background:transparent;box-shadow:inset 0 2px 0 var(--tot-line,var(--border));border-bottom:0;padding-top:12px;padding-bottom:12px}
+.ov-tbl tr.ov-cv td{font-weight:600;color:var(--text2);box-shadow:inset 0 1px 0 var(--border);border-bottom:0}
 .ov-tbl tr.ov-sub td{background:color-mix(in srgb,var(--bg3) 55%,var(--bg2));font-size:13px;color:var(--text2);border-bottom:0;padding-top:7px;padding-bottom:7px}
 .ov-tbl tr.ov-sub td:first-child{position:relative;padding-left:62px;max-width:380px;overflow:hidden;text-overflow:ellipsis}
 .ov-tbl tr.ov-sub td:first-child::before{content:"";position:absolute;left:37px;top:0;bottom:0;width:1px;background:var(--border)}
@@ -268,7 +271,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
         <td>${isBulkChannel(ch) ? '<span style="color:var(--text3);" title="ตัวแทน / MT สั่งลอตใหญ่ ไม่คิด AOV">—</span>' : (t.ord ? fmt(t.rev / t.ord) : '—')}</td>
         <td class="${k.cls}">${k.t}</td><td>${cancCell(ch, sub, t.cr, t.co, t.rev)}</td></tr>`;
       if (canOpen) subs.forEach((s, si) => { const sr = g.subs[s], st = tot(sr), sk = cmpOf(ch, s === NOSUB ? null : s), sh = total.rev ? st.rev / total.rev : 0, sname = s === NOSUB ? '' : s;
-        const sLbl = (typeof MT_STORE_NAMES !== 'undefined' && MT_STORE_NAMES[s]) || s;   // (2026-12-07) MT-EVE → Eveandboy เหมือนหน้า Modern Trade
+        const sLbl = (typeof MT_STORE_NAMES !== 'undefined' && MT_STORE_NAMES[s]) || subLbl(ch, s);   // (2026-12-11) Facebook = ชื่อเพจจริง   // (2026-12-07) MT-EVE → Eveandboy เหมือนหน้า Modern Trade
         h += `<tr class="ov-sub pg-child${si === subs.length - 1 ? ' ov-last' : ''}" data-ovp="${esc(ch)}" style="${open ? '' : 'display:none;'}"><td title="${esc(sLbl)}">${esc(sLbl)}</td>
           <td>${sname ? tS(st.rev, ch, from, to, sname) : fmt(st.rev)}</td><td>${pct1(sh)}</td>
           <td>${sname ? tS(st.ord, ch, from, to, sname, 'orders') : fmt(st.ord)}</td><td>${isBulkChannel(ch) ? '—' : (st.ord && st.rev ? fmt(st.rev / st.ord) : '—')}</td>
@@ -288,17 +291,21 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
   const subVar = (keys, k) => { const i = keys.indexOf(k); return i >= 0 && i < SUB_PAL.length ? SUB_PAL[i] : '--text3'; };
   function hubTableHtml(I, c) {
     const { o } = I;
-    const { from, to, sub, R, P, rowsAll, total, totCmp, adsIn, totAds, SG } = c, totPR = c.totPR || 0;
+    const { from, to, sub, R, P, rowsAll, total, totCmp, adsIn, totAds, SG } = c, totPR = c.totPR || 0, rRo = c.rRo != null ? c.rRo : total.rev, aRo = c.aRo != null ? c.aRo : totAds, prRo = c.prRo != null ? c.prRo : totPR;
     const cmpOf = cmpOfFn(R), cancCell = cancCellFn(from, to, P), ch = o.ch;
-    const totRow = `<tr class="ov-tot"><td>รวม ${esc(ch)}</td><td>${tS(total.rev, ch, from, to, sub)}</td><td>100%</td><td>${tS(total.ord, ch, from, to, sub, 'orders')}</td><td>${total.aov ? fmt(total.aov) : '—'}</td>
-      <td>${!sub && !totPR ? tA(totAds, ch, from, to) : fmt(totAds + totPR)}</td><td>${roasTxt(c.rRo != null ? c.rRo : total.rev, c.aRo != null ? c.aRo : totAds)}</td><td class="${totCmp.cls}">${totCmp.t}</td><td>${cancCell(ch, sub, total.cr, total.co, total.rev)}</td></tr>`;
+    // (2026-12-11) แบบหน้า TikTok: มี PR → แถวรวม 2 แบบ (เฉพาะ Conversion · รวมทั้งหมด) และแถว PR มี % เทียบยอดขายรวม
+    const hasPR = totPR > 0, dsh = '<span class="ov-mute">—</span>';
+    const cvRow = hasPR ? `<tr class="ov-cv"><td><span class="ov-nm">รวมเฉพาะ Conversion ${window.uiInfo ? window.uiInfo({ t: 'รวมเฉพาะ Conversion', d: 'ค่า Ads ที่ยิงให้เพจขาย เทียบกับยอดขายรวม ' + ch, y: ['Ads Conversion ทุกเพจ'], n: ['Ads PR (boost โพสต์ KOL / เพจอื่น)'], r: [['สูตร', '% ค่า Ads = ค่า Ads Conversion ÷ ยอดขายรวม ' + ch], ['ตรงกับ', 'การ์ด % ค่า Ads ด้านบน']] }) : ''}</span></td><td>${dsh}</td><td>${dsh}</td><td>${dsh}</td><td>${dsh}</td>
+      <td>${!sub ? tA(totAds, ch, from, to) : fmt(totAds)}</td><td>${roasTxt(rRo, aRo)}</td><td>${dsh}</td><td>${dsh}</td></tr>` : '';
+    const totRow = `<tr class="ov-tot"><td>รวม ${esc(ch)}${hasPR ? ' (รวม PR)' : ''}</td><td>${tS(total.rev, ch, from, to, sub)}</td><td>100%</td><td>${tS(total.ord, ch, from, to, sub, 'orders')}</td><td>${total.aov ? fmt(total.aov) : '—'}</td>
+      <td>${!sub && !hasPR ? tA(totAds, ch, from, to) : fmt(totAds + totPR)}</td><td>${roasTxt(rRo, aRo + prRo)}</td><td class="${totCmp.cls}">${totCmp.t}</td><td>${cancCell(ch, sub, total.cr, total.co, total.rev)}</td></tr>`;
     let h = '';
     SG.keys.forEach(k => {
       // แถว "(ไม่ระบุ)" กดดูที่มา / เทียบช่วงก่อนไม่ได้ (ตัวกรองว่าง = ทั้งช่องทาง)
       const x = SG.g[k], t = tot(x.rows); if (!t.rev && !t.ord && !t.co && !x.ads) return;   // (2026-12-08) ไม่แสดงเพจ / ร้านที่ไม่มียอด ไม่มียกเลิก ไม่มีค่า Ads ในช่วงนี้ (เหมือนตารางหน้าภาพรวมยอดขาย)
       const named = k !== NOSUB && x.rows.length > 0, share = total.rev ? t.rev / total.rev : 0, cm = named ? cmpOf(ch, k) : { t: '—', cls: '' }, v = subVar(SG.keys, k);
       const tr = (val, kind) => named ? tS(val, ch, from, to, k, kind) : (val ? fmt(val) : '<span class="ov-mute">0</span>');
-      h += `<tr><td><span class="ov-nm"><span class="ov-dot" style="background:var(${v})"></span><span class="ui-trunc" title="${esc(k)}">${esc(k)}</span></span></td>
+      h += `<tr><td><span class="ov-nm"><span class="ov-dot" style="background:var(${v})"></span><span class="ui-trunc" title="${esc(subLbl(ch, k))}">${esc(subLbl(ch, k))}</span></span></td>
         <td>${tr(t.rev)}</td>
         <td>${pct1(share)}<span class="ov-bar"><i style="width:${(share * 100).toFixed(1)}%;background:var(${v})"></i></span></td>
         <td>${tr(t.ord, 'orders')}</td>
@@ -306,8 +313,8 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
         <td>${x.ads ? fmt(x.ads) : '<span class="ov-mute">0</span>'}</td><td>${x.ads ? (c.roCap ? roasTxt(sumOf(x.rows.filter(r => r.date <= c.roCap), 'net_revenue'), sumAds(adsIn.filter(a => (a.subChannel || NOSUB) === k && a.date <= c.roCap))) : roasTxt(t.rev, x.ads)) : '<span class="ov-mute">—</span>'}</td>
         <td class="${cm.cls}">${cm.t}</td><td>${named ? cancCell(ch, k, t.cr, t.co, t.rev) : (t.cr ? fmt(t.cr) : '<span class="ov-mute">—</span>')}</td></tr>`;
     });
-    if (totPR > 0) h += `<tr class="ov-mute"><td><span class="ov-nm" data-tip="Ads ที่ไม่ผูกยอดขาย: boost โพสต์ KOL · เพจอื่น · บัญชี PR&#10;นับในค่า Ads รวม แต่ไม่นับใน ROAS">PR (KOL / เพจอื่น) <span class="ui-i">ⓘ</span></span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>${!sub ? tA(totPR, 'Facebook PR', from, to) : fmt(totPR)}</td><td>—</td><td>—</td><td>—</td></tr>`;
-    return h + totRow;
+    if (hasPR) h += `<tr class="ov-mute"><td><span class="ov-nm">PR (KOL / เพจอื่น) ${window.uiInfo ? window.uiInfo({ t: 'Ads PR', d: 'Ads ที่ไม่ผูกยอดขายกับเพจไหน', y: ['boost โพสต์ KOL', 'Ads ของเพจอื่น / บัญชี PR'], n: ['ยอดขาย (ไม่มีเพจให้จับคู่)'], r: [['สูตร', '% ค่า Ads = ค่า Ads PR ÷ ยอดขายรวม ' + ch]] }) : ''}</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td>${!sub ? tA(totPR, 'Facebook PR', from, to) : fmt(totPR)}</td><td>${window.adPctOf && window.adPctOf(rRo, prRo) != null ? `<span class="ui-adp"><b>${window.adPctOf(rRo, prRo).toFixed(1)}%</b></span>` : '—'}</td><td>—</td><td>—</td></tr>`;
+    return h + cvRow + totRow;
   }
 
   // ===== โครงหน้า =====
@@ -434,7 +441,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       // ค่า Ads ที่เข้าช้ากว่ายอดขาย → แจ้งที่ปุ่มสถานะของหน้า (ที่เดียว ไม่ทำแถบในหน้า)
       // (2026-10-19) ค่า Ads แต่ละแหล่งมีถึงวันไหน แจ้งที่ Data Guard ของหน้า (Ads …) ที่เดียว ไม่ซ้ำที่นี่
       if (window.pageNote) window.pageNote(page, 'adsstale', null);
-      A = { adsAll, adsBy, adsIn, totAds, prBy, prIn, totPR, AC, capC, rRo, aRo, roCap: RC.cap || null, SG: subGroups(rowsAll, adsIn) };
+      A = { adsAll, adsBy, adsIn, totAds, prBy, prIn, totPR, prRo: RC.cap ? sumAds(prIn.filter(a => a.date <= RC.cap)) : totPR, AC, capC, rRo, aRo, roCap: RC.cap || null, SG: subGroups(rowsAll, adsIn) };
     }
 
     $(o, 'ovTiles').innerHTML = tilesHtml(I, { vals, deltas }); $(o, 'ovTiles').classList.remove('ov-sk');
@@ -443,7 +450,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     if (o.hub) {
       const show = A.SG.keys.length > 1;   // ร้านเดียว (เช่น TikTok) = ซ้ำกับแผงตัวเลข → ไม่แสดงตาราง
       $(o, 'ovTblCard').style.display = show ? '' : 'none';
-      tbody.innerHTML = show ? hubTableHtml(I, { from, to, sub, R, P, rowsAll, total, totCmp, adsIn: A.adsIn, totAds: A.totAds, totPR: A.totPR, SG: A.SG, rRo: A.rRo, aRo: A.aRo, roCap: A.roCap }) : '';
+      tbody.innerHTML = show ? hubTableHtml(I, { from, to, sub, R, P, rowsAll, total, totCmp, adsIn: A.adsIn, totAds: A.totAds, totPR: A.totPR, prRo: A.prRo, SG: A.SG, rRo: A.rRo, aRo: A.aRo, roCap: A.roCap }) : '';
       const alt = root.querySelector('[data-ovmode="channel"]'); if (alt) alt.hidden = !show;
       if (!show && S.mode === 'channel') { S.mode = 'metric'; syncSeg(I); }
     } else tbody.innerHTML = rowsAll.length ? tableHtml(I, { from, to, ch, sub, R, P, rowsAll, total, totCmp }) : '<tr><td colspan="7" class="empty">ไม่มียอดขายในช่วงนี้</td></tr>';
@@ -472,7 +479,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       const L = B.list.length;
       dashAt = { ads: B.monthly && A.AC.cap ? L - 2 : L, roas: B.monthly && A.capC < to ? L - 2 : L };
       const top = A.SG.keys.slice(0, SUB_PAL.length), rest = A.SG.keys.slice(SUB_PAL.length);
-      subLines = top.map(k => ({ name: k, data: cur.sub[k] || B.list.map(() => 0), v: subVar(A.SG.keys, k) })).filter(s => s.data.some(v => v));
+      subLines = top.map(k => ({ name: subLbl(o.ch, k), data: cur.sub[k] || B.list.map(() => 0), v: subVar(A.SG.keys, k) })).filter(s => s.data.some(v => v));
       if (rest.length) { const d = B.list.map((_, i) => rest.reduce((s, k) => s + ((cur.sub[k] || [])[i] || 0), 0)); if (d.some(v => v)) subLines.push({ name: `อื่น ๆ (${rest.length})`, data: d, v: '--text3' }); }
     }
     let prv = null, prevLbl = null;
