@@ -931,13 +931,22 @@
         ${col ? '' : `<div style="overflow-x:auto;"><table class="pr-tb pr-ex2" data-no-sort data-no-page>
         <colgroup><col style="width:44px"><col><col style="width:150px"><col style="width:96px"><col style="width:92px"><col style="width:76px"><col style="width:110px"><col style="width:96px"><col style="width:96px"><col style="width:116px"><col style="width:104px"><col style="width:190px"></colgroup>
         <tbody>${body}</tbody></table></div>`}</div>`; };
-    // แถบเลือก / ลบ (อยู่ท้ายแถวป้ายช่องทาง)
-    const selBar = () => { const ids = L.map(r => r.id), nSel = ids.filter(i => EXSEL.has(i)).length; let bar = document.getElementById('exSelBar');
+    // แถบเลือก / ลบ (อยู่ท้ายแถวป้ายช่องทาง) · (2026-12-11) อนุมัติที่เลือก = เฉพาะรายการ รออนุมัติ (เสนอกลับ / อนุมัติแล้ว / ไม่อนุมัติ ข้ามไป)
+    const selBar = () => { const ids = L.map(r => r.id), nSel = ids.filter(i => EXSEL.has(i)).length, appL = L.filter(r => EXSEL.has(r.id) && r.status === 'pending'), nApp = appL.length; let bar = document.getElementById('exSelBar');
       if (!bar && chs) { bar = document.createElement('div'); bar.id = 'exSelBar'; bar.className = 'ex-selbar'; chs.after(bar); }
       if (!bar) return;
-      bar.innerHTML = `<label class="ex-selall"><input type="checkbox" class="ex-cb" id="exSelAll"${nSel && nSel === ids.length ? ' checked' : ''}>เลือกทั้งหมด (${ids.length})</label>${nSel ? `<span class="ex-seln">เลือกแล้ว ${nSel} รายการ</span><button type="button" class="pr-btn bad" id="exDelSel">ลบที่เลือก</button><button type="button" class="pr-btn ghost" id="exSelClr">ยกเลิกการเลือก</button>` : ''}`;
+      bar.innerHTML = `<label class="ex-selall"><input type="checkbox" class="ex-cb" id="exSelAll"${nSel && nSel === ids.length ? ' checked' : ''}>เลือกทั้งหมด (${ids.length})</label>${nSel ? `<span class="ex-seln">เลือกแล้ว ${nSel} รายการ</span>${nApp ? `<button type="button" class="pr-btn good" id="exAppSel">✓ อนุมัติที่เลือก (${nApp})</button>` : ''}<button type="button" class="pr-btn bad" id="exDelSel">ลบที่เลือก</button><button type="button" class="pr-btn ghost" id="exSelClr">ยกเลิกการเลือก</button>` : ''}`;
       bar.querySelector('#exSelAll').onchange = e => { ids.forEach(i => e.target.checked ? EXSEL.add(i) : EXSEL.delete(i)); listExec(); };
       const clr = bar.querySelector('#exSelClr'); if (clr) clr.onclick = () => { EXSEL.clear(); listExec(); };
+      const app = bar.querySelector('#exAppSel'); if (app) app.onclick = async () => {
+        const loss = appL.filter(r => r.calc && +r.calc.profit < 0).length, below = appL.filter(r => r.rank && r.rank.status === 'below').length, skip = nSel - nApp;
+        const warn = [loss ? `ขาดทุน ${loss} รายการ` : '', below ? `ต่ำกว่า Rank 3 ${below} รายการ` : ''].filter(Boolean).join(' · ');
+        if (!(await uiConfirm('อนุมัติที่เลือก', { text: `อนุมัติ ${nApp} รายการที่รออนุมัติ${warn ? ' · ในนี้มี ' + warn : ''}${skip ? ` · อีก ${skip} รายการไม่ได้รออนุมัติ จะข้ามไป` : ''}`, ok: `อนุมัติ ${nApp} รายการ`, tone: warn ? 'bad' : 'good' }))) return;
+        app.disabled = true; app.textContent = 'กำลังอนุมัติ...';
+        let ok = 0; const fail = [];
+        for (const r of appL) { try { await rpc('promo_decide', { p_id: r.id, p_status: 'approved', p_note: null }); ok++; EXSEL.delete(r.id); } catch (e) { fail.push(e.message); } }
+        if (fail.length) uiAlert(`อนุมัติแล้ว ${ok} · ไม่สำเร็จ ${fail.length} รายการ`, { text: [...new Set(fail)].join(' · '), tone: 'bad' }); else toast(`อนุมัติแล้ว ${ok} รายการ`);
+        renderExec(); };
       const del = bar.querySelector('#exDelSel'); if (del) del.onclick = async () => { const pick = L.filter(r => EXSEL.has(r.id)), by = k => pick.filter(r => r.status === k).length;
         const parts = [['rejected', 'ไม่อนุมัติ'], ['approved', 'อนุมัติแล้ว'], ['pending', 'รออนุมัติ'], ['countered', 'เสนอกลับ']].map(([k, t]) => by(k) ? `${t} ${by(k)}` : '').filter(Boolean).join(' · ');
         if (!(await uiConfirm('ลบคำขอที่เลือก', { text: `${pick.length} รายการ (${parts}) · ลบแล้วกู้คืนไม่ได้${by('approved') ? ' · รายการที่อนุมัติแล้วจะหายจากปฏิทิน Promotion ด้วย' : ''}`, ok: `ลบ ${pick.length} รายการ`, tone: 'bad' }))) return;
