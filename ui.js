@@ -149,7 +149,26 @@
     const p = w.querySelector('.ads-info-popover, [id^="tip-"]'); if (!p || p.contains(el)) return null;
     const html = p.innerHTML.trim(); return html ? [w, html, null, true] : null;
   }
+  // (2026-12-09) ⓘ แบบแบ่งหัวข้อ: <span class="ui-i" data-ib='{"t":"หัวข้อ","d":"อธิบาย 1 บรรทัด","y":["นับ"],"n":["ไม่นับ"],"r":[["สูตร","..."]],"s":"ที่มา"}'>ⓘ</span>
+  //   สร้างจากโค้ดด้วย uiInfo({...}) · ป้ายหัวตาราง uiBasis() = หักยกเลิก / คืนแล้ว · uiBasis('TikTok') = ตัวเลขที่ TikTok นับ (รวมยกเลิก / คืน)
+  const escH = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function ibHtml(o) {
+    const row = (k, v) => `<span class="ui-ib-k">${escH(k)}</span><span>${v}</span>`;
+    let g = '';
+    if (o.y && o.y.length) g += row('นับ', o.y.map(x => `<span class="ui-ib-m y">✓</span>${escH(x)}`).join('<br>'));
+    if (o.n && o.n.length) g += row('ไม่นับ', o.n.map(x => `<span class="ui-ib-m n">✕</span>${escH(x)}`).join('<br>'));
+    (o.r || []).forEach(x => { g += row(x[0], escH(x[1])); });
+    return `<div class="ui-ib">${o.t ? `<div class="ui-ib-t">${escH(o.t)}</div>` : ''}${o.d ? `<div class="ui-ib-d">${escH(o.d)}</div>` : ''}`
+      + `${g ? `<div class="ui-ib-g">${g}</div>` : ''}${o.s ? `<div class="ui-ib-s">ที่มา: ${escH(o.s)}</div>` : ''}</div>`;
+  }
+  window.uiInfo = o => `<span class="ui-i" data-ib="${escH(JSON.stringify(o))}">ⓘ</span>`;
+  const BASIS_NET = { t: 'ยอดขายจริง', y: ['ออเดอร์ที่ขายสำเร็จ'], n: ['ยกเลิก', 'คืนเงิน / คืนสินค้า'] };
+  window.uiBasis = plat => plat
+    ? `<span class="ui-basis gross" data-ib="${escH(JSON.stringify({ t: `ตัวเลขที่ ${plat} นับ`, d: `ใช้ดูผลของ Ads ตามที่ ${plat} รายงาน ไม่ใช่ยอดขายจริง`, y: ['ออเดอร์ที่ลูกค้ากดสั่ง', 'ยกเลิก / คืนภายหลัง'], r: [['ต่างจากยอดจริง', 'ยังไม่หักยกเลิก / คืน จึงมักสูงกว่ายอดขายจริง · ไม่ใช้รวมกับยอดขาย']] }))}">${escH(plat)} นับ · รวมยกเลิก</span>`
+    : `<span class="ui-basis" data-ib="${escH(JSON.stringify(BASIS_NET))}">หักยกเลิก / คืนแล้ว</span>`;
   function tipTarget(e) {
+    const ib = e.target.closest && e.target.closest('[data-ib]');
+    if (ib) { try { return [ib, ibHtml(JSON.parse(ib.getAttribute('data-ib'))), null, true]; } catch (_) { return null; } }
     const iw = infoWrap(e.target); if (iw) return iw;
     const t = e.target.closest && e.target.closest('[data-tip], [data-tip-img], [title], .ui-trunc');
     if (!t) return null;

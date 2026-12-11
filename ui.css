@@ -327,6 +327,21 @@ tr.ui-grp:hover > td { background: var(--grp-bg, transparent) !important; }
 /* (2026-10-20) ⓘ ทุกหน้าหน้าตาเดียวกัน · ชี้เมาส์แล้วขึ้น .ui-tip กล่องเดียวกัน (ไม่ต้องคลิก) */
 .ui-tip.is-html { white-space: normal; }
 .ui-tip.is-html b { color: var(--text); }
+/* (2026-12-09) ⓘ แบบแบ่งหัวข้อ (data-ib / uiInfo) + ป้ายหัวตาราง นับ / ไม่นับยกเลิก (uiBasis) */
+.ui-tip:has(.ui-ib) { max-width: 360px; padding: 10px 14px; }
+.ui-ib-t { color: var(--text); font-weight: 700; font-size: 12.5px; margin-bottom: 4px; }
+.ui-ib-d { margin-bottom: 6px; }
+.ui-ib-g { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; }
+.ui-ib-k { color: var(--text3); white-space: nowrap; }
+.ui-ib-m { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-right: 6px; border-radius: 50%;
+  font-size: 9.5px; font-weight: 700; line-height: 1; vertical-align: -2px; }
+.ui-ib-m.y { background: color-mix(in srgb, var(--blue) 18%, transparent); color: var(--blue); }
+.ui-ib-m.n { background: var(--bg3); color: var(--text3); }
+.ui-ib-g > span:nth-child(2n) { color: var(--text); line-height: 1.75; }
+.ui-ib-s { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--row-border); color: var(--text3); font-size: 11.5px; }
+.ui-basis { display: inline-block; padding: 1px 9px; border-radius: 999px; font: 400 11.5px/1.6 var(--font); white-space: nowrap; vertical-align: 1px;
+  background: var(--bg3); color: var(--text2); cursor: help; letter-spacing: normal; text-transform: none; }
+.ui-basis.gross { background: var(--warn-bg); color: var(--warn); }
 .ads-info-wrap > .ads-info-popover:not(#ttProductPicker), .ads-info-wrap > [id^="tip-"] { display: none !important; }
 .ads-info-wrap > span:first-child, .pr-i, .pp-i, .ui-i { color: var(--text3) !important; font-size: 12px !important; font-weight: 400 !important; cursor: help !important;
   font-style: normal; border: 0 !important; width: auto !important; height: auto !important; display: inline !important; vertical-align: baseline !important; }

@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.08-g"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.09-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1567,7 +1567,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
         tfoot tr.tta-rec-tot td { font-weight:700; box-shadow:none; border-top:1px dashed var(--border); }
       </style>
       <div class="card" id="ttaDrCard" style="margin-bottom:20px;"><div class="section-header">
-          <div class="section-title">รายงานรายวัน — ค่า Ads เทียบยอดขายจริง TikTok <span id="tta-dr-count" class="sa-note"></span> <span class="pr-i" data-tip="แยกค่า Ads ตามประเภท แล้วจับคู่กับยอดขายจริงของช่องทางที่ Ads นั้นดัน · ROAS = ยอดขายจริง ÷ ค่า Ads · % Ads = ค่า Ads ÷ ยอดขายจริง · เขียว = % Ads ไม่เกิน 18% (ROAS 5.56x ขึ้นไป) · LIVE GMV Max รวม และ LIVE · In House เป้าไม่เกิน 7% · LIVE · Affiliate / Presenter เป้าไม่เกิน 5% · กดตัวเลขที่มีเส้นประเพื่อดูที่มา">ⓘ</span></div>
+          <div class="section-title">รายงานรายวัน — ค่า Ads เทียบยอดขายจริง TikTok <span id="tta-dr-count" class="sa-note"></span> <span class="ui-basis" data-ib='{"t": "ยอดขายจริง", "y": ["ออเดอร์ที่ขายสำเร็จ"], "n": ["ยกเลิก", "คืนเงิน / คืนสินค้า"]}'>หักยกเลิก / คืนแล้ว</span> <span class="ui-i" data-ib='{"t": "ค่า Ads เทียบยอดขายจริง", "d": "แยกค่า Ads ตามประเภท แล้วเทียบกับยอดขายของช่องทางที่ Ads นั้นดัน", "y": ["ยอดขายจริงตามวันที่สั่งซื้อ"], "n": ["ยกเลิก", "คืนเงิน / คืนสินค้า"], "r": [["สูตร", "% Ads = ค่า Ads ÷ ยอดขายจริง · ROAS = ยอดขายจริง ÷ ค่า Ads"], ["เป้า", "ทั้งร้าน ไม่เกิน 18% (ROAS 5.56x ขึ้นไป) · Live ร้าน (In House) ไม่เกิน 7% · Live Affiliate / Presenter ไม่เกิน 5%"], ["สี", "เขียว = อยู่ในเป้า"], ["Metrics", "คอลัมน์ที่มีคำว่า (TikTok นับ) = ยอดที่ TikTok รายงาน ยังไม่หักยกเลิก / คืน"], ["ที่มา", "กดตัวเลขที่มีเส้นประเพื่อดูที่มา"]]}'>ⓘ</span></div>
           <div style="display:flex;gap:8px;align-items:center;">
             <div style="position:relative;"><button class="btn btn-ghost" id="ttaDailyRepMetricsBtn" onclick="toggleMetricsPanel('ttaDailyRep')">⚙ Metrics <span id="ttaDailyRep-metric-count" style="color:var(--accent);"></span></button>
               <div id="ttaDailyRep-metrics-panel" class="metrics-panel" style="display:none;"><div style="font-size:9.5px;color:var(--text3);margin-bottom:8px;font-family:'Sarabun',sans-serif;">ลาก ⠿ เพื่อสลับลำดับ · ติ๊กเพื่อเปิด/ปิด</div><div id="ttaDailyRep-metrics-checks"></div>
@@ -1581,7 +1581,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
       <div id="tta-kpis" class="ui-metrics sa-strip2" style="grid-template-columns:repeat(4, minmax(0, 1fr)) !important;"><div class="ui-metric is-static"><span class="ui-metric-l">ยอดขายจาก Ads</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">% ค่า Ads (Platform นับ)</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">ออเดอร์จาก Ads</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">คลิปที่ยิง Ads</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div></div>
       <!-- (2026-09-28) สรุปตาม Creator: เปลี่ยนจากการ์ด Top 10 เป็นตารางแบบหน้า Facebook Ads (ทุกคน · เรียง/เลือกคอลัมน์ได้) -->
       <div class="card" style="margin-bottom:20px;"><div class="section-header" style="flex-wrap:wrap;gap:8px;">
-          <div class="section-title">Creator ที่ยิง Ads <span class="ads-info-wrap" style="position:relative;display:inline-block;" onclick="event.stopPropagation()"><span onclick="event.stopPropagation();toggleTip('tip-tta-creator')" style="cursor:pointer;color:var(--text3);font-size:11px;font-weight:400;">ⓘ</span><div id="tip-tta-creator" class="ads-info-popover" style="display:none;text-transform:none;letter-spacing:normal;font-family:'Sarabun',sans-serif;position:absolute;top:18px;left:0;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11.5px;line-height:1.65;width:300px;z-index:60;box-shadow:0 4px 16px rgba(0,0,0,0.3);color:var(--text2);text-align:left;font-weight:400;white-space:normal;">1 แถว = 1 Creator รวมทุกคลิปของคนนั้นที่ยิง Ads ในช่วงนี้ — ใช้ดูว่าใครคุ้มค่า Ads<br>รูป = คลิปที่ใช้ค่า Ads มากสุดของคนนั้น (คลิกเพื่อเปิดช่อง TikTok)<br>ยอดขาย / orders = ที่ TikTok นับให้ Ads (GMV Max) <b>ไม่ใช่</b>ยอดขายจริงทั้งร้าน<br>ปุ่ม ⚙ Metrics เลือก / เรียงคอลัมน์ได้ บันทึกเป็นของแต่ละคน</div></span> <span id="tta-creator-count" style="font-size:11px;font-weight:400;color:var(--text3);"></span></div>
+          <div class="section-title">Creator ที่ยิง Ads <span class="ui-basis gross" data-ib='{"t": "ตัวเลขที่ TikTok นับ", "d": "ใช้ดูผลของ Ads ตามที่ TikTok รายงาน ไม่ใช่ยอดขายจริง", "y": ["ออเดอร์ที่ลูกค้ากดสั่ง", "ยกเลิก / คืนภายหลัง"], "r": [["ต่างจากยอดจริง", "ยังไม่หักยกเลิก / คืน จึงมักสูงกว่ายอดขายจริง · ไม่ใช้รวมกับยอดขาย"]]}'>TikTok นับ · รวมยกเลิก</span> <span class="ui-i" data-ib='{"t": "Creator ที่ยิง Ads", "d": "1 แถว = 1 Creator รวมทุกคลิปของคนนั้นที่ยิง Ads ในช่วงนี้", "y": ["ยอดขาย / ออเดอร์ที่ TikTok นับให้ Ads (GMV Max)", "ยกเลิก / คืนภายหลัง"], "n": ["ยอดขายจริงทั้งร้าน"], "r": [["รูป", "คลิปที่ใช้ค่า Ads มากสุดของคนนั้น (กดเปิดช่อง TikTok)"], ["Metrics", "ปุ่ม ⚙ เลือก / เรียงคอลัมน์ได้ จำแยกแต่ละคน"]]}'>ⓘ</span> <span id="tta-creator-count" style="font-size:11px;font-weight:400;color:var(--text3);"></span></div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <select class="ls-input" id="ttaCreatorSrc" style="width:130px;padding:6px 10px;font-size:12px;" onchange="_ttaCrShow=50;renderTtaCreatorSummary()"><option value="">ทุกแหล่ง</option><option value="deesay">🏠 Deesay</option><option value="kol">🎭 KOL</option></select>
             <input type="text" class="ls-input" id="ttaCreatorSearch" placeholder="🔎 ค้นหา creator เช่น @beam_reviews" oninput="debouncedTtaCreatorAndTable()" style="width:220px;padding:6px 10px;font-size:12px;">
@@ -1635,8 +1635,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
            (2026-10-16) TikTok ให้ค่า Ads เป็นรายตะกร้า → แบ่งค่า Ads ของแต่ละตะกร้าลงสินค้าตามที่ขายออกจริงในตะกร้านั้น (mv_tt_listing_w) · กดสินค้าเพื่อดูรายตะกร้า (ชื่อ/รูปจาก TikTok Shop) -->
       <div class="card" id="ttProductCard" style="margin-bottom:20px;overflow:hidden;">
         <div class="section-header">
-          <div class="section-title">GMV Max รายสินค้า <span style="font-size:11px;color:var(--text3);font-weight:400;">(เฉพาะ Campaign แบบยิงสินค้า — ไม่รวม Live และ Ads awareness) · กดที่สินค้าเพื่อดูรายตะกร้า</span>
-            <span class="tr-i" data-tip="TikTok ส่งค่า Ads GMV Max มาเป็น<b>รายตะกร้า</b> (สินค้าบนหน้าร้าน) · ระบบแบ่งค่า Ads ของแต่ละตะกร้าลงสินค้า <b>ตามสินค้าที่ขายออกจริงในตะกร้านั้น</b> (ออเดอร์ TikTok เดือนเดียวกัน ไม่นับของแถม) · ตะกร้าที่ขายสินค้าเดียวลงสินค้านั้นเต็ม 100%" style="cursor:help;color:var(--text3);font-size:11px;">ⓘ</span></div>
+          <div class="section-title">GMV Max รายสินค้า <span class="ui-basis gross" data-ib='{"t": "ตัวเลขที่ TikTok นับ", "d": "ใช้ดูผลของ Ads ตามที่ TikTok รายงาน ไม่ใช่ยอดขายจริง", "y": ["ออเดอร์ที่ลูกค้ากดสั่ง", "ยกเลิก / คืนภายหลัง"], "r": [["ต่างจากยอดจริง", "ยังไม่หักยกเลิก / คืน จึงมักสูงกว่ายอดขายจริง · ไม่ใช้รวมกับยอดขาย"]]}'>TikTok นับ · รวมยกเลิก</span> <span class="ui-i" data-ib='{"t": "GMV Max รายสินค้า", "d": "กดที่สินค้าเพื่อดูรายตะกร้า", "y": ["Campaign แบบยิงสินค้า (Product GMV Max)", "ยอดที่ TikTok นับ รวมยกเลิก / คืนภายหลัง"], "n": ["Live GMV Max", "Ads สร้างการรับรู้"], "r": [["แบ่งค่า Ads", "TikTok ส่งค่า Ads มาเป็นรายตะกร้า · ระบบแบ่งลงสินค้าตามที่ขายออกจริงในตะกร้านั้น (ออเดอร์ TikTok เดือนเดียวกัน ไม่นับของแถม) · ตะกร้าที่ขายสินค้าเดียว = ลงสินค้านั้นเต็ม"]]}'>ⓘ</span></div>
           <button class="btn btn-ghost" onclick="exportTtProduct()">⬇ Export CSV</button>
         </div>
         <div id="ttProductSummary" style="font-size:11px;color:var(--text3);padding:0 2px 10px;"></div>
@@ -9645,8 +9644,8 @@ const tdrTip = s => ` <span class="pr-i" data-tip="${s}">ⓘ</span>`;
 const tdrClk = (v, kind, d) => Math.round(v) ? `<span class="pl-trace" data-tdr="${kind}|${d}">${fmt(Math.round(v))}</span>` : tdrMuted;
 const TDR_X = {
   roas_all: { h: '% ค่า Ads (ยอดจริง)', tip: 'ค่า Ads รวม ÷ ยอดขายจริงทั้งร้าน · ตัวเล็ก = ROAS', f: r => tdrRoas(tdrN(r, 'sales'), tdrN(r, 'spend')) },
-  gmv_ads: { h: 'ยอดจาก Ads', tip: 'ยอดขายที่ TikTok นับให้ Ads', f: r => tdrF(+r.gmv_ads) },
-  roas_ads: { h: '% ค่า Ads (TikTok นับ)', tip: 'ค่า Ads ÷ ยอดที่ TikTok นับให้ Ads · ตัวเล็ก = ROAS Ads', f: r => tdrRoas(+r.gmv_ads, +r.spend) },
+  gmv_ads: { h: 'ยอดจาก Ads (TikTok นับ)', tip: 'ยอดขายที่ TikTok นับให้ Ads · ยังไม่หักยกเลิก / คืน', f: r => tdrF(+r.gmv_ads) },
+  roas_ads: { h: '% ค่า Ads (TikTok นับ)', tip: 'ค่า Ads ÷ ยอดที่ TikTok นับให้ Ads (ยังไม่หักยกเลิก / คืน) · ตัวเล็ก = ROAS Ads', f: r => tdrRoas(+r.gmv_ads, +r.spend) },
   ad_orders: { h: 'ออเดอร์จาก Ads', f: r => tdrF(+r.ad_orders) },
   cpo: { h: 'บาท/ออเดอร์', tip: 'ค่า Ads ÷ ออเดอร์จาก Ads', f: r => +r.ad_orders ? fmt(Math.round(r.spend / r.ad_orders)) : '—' },
   impressions: { h: 'Impressions', f: r => tdrF(+r.impressions) },
@@ -9693,7 +9692,7 @@ function tdrTrace(kind, d) {
   const sumBy = (list, keyF, valF) => { const m = {}; list.forEach(x => { const k = keyF(x); m[k] = (m[k] || 0) + valF(x); }); return Object.entries(m).filter(([, v]) => Math.round(v)).sort((a, b) => b[1] - a[1]); };
   const grpOf = g => TDR_LG[g] || g;
   const SRC_ADS = '<dt>ค่า Ads</dt><dd>TikTok Ads API ทุกบัญชี (Fimiq B · Fimiq PR · Fimiq Awareness) = ยอดที่ TikTok ตัดจากบัญชีโฆษณาจริง</dd>';
-  const SRC_SALES = '<dt>ยอดขายจริง</dt><dd>ออเดอร์ TikTok Shop API ไม่นับที่ยกเลิก · แยกช่องทางตาม Order Channel + บัญชีครีเอเตอร์ · ชุดเดียวกับหน้าภาพรวม TikTok</dd>';
+  const SRC_SALES = '<dt>ยอดขายจริง</dt><dd>ออเดอร์ TikTok Shop ไม่นับยกเลิก / คืน · แยกช่องทางตาม Order Channel + บัญชีครีเอเตอร์ · ชุดเดียวกับหน้าภาพรวม TikTok</dd>';
   const SRC_CAMP = '<dt>แยกกลุ่ม</dt><dd>จากชื่อแคมเปญ LIVE GMV Max: มีคำว่า In House = In House · Affiliate = Affiliate · Kambum = Presenter</dd>';
   const chRows = keys => keys.flatMap(k => k === 'Live (ครีเอเตอร์)' ? [['Live Affiliate', tdrLiveAff(r)], ['Live Presenter (kambum_live)', tdrLivePre(r)]] : [[TDR_CH_NAME[k] || k, tdrCh(r, k)]]).filter(x => Math.round(x[1]));
   const campRows = g => sumBy((r.camp || []).filter(x => !g || x[0] === g), x => `${g ? '' : grpOf(x[0]) + ' · '}${x[1]}`, x => +x[2] || 0);
@@ -9765,8 +9764,8 @@ async function renderTtaDailyReport() {
       <th class="num">ยอดขายจริง${tdrTip('ยอดขายจริงของช่องทางที่ Ads กลุ่มนั้นดัน (ชี้ ⓘ ข้างชื่อแถวเพื่อดูว่าเทียบกับยอดไหน) · รวมยอดที่ไม่ได้มาจาก Ads ด้วย')}</th>
       <th class="num">สัดส่วนยอดขาย${tdrTip('Product GMV Max กับ LIVE GMV Max = แต่ละกลุ่มเป็นกี่ % ของยอดขาย 2 กลุ่มนี้รวมกัน · แถวย่อย LIVE = เป็นกี่ % ของยอด Live')}</th>
       <th class="num">% ค่า Ads${tdrTip('ค่า Ads ÷ ยอดขายจริง · เขียว = ไม่เกิน 18% (LIVE GMV Max รวม และ LIVE · In House ไม่เกิน 7% · LIVE · Affiliate / Presenter ไม่เกิน 5%) · ตัวเล็ก = ROAS (ยอดขายจริง ÷ ค่า Ads)')}</th>
-      <th class="num">TikTok นับยอดให้${tdrTip('ยอดขายที่ TikTok นับให้ Ads (GMV Max) ตาม TikTok Ads Manager')}</th>
-      <th class="num">% ค่า Ads (TikTok นับ)${tdrTip('ค่า Ads ÷ ยอดที่ TikTok นับให้ · ตัวเล็ก = ROAS ตาม TikTok')}</th></tr></thead><tbody>${body}</tbody>
+      <th class="num">TikTok นับยอดให้${tdrTip('ยอดขายที่ TikTok นับให้ Ads (GMV Max) ตาม TikTok Ads Manager · ยังไม่หักยกเลิก / คืน')}</th>
+      <th class="num">% ค่า Ads (TikTok นับ)${tdrTip('ค่า Ads ÷ ยอดที่ TikTok นับให้ (ยังไม่หักยกเลิก / คืน) · ตัวเล็ก = ROAS ตาม TikTok')}</th></tr></thead><tbody>${body}</tbody>
     <tfoot><tr><td class="l">รวมทั้งร้าน</td><td class="num">${fmt(Math.round(spend))}</td><td class="num">${spend > 0 ? '100%' : '—'}</td><td class="num">${fmt(Math.round(sales))}</td><td class="num">${na}</td><td class="num">${tdrPct(spend, sales)}</td><td class="num">${tdrF(T.pgm_tt + T.lgm_tt)}</td><td class="num">${tdrRoas(T.pgm_tt + T.lgm_tt, spend)}</td></tr></tfoot></table>`;
 
   // ---- ตารางรายวัน (หัว 2 ชั้น · คอลัมน์กว้างเท่ากัน · กลุ่มเลือกได้ใน ⚙ Metrics) ----
