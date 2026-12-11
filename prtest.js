@@ -182,8 +182,11 @@
       cpr: r(num(A.sp) * 1000, num(A.reach)), cprB: r(num(Ab.sp) * 1000, num(Ab.reach)), c6: r(num(A.sp), num(A.v6)), c6B: r(num(Ab.sp), num(Ab.v6)), camps: num(A.camps) };
     z.co = { sp: num(O.sp), big: num(O.clk), bigDay: num(O.clk) / nd, bigBase: num(Ob.clk) / nb,
       ctr: r(num(O.clk) * 100, num(O.imp)), ctrB: r(num(Ob.clk) * 100, num(Ob.imp)), cpc: r(num(O.sp), num(O.clk)), cpcB: r(num(Ob.sp), num(Ob.clk)),
-      cons: num(O.cons) + num(A.cons), consDay: (num(O.cons) + num(A.cons)) / nd, consB: (num(Ob.cons) + num(Ab.cons)) / nb,
-      cpcn: r(num(O.cons_sp) + num(A.cons_sp), num(O.cons) + num(A.cons)), cpcnB: r(num(Ob.cons_sp) + num(Ab.cons_sp), num(Ob.cons) + num(Ab.cons)), camps: num(O.camps) };
+      cons: num(O.cons), consDay: num(O.cons) / nd, consB: num(Ob.cons) / nb,
+      cpcn: r(num(O.cons_sp), num(O.cons)), cpcnB: r(num(Ob.cons_sp), num(Ob.cons)), camps: num(O.camps),
+      // (2026-12-11) การ์ด Consideration วัดเฉพาะ C-Ads (เดิมเอาค่า Ads Awareness มาหารด้วย → คลิป PR ล้วนที่ไม่ใส่ตะกร้าทำให้ C-Ads ดูแย่)
+      pdp: num(O.pdp), atc: num(O.atc), cpa: r(num(O.sp), num(O.atc)), cpaB: r(num(Ob.sp), num(Ob.atc)), cpv: r(num(O.sp), num(O.pdp)), cpvB: r(num(Ob.sp), num(Ob.pdp)) };
+    z.aw.atc = num(A.atc); z.aw.pdp = num(A.pdp);
     z.cv = { sp: num(V.cost), big: num(V.orders), bigDay: num(V.orders) / ns, bigBase: num(Vb.orders) / nbs,
       pa: r(num(V.cost) * 100, rev), paB: r(num(Vb.cost) * 100, num(Vb.rev)), roas: r(rev, num(V.cost)), roasB: r(num(Vb.rev), num(Vb.cost)),
       ppv: r(num(V.ppv), num(V.ppv_days)), ppvB: r(num(Vb.ppv), num(Vb.ppv_days)), card: r(num(V.card) * 100, num(V.grid_rev)), cardB: r(num(Vb.card) * 100, num(Vb.grid_rev)) };
@@ -200,6 +203,9 @@
       .map(([n, f, t]) => ({ n, f, t, v: jv(A, O, f), b: jv(Ab, Ob, f) })) };
     z.j.imp = z.j.steps[0].v; z.j.impB = z.j.steps[0].b; z.j.atc = z.j.steps[4].v; z.j.pdp = z.j.steps[3].v;
     z.j.cpa = r(z.j.sp, z.j.atc); z.j.cpaB = r(z.j.spB, z.j.steps[4].b);
+    // (2026-12-11) Campaign ที่ไม่มีตะกร้า (PR ล้วน: เข้าหน้าสินค้า = 0 และใส่ตะกร้า = 0) ไม่นับในอัตราเข้าหน้าสินค้าของ Ads PR Funnel
+    const nbC = (X.camps || []).filter(c => (c.tr === 'aw' || c.tr === 'co') && num(c.sp) > 0 && !num(c.pdp) && !num(c.atc));
+    z.j.nbSp = nbC.reduce((t, c) => t + num(c.sp), 0); z.j.nbImp = nbC.reduce((t, c) => t + num(c.imp), 0); z.j.nbN = nbC.length;
     // ยอดรวมต้องเท่าหน้าภาพรวม TikTok: ค่า Ads สร้างการรับรู้ทั้งหมด (aw_cost) − ที่แยกชั้นได้ = ส่วนที่ยังไม่อยู่ในชั้นใด (ต่างกันจากประเภท Campaign อื่น / เวลาตัดยอดของ 2 รายงาน)
     z.lv = num(g('cur', 'lv').sp);
     z.unk = Math.max(0, num(V.aw_cost) - z.aw.sp - z.co.sp - z.lv);
@@ -217,7 +223,7 @@
     return (dir > 0 ? d > 0 : d < 0) ? 'g' : 'r';
   }
   function stage(k, M) {
-    const a = M.aw, o = M.co, t = M.tr, c = M.cv, J = M.j, pdpC = J.pdp > 0 ? J.sp / J.pdp : null, pdpB = J.steps[3].b > 0 ? J.spB / J.steps[3].b : null;
+    const a = M.aw, o = M.co, t = M.tr, c = M.cv, J = M.j;
     if (k === 'aw') return { name: 'Cost / 1,000 Reach', tipT: 'Cost per 1,000 Reached = ค่า Ads ชั้น Awareness ต่อการถึงคน 1,000 คน (คิดจาก Reach รายวัน คนเดียวกันที่เห็นหลายวันนับซ้ำ) · ยิ่งต่ำยิ่งดี', val: a.cpr == null ? '—' : n1(a.cpr), unit: 'บาท', v: a.cpr, b: a.cprB, dir: -1,
       vol: `Reach ${n0(a.reach)} คนต่อวัน`, sup: [stat(a.cpm, a.cpmB, -1), stat(a.reach, a.reachB, 1), stat(a.r6, a.r6B, 1, 'pt')],
       ks: K('CPM', 'ค่า Ads ต่อการแสดง 1,000 ครั้ง · ยิ่งต่ำยิ่งดี', a.cpm == null ? '—' : n1(a.cpm), cmp(a.cpm, a.cpmB, -1))
@@ -225,14 +231,14 @@
         + K('6s View Rate', 'จำนวนการดูถึง 6 วินาที ÷ Impressions · ยิ่งสูงยิ่งดี', a.r6 == null ? '—' : a.r6.toFixed(1) + '%', cmp(a.r6, a.r6B, 1, 'pt'))
         + K('Cost / 6s View', 'Cost per 6-second View = ค่า Ads ชั้น Awareness ÷ จำนวนการดูถึง 6 วินาที (บาทต่อการดู 1 ครั้ง) · ยิ่งต่ำยิ่งดี', a.c6 == null ? '—' : n2(a.c6), cmp(a.c6, a.c6B, -1)),
       act: { g: '<b>ดำเนินการต่อ</b> · เพิ่มงบประมาณให้คลิปที่ได้ผล ดี', r: '<b>ควรปรับปรุง</b> · เปลี่ยนคลิปหรือกลุ่มเป้าหมาย และหยุดคลิปที่ได้ผล ควรหยุด', m: 'ใกล้เคียง Baseline · ตรวจสอบผลรายคลิปในตารางด้านล่าง' },
-      sp: a.sp, ft: `Impressions ${n0(a.big)}` };
-    if (k === 'co') return { name: 'Cost / Add to Cart', tipT: 'Cost per Add to Cart = ค่า Ads ชั้น Awareness + Consideration ÷ จำนวนครั้งที่คนใส่ตะกร้าหลังเห็น Ads นั้น (TikTok Ads นับให้) · ยิ่งต่ำยิ่งดี', val: J.cpa == null ? '—' : n2(J.cpa), unit: 'บาทต่อครั้ง', v: J.cpa, b: J.cpaB, dir: -1,
-      vol: `Add to Cart ${n0(J.atc)} ครั้ง จาก Ads PR`, sup: [stat(pdpC, pdpB, -1), stat(o.cpc, o.cpcB, -1), stat(o.cpcn, o.cpcnB, -1)],
-      ks: K('Cost / Page View', 'Cost per Product Page View = ค่า Ads ชั้น Awareness + Consideration ÷ จำนวนครั้งที่คนเข้าหน้าสินค้าหลังเห็น Ads นั้น (TikTok Ads นับให้) · ยิ่งต่ำยิ่งดี', pdpC == null ? '—' : n2(pdpC), cmp(pdpC, pdpB, -1))
+      sp: a.sp, ft: `Impressions ${n0(a.big)}${a.pdp > 0 || a.atc > 0 ? ` · คลิปที่มีตะกร้าพาคนเข้าหน้าสินค้า ${n0(a.pdp)} · ใส่ตะกร้า ${n0(a.atc)} ครั้ง` : ''}` };
+    if (k === 'co') return { name: 'Cost / Add to Cart', tipT: 'Cost per Add to Cart = ค่า Ads ชั้น Consideration (C-Ads) ÷ จำนวนครั้งที่คนใส่ตะกร้าหลังเห็น C-Ads (TikTok Ads นับให้) · ไม่นับค่า Ads ชั้น Awareness · ยิ่งต่ำยิ่งดี', val: o.cpa == null ? '—' : n2(o.cpa), unit: 'บาทต่อครั้ง', v: o.cpa, b: o.cpaB, dir: -1,
+      vol: `Add to Cart ${n0(o.atc)} ครั้ง จาก C-Ads`, sup: [stat(o.cpv, o.cpvB, -1), stat(o.cpc, o.cpcB, -1), stat(o.cpcn, o.cpcnB, -1)],
+      ks: K('Cost / Page View', 'Cost per Product Page View = ค่า Ads C-Ads ÷ จำนวนครั้งที่คนเข้าหน้าสินค้าหลังเห็น C-Ads (TikTok Ads นับให้) · ยิ่งต่ำยิ่งดี', o.cpv == null ? '—' : n2(o.cpv), cmp(o.cpv, o.cpvB, -1))
         + K('CPC', 'ค่า Ads ชั้น Consideration ต่อ 1 คลิก · ยิ่งต่ำยิ่งดี', o.cpc == null ? '—' : n2(o.cpc), cmp(o.cpc, o.cpcB, -1))
-        + K('Cost / Consideration', 'Cost per Consideration = ค่า Ads ต่อคน 1 คนที่ TikTok นับว่าเข้าขั้นสนใจแบรนด์ · ยิ่งต่ำยิ่งดี', o.cpcn == null ? '—' : n2(o.cpcn), cmp(o.cpcn, o.cpcnB, -1)),
+        + K('Cost / Consideration', 'Cost per Consideration = ค่า Ads C-Ads ต่อคน 1 คนที่ TikTok นับว่าเข้าขั้นสนใจแบรนด์ · ยิ่งต่ำยิ่งดี', o.cpcn == null ? '—' : n2(o.cpcn), cmp(o.cpcn, o.cpcnB, -1)),
       act: { g: '<b>ดำเนินการต่อ</b> · เพิ่มคลิปแนวเดียวกัน', r: '<b>ควรปรับปรุง</b> · เปลี่ยนเนื้อหาคลิปหรือสินค้าที่ผูกกับ Ads', m: 'ใกล้เคียง Baseline · ตรวจสอบผลรายคลิปในตารางด้านล่าง' },
-      sp: o.sp, ft: `Clicks ${n0(o.big)} · Product Page Views ${n0(J.pdp)} ครั้ง จาก Ads PR` };
+      sp: o.sp, ft: `Clicks ${n0(o.big)} · Product Page Views ${n0(o.pdp)} ครั้ง จาก C-Ads` };
     if (k === 'tr') { const nd = t.bigDay > 0 ? Math.round(t.big / t.bigDay) : 0, cardT = t.card * nd;
       return { name: 'เข้าดูสินค้าในร้าน', tipT: 'Product Page Views = จำนวนครั้งที่มีคนกดเข้าหน้าสินค้าในร้าน TikTok · นับเป็นครั้ง คนเดียวเข้าดู 3 รอบนับ 3\nรวมทุกทาง: ตะกร้าในคลิป + ตะกร้าใน Live + หน้าร้าน / ค้นหา · ไม่ได้นับเฉพาะคนที่มาจาก Ads\nยอดรวมของช่วงที่เลือก · Baseline ปรับเป็นจำนวนวันเท่ากับช่วงที่เลือก (ค่าเฉลี่ยต่อวันของ Baseline × จำนวนวัน) · ยิ่งสูงยิ่งดี', val: n0(t.big), unit: 'ครั้ง ใน ' + nd + ' วัน', v: t.big, b: t.bigBase * nd, dir: 1,
       vol: '', sup: [],
@@ -240,12 +246,12 @@
         + K('เข้าดู 100 ครั้ง สั่งซื้อ', 'Orders ของร้าน ÷ Product Page Views = เข้าดูสินค้า 100 ครั้ง เกิดคำสั่งซื้อกี่ครั้ง · Orders นับตามที่ TikTok Shop รายงาน (รวมที่ยกเลิกภายหลัง) · ยิ่งสูงยิ่งดี', t.cvr == null ? '—' : t.cvr.toFixed(2) + '%', cmp(t.cvr, t.cvrB, 1, 'pt'))
         + K('เข้าเองจากหน้าร้าน', 'Product Card Page Views = จำนวนครั้งที่คนเข้าหน้าสินค้าจากหน้าร้าน / ค้นหา / แท็บ Shop ไม่ได้กดจากตะกร้าในคลิปหรือ Live โดยตรง\nรวมคนที่เห็น Ads แล้วกลับมาหาสินค้าเองทีหลัง จึงเป็นสัญญาณของ PR\nยอดรวมของช่วงที่เลือก · Baseline ปรับเป็นจำนวนวันเท่ากับช่วงที่เลือก (ค่าเฉลี่ยต่อวันของ Baseline × จำนวนวัน) · ยิ่งสูงยิ่งดี', n0(cardT) + ' <span class="pt-u">ครั้ง</span>', cmp(cardT, t.cardB * nd, 1)),
       act: { g: '', r: '', m: '' }, ft: '' }; }
-    if (k === 'cv') return { name: 'ROAS (Conversion)', tipT: 'ยอดขาย TikTok ÷ ค่า Ads Conversion อย่างเดียว (ไม่นับ PR และ Live) = วัดฝีมือของ Ads ปิดการขาย\nต่างจาก Total ROAS ที่หารด้วยค่า Ads ทุกส่วน · ยิ่งสูงยิ่งดี', val: c.roas == null ? '—' : c.roas.toFixed(2) + 'x', unit: '', v: c.roas, b: c.roasB, dir: 1,
+    if (k === 'cv') return { name: 'ROAS (Conversion)', tipT: 'ยอดขาย TikTok ÷ ค่า Ads Conversion อย่างเดียว (GMV Max สินค้า + Live GMV Max ร้าน · ไม่นับ Ads สร้างการรับรู้) = วัดฝีมือของ Ads ปิดการขาย\nต่างจาก Total ROAS ที่หารด้วยค่า Ads ทุกส่วน · ยิ่งสูงยิ่งดี', val: c.roas == null ? '—' : c.roas.toFixed(2) + 'x', unit: '', v: c.roas, b: c.roasB, dir: 1,
       vol: `${n0(c.big)} Orders · วันละ ${n0(c.bigDay)}`, sup: [stat(c.pa, c.paB, -1), stat(c.cpo, c.cpoB, -1), stat(c.bigDay, c.bigBase, 1)],
-      ks: K('%Ads (Conversion)', 'ค่า Ads ปิดการขาย (ไม่นับ PR และ Live) ÷ ยอดขาย TikTok · ยิ่งต่ำยิ่งดี', c.pa == null ? '—' : c.pa.toFixed(1) + '%', cmp(c.pa, c.paB, -1, 'pt'))
+      ks: K('%Ads (Conversion)', 'ค่า Ads ปิดการขาย (GMV Max สินค้า + Live GMV Max ร้าน · ไม่นับ Ads สร้างการรับรู้) ÷ ยอดขาย TikTok · ยิ่งต่ำยิ่งดี', c.pa == null ? '—' : c.pa.toFixed(1) + '%', cmp(c.pa, c.paB, -1, 'pt'))
         + K('Cost / Order', 'Cost per Order = ค่า Ads ปิดการขาย ÷ Orders ของ TikTok · ยิ่งต่ำยิ่งดี', c.cpo == null ? '—' : n2(c.cpo), cmp(c.cpo, c.cpoB, -1))
         + K('Orders', 'จำนวน Orders ของ TikTok หลังหักยกเลิก / คืน\nยอดรวมของช่วงที่เลือก · Baseline ปรับเป็นจำนวนวันเท่ากับช่วงที่เลือก (ค่าเฉลี่ยต่อวันของ Baseline × จำนวนวัน) · ยิ่งสูงยิ่งดี', n0(c.big), cmp(c.big, c.bigDay > 0 ? c.bigBase * c.big / c.bigDay : 0, 1)),
-      act: { g: '<b>ดำเนินการต่อ</b> · Ads ปิดการขายคุ้มค่ากว่า Baseline', r: '<b>ควรปรับปรุง</b> · หยุดคลิปที่ได้ผล ควรหยุด ในตารางด้านล่าง', m: 'ใกล้เคียง Baseline · ตรวจสอบผลรายคลิปในตารางด้านล่าง' }, sp: c.sp, ft: 'GMV Max + Ads ขายสินค้า · ไม่นับ PR และ Live' };
+      act: { g: '<b>ดำเนินการต่อ</b> · Ads ปิดการขายคุ้มค่ากว่า Baseline', r: '<b>ควรปรับปรุง</b> · หยุดคลิปที่ได้ผล ควรหยุด ในตารางด้านล่าง', m: 'ใกล้เคียง Baseline · ตรวจสอบผลรายคลิปในตารางด้านล่าง' }, sp: c.sp, ft: 'GMV Max สินค้า + Live GMV Max ร้าน · ไม่นับ Ads สร้างการรับรู้' };
     const started = D.to >= TEST_FROM, dn = days(TEST_FROM, D.to), over = M.rev > 0 ? M.total / M.rev * 100 : null, early = '<b>ยังไม่ถึงกำหนดประเมินผล</b> · ประเมินผลสัปดาห์ที่ 4 และ 8';
     return { name: 'ยอดขาย ÷ ค่า Ads รวม', tipT: 'ได้ยอดขายกี่บาทต่อค่า Ads รวม 1 บาท\nยอดขาย TikTok ÷ ค่า Ads TikTok รวมทุกส่วน (PR + Live + Conversion) · ตัวตัดสินของการทดลอง · ยิ่งสูงยิ่งดี', val: M.mer == null ? '—' : n2(M.mer), unit: 'บาท', v: M.mer, b: M.merB, dir: 1,
       pill: { g: 'คุ้มค่า', r: 'ต่ำกว่า Baseline', m: 'เท่า Baseline' }, solo: true, sup: [], vol: `ยอดขาย ${n0(M.rev)} · ค่า Ads รวม ${n0(M.total)}`,
@@ -262,7 +268,7 @@
     tr: '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/>',
     cv: '<path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/>', vl: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>' };
   // (2026-11-25) เทียบเดือนก่อน (เมฆขอ): ช่วงวันเดียวกันของเดือนก่อน · นับแบบเดียวกับตัวเลขบนหัวขั้น · เพิ่ม = เขียว ลด = แดง เปลี่ยนไม่ถึง 3% = เทา
-  const MOM = { aw: [m => m.aw.reach, 'คนต่อวัน', 'Reach เฉลี่ยต่อวันของชั้น Awareness'], co: [m => m.j.atc, 'ครั้ง', 'Add to Cart จาก Ads PR (Awareness + Consideration) รวมทั้งช่วง'], cv: [m => m.cv.big, 'Orders', 'Orders ของ TikTok หลังหักยกเลิก / คืน รวมทั้งช่วง'] };
+  const MOM = { aw: [m => m.aw.reach, 'คนต่อวัน', 'Reach เฉลี่ยต่อวันของชั้น Awareness'], co: [m => m.co.atc, 'ครั้ง', 'Add to Cart จาก C-Ads (ชั้น Consideration) รวมทั้งช่วง'], cv: [m => m.cv.big, 'Orders', 'Orders ของ TikTok หลังหักยกเลิก / คืน รวมทั้งช่วง'] };
   function prevRange(from, to) {
     if (days(from, to) > 31) return null;
     const L = D && D.latest || {}; let e = to; [L.camp, L.sales].forEach(x => { if (x && x < e) e = x; });
@@ -319,12 +325,12 @@
   // Ads PR Funnel: การแสดง Ads → เข้าหน้าสินค้า → ใส่ตะกร้า + สัดส่วนต่อการเข้าดูสินค้าทั้งร้าน (เชื่อมแถว Ads กับผลลัพธ์ของร้าน)
   function prPath(M) {
     const j = M.j, S = j.steps, imp = j.imp, pdp = j.pdp, atc = j.atc, shop = M.tr.big, pc = (a, b) => (b > 0 ? a / b * 100 : null), f2 = v => (v == null ? '—' : v.toFixed(v < 10 ? 2 : 1) + '%');
-    const r1 = pc(pdp, imp), r1b = pc(S[3].b, S[0].b), r2 = pc(atc, pdp), r2b = pc(S[4].b, S[3].b), sh = pc(pdp, shop);
+    const impT = Math.max(0, imp - (j.nbImp || 0)), r1 = pc(pdp, impT), r1b = pc(S[3].b, S[0].b), r2 = pc(atc, pdp), r2b = pc(S[4].b, S[3].b), sh = pc(pdp, shop);
     const step = (i, c, n, v, t) => `<div class="pp-s" style="--c:${c}"><small><i>${i}</i>${n}${tip(t)}</small><div><b>${n0(v)}</b><span>ครั้ง</span></div></div>`;
     const rate = (n, v, b, t) => `<div class="pp-r"><b>${f2(v)}</b><i></i><small>${n}${tip(t)}</small>${cmp(v, b, 1, 'pt')}</div>`;
-    return `<div class="pt-pp"><div class="pp-h"><b>Ads PR Funnel ${tip('Ads PR = Ads ชั้น Awareness + Consideration (ไม่รวม Ads Live และ Ads Conversion)\nแสดงว่า Ads PR ถูกแสดงกี่ครั้ง มีคนเข้าหน้าสินค้าและใส่ตะกร้ากี่ครั้ง เพื่อดูว่าคนหลุดที่ขั้นไหน\nตัวเลขเข้าหน้าสินค้า / ใส่ตะกร้า เป็นตัวที่ TikTok Ads นับให้ Ads นี้')}</b><span>Ads PR = Awareness + Consideration · Spend ${n0(j.sp)}</span></div>
-      <div class="pp-g">${step(1, COL.aw, 'การแสดง Ads', imp, 'Impressions = จำนวนครั้งที่ Ads PR ถูกแสดงในช่วงที่เลือก')}
-      ${rate('อัตราเข้าหน้าสินค้า', r1, r1b, 'เข้าหน้าสินค้า ÷ การแสดง Ads · ต่ำ = คนเห็นแล้วไม่กด ควรปรับที่คลิป · ยิ่งสูงยิ่งดี')}
+    return `<div class="pt-pp"><div class="pp-h"><b>Ads PR Funnel ${tip('Ads PR = Ads ชั้น Awareness + Consideration (ไม่รวม Ads Live และ Ads Conversion)\nแสดงว่า Ads PR ถูกแสดงกี่ครั้ง มีคนเข้าหน้าสินค้าและใส่ตะกร้ากี่ครั้ง เพื่อดูว่าคนหลุดที่ขั้นไหน\nตัวเลขเข้าหน้าสินค้า / ใส่ตะกร้า เป็นตัวที่ TikTok Ads นับให้ Ads นี้')}</b><span>Ads PR = Awareness + Consideration · Spend ${n0(j.sp)}${j.nbN ? ` · คลิป PR ไม่มีตะกร้า ${n0(j.nbSp)} ไม่นับในอัตราเข้าหน้าสินค้า` : ''}</span></div>
+      <div class="pp-g">${step(1, COL.aw, 'การแสดง Ads', impT, 'Impressions = จำนวนครั้งที่ Ads PR ถูกแสดงในช่วงที่เลือก' + (j.nbN ? `\nไม่รวมคลิป PR ไม่มีตะกร้า ${n0(j.nbImp)} ครั้ง (ทั้งหมด ${n0(imp)} ครั้ง)` : ''))}
+      ${rate('อัตราเข้าหน้าสินค้า', r1, r1b, 'เข้าหน้าสินค้า ÷ การแสดง Ads ของ Campaign ที่มีตะกร้า · ต่ำ = คนเห็นแล้วไม่กด ควรปรับที่คลิป · ยิ่งสูงยิ่งดี\nไม่นับ Campaign PR ล้วนที่ไม่มีตะกร้า (เข้าหน้าสินค้า และใส่ตะกร้า = 0) · Baseline นับทุก Campaign (ข้อมูลช่วง Baseline ไม่ได้แยกราย Campaign) จึงเทียบได้แบบประมาณ' + (j.nbN ? `\nช่วงนี้ไม่นับ ${j.nbN} Campaign · การแสดง ${n0(j.nbImp)} ครั้ง · Spend ${n0(j.nbSp)}` : ''))}
       ${step(2, COL.co, 'เข้าหน้าสินค้า', pdp, 'Product Page Views จาก Ads PR = จำนวนครั้งที่คนเข้าหน้าสินค้าหลังเห็น Ads นี้ (TikTok Ads นับให้)')}
       ${rate('อัตราใส่ตะกร้า', r2, r2b, 'ใส่ตะกร้า ÷ เข้าหน้าสินค้า · ต่ำ = เข้าหน้าสินค้าแล้วไม่สนใจต่อ ควรปรับที่หน้าสินค้า / ราคา / Promotion · ยิ่งสูงยิ่งดี')}
       ${step(3, COL.cv, 'ใส่ตะกร้า', atc, 'Add to Cart จาก Ads PR = จำนวนครั้งที่คนใส่ตะกร้าหลังเห็น Ads นี้ (TikTok Ads นับให้)')}
@@ -340,7 +346,7 @@
         ${card('ค่า Ads TikTok รวมต่อยอดขาย', 'ค่า Ads TikTok ทุกส่วนรวมกัน (PR + Live + Conversion) ÷ ยอดขาย TikTok ช่วงเดียวกัน · เพดาน ' + CAP + '% · ยิ่งต่ำยิ่งดี', M.rev > 0 ? over.toFixed(1) + '%' : '—', ok ? 'pt-up' : 'pt-dn', `ค่า Ads รวม ${n0(M.total)} · เพดาน ${CAP}% · ${ok ? 'ต่ำกว่าเพดาน' : 'เกินเพดาน'} ${Math.abs(over - CAP).toFixed(1)}%`)}
         ${card('Ads PR', 'ค่า Ads ของ Campaign ชั้น Awareness + Consideration ในช่วงที่เลือก', n0(pr), '', `${pct(pr, M.rev)} ของยอดขาย · Awareness ${n0(M.aw.sp)} + Consideration ${n0(M.co.sp)}`)}
         ${card('Ads Live', 'Ads Live = Ads ที่แสดงคลิปหรือ Live ในหน้า For You เพื่อให้คนกดเข้าห้อง Live\nไม่ใช่ GMV Max Live (GMV Max Live นับอยู่ใน Ads Conversion)\nนับจาก Campaign ที่มี Live Views มากกว่า 100 และมากกว่าการเข้าหน้าสินค้า · ไม่นับเป็น PR', n0(M.lv), '', `${pct(M.lv, M.rev)} ของยอดขาย · Ads พาคนเข้าห้อง Live · ไม่ใช่ GMV Max Live`)}
-        ${card('Ads Conversion', 'ค่า Ads ปิดการขาย (GMV Max และ Ads ขายสินค้า) · ยอดเดียวกับหน้าภาพรวม TikTok', n0(M.cv.sp), '', `${pct(M.cv.sp, M.rev)} ของยอดขาย`)}
+        ${card('Ads Conversion', 'ค่า Ads ปิดการขาย (GMV Max สินค้า + Live GMV Max ร้าน · ไม่นับ Ads สร้างการรับรู้) · ยอดเดียวกับแถว รวมเฉพาะ Conversion ในหน้าภาพรวม TikTok', n0(M.cv.sp), '', `${pct(M.cv.sp, M.rev)} ของยอดขาย`)}
         ${card('ยอดขาย TikTok', 'ยอดขาย TikTok ตามวันที่สั่งซื้อ หลังหักยกเลิก / คืน · ยอดเดียวกับหน้าภาพรวม TikTok', n0(M.rev), '', `${n0(M.cv.big)} Orders`)}
       </div>
       <div class="pt-chk">ตรวจยอด: Ads PR ${n0(pr)} + Ads Live ${n0(M.lv)}${M.unk >= 1 ? ' + ไม่ระบุ Campaign ' + n0(M.unk) : ''} = ${n0(pr + M.lv + M.unk)} · Ads สร้างการรับรู้ ในหน้าภาพรวม TikTok = ${n0(awc)} ${tip('หน้าภาพรวม TikTok รวม PR และ Live ไว้ในแถว Ads สร้างการรับรู้\nไม่ระบุ Campaign = ค่า Ads ที่อยู่ในยอดรวมของบัญชี Ads แต่ไม่อยู่ในรายงานราย Campaign')}</div>`;
@@ -406,7 +412,7 @@
     if (sel !== 'aw' && sel !== 'co') { box.style.display = 'none'; return; }
     box.style.display = '';
     const list = (D.camps || []).filter(c => c.tr === sel), dash = '—', aw = sel === 'aw';
-    const avg = aw ? M.aw.cpr : M.j.cpa, pill = (c, t) => `<span class="pt-pill ${c}">${t}</span>`;
+    const avg = aw ? M.aw.cpr : M.co.cpa, pill = (c, t) => `<span class="pt-pill ${c}">${t}</span>`;
     const rule = `เทียบ${aw ? ' Cost / 1,000 Reach' : ' Cost / Add to Cart'} ของ Campaign กับค่าเฉลี่ยของขั้นนี้ในช่วงที่ดู (${avg == null ? '—' : aw ? n1(avg) : n2(avg)})\nดี = ถูกกว่าค่าเฉลี่ยตั้งแต่ 20%\nควรทบทวน = แพงกว่าค่าเฉลี่ยตั้งแต่ 25%${aw ? '' : ' หรือไม่มี Add to Cart เลย'}\nพอใช้ = อยู่ระหว่างนั้น`;
     const vd = x => avg == null || x == null ? ['m', 'พอใช้'] : x <= avg * 0.8 ? ['g', 'ดี'] : x >= avg * 1.25 ? ['r', 'ควรทบทวน'] : ['m', 'พอใช้'];
     const name = c => `<div class="pt-cn"><b title="${esc(c.n)}">${esc(c.n || 'Campaign …' + String(c.id).slice(-6))}</b><small>${esc(OBJ[c.obj] || c.obj || '')} · ${esc(ADV[c.adv] || '')} · ${n0(c.days)} วัน</small></div>`;
