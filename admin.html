@@ -297,11 +297,18 @@
   .pm2-app input:checked + .pm2-sw::after { left: 16px; }
   .pm2-app input:disabled + .pm2-sw { opacity: .55; }
   .pm2-app input:focus-visible + .pm2-sw { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .pm2-cps { display: flex; flex-wrap: wrap; gap: 8px; }
-  .pm2-cp { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; background: var(--bg3); border: 1px solid transparent; cursor: pointer; font-size: 13px; }
+  .pm2-cps { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .pm2-cp { position: relative; display: flex; align-items: center; gap: 12px; padding: 11px 14px 11px 18px; border-radius: 10px; background: var(--bg3); border: 1px solid transparent; cursor: pointer; overflow: hidden; transition: background .15s, border-color .15s; }
+  .pm2-cp::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--cp, var(--text3)); }
+  .pm2-cp:hover { border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
   .pm2-cp.on { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-soft); }
-  .pm2-cp i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
-  .pm2-cp input { margin: 0; accent-color: var(--accent); }
+  .pm2-cp input { position: absolute; opacity: 0; pointer-events: none; }
+  .pm2-cp .t { flex: 1; min-width: 0; }
+  .pm2-cp b { display: block; font-size: 13.5px; }
+  .pm2-cp small { display: block; font-size: 12px; color: var(--text2); line-height: 1.4; margin-top: 2px; }
+  .pm2-cp .ck { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--text3); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: transparent; transition: all .15s; }
+  .pm2-cp.on .ck { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pm2-cp input:focus-visible ~ .ck { outline: 2px solid var(--accent); outline-offset: 2px; }
   .pm2-note { font-size: 12.5px; color: var(--text2); background: var(--bg3); border-radius: 8px; padding: 8px 12px; margin-top: 10px; }
   .pm2-presets { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; font-size: 12.5px; color: var(--text2); }
   .pm2-groups { columns: 205px 4; column-gap: 12px; }
@@ -1584,9 +1591,9 @@ function pmCpHtml(u) {
   const sel = pmCp(u), all = !sel.length
   return `<div class="pm2-sec">
       <h4>เพจที่ดูแล (แชท Facebook) <span class="pm2-cnt">${all ? 'ทุกเพจ' : `${sel.length} / ${pmChatPages.length} เพจ`}</span><span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>เพจที่ดูแล</b><br>คนนี้เห็นและตอบแชทได้เฉพาะเพจที่ติ๊ก · ใช้กับรายการแชท ตัวเลขสรุป บรอดแคส คำสั่งซื้อข้างแชท และการส่งข้อความ<br>"ทุกเพจ" = <b>รวม</b>เพจที่จะเชื่อมเพิ่มในอนาคตด้วย · ติ๊กออกบางเพจ = เปลี่ยนเป็นเลือกเองทีละเพจ<br>ผู้ดูแลระบบเห็นทุกเพจเสมอ</span></span></h4>
-      <div class="pm2-presets">ตั้งเร็ว: <button class="pm2-btn sm${all ? ' on' : ''}" data-act="cp-all">ทุกเพจ</button></div>
-      <div class="pm2-cps">${pmChatPages.map(p => { const on = all || sel.includes(p.id)
-        return `<label class="pm2-cp${on ? ' on' : ''}"><input type="checkbox" data-cp="${esc(p.id)}" ${on ? 'checked' : ''}><i style="background:${esc(p.color || 'var(--text3)')}"></i>${esc(p.label || p.name)}</label>` }).join('')}</div>
+      <div class="pm2-presets">ตั้งเร็ว: <button class="pm2-btn sm${all ? ' on' : ''}" data-act="cp-all">ทุกเพจ</button><button class="pm2-btn sm${all ? '' : ' on'}" data-act="cp-pick">เลือกเอง</button></div>
+      <div class="pm2-cps">${pmChatPages.map(p => { const on = all || sel.includes(p.id), full = p.name && p.name !== p.label ? p.name : (p.sub || '')
+        return `<label class="pm2-cp${on ? ' on' : ''}" style="--cp:${esc(p.color || '')}"><input type="checkbox" data-cp="${esc(p.id)}" ${on ? 'checked' : ''}><span class="t"><b>${esc(p.label || p.name)}</b>${full ? `<small>${esc(full)}</small>` : ''}</span><span class="ck">✓</span></label>` }).join('')}</div>
     </div>`
 }
 function pmSetCp(uid, ids, okMsg) {
@@ -1651,6 +1658,7 @@ document.getElementById('tab-perms').addEventListener('click', async e => {
     return pmApply(uid, { pages: pmKeep(u, pages) }, 'บันทึกหน้าที่เห็นแล้ว')
   }
   if (act === 'reset') return pmResetPassword(uid)
+  if (act === 'cp-pick') { if (!(u.chat_pages || []).length) showToast('ติ๊กเอาเพจที่ไม่ให้ดูแลออก — ที่เหลือคือเพจของคนนี้'); return }
   if (act === 'cp-all') { if ((u.chat_pages || []).length) pmSetCp(uid, [], `${nm} ดูแลแชททุกเพจแล้ว`); return }
   if (act === 'rename') {
     const v = await uiPrompt('แก้ชื่อที่ใช้เรียก', { text: u.email, value: u.display_name || '', placeholder: 'ชื่อที่ใช้เรียก', ok: 'บันทึก' })
