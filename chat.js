@@ -1081,7 +1081,7 @@
   function renderBcCnt() {
     const el = $('bcCnt'); if (!el) return;
     const c = BC.cnt;
-    el.innerHTML = !c ? 'กำลังนับ…' : `ส่งได้ตอนนี้ <b>${num(c.now)}</b> คน <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ใครได้รับบ้าง</b><br>ลูกค้าของเพจนี้ที่ทักมาใน 24 ชม. ล่าสุด${BC.tags.length ? ' และมีแท็กที่เลือก' : ''}<br><b>ไม่รวม</b> แชทที่รอตอบ ${num(c.waiting)} คน (ตอบก่อนแล้วค่อยส่ง) และลูกค้าที่รับข้อความไม่ได้</span></span>`
+    el.innerHTML = !c ? 'กำลังนับ…' : `ส่งได้ตอนนี้ <b>${num(c.now)}</b> คน <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ใครได้รับบ้าง</b><br>ลูกค้าของเพจนี้ที่ทักมาใน 24 ชม. ล่าสุด${BC.tags.length ? ' และมีแท็กที่เลือก' : ''}<br><b>ไม่รวม</b> แชทที่รอตอบ ${num(c.waiting)} คน (ตอบก่อนแล้วค่อยส่ง) แชทที่ทำเครื่องหมาย แบน / สแปม และลูกค้าที่รับข้อความไม่ได้</span></span>`
       + (BC.when === 'later' ? '<br><small>ตั้งเวลาไว้ = ระบบเลือกคนที่ทักมาใน 24 ชม. ณ เวลาที่ส่งจริง จำนวนอาจต่างจากตอนนี้</small>' : '');
   }
   let bcCntSeq = 0;
