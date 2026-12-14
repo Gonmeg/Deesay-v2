@@ -136,7 +136,7 @@
     } catch (e) { if (my === listSeq) box.innerHTML = `<div class="empty">โหลดรายการแชทไม่ได้<br>${esc(e.message)}</div>`; }
   }
   // (2026-12-03) สถานะแชท (คิดจากฐานข้อมูล chat_inbox_list): ยังไม่เคยตอบ / ลูกค้าทักล่าสุด / เพจตอบล่าสุด / มีบิลใน 7 วัน
-  const STT = { new: 'แชทใหม่', wait_admin: 'รอแอดมิน', wait_cust: 'รอลูกค้า', closed: 'ปิดการขายแล้ว', done: 'ไม่ต้องตอบ', unreachable: 'ติดต่อไม่ได้', sent: 'ลูกค้ายังไม่ตอบ' };   // (2026-12-08) ไม่ต้องตอบ / ติดต่อไม่ได้ (ลูกค้าบล็อกเพจ)
+  const STT = { new: 'แชทใหม่', wait_admin: 'รอแอดมิน', wait_cust: 'รอลูกค้า', closed: 'ปิดการขายแล้ว', done: 'ไม่ต้องตอบ', unreachable: 'ติดต่อไม่ได้', spam: 'แบน / สแปม', sent: 'ลูกค้ายังไม่ตอบ' };   // (2026-12-14) แบน / สแปม = ไม่เข้ารอตอบถาวร จนกว่าจะเอาออก   // (2026-12-08) ไม่ต้องตอบ / ติดต่อไม่ได้ (ลูกค้าบล็อกเพจ)
   // ลิงก์ Ads Manager ของ Ads ตัวนั้น (บัญชี act_xxx → ตัวเลข)
   const amUrl = (acct, ad) => acct && ad ? `https://adsmanager.facebook.com/adsmanager/manage/ads?act=${encodeURIComponent(String(acct).replace(/^act_/, ''))}&selected_ad_ids=${encodeURIComponent(ad)}` : '';
   function renderList() {
@@ -223,6 +223,14 @@
     try { await Auth.rpc('chat_thread_done', { p_page: page_id, p_psid: psid, p_on: on }); await reloadThread(); refreshInbox(false); }
     catch (e) { uiAlert('บันทึกไม่สำเร็จ', { text: e.message, tone: 'bad' }); }
   }
+  // (2026-12-14) แบน / สแปม: ติดถาวร ลูกค้าทักมาอีกก็ไม่เข้ารอตอบ / ไม่นับเวลาตอบครั้งแรก จนกว่าแอดมินกดเอาออก
+  async function setSpam(on) {
+    if (!curThread()) return;
+    const { page_id, psid, name } = S.thread.thread;
+    if (on && !(await uiConfirm('ทำเครื่องหมาย แบน / สแปม?', { text: `${name || 'ลูกค้าคนนี้'} ทักมาอีกจะไม่เข้ารอตอบ และไม่นับในเวลาตอบครั้งแรก จนกว่าจะกดเอาออก`, ok: 'แบน / สแปม' }))) return;
+    try { await Auth.rpc('chat_thread_spam', { p_page: page_id, p_psid: psid, p_on: on }); await reloadThread(); refreshInbox(false); }
+    catch (e) { uiAlert('บันทึกไม่สำเร็จ', { text: e.message, tone: 'bad' }); }
+  }
   // บิลที่เปิดในโปรแกรมเปิดบิลแล้ว (ส่งสรุปคำสั่งซื้อเข้าแชท "เลขที่คำสั่งซื้อ: OD…") → เตือนก่อนสร้างซ้ำ
   const billsOf = msgs => [...new Set(msgs.filter(m => m.dir === 'out' && m.text).map(m => (m.text.match(/เลขที่คำสั่งซื้อ\s*[:：]\s*([A-Z]{2}\d{8,})/) || [])[1]).filter(Boolean))];
   function renderThread(scrollBottom) {
@@ -237,8 +245,9 @@
     S.thread.bills = billsOf(messages);
     $('cvH').innerHTML = `<div class="av">${esc(initials(t.name))}</div>
       <div class="who"><div class="t1">${esc(t.name || 'ลูกค้า ··' + String(t.psid).slice(-4))}</div><div class="t2" title="${esc(t.sub_channel || '')}">เพจ ${esc(pgName(t.page_id) || t.page_label || t.sub_channel || '')}</div></div>
-      <div class="meta">ทักครั้งแรก ${esc(fmtWhen(t.first_at))}${S.thread.bills.length ? ` · <span class="billed">เปิดบิลแล้ว ${esc(S.thread.bills.join(', '))}</span>` : ''}${ords.length ? ` · สร้างจากหน้านี้ ${ords.length} ครั้ง` : ''}<br>${t.done ? `<span class="dn">${t.done.reason === 'unreachable' ? 'ติดต่อไม่ได้' : 'ไม่ต้องตอบ'} · ${esc(t.done.by || '')} <button type="button" class="lnk" id="doneOff">เอากลับเข้ารอตอบ</button></span> ` : t.waiting ? `<button type="button" class="fbl dnb" id="doneOn" title="เอาแชทนี้ออกจากรอตอบ (เช่น ลูกค้าบล็อก / แบนเพจ หรือข้อความที่ไม่ต้องตอบ) · ลูกค้าทักมาใหม่จะกลับเข้ารอตอบเอง">ไม่ต้องตอบ</button> ` : ''}${t.link ? `<a class="fbl" href="${esc(t.link)}" target="_blank" rel="noopener">เปิดใน Facebook ↗</a>` : ''}</div>`;
+      <div class="meta">ทักครั้งแรก ${esc(fmtWhen(t.first_at))}${S.thread.bills.length ? ` · <span class="billed">เปิดบิลแล้ว ${esc(S.thread.bills.join(', '))}</span>` : ''}${ords.length ? ` · สร้างจากหน้านี้ ${ords.length} ครั้ง` : ''}<br>${t.spam ? `<span class="dn" title="ทำเครื่องหมายโดย ${esc(t.spam.by || '')}">แบน / สแปม · <button type="button" class="lnk" id="spamOff">เอาออก</button></span> ` : t.done ? `<span class="dn">${t.done.reason === 'unreachable' ? 'ติดต่อไม่ได้' : 'ไม่ต้องตอบ'} · ${esc(t.done.by || '')} <button type="button" class="lnk" id="doneOff">เอากลับเข้ารอตอบ</button></span> ` : t.waiting ? `<button type="button" class="fbl dnb" id="doneOn" title="เอาแชทนี้ออกจากรอตอบ (เช่น ลูกค้าบล็อก / แบนเพจ หรือข้อความที่ไม่ต้องตอบ) · ลูกค้าทักมาใหม่จะกลับเข้ารอตอบเอง">ไม่ต้องตอบ</button> ` : ''}${t.spam ? '' : `<button type="button" class="fbl dnb" id="spamOn" title="ลูกค้าที่แบน / สแปม: ไม่เข้ารอตอบอีก แม้ทักมาใหม่ และไม่นับในเวลาตอบครั้งแรก จนกว่าจะกดเอาออก">แบน / สแปม</button> `}${t.link ? `<a class="fbl" href="${esc(t.link)}" target="_blank" rel="noopener">เปิดใน Facebook ↗</a>` : ''}</div>`;
     { const a = $('doneOn'), b = $('doneOff'); if (a) a.onclick = () => setDone(true); if (b) b.onclick = () => setDone(false); }
+    { const a = $('spamOn'), b = $('spamOff'); if (a) a.onclick = () => setSpam(true); if (b) b.onclick = () => setSpam(false); }
     const box = $('msgs'), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     let html = '';
     if (ad) {

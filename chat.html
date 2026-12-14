@@ -302,7 +302,7 @@ body.ch-rsz{cursor:col-resize;user-select:none}
 .stt.wait_admin{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
 .stt.wait_cust{background:var(--bg3);color:var(--text3)}
 .stt.closed{background:color-mix(in srgb,var(--good) 14%,transparent);color:var(--good)}
-.stt.done,.stt.unreachable,.stt.sent{background:var(--bg3);color:var(--text3)}
+.stt.done,.stt.unreachable,.stt.spam,.stt.sent{background:var(--bg3);color:var(--text3)}
 .it .lby{font-size:11px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ntt{display:inline-flex;gap:2px;margin-left:6px;vertical-align:baseline}.ntt button{border:0;background:none;color:var(--accent-text,var(--accent));font:inherit;font-size:11px;font-weight:600;cursor:pointer;padding:0 3px;opacity:.75}.ntt button:hover{opacity:1;text-decoration:underline}
 .ntbar .ned textarea{width:100%;box-sizing:border-box;height:64px;padding:6px 8px;resize:vertical;font-size:12.5px;line-height:1.5}
@@ -398,8 +398,8 @@ body.light-theme .qm textarea{background:#fff;border-color:#C9D1DC}
         <div><small>ลูกค้าทักวันนี้ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ลูกค้าทักวันนี้</b><br>จำนวนลูกค้า (นับคน ไม่ใช่ข้อความ) ที่พิมพ์หรือกดปุ่มหาเพจตั้งแต่ 00:00 วันนี้ (เวลาไทย)<br><b>รวม</b> ทุกเพจที่เลือก · <b>ไม่รวม</b> แชทที่เพจส่งหาลูกค้าฝ่ายเดียว (เช่น ข้อความถึงลูกค้าหลายคนพร้อมกัน)</span></span></small><b id="kCust">—</b></div>
         <div><small>มาจาก Ads <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>มาจาก Ads (Click-to-Messenger)</b><br>ลูกค้าในข้อแรกที่กดจาก Ads เข้ามาแชท — Meta ส่งรหัส Ads มากับแชท · <b>ไม่รวม</b> ลูกค้าที่เห็น Ads แล้วไปพิมพ์ในแชทเดิมเอง (Meta ไม่ส่งรหัสมา)</span></span></small><b id="kAds">—</b></div>
         <div><small>ไม่ได้มาจาก Ads</small><b id="kNoAds">—</b></div>
-        <div><small>รอตอบ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รอตอบ</b><br>แชทที่ข้อความล่าสุดเป็นของลูกค้า และยังไม่มีใครตอบ (นับเฉพาะ 24 ชม. ล่าสุด เพราะ Meta ให้ตอบได้ภายใน 24 ชม.) · ตอบจาก Business Suite ก็นับว่าตอบแล้ว<br><b>ไม่รวม</b> แชทที่กด "ไม่ต้องตอบ" และลูกค้าที่รับข้อความไม่ได้ (บล็อกเพจ / ปิดบัญชี — ระบบย้ายออกให้เองเมื่อส่งไม่ผ่าน) · ลูกค้าทักมาใหม่จะกลับเข้ารอตอบเอง</span></span></small><b id="kWait" class="bad">—</b></div>
-        <div><small>ตอบครั้งแรก (กลาง) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>เวลาตอบครั้งแรก (ค่ากลาง · Median)</b><br>จากข้อความแรกของลูกค้าวันนี้ ถึงข้อความแรกที่เพจตอบ เรียงทุกแชทแล้วเอาค่าตรงกลาง<br><b>นับเฉพาะ 07:00–24:00</b> · ลูกค้าทักก่อน 07:00 เริ่มจับเวลาตอน 07:00<br><b>รวม</b> ข้อความตอบอัตโนมัติของเพจ (Business Suite) และข้อความที่ตอบจากหน้านี้</span></span></small><b id="kFirst">—</b></div>
+        <div><small>รอตอบ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รอตอบ</b><br>แชทที่ข้อความล่าสุดเป็นของลูกค้า และยังไม่มีใครตอบ (นับเฉพาะ 24 ชม. ล่าสุด เพราะ Meta ให้ตอบได้ภายใน 24 ชม.) · ตอบจาก Business Suite ก็นับว่าตอบแล้ว<br><b>ไม่รวม</b> แชทที่กด "ไม่ต้องตอบ" แชทที่ทำเครื่องหมาย "แบน / สแปม" (ไม่กลับเข้ารอตอบแม้ทักมาใหม่ จนกว่าจะกดเอาออก) และลูกค้าที่รับข้อความไม่ได้ (บล็อกเพจ / ปิดบัญชี — ระบบย้ายออกให้เองเมื่อส่งไม่ผ่าน) · ลูกค้าทักมาใหม่จะกลับเข้ารอตอบเอง</span></span></small><b id="kWait" class="bad">—</b></div>
+        <div><small>ตอบครั้งแรก (กลาง) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>เวลาตอบครั้งแรก (ค่ากลาง · Median)</b><br>จากข้อความแรกของลูกค้าวันนี้ ถึงข้อความแรกที่เพจตอบ เรียงทุกแชทแล้วเอาค่าตรงกลาง<br><b>นับเฉพาะ 07:00–24:00</b> · ลูกค้าทักก่อน 07:00 เริ่มจับเวลาตอน 07:00<br><b>รวม</b> ข้อความตอบอัตโนมัติของเพจ (Business Suite) และข้อความที่ตอบจากหน้านี้ · <b>ไม่รวม</b> แชทที่ทำเครื่องหมาย "แบน / สแปม"</span></span></small><b id="kFirst">—</b></div>
       </div>
       <span class="sp"></span>
       <div class="ui-dd" id="fPage"></div>
