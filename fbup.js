@@ -330,9 +330,18 @@
   // ประวัติสำหรับตารางประวัติการ Upload (รวมกับ Lazada)
   const log = () => ((F.data || {}).log || []).map(r => ({ id: r.id, at: r.at, shop: 'Facebook', action: r.action, file: r.file, n: r.n, q: r.q, by: r.by, removed: r.removed, live: r.live }));
   // เมนูออเดอร์วันนี้ (Platform: Facebook) · shop = ชื่อเพจ
+  // (2026-12-14) pay = การชำระเงินตามไฟล์ที่อัป (orders.payment_method · ไฟล์เดียวกันเข้ายอดขาย): cod = เก็บเงินปลายทาง · tr = โอนเงิน · '' = ไม่มีข้อมูล
+  //   ns = เพจที่ไม่ใช่เพจขาย (excluded_fb_subchannels) → หัวใบหยิบใช้ชื่อเพจ
+  const payOf = v => { v = String(v || ''); return /ปลายทาง|cod/i.test(v) ? 'cod' : v ? 'tr' : ''; };
+  async function payMap(ids) {
+    const m = {}; ids = [...new Set(ids)];
+    for (let i = 0; i < ids.length; i += 200) { const { data, error } = await DB().from('orders').select('order_id,payment_method').in('order_id', ids.slice(i, i + 200)); if (error) throw new Error(error.message); (data || []).forEach(r => { m[r.order_id] = r.payment_method; }); }
+    return m;
+  }
   async function orders(d, force) {
-    const [j] = await Promise.all([get(d, force), products()]);
-    return { names: { ...F.names }, orders: (j.orders || []).map(o => ({ id: o.id, shop: o.page || 'Facebook', st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: carFix(o.car) || 'Facebook (ไม่ระบุขนส่ง)', tracking: o.trk || '', cod: false, lines: [{ sku: o.sku, pname: o.page || 'Facebook' }] })) };
+    const [j, ns] = await Promise.all([get(d, force), nonSale().catch(() => ({})), products()]);
+    const pm = await payMap((j.orders || []).map(o => o.id)).catch(() => ({}));   // ดึงไม่ได้ = ยังแสดงรายการ (ตัวกรอง COD / โอนเงินไม่มีผล)
+    return { names: { ...F.names }, orders: (j.orders || []).map(o => ({ id: o.id, shop: o.page || 'Facebook', st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: carFix(o.car) || 'Facebook (ไม่ระบุขนส่ง)', tracking: o.trk || '', pay: payOf(pm[o.id]), cod: payOf(pm[o.id]) === 'cod', ns: ns[o.page] || '', lines: [{ sku: o.sku, pname: o.page || 'Facebook' }] })) };
   }
   // หน้าสต็อกวันนี้ / สรุปการจัดส่ง
   const carFix = c => /thailand\s*post/i.test(String(c || '')) ? 'ส่งเอง' : c;   // (2026-12-02) Facebook: Thailand Post = ส่งเอง (คลังส่งเอง)

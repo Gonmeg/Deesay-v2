@@ -159,5 +159,7 @@
     const [j] = await Promise.all([get(d, force), skuSet().catch(() => null)]);
     return { names: { ...X.names }, orders: (j.orders || []).filter(o => o.p === plat).map(o => ({ id: o.id, shop: `${PLAT[plat]} · Fasai`, st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: o.car || `${PLAT[plat]} (ไม่ระบุขนส่ง)`, tracking: o.trk || '', cod: false, lines: [{ sku: o.sku, pname: `${PLAT[plat]} Fasai` }] })) };
   }
-  window.FSW = { show: () => { if (!X.bound) { bind(); X.bound = true; } load(false); }, orders, log, del, logo: LOGO };
+  // (2026-12-14) หน้าสรุปการจัดส่ง: ออเดอร์ Fasai TikTok / Shopee ตามไฟล์ Upload ของวันนั้น
+  async function day(d) { const j = await get(d); return (j.orders || []).map(o => ({ id: o.id, p: o.p, car: o.car || '' })); }
+  window.FSW = { show: () => { if (!X.bound) { bind(); X.bound = true; } load(false); }, orders, log, del, day, logo: LOGO };
 })();
