@@ -297,6 +297,11 @@
   .pm2-app input:checked + .pm2-sw::after { left: 16px; }
   .pm2-app input:disabled + .pm2-sw { opacity: .55; }
   .pm2-app input:focus-visible + .pm2-sw { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pm2-cps { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pm2-cp { display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; background: var(--bg3); border: 1px solid transparent; cursor: pointer; font-size: 13px; }
+  .pm2-cp.on { border-color: color-mix(in srgb, var(--accent) 55%, transparent); background: var(--accent-soft); }
+  .pm2-cp i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .pm2-cp input { margin: 0; accent-color: var(--accent); }
   .pm2-note { font-size: 12.5px; color: var(--text2); background: var(--bg3); border-radius: 8px; padding: 8px 12px; margin-top: 10px; }
   .pm2-presets { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; font-size: 12.5px; color: var(--text2); }
   .pm2-groups { columns: 205px 4; column-gap: 12px; }
@@ -618,6 +623,11 @@
 
   <div id="tab-perms" class="tabpane" style="display:none;">
     <!-- (2026-11-27) หน้าสิทธิ์ผู้ใช้แบบใหม่: รายชื่อซ้าย + แผงตั้งสิทธิ์ของคนที่เลือกด้านขวา · บันทึกทันทีที่กด -->
+    <!-- (2026-12-14) คนสมัครใหม่ที่ยังไม่มีสิทธิ์ — เดิมต้องกดตัวกรอง "ยังไม่มีสิทธิ์" เอง และชื่อใหม่ไปอยู่ท้ายรายชื่อ เลยไม่เห็นว่ามีคนรอ -->
+    <div class="pm2-box ui-alertbox pm2-req" id="pmNew" hidden>
+      <div class="pm2-rh"><b>สมัครใหม่ รอเปิดสิทธิ์</b><span class="pm2-cnt" id="pmNewCount"></span><span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>สมัครใหม่ รอเปิดสิทธิ์</b><br>คนที่สมัครใช้งานแล้วแต่ยังไม่มีสิทธิ์ส่วนไหนเลย (ใหม่สุดอยู่บน) · กด "ตั้งสิทธิ์" แล้วเลือกสิทธิ์ทางขวา · รายชื่อจะหายไปเองเมื่อเปิดสิทธิ์อย่างน้อย 1 อย่าง · ไม่รวมบัญชีที่ปิดใช้งาน</span></span></div>
+      <div id="pmNewBody"></div>
+    </div>
     <div class="pm2-box ui-alertbox pm2-req" id="pmReq" hidden>
       <div class="pm2-rh"><b>คำขอตั้งรหัสผ่านใหม่</b><span class="pm2-cnt" id="pmReqCount"></span><span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>คำขอตั้งรหัสผ่านใหม่</b><br>คนที่กด "ลืมรหัสผ่าน" ในหน้าเข้าสู่ระบบ · กด "ตั้งรหัสใหม่" แล้วแจ้งรหัสให้เจ้าของบัญชีเอง · คำขอจะหายไปเมื่อตั้งรหัสแล้วหรือกด "ปิดคำขอ"</span></span></div>
       <div id="pmReqBody"></div>
@@ -1438,17 +1448,26 @@ async function authAdmin(action, user_id, extra = {}) {
 
 async function loadPermsTab() {
   try {
-    const [users, reqs] = await Promise.all([Auth.rpc('admin_list_users'), Auth.rpc('admin_list_reset_requests')])
+    const [users, reqs] = await Promise.all([Auth.rpc('admin_list_users'), Auth.rpc('admin_list_reset_requests'), pmLoadChatPages()])
     pmUsers = users || []
     renderPmRequests(reqs || [])
     renderPmUsers()
   } catch (e) { showToast('โหลดรายชื่อไม่สำเร็จ: ' + e.message, true) }
 }
 
+// (2026-12-14) เพจแชท Facebook ที่แต่ละคนดูแล — user_profiles.chat_pages (ว่าง = ทุกเพจ) · ฝั่งฐานข้อมูลกรองทุก RPC แชท (chat_page_ok) + ส่งข้อความ (fb-inbox-send) อยู่แล้ว
+//   รายชื่อเพจใช้ชุดเดียวกับหน้าแชท (chat_inbox_summary.pages จาก fb_chat_page_map) · p_page = '0' ไม่ให้นับยอดแชทจริง
+let pmChatPages = null
+async function pmLoadChatPages() {
+  if (pmChatPages) return
+  try { const r = await Auth.rpc('chat_inbox_summary', { p_page: '0' }); pmChatPages = (r && r.pages) || [] } catch (e) { pmChatPages = null }
+}
+const pmCp = u => (u.chat_pages || []).filter(id => (pmChatPages || []).some(p => p.id === id))
+
 // (2026-11-27) หน้าสิทธิ์ผู้ใช้แบบใหม่ — รายชื่อซ้าย (ค้นหา / กรอง / แบ่งหน้า) + แผงตั้งสิทธิ์ของคนที่เลือกด้านขวา
 //   ทุกปุ่มอัปเดตบนจอทันที แล้วบันทึกตามลำดับ (คิวเดียว กดเร็ว ๆ ไม่ทับกัน) · บันทึกไม่สำเร็จ = โหลดรายชื่อใหม่จากฐานข้อมูล
 const PM_APPS = [
-  { k: 'chat', name: 'แชท Facebook', d: 'ตอบแชททุกเพจ · สร้างคำสั่งซื้อข้างแชท', has: u => (u.pages || []).includes('chat') },
+  { k: 'chat', name: 'แชท Facebook', d: 'ตอบแชท · สร้างคำสั่งซื้อข้างแชท · เลือกเพจที่ดูแลได้ด้านล่าง', has: u => (u.pages || []).includes('chat') },
   { k: 'warehouse', name: 'Warehouse', d: 'พิมพ์ใบปะหน้า · สั่งจัดส่ง · ประวัติการพิมพ์', has: u => hasWh(u) },
   { k: 'can_upload', name: 'อัปโหลดไฟล์', d: 'อัปโหลดออเดอร์รายวัน · ไฟล์บัญชี · ไฟล์รับเงิน', has: u => !!u.can_upload },
   { k: 'can_admin', name: 'จัดการสินค้า', d: 'แก้ข้อมูลในหน้าสินค้า & ราคา · เข้าหน้าตั้งค่า (ยกเว้นสิทธิ์ผู้ใช้)', has: u => !!u.can_admin },
@@ -1491,11 +1510,19 @@ function pmTags(u) {
   if (pmNone(u)) return '<span class="pm2-tag none">ยังไม่มีสิทธิ์</span>'
   const n = pmDash(u).length, t = []
   if (n) t.push(hasAll(u) ? 'Dashboard ทุกหน้า' : `Dashboard ${n} หน้า`)
-  PM_APPS.forEach(a => { if (a.has(u)) t.push(a.name) })
+  PM_APPS.forEach(a => { if (a.has(u)) t.push(a.k === 'chat' && (u.chat_pages || []).length ? `${a.name} ${u.chat_pages.length} เพจ` : a.name) })
   return t.map(x => `<span class="pm2-tag">${esc(x)}</span>`).join('')
 }
 
+function renderPmNew() {
+  const list = pmUsers.filter(u => u.is_active && pmNone(u)).sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))
+  document.getElementById('pmNew').hidden = !list.length
+  document.getElementById('pmNewCount').textContent = list.length ? `${list.length} คน` : ''
+  document.getElementById('pmNewBody').innerHTML = list.map(u => `<div class="pm2-rr"><b>${esc(u.display_name || '(ไม่มีชื่อ)')}</b><span class="when">${esc(u.email)} · สมัครเมื่อ ${thDate(u.created_at)}</span>
+      <span class="acts"><button class="pm2-btn sm on" data-act="new-pick" data-uid="${u.user_id}">ตั้งสิทธิ์</button></span></div>`).join('')
+}
 function renderPmUsers() {
+  renderPmNew()
   const segF = (PM_SEGS.find(s => s[0] === pmSt.seg) || PM_SEGS[0])[2]
   const q = pmSt.q.trim().toLowerCase()
   const rows = pmUsers.filter(u => segF(u) && (!q || `${u.display_name || ''} ${u.email || ''}`.toLowerCase().includes(q)))
@@ -1540,6 +1567,7 @@ function renderPmEditor() {
       <div class="pm2-apps"><label class="pm2-app adm${adm ? ' on' : ''}${me ? ' dis' : ''}"${me ? ' title="ถอดสิทธิ์ผู้ดูแลระบบของตัวเองไม่ได้"' : ''}><input type="checkbox" data-f="is_admin" ${adm ? 'checked' : ''} ${me ? 'disabled' : ''}><span class="pm2-sw"></span><span><b>ผู้ดูแลระบบ <i>สิทธิ์เต็ม</i></b><small>ใช้ได้ทุกส่วน ทุกหน้า และตั้งสิทธิ์ของทุกคนได้</small></span></label>${PM_APPS.map(a => { const on = adm || a.has(u); return `<label class="pm2-app${on ? ' on' : ''}${adm ? ' dis' : ''}"><input type="checkbox" data-app="${a.k}" ${on ? 'checked' : ''} ${dis}><span class="pm2-sw"></span><span><b>${a.name}</b><small>${a.d}</small></span></label>` }).join('')}</div>
       ${adm ? '<div class="pm2-note">ผู้ดูแลระบบใช้ได้ทุกส่วนอยู่แล้ว · ถ้าจะเลือกให้ทีละส่วน ปิด "ผู้ดูแลระบบ" ก่อน</div>' : ''}
     </div>
+    ${!adm && (u.pages || []).includes('chat') ? pmCpHtml(u) : ''}
     <div class="pm2-sec">
       <h4>หน้า Dashboard ที่เห็น <span class="pm2-cnt">${adm || all ? 'ทุกหน้า' : `${dp.length} / ${PAGES.length} หน้า`}</span><span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>หน้า Dashboard ที่เห็น</b><br>ติ๊กหน้าที่ให้คนนี้เห็นในเมนูซ้ายของ Dashboard · ติ๊กหัวกลุ่ม = เลือก / เอาออกทั้งกลุ่ม<br>"ทุกหน้า" = รวมหน้าที่จะเพิ่มในอนาคตด้วย · ติ๊กออกบางหน้า = เปลี่ยนเป็นเลือกเองทีละหน้า<br>"แบบพนักงานทั่วไป" = ${STAFF_PAGES.length} หน้าพื้นฐาน (ภาพรวมยอดขาย / ช่องทาง / สินค้า)<br>ป้าย "เห็นต้นทุน" = หน้านั้นแสดงต้นทุนสินค้า</span></span></h4>
       ${adm ? '' : `<div class="pm2-presets">ตั้งเร็ว: <button class="pm2-btn sm${all ? ' on' : ''}" data-act="preset" data-preset="all">ทุกหน้า</button><button class="pm2-btn sm${isStaff ? ' on' : ''}" data-act="preset" data-preset="staff">แบบพนักงานทั่วไป</button><button class="pm2-btn sm${!dp.length ? ' on' : ''}" data-act="preset" data-preset="none">ไม่ให้เลย</button></div>`}
@@ -1548,6 +1576,28 @@ function renderPmEditor() {
           return `<label class="pm2-p"><input type="checkbox" data-page="${p.id}" ${on ? 'checked' : ''} ${adm || p.id === 'home' ? 'disabled' : ''}><span>${esc(h.name || p.name)}${h.tag ? `<em>${h.tag}</em>` : ''}${h.sub ? `<small>${h.sub}</small>` : ''}</span></label>` }).join('')}</div>` }).join('')}</div>
     </div>`
   ed.querySelectorAll('input[data-mixed]').forEach(x => { x.indeterminate = true })
+}
+
+// (2026-12-14) เพจที่ดูแล (แชท Facebook) — ติ๊กครบทุกเพจ = "ทุกเพจ" (เก็บค่าว่าง รวมเพจที่จะเพิ่มในอนาคต)
+function pmCpHtml(u) {
+  if (!pmChatPages) return `<div class="pm2-sec"><h4>เพจที่ดูแล</h4><div class="pm2-note">โหลดรายชื่อเพจไม่สำเร็จ — ลองเปิดแท็บนี้ใหม่</div></div>`
+  const sel = pmCp(u), all = !sel.length
+  return `<div class="pm2-sec">
+      <h4>เพจที่ดูแล (แชท Facebook) <span class="pm2-cnt">${all ? 'ทุกเพจ' : `${sel.length} / ${pmChatPages.length} เพจ`}</span><span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>เพจที่ดูแล</b><br>คนนี้เห็นและตอบแชทได้เฉพาะเพจที่ติ๊ก · ใช้กับรายการแชท ตัวเลขสรุป บรอดแคส คำสั่งซื้อข้างแชท และการส่งข้อความ<br>"ทุกเพจ" = <b>รวม</b>เพจที่จะเชื่อมเพิ่มในอนาคตด้วย · ติ๊กออกบางเพจ = เปลี่ยนเป็นเลือกเองทีละเพจ<br>ผู้ดูแลระบบเห็นทุกเพจเสมอ</span></span></h4>
+      <div class="pm2-presets">ตั้งเร็ว: <button class="pm2-btn sm${all ? ' on' : ''}" data-act="cp-all">ทุกเพจ</button></div>
+      <div class="pm2-cps">${pmChatPages.map(p => { const on = all || sel.includes(p.id)
+        return `<label class="pm2-cp${on ? ' on' : ''}"><input type="checkbox" data-cp="${esc(p.id)}" ${on ? 'checked' : ''}><i style="background:${esc(p.color || 'var(--text3)')}"></i>${esc(p.label || p.name)}</label>` }).join('')}</div>
+    </div>`
+}
+function pmSetCp(uid, ids, okMsg) {
+  const u = pmUsers.find(x => x.user_id === uid); if (!u) return
+  const val = !ids.length || ids.length >= (pmChatPages || []).length ? null : ids
+  u.chat_pages = val; renderPmUsers()
+  pmPending++
+  pmChain = pmChain.then(async () => {
+    try { await Auth.rpc('chat_pages_set', { p_user: uid, p_pages: val || [] }); showToast(okMsg) }
+    catch (e) { showToast('บันทึกไม่สำเร็จ: ' + e.message, true); throw e }
+  }).catch(() => { pmReload = true }).finally(() => { if (--pmPending === 0 && pmReload) { pmReload = false; loadPermsTab() } })
 }
 
 // อัปเดตบนจอทันที แล้วบันทึกตามลำดับ
@@ -1591,6 +1641,7 @@ document.getElementById('tab-perms').addEventListener('click', async e => {
   const btn = e.target.closest('button[data-act]'); if (!btn) return
   const act = btn.dataset.act
   const reqRow = btn.closest('[data-req]')
+  if (act === 'new-pick') { pmSt.sel = btn.dataset.uid; pmSt.seg = 'none'; pmSt.q = ''; document.getElementById('pmQ').value = ''; pmSt.page = 1; renderPmUsers(); document.getElementById('pmEd').scrollIntoView({ behavior: 'smooth', block: 'start' }); return }
   if (act === 'req-reset') return pmResetPassword(btn.dataset.uid, Number(reqRow.dataset.req))
   if (act === 'req-close') { try { await Auth.rpc('admin_close_reset_request', { p_id: Number(reqRow.dataset.req), p_status: 'dismissed' }); loadPermsTab() } catch (err) { showToast(err.message, true) } return }
   const uid = pmSt.sel, u = pmUsers.find(x => x.user_id === uid); if (!u) return
@@ -1600,6 +1651,7 @@ document.getElementById('tab-perms').addEventListener('click', async e => {
     return pmApply(uid, { pages: pmKeep(u, pages) }, 'บันทึกหน้าที่เห็นแล้ว')
   }
   if (act === 'reset') return pmResetPassword(uid)
+  if (act === 'cp-all') { if ((u.chat_pages || []).length) pmSetCp(uid, [], `${nm} ดูแลแชททุกเพจแล้ว`); return }
   if (act === 'rename') {
     const v = await uiPrompt('แก้ชื่อที่ใช้เรียก', { text: u.email, value: u.display_name || '', placeholder: 'ชื่อที่ใช้เรียก', ok: 'บันทึก' })
     if (v === null || !v.trim() || v.trim() === u.display_name) return
@@ -1631,6 +1683,11 @@ document.getElementById('tab-perms').addEventListener('change', async e => {
       return pmApply(uid, { pages: on ? [...cur, a.k] : cur }, `${on ? 'เปิด' : 'ปิด'}สิทธิ์ ${a.name} แล้ว`)
     }
     return pmApply(uid, { [a.k]: on }, `${on ? 'เปิด' : 'ปิด'}สิทธิ์ ${a.name} แล้ว`)
+  }
+  if (el.dataset.cp) {
+    const ids = [...ed.querySelectorAll('input[data-cp]:checked')].map(x => x.dataset.cp)
+    if (!ids.length) { el.checked = true; showToast('ต้องเหลืออย่างน้อย 1 เพจ — ถ้าไม่ให้ตอบแชทเลย ปิด "แชท Facebook" ด้านบน', true); return }
+    return pmSetCp(uid, ids, 'บันทึกเพจที่ดูแลแล้ว')
   }
   if (el.dataset.grp || el.dataset.page) {
     if (el.dataset.grp) ed.querySelectorAll(`input[data-page]`).forEach(x => { if ((PAGES.find(p => p.id === x.dataset.page) || {}).group === el.dataset.grp) x.checked = el.checked })
