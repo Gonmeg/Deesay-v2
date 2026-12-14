@@ -1,3 +1,4 @@
+// kpi.js (v20261214a) — แต่ละช่องทางนับถึงวันล่าสุดที่ข้อมูลของตัวเองมี (เดิมตัดทุกช่องทางที่วันที่ช่องทางช้าสุดมี เช่น ไฟล์ Facebook มาช้า = ทั้งหน้าค้าง) · YEST = วันล่าสุดที่มีข้อมูล (data_to) · FULL = วันที่ครบทุกช่องทาง · บอกช่องทางที่ข้อมูลยังไม่ถึงบนแถบบน + การ์ด · กราฟวันที่ยังไม่ครบทุกช่องทางเป็นสีจาง
 // kpi.js (v20261207a) — คาดการณ์สิ้นเดือน = ทำได้ + ยอดเฉลี่ยของวันที่เหลือใน 3 เดือนก่อน (dom_hist จาก kpi_page) · สินค้าแบ่งตามสัดส่วนยอด 3 เดือนก่อน · Modern Trade ยังไม่มียอดเดือนนี้ = ไม่นับใน "ควรได้ถึงวันนี้" + คาดการณ์ = เฉลี่ยทั้งเดือน 3 เดือนก่อน
 // kpi.js (v20261125a) — คิดรวมทุกช่องทาง ไม่แยกออนไลน์ / ตัวแทน / MT แล้ว (เมฆขอ): การ์ด · กราฟ · ตารางช่องทาง · ตารางสินค้า ใช้สูตรเดียวกันทุกช่องทาง · การ์ดสรุป 4 ใบไม่ซ้ำกัน (ยอดขาย · เทียบเป้าถึงวันนี้ · คาดการณ์ · ต้องได้วันละ) · ⓘ สั้นลง
 // kpi.js (v20261120a) — ตารางสินค้า: คำอธิบายตอนชี้ที่ช่องเหลือบรรทัดเดียว (คาดการณ์สิ้นเดือน)
@@ -27,7 +28,7 @@
   const MIN_M = '2026-01';
   const MS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   const ML = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
-  let TODAY = null, YEST = null, CUR = null, YEST_REAL = null, DATA_LAST = {};   // มาจากเซิร์ฟเวอร์ (เวลาไทย) · (2026-10-13) YEST = วันตัดยอดที่ข้อมูลครบทุกช่องทางหลัก
+  let TODAY = null, YEST = null, FULL = null, CUR = null, YEST_REAL = null, DATA_LAST = {};   // มาจากเซิร์ฟเวอร์ (เวลาไทย) · (2026-10-13) YEST = วันตัดยอดที่ข้อมูลครบทุกช่องทางหลัก
 
   const fmt = v => Math.round(+v || 0).toLocaleString('en-US');
   const money = v => (Math.round(v) < 0 ? '−' : '') + fmt(Math.abs(v));
@@ -71,13 +72,18 @@
     if (mo && !force && CACHE[mo] && Date.now() - CACHE[mo].at < 5 * 60 * 1000) { use(mo); return mo; }
     const n = new Date(), here = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-01';
     const d = await Auth.rpc('kpi_page', { p_month: mo ? mo + '-01' : here });
-    TODAY = d.today; YEST = d.yest; CUR = d.cur; mo = d.month; YEST_REAL = d.yest_real || d.yest; DATA_LAST = d.data_last || {};
+    TODAY = d.today; FULL = d.yest; YEST = d.data_to || d.yest; CUR = d.cur; mo = d.month; YEST_REAL = d.yest_real || d.yest; DATA_LAST = d.data_last || {};
     CACHE[mo] = build(mo, d); use(mo); return mo;
   }
 
   const act = (mo, s, c) => ((A[mo] || {})[s] || {})[c] || [0, 0];
   const isGift = s => !P[s] || P[s].status === 'GWP' || !(P[s].rsp > 0);
   const nameOf = s => P[s] ? P[s].name : s;
+  // (2026-12-14) ช่องทางออนไลน์ที่ข้อมูลยังไม่ถึงวันล่าสุด → บอกบนหน้า
+  const behind = K => K.st !== 'cur' ? [] : ONLINE.filter(c => (!S.F || S.F === c) && K.last[c] && K.last[c] < YEST);
+  const upTo = K => S.F && !isLumpy(S.F) && K.last && K.last[S.F] ? K.last[S.F] : YEST;   // เลือกช่องทางเดียว = วันล่าสุดของช่องทางนั้น
+  const behind2 = K => behind(K).filter(c => !S.F);
+  const behindTxt = K => behind2(K).map(c => `${c} ถึง ${dShort(K.last[c])}`).join(' · ');
   const lastData = (mo, c) => { const days = Object.keys(DL[c] || {}).filter(d => d.startsWith(mo) && d <= YEST).sort(); return days.length ? days[days.length - 1] : null; };
 
   /* ราคาเฉลี่ยต่อชิ้น = 3 เดือนก่อนเดือนเป้า ในช่องทางนั้น → ไม่เคยขายในช่องนี้: เฉลี่ยช่องทางออนไลน์ → ไม่เคยขายเลย: RSP · เดือนที่จบแล้วใช้ราคาที่ล็อกไว้ */
@@ -249,9 +255,9 @@
   window.kpPickMonth = m => { if (typeof drpClose === 'function') drpClose('kpDrp'); goMonth(m); };
   const presetMonth = p => p === 'm0' ? CUR : p === 'm1' ? mAdd(CUR, -1) : mAdd(CUR, 1);
   function renderHead(K) {
-    const ahead = Object.entries(DATA_LAST).filter(([c, d]) => d > YEST).map(([c, d]) => `${c} มีถึง ${dShort(d)}`);
-    const cutTip = `ทุกตัวเลขในหน้านี้นับถึง ${dLong(YEST)} ซึ่งเป็นวันล่าสุดที่ Facebook · Shopee · TikTok มีข้อมูลครบทุกช่องทาง จะได้เทียบกันที่วันเดียวกัน` + (ahead.length ? `<br>ข้อมูลที่เข้ามาแล้วแต่ยังไม่นับ: ${ahead.join(' · ')} (ยังไม่ครบหรือช่องอื่นยังไม่ถึง) · ดูยอดล่าสุดรายวันได้ที่หน้าแรก` : '');
-    const sub = K.st === 'cur' ? `ผ่านไป ${K.now} จาก ${K.n} วัน · นับยอดทุกช่องทางถึง ${dLong(YEST)} ${info('kp-i-cut', cutTip)}`
+    const bh = behindTxt(K);
+    const cutTip = `แต่ละช่องทางนับยอดถึงวันล่าสุดที่ข้อมูลของช่องทางนั้นมี (ล่าสุด ${dLong(YEST)})` + (bh ? `<br>ยังไม่ถึง: ${bh} · การเทียบเป้าคิดถึงวันที่แต่ละช่องทางมี จึงยังเทียบกันได้` : '') + `<br><b>รวม</b> ทุกช่องทาง · <b>ไม่รวม</b> ยอดของวันนี้`;
+    const sub = K.st === 'cur' ? `ผ่านไป ${K.now} จาก ${K.n} วัน · นับยอดถึง ${dLong(upTo(K))}${bh ? ` · ${bh}` : ''} ${info('kp-i-cut', cutTip)}`
       : K.st === 'past' ? 'จบเดือนแล้ว · ผลสุดท้าย' : 'เดือนนี้ยังไม่เริ่ม · ใช้ตั้งเป้าล่วงหน้า';
     const lock = K.st === 'past' ? `<span class="ui-badge" data-tip="เดือนที่จบแล้วแก้เป้าได้เฉพาะผู้ดูแลระบบ">🔒 ล็อกแล้ว</span>` : '';
     const modeBtns = !ME.can_edit ? '' : `<div class="ui-presets" id="kpMode" role="group" aria-label="โหมดของหน้า">
@@ -266,7 +272,7 @@
     // (2026-11-03) สถานะเดือน (จบเดือนแล้ว / ผ่านไปกี่วัน / ยังไม่เริ่ม) ย้ายไปแถบบนข้างชื่อหน้า แบบหน้าแรก — ไม่ทำบรรทัดแยกในหน้า
     const ps = document.getElementById('pageSub');
     // แถบบนที่แคบ: เดือนปัจจุบันใช้ข้อความสั้น (รายละเอียดอยู่ใน ⓘ เดิม)
-    const subTop = K.st === 'cur' ? `ผ่านไป ${K.now} / ${K.n} วัน · ยอดถึง ${dShort(YEST)} ${info('kp-i-cut', cutTip)}` : sub;
+    const subTop = K.st === 'cur' ? `ผ่านไป ${K.now} / ${K.n} วัน · ยอดถึง ${dShort(upTo(K))}${bh ? ` <span class="ui-badge warn">${bh}</span>` : ''} ${info('kp-i-cut', cutTip)}` : sub;
     if (ps && onPage()) { ps.innerHTML = `· ${subTop}${lock ? ' ' + lock : ''}`; $('kpHead').innerHTML = slot ? '' : `<div class="kp-head-r">${modeBtns}</div>`; $('kpHead').style.display = slot ? 'none' : ''; }
     else $('kpHead').innerHTML = `<div><p style="margin:0;">${sub}${lock ? ' ' + lock : ''}</p></div>${slot ? '' : `<div class="kp-head-r">${modeBtns}</div>`}`;
   }
@@ -306,7 +312,8 @@
       const stR = status(K, R), stQ = status(K, Q);
       // (2026-11-25) คิดรวมทุกช่องทาง · การ์ดละ 1 คำถาม ไม่ซ้ำกัน · ⓘ = สูตรสั้น ๆ
       const scope = S.F ? 'ช่อง ' + esc(S.F) : 'ทุกช่องทาง', rem = K.n - K.now, need = G.t > 0 && rem > 0 ? Math.max(0, (G.t - G.a) / rem) : null;
-      h += m(`ยอดขายถึง ${dShort(YEST)}`, money(R.a), vsTxt(R, stR), info('kp-i-a', `ยอดขายจริง${scope} 1 ${mShort(S.mo)} – ${dShort(YEST)} ÷ เป้าทั้งเดือน<br>ขีดบนแถบ = เดือนผ่านไปแล้วกี่ %`), mbar(R, stR));
+      const bh = behindTxt(K);
+      h += m(`ยอดขายถึง ${dShort(upTo(K))}${bh ? ` <span class="ui-badge warn">${bh}</span>` : ''}`, money(R.a), vsTxt(R, stR), info('kp-i-a', `ยอดขายจริง${scope} 1 ${mShort(S.mo)} – ${dShort(upTo(K))} ÷ เป้าทั้งเดือน${bh ? `<br>${bh} (ข้อมูลยังไม่ถึง)` : ''}<br>ขีดบนแถบ = เดือนผ่านไปแล้วกี่ %`), mbar(R, stR));
       h += m('เทียบเป้าถึงวันนี้', G.t > 0 && G.ex > 0 ? (G.a / G.ex * 100).toFixed(1) + '%' : '—', G.t > 0 ? `${gapTxt(G.a - G.ex, fm)} <span>ควรได้ ${fm(G.ex)}</span>` : 'ยังไม่ได้ตั้งเป้า',
         info('kp-i-ex', `ควรได้ = เป้า ÷ ${K.n} วัน × ${K.now} วันที่ผ่านไป<br>นำ = ขายได้มากกว่าที่ควรได้ · ช้ากว่า = ยังขาด${Object.keys(K.exOff).length && (!S.F || K.exOff[S.F]) ? '<br>ไม่นับ Modern Trade จนกว่ายอดเดือนนี้จะเข้า' : ''}`));
       h += m('คาดการณ์สิ้นเดือน', G.pj > 0 ? fm(G.pj) : '—', G.t > 0 && G.pj > 0 ? `<span class="ui-chip ${G.pj >= G.t ? 'up' : 'dn'}">${(G.pj / G.t * 100).toFixed(0)}% ของเป้า</span> <span>เป้า ${fm(G.t)}</span>` : G.t > 0 ? `<span>เป้า ${fm(G.t)}</span>` : 'ยังไม่ได้ตั้งเป้า',
@@ -353,38 +360,42 @@
     const G = tot(K, scope, u);
     const days = Array.from({ length: n }, (_, k) => k + 1), iso = d => K.mo + '-' + String(d).padStart(2, '0');
     const lastD = K.st === 'past' ? n : K.st === 'future' ? 0 : bulk ? K.now : Math.floor(Math.min(...scope.map(c => K.el[c])));   // วันที่ข้อมูลครบทุกช่องทาง
+    // (2026-12-14) วันหลังวันที่ครบทุกช่องทาง (บางช่องทางข้อมูลยังไม่ถึง) วาดต่อเป็นสีจาง · ยอดรวมของกราฟ = การ์ด
+    const lastX = K.st === 'cur' && YEST && YEST.startsWith(K.mo) ? Math.max(lastD, ...scope.map(c => K.last[c] ? +K.last[c].slice(8) : 0)) : lastD;
+    const fade = c0 => /^#[0-9a-f]{6}$/i.test(c0) ? c0 + '59' : c0;
+    const missOn = d => scope.filter(c => !isLumpy(c) && K.last[c] && K.last[c] < iso(d));
     let cum = 0;
-    const actual = days.map(d => { if (d > lastD) return null; scope.forEach(c => { const v = (DL[c] || {})[iso(d)]; if (v) cum += v[i]; }); return cum; });
+    const actual = days.map(d => { if (d > lastX) return null; scope.forEach(c => { const v = (DL[c] || {})[iso(d)]; if (v) cum += v[i]; }); return cum; });
     const target = G.t == null ? null : days.map(d => bulk ? G.t : G.t * d / n);
     let proj = null;
-    if (K.st === 'cur' && !bulk && lastD > 0 && lastD < n) { const s0 = actual[lastD - 1], e = G.pj; proj = days.map(d => d < lastD ? null : s0 + (e - s0) * (d - lastD) / (n - lastD)); }
+    if (K.st === 'cur' && !bulk && lastX > 0 && lastX < n) { const s0 = actual[lastX - 1], e = G.pj; proj = days.map(d => d < lastX ? null : s0 + (e - s0) * (d - lastX) / (n - lastX)); }
     const col = S.F ? css(CHC[S.F]) : css('--accent'), t3 = css('--text3'), grid = css('--grid'), font = { family: 'Sarabun', size: 12 };
     // (2026-11-03) สรุปสั้นเหนือกราฟ: ทำได้ / เป้าถึงวันล่าสุด (ตัวเลขเดียวกับตาราง)
     // (2026-12-07) ควรได้ถึงวันล่าสุดของกราฟ · ไม่นับ Modern Trade ที่ยอดเดือนนี้ยังไม่เข้า (เหมือนการ์ด)
     const tOn = K.st === 'cur' ? scope.filter(c => !K.exOff[c]).reduce((a, c) => a + (tot(K, [c], u).t || 0), 0) : G.t;
-    const cumT = G.t != null && lastD > 0 ? (bulk ? G.t : tOn * lastD / n) : null, cumA = lastD > 0 ? actual[lastD - 1] : 0;
+    const cumT = G.t != null && lastD > 0 ? (bulk ? G.t : K.st === 'cur' ? G.ex : tOn * lastD / n) : null, cumA = lastX > 0 ? (K.st === 'cur' ? G.a : actual[lastX - 1]) : 0;
     const sumEl = $('kpChartSum');
-    if (sumEl) sumEl.innerHTML = K.st === 'future' || cumT == null ? '' : `${bulk ? 'ทำได้ทั้งเดือน' : lastD < n ? `ทำได้ถึง ${dShort(iso(lastD))}` : 'ทำได้ทั้งเดือน'} <b>${fm(cumA)}</b> · ${bulk ? 'เป้าทั้งเดือน' : lastD < n ? 'ควรได้ถึงวันนี้' : 'เป้าทั้งเดือน'} <b>${fm(cumT)}</b> <span class="ui-chip ${bulk ? '' : cumA >= cumT ? 'up' : 'dn'}">${(cumA / cumT * 100).toFixed(1)}%</span>`
+    if (sumEl) sumEl.innerHTML = K.st === 'future' || cumT == null ? '' : `${bulk ? 'ทำได้ทั้งเดือน' : lastX < n ? `ทำได้ถึง ${dShort(iso(lastX))}` : 'ทำได้ทั้งเดือน'} <b>${fm(cumA)}</b> · ${bulk ? 'เป้าทั้งเดือน' : lastD < n ? 'ควรได้ถึงวันนี้' : 'เป้าทั้งเดือน'} <b>${fm(cumT)}</b> <span class="ui-chip ${bulk ? '' : cumA >= cumT ? 'up' : 'dn'}">${(cumA / cumT * 100).toFixed(1)}%</span>`
       + (S.cv !== 'cum' && G.t != null && !bulk ? ` · เป้าต่อวัน <b>${fm(G.t / n)}</b>` : '');
     if (S.cv !== 'cum' && !bulk) {
       const dayT = G.t != null ? G.t / n : null, good = css('--good'), bad = css('--bad');
-      const dv = days.map(d => { if (d > lastD) return null; let v = 0; scope.forEach(c => { const x = (DL[c] || {})[iso(d)]; if (x) v += x[i]; }); return v; });
-      const dsD = [{ type: 'bar', label: 'ยอดรายวัน', data: dv, backgroundColor: dv.map(v => dayT == null ? col : v >= dayT ? good : bad), borderRadius: 3, maxBarThickness: 22, order: 2 }];
+      const dv = days.map(d => { if (d > lastX) return null; let v = 0; scope.forEach(c => { const x = (DL[c] || {})[iso(d)]; if (x) v += x[i]; }); return v; });
+      const dsD = [{ type: 'bar', label: 'ยอดรายวัน', data: dv, backgroundColor: dv.map((v, k) => { const c0 = dayT == null ? col : v >= dayT ? good : bad; return k + 1 > lastD ? fade(c0) : c0; }), borderRadius: 3, maxBarThickness: 22, order: 2 }];
       if (dayT != null) dsD.push({ type: 'line', label: 'เป้าต่อวัน', data: days.map(() => dayT), borderColor: t3, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0, order: 1 });
-      $('kpLegend').innerHTML = dayT != null ? `<span><i style="--c:${good};"></i>ถึงเป้าต่อวัน</span><span><i style="--c:${bad};"></i>ต่ำกว่าเป้าต่อวัน</span><span><i class="kp-dash" style="--c:${t3};"></i>เป้าต่อวัน</span>` : `<span><i style="--c:${col};"></i>ยอดรายวัน</span><span class="kp-muted">ยังไม่ได้ตั้งเป้า</span>`;
+      $('kpLegend').innerHTML = dayT != null ? `<span><i style="--c:${good};"></i>ถึงเป้าต่อวัน</span><span><i style="--c:${bad};"></i>ต่ำกว่าเป้าต่อวัน</span><span><i class="kp-dash" style="--c:${t3};"></i>เป้าต่อวัน</span>${lastX > lastD ? `<span><i style="--c:${fade(t3)};"></i>สีจาง = บางช่องทางข้อมูลยังไม่ถึง</span>` : ''}` : `<span><i style="--c:${col};"></i>ยอดรายวัน</span><span class="kp-muted">ยังไม่ได้ตั้งเป้า</span>`;
       window._kpChart = new Chart($('kpChart'), { type: 'bar', data: { labels: days.map(String), datasets: dsD },
         options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
           plugins: { legend: { display: false }, tooltip: { filter: c => c.parsed.y != null && c.dataset.type === 'bar',
-            callbacks: { title: it => dLong(iso(+it[0].label)), label: c => `ยอดวันนี้: ${fm(c.parsed.y)}`, footer: it => dayT ? `เป้าต่อวัน ${fm(dayT)} · ${(it[0].parsed.y / dayT * 100).toFixed(0)}% ของเป้า` : '' } } },
+            callbacks: { title: it => dLong(iso(+it[0].label)), label: c => `ยอดวันนี้: ${fm(c.parsed.y)}`, footer: it => { const ms = missOn(+it[0].label); return (dayT ? `เป้าต่อวัน ${fm(dayT)} · ${(it[0].parsed.y / dayT * 100).toFixed(0)}% ของเป้า` : '') + (ms.length ? `\nยังไม่รวม ${ms.join(' · ')} (ข้อมูลยังไม่ถึง)` : ''); } } } },
           scales: { x: { grid: { display: false }, ticks: { color: t3, font, maxRotation: 0, autoSkip: true, maxTicksLimit: 16 } },
             y: { beginAtZero: true, grid: { color: grid }, border: { display: false }, ticks: { color: t3, font, callback: v => fm(v) } } } } });
       return;
     }
     const ds = [];
-    if (K.st !== 'future') ds.push({ label: 'ยอดจริงสะสม', data: actual, borderColor: col, backgroundColor: col, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 4, tension: .25, spanGaps: false });
+    if (K.st !== 'future') ds.push({ label: 'ยอดจริงสะสม', data: actual, borderColor: col, backgroundColor: col, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 4, tension: .25, spanGaps: false, segment: { borderDash: c => c.p1DataIndex >= lastD ? [3, 3] : undefined } });
     if (proj) ds.push({ label: 'คาดการณ์', data: proj, borderColor: col, borderDash: [2, 4], borderWidth: 2, pointRadius: 0, pointHoverRadius: 3, tension: 0, _proj: true });
     if (target) ds.push({ label: bulk ? 'เป้าทั้งเดือน' : 'เป้าสะสม', data: target, borderColor: t3, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 3, tension: 0 });
-    $('kpLegend').innerHTML = ds.map(d => `<span><i class="${d.borderDash ? 'kp-dash' : ''}${S.F === 'TikTok' && !d.borderDash ? ' ui-tt' : ''}" style="--c:${d.borderColor};"></i>${d.label}${d.label === 'ยอดจริงสะสม' && K.st === 'cur' ? ` <small class="kp-muted">ถึง ${lastD} ${mShort(K.mo)}</small>` : ''}</span>`).join('')
+    $('kpLegend').innerHTML = ds.map(d => `<span><i class="${d.borderDash ? 'kp-dash' : ''}${S.F === 'TikTok' && !d.borderDash ? ' ui-tt' : ''}" style="--c:${d.borderColor};"></i>${d.label}${d.label === 'ยอดจริงสะสม' && K.st === 'cur' ? ` <small class="kp-muted">ถึง ${lastX} ${mShort(K.mo)}${lastX > lastD ? ` · เส้นประ = บางช่องทางยังไม่ถึง` : ''}</small>` : ''}</span>`).join('')
       + (K.st === 'future' && !target ? '<span class="kp-muted">ยังไม่ได้ตั้งเป้า</span>' : '');
     window._kpChart = new Chart($('kpChart'), {
       type: 'line', data: { labels: days.map(String), datasets: ds },
