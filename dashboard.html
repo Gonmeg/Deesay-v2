@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.11-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.15-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -952,6 +952,8 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
       </div>
       <!-- (2026-11-16) หน้า PR Performance: เลือกช่วง Baseline (ใช้ทั้งหน้า · prtest.js เติมตัวเลือก) -->
       <div class="filter-group" id="prBaseGroup" style="display:none;padding:0;background:transparent;border:none;"></div>
+      <!-- (2026-12-15) หน้า TikTok Ads แท็บ C-Ads / PR: เลือกช่วง Baseline (ttkpi.js เติมตัวเลือก) -->
+      <div class="filter-group" id="ttBaseGroup" style="display:none;padding:0;background:transparent;border:none;gap:6px;align-items:center;"></div>
       <!-- (2026-10-28) หน้ามูลค่าสินค้าคงคลัง: แสดงมูลค่า ไม่รวม VAT / รวม VAT (ใช้ทั้งหน้า) -->
       <div class="filter-group" id="ivVatGroup" style="display:none;padding:0;background:transparent;border:none;">
         <div class="ui-presets" role="group" aria-label="แสดงมูลค่า"><button type="button" data-vat="ex" aria-pressed="true" onclick="window.InvValue && InvValue.setVat('ex')">ไม่รวม VAT</button><button type="button" data-vat="in" aria-pressed="false" onclick="window.InvValue && InvValue.setVat('in')">รวม VAT</button></div>
@@ -1529,6 +1531,9 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 
     <div class="page" id="page-ttads">
       <!-- (2026-11-02) หน้าตาแบบ C (ชุดเดียวกับ Shopee Ads): แถบบน = ยอดจริง · ส่วน Ads Performance = ตัวเลขที่ TikTok นับ · ช่องตอนโหลดสูงเท่าของจริง (กันหน้าเด้ง) -->
+      <!-- (2026-12-15) แท็บ: ภาพรวม / GMV Max = เนื้อหาเดิม · C-Ads / PR = ttkpi.js (ตัวชี้วัดหลักเทียบ baseline + คำสรุปรายคลิป) -->
+      <div class="ui-tabs" role="tablist" id="ttTabs"><button type="button" role="tab" data-t="main" aria-selected="true" onclick="ttSetTab('main')">ภาพรวม / GMV Max</button><button type="button" role="tab" data-t="cads" aria-selected="false" onclick="ttSetTab('cads')">C-Ads</button><button type="button" role="tab" data-t="pr" aria-selected="false" onclick="ttSetTab('pr')">PR / Awareness</button></div>
+      <div id="tta-main">
       <section id="tta-hero" class="ui-metrics sa-hero sa-hero3" aria-label="ตัวเลขหลัก"><div class="ui-metric is-static"><span class="ui-metric-l">ยอดขายจริง TikTok</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">ค่า Ads รวม</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">% ค่า Ads</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div></section>
 
       <!-- (2026-11-03) กราฟเต็มความกว้าง + ตาราง "ค่า Ads แยกประเภท" เพิ่มยอดขายจริงที่คู่กัน (แทนตารางเดิมข้างกราฟ ไม่ซ้ำกัน) -->
@@ -1665,6 +1670,8 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
           </table>
         </div>
       </div>
+      </div><!-- /tta-main -->
+      <div id="ttkpi-root" hidden></div><!-- (2026-12-15) แท็บ C-Ads / PR: ttkpi.js -->
     </div>
 
     <div class="page" id="page-livesearch">
@@ -2965,7 +2972,8 @@ function showPage(page, lockCh, el) {
     const sb = document.getElementById('topSearchBtn'); if (sb) sb.style.display = ['home', 'kpi', 'promo', 'exec', 'execfee', 'products'].includes(page) ? 'none' : '';
     const kg = document.getElementById('kpMonthGroup'); if (kg) kg.style.display = page === 'kpi' ? 'flex' : 'none';
     { const ivg = document.getElementById('ivVatGroup'); if (ivg) ivg.style.display = page === 'invvalue' ? 'flex' : 'none'; }
-    { const pbg = document.getElementById('prBaseGroup'); if (pbg) pbg.style.display = page === 'prtest' ? 'flex' : 'none'; }   // (2026-11-16)   // (2026-10-28)
+    { const pbg = document.getElementById('prBaseGroup'); if (pbg) pbg.style.display = page === 'prtest' ? 'flex' : 'none'; }
+    { const tbg = document.getElementById('ttBaseGroup'); if (tbg) tbg.style.display = page === 'ttads' && ttTab !== 'main' ? 'flex' : 'none'; }   // (2026-12-15)   // (2026-11-16)   // (2026-10-28)
     const vg = document.getElementById('kpViewGroup'); if (vg) { const kt = window.kpTabNow ? window.kpTabNow() : 'main'; vg.style.display = page === 'kpi' ? 'flex' : 'none'; vg.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === kt)); const ms = document.getElementById('kpModeSlot'); if (ms) ms.style.display = kt === 'main' ? '' : 'none'; } }   // (2026-10-27)   // (2026-10-07) หน้าเป้าหมาย KPI: เลือกเดือนแถบบน เปลี่ยนแล้วโหลดทันที   // (2026-10-07) ตัวเลือกวันของหน้าแรกอยู่แถบบน
   { const og = document.getElementById('opChGroup'); if (og) og.style.display = page === 'ordprofit' ? 'flex' : 'none'; }   // (2026-10-26)
   // สลับ filter: หน้า MONTH_ONLY_PAGES ใช้ตัวเลือก "เดือน" / หน้า NO_DATE_FILTER_PAGES ไม่มีตัวกรองวันที่เลย / หน้าอื่นใช้ช่วงวันที่ตามปกติ
@@ -3187,6 +3195,7 @@ function renderCurrentPage() {
   else if (currentPage === 'fbengage') renderFbEngagePage();
   else if (currentPage === 'tthub') renderTtHub();
   else if (currentPage === 'ttcontent') loadTtContentPage();
+  else if (currentPage === 'ttads' && ttTab !== 'main') ttKpiRender();   // (2026-12-15) แท็บ C-Ads / PR
   else if (currentPage === 'ttads') { if (!TT_HANDLE_MAP) loadTtHandleMap().then(() => { if (currentPage === 'ttads') renderTta(); }); renderTta(); renderTtProduct(); }
   else if (currentPage === 'shhub') renderShHub();
   else if (currentPage === 'shads') renderShAds();
@@ -8632,6 +8641,28 @@ function renderAdPerf() {
 function renderMktLive() {
   loadMktLiveJs().then(() => { if (currentPage === 'mktlive') window.mktLive.render(); }).catch(e => showError(e.message));
 }
+// (2026-12-15) หน้า TikTok Ads แท็บ C-Ads / PR-Awareness: โค้ดอยู่ใน ttkpi.js (โหลดครั้งแรกที่เปิดแท็บ) · ข้อมูล = RPC tt_kpi_page
+var ttTab = (() => { const t = localStorage.getItem('ttTab'); return ['main', 'cads', 'pr'].includes(t) ? t : 'main'; })();
+function loadTtKpiJs() {
+  if (window.ttKpi) return Promise.resolve();
+  if (!window._ttKpiJsP) window._ttKpiJsP = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'ttkpi.js?v=1';
+    s.onload = res; s.onerror = () => { window._ttKpiJsP = null; rej(new Error('โหลด ttkpi.js ไม่สำเร็จ — เช็คว่า push ไฟล์ขึ้น GitHub แล้ว')); };
+    document.head.appendChild(s);
+  });
+  return window._ttKpiJsP;
+}
+function ttKpiRender() { loadTtKpiJs().then(() => { if (currentPage === 'ttads' && ttTab !== 'main') window.ttKpi.render(ttTab); }).catch(e => showError(e.message)); }
+function ttSetTab(t) {
+  ttTab = t; localStorage.setItem('ttTab', t);
+  document.querySelectorAll('#ttTabs [data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t ? 'true' : 'false'));
+  const main = document.getElementById('tta-main'), k = document.getElementById('ttkpi-root');
+  if (main) main.hidden = t !== 'main'; if (k) k.hidden = t === 'main';
+  const tbg = document.getElementById('ttBaseGroup'); if (tbg) tbg.style.display = t !== 'main' ? 'flex' : 'none';
+  if (t === 'main') { if (!TT_HANDLE_MAP) loadTtHandleMap().then(() => { if (currentPage === 'ttads' && ttTab === 'main') renderTta(); }); renderTta(); renderTtProduct(); }
+  else ttKpiRender();
+}
+document.addEventListener('DOMContentLoaded', () => { if (ttTab !== 'main') { const main = document.getElementById('tta-main'), k = document.getElementById('ttkpi-root'); document.querySelectorAll('#ttTabs [data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === ttTab ? 'true' : 'false')); if (main) main.hidden = true; if (k) k.hidden = false; } });
 // (2026-11-13) ทดลอง PR · TikTok: โค้ดอยู่ใน prtest.js (โหลดครั้งแรกที่เปิดหน้า)
 function loadPrTestJs() {
   if (window.prTest) return Promise.resolve();

@@ -356,6 +356,7 @@
 <button class="mode-btn" id="modeBtnClose">🔒 ปิดเดือน</button><!-- (2026-11-09) Shopee / TikTok: ยอดเดือนตามไฟล์บัญชี แล้วล็อค -->
 <button class="mode-btn" id="modeBtnExport">📤 ส่งออกให้บัญชี</button>
 <button class="mode-btn" id="modeBtnAcctLink">📑 ลิงก์งบบัญชี</button>
+<button class="mode-btn" id="modeBtnTtAssist">📈 TikTok Assisted</button><!-- (2026-12-15) ไฟล์ Assisted จาก TikTok Ads Manager → หน้า TikTok Ads (ttassist.js) -->
   </div>
   </div>
   
@@ -438,6 +439,7 @@
   </div><!-- end stepWizard -->
 
   <!-- (2026-10-15) ACCT LINK PANEL — บัญชีวางลิงก์งบเดือนใหม่ → ระบบตรวจ → กดใช้งาน -->
+  <div id="ttAssistPanel" style="display:none;"></div><!-- (2026-12-15) ttassist.js -->
   <div id="acctLinkPanel" style="display:none;">
     <div class="card">
       <div class="section-title">ลิงก์งบกำไรขาดทุนจากบัญชี</div>
@@ -1673,6 +1675,8 @@ function setUploadMode(mode) {
   if (_upAcct) { ['modeBtnOrder', 'modeBtnSettlement'].forEach(id => document.getElementById(id).classList.remove('active')); document.getElementById('modeBtnClose').classList.add('active') }   // อัปไฟล์บัญชี = งานของเมนูปิดเดือน
   document.getElementById('modeBtnExport').classList.toggle('active', mode === 'export')
   document.getElementById('modeBtnAcctLink').classList.toggle('active', mode === 'acctlink')
+  document.getElementById('modeBtnTtAssist').classList.toggle('active', mode === 'ttassist')
+  { const tp = document.getElementById('ttAssistPanel'); if (tp) tp.style.display = mode === 'ttassist' ? 'block' : 'none' }
   const acctLinkPanel = document.getElementById('acctLinkPanel')
   if (acctLinkPanel) acctLinkPanel.style.display = mode === 'acctlink' ? 'block' : 'none'
   const exportPanel = document.getElementById('exportPanel')
@@ -1683,6 +1687,16 @@ function setUploadMode(mode) {
   const stepWizard = document.getElementById('stepWizard')
   const costPanel = document.getElementById('costPanel')
 
+  if (mode === 'ttassist') {   // (2026-12-15)
+    if (stepWizard) stepWizard.style.display = 'none'
+    if (costPanel) costPanel.style.display = 'none'
+    document.getElementById('pageTitle').textContent = 'อัป TikTok Assisted'
+    document.getElementById('pageDesc').textContent = 'ตัวเลข Assisted (ใส่ตะกร้า / เข้าหน้าสินค้า / ซื้อ) จากไฟล์ TikTok Ads Manager ใช้ในหน้า TikTok Ads แท็บ C-Ads / PR'
+    const go = () => window.ttAssist && window.ttAssist.mount()
+    if (window.ttAssist) go()
+    else { const sc = document.createElement('script'); sc.src = 'ttassist.js?v=1'; sc.onload = go; sc.onerror = () => { document.getElementById('ttAssistPanel').innerHTML = '<div class="card">โหลด ttassist.js ไม่สำเร็จ</div>' }; document.head.appendChild(sc) }
+    return
+  }
   if (mode === 'acctlink') {
     if (stepWizard) stepWizard.style.display = 'none'
     if (costPanel) costPanel.style.display = 'none'
@@ -1763,6 +1777,7 @@ document.getElementById('modeBtnCost').addEventListener('click', () => setUpload
 document.getElementById('modeBtnDelete').addEventListener('click', () => setUploadMode('delete'))
 document.getElementById('modeBtnExport').addEventListener('click', () => setUploadMode('export'))
 document.getElementById('modeBtnAcctLink').addEventListener('click', () => setUploadMode('acctlink'))
+document.getElementById('modeBtnTtAssist').addEventListener('click', () => setUploadMode('ttassist'))
 document.getElementById('modeBtnClose').addEventListener('click', () => setUploadMode('close'))
 
 // ===== (2026-11-09) การ์ดเลือกช่องทาง (แทน dropdown) · บอกอัปล่าสุด / ดึงจาก API อัตโนมัติ =====
@@ -1974,7 +1989,7 @@ window.setUploadMode = setUploadMode   // ปุ่ม "กลับหน้า
 document.getElementById('closeMonth').addEventListener('change', () => { _clCheck = null; closeLoadStatus() })
 // เมนู "ปิดเดือน" (upload.html#close) จากทุกหน้า
 // (2026-12-03) เปิดตรงจากเมนู: #close ปิดเดือน · #export ส่งออกให้บัญชี · #delete ลบข้อมูล (อยู่ในเมนูตั้งค่า)
-const UP_HASH = { '#close': 'close', '#export': 'export', '#delete': 'delete' }
+const UP_HASH = { '#close': 'close', '#export': 'export', '#delete': 'delete', '#ttassist': 'ttassist' }   // (2026-12-15) #ttassist = อัปไฟล์ TikTok Assisted (ลิงก์จากหน้า TikTok Ads)
 // (2026-12-03) อัปไฟล์ออเดอร์รายวันย้ายไป Warehouse › Upload — เปิดหน้านี้เฉย ๆ = ปิดเดือน (ลิงก์ #order ยังเปิดโหมดอัปออเดอร์ได้ ถ้าจำเป็น)
 UP_HASH['#order'] = 'order'
 setTimeout(() => setUploadMode(UP_HASH[location.hash] || 'close'), 0)
