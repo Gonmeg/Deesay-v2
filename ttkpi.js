@@ -40,7 +40,7 @@
     ctr: { l: 'CTR', f: v => pc(v, 2), hi: 1, v: t => div(t.clk, t.imp), tip: 'Clicks ÷ Impression' },
     pv: { l: 'Product view', f: n0, hi: 1, cnt: 1, v: t => t.pdp, tip: 'จำนวนครั้งที่เข้าหน้าสินค้าจาก Ads (TikTok นับในวันที่ดู) · ค่าเทียบ = เฉลี่ยต่อวัน เทียบกับเฉลี่ยต่อวันของช่วง baseline' },
     atc: { l: 'Assisted add to cart', f: n0, hi: 1, cnt: 1, v: t => t.atc, asst: 1, tip: 'ใส่ตะกร้าแบบ Assisted (28 วัน, Shop) จากไฟล์ Ads Manager ที่อัปโหลด · ค่าเทียบ = เฉลี่ยต่อวัน (นับเฉพาะวันที่มีไฟล์) · ช่วงที่ยังไม่มีไฟล์ = —' },
-    atcpv: { l: 'ATC ÷ Page view', f: pc, hi: 1, v: t => div(t.atc, t.ppv), asst: 1, tip: 'Assisted add to cart ÷ Assisted product page view · เข้าหน้าสินค้าแล้วใส่ตะกร้ากี่ %' },
+    atcpv: { l: 'Assist to page view', f: pc, hi: 1, v: t => div(t.atc, t.ppv), asst: 1, tip: 'Assisted add to cart ÷ Assisted product page view · เข้าหน้าสินค้าแล้วใส่ตะกร้ากี่ %' },
     freq: { l: 'Frequency', f: v => v == null ? '—' : v.toFixed(2), hi: 0, v: t => div(t.imp, t.reach), tip: 'Impression ÷ Reach = เฉลี่ยต่อวัน (Reach นับรายวันต่อ Campaign แล้วรวมกัน คนเดิมหลายวันนับซ้ำ) · ยิ่งสูง = คนเดิมเห็นซ้ำมาก ไม่ดี' },
     cpm: { l: 'CPM', f: n2, hi: 0, v: t => div(t.sp, t.imp) * 1000 || null, tip: 'ค่า Ads ÷ Impression × 1,000 · ยิ่งต่ำยิ่งดี' },
     cvr: { l: 'CVR', f: v => pc(v, 2), hi: 1, v: t => div(t.buy, t.ppv), asst: 1, tip: 'Conversion rate = Assisted purchases ÷ Assisted product page view' },
@@ -186,6 +186,8 @@
       .ttk-tbl th.l, .ttk-tbl td.l { text-align:left !important; }
       .ttk-tbl th[data-k] { cursor:pointer; user-select:none; }
       #ttkClipTbl th { white-space:normal; line-height:1.3; }
+      #ttkClipTbl th, #ttkClipTbl td { padding-left:6px; padding-right:6px; } #ttkClipTbl th:not(.l) { min-width:64px; }
+      .ttk-nc { display:inline-block; padding:1px 7px; border-radius:6px; background:var(--bg3); color:var(--text3); font-size:11.5px; white-space:nowrap; }
       .ttk-clip { display:flex; gap:10px; align-items:center; }
       .ttk-cr b { font-weight:600; } .ttk-cr small { display:block; color:var(--text3); font-size:11.5px; max-width:170px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .ttk-cov { position:relative; flex:none; width:36px; height:64px; border-radius:6px; background:var(--bg3); display:flex; align-items:center; justify-content:center; color:var(--text3); font-size:11px; }
@@ -253,7 +255,6 @@
       .ttk-exp-note b.hit { color:var(--bad); }
       .ttk-v.wn { background:var(--bg3); color:var(--warn, #d9a33a); }
       .ttk-q-c { width:120px; max-width:130px; white-space:normal !important; } .ttk-q-c small { display:block; margin-top:3px; color:var(--text2); font-size:11.5px; line-height:1.45; }
-      td.ttk-nl { white-space:nowrap; } td.ttk-nl small { display:inline; color:var(--text3); font-size:11.5px; margin-right:4px; } td.ttk-nl b { font-weight:700; }
       .ttk-exp-note { font-size:12px; color:var(--text3); margin-top:6px; text-align:left; }
     `;
     document.head.appendChild(s);
@@ -449,30 +450,30 @@
     const qn = v => M.clips.filter(c => v === 'all' ? 1 : v === 'w' ? /^w/.test(qOf(c)) : qOf(c) === v).length;
     $('ttkQMenu').innerHTML = ['all', 'ok', 'w', 'w1', 'w2', 'w3', 't', 'off'].map(v => qi(v, qn(v))).join('');
     $('ttkQLbl').textContent = clipQF === 'all' ? 'ทั้งหมด' : Q_L[clipQF];
-    $('ttkFLbl').textContent = clipF === 'all' ? 'ทั้งหมด' : clipF === 'k:lk' ? 'มีลิงก์สินค้า' : clipF === 'k:nl' ? 'ไม่มีลิงก์สินค้า' : clipF.startsWith('b:') ? BK[clipF.slice(2)][0] : clipF.slice(2);
+    $('ttkFLbl').textContent = clipF === 'all' ? 'ทั้งหมด' :  clipF === 'k:lk' ? 'มีลิงก์สินค้า' : clipF === 'k:nl' ? 'ไม่มีลิงก์สินค้า' : clipF.startsWith('b:') ? BK[clipF.slice(2)][0] : clipF.slice(2);
   }
   function renderClips(M) {
     renderSum(M); renderFMenu(M);
     const tb = document.querySelector('.topbar'); document.documentElement.style.setProperty('--ttk-top', (tb ? tb.offsetHeight : 0) + 'px');
     const q = clipQ.trim().toLowerCase();
-    const sv = (c, k) => k === 'sp' ? c.sp : k === 'q' ? Q_RANK[qOf(c)] : k === 'dg' ? (c.dg.cls === 'up' ? 2 : c.dg.cls === 'n' ? 1 : 0) : K[k] ? K[k].v(c) : null;
+    const sv = (c, k) => k === 'sp' ? c.sp : k === 'pvr' ? PVR(c) : k === 'q' ? Q_RANK[qOf(c)] : k === 'dg' ? (c.dg.cls === 'up' ? 2 : c.dg.cls === 'n' ? 1 : 0) : K[k] ? K[k].v(c) : null;
     const list = M.clips.filter(c => passF(c) && (!q || hay(c).includes(q))).sort((a, b) => clipSort.d * ((sv(a, clipSort.k) ?? -Infinity) - (sv(b, clipSort.k) ?? -Infinity)));
     const ps = pgSize(), pages = Math.max(1, Math.ceil(list.length / ps)); if (clipPage > pages) clipPage = pages;
     const rows = list.slice((clipPage - 1) * ps, clipPage * ps);
     const arrow = k => clipSort.k === k ? (clipSort.d < 0 ? ' ▾' : ' ▴') : '';
     $('ttkClipN').textContent = list.length === M.clips.length ? `${n0(list.length)} คลิป` : `${n0(list.length)} จาก ${n0(M.clips.length)} คลิป`;
     const cl = (k, c, txt) => { if (c.nl && k === 'ctr') return txt; const v = K[k].v(c), b = K[k].v(c.B); return GB(txt, v, b, judge(v, b, K[k].hi)); };
-    const nlCell = c => { const v = PVR(c), b = PVR(c.BP); return `<td colspan="3" class="ttk-nl" title="ไม่มีลิงก์สินค้า · อัตราเข้าโปรไฟล์ = เข้าโปรไฟล์ ÷ Impression · baseline ${pc(b, 2)}"><small>ไม่มีตะกร้า ·</small> เข้าโปรไฟล์ ${GB(`<b>${pc(v, 2)}</b>`, v, b, judge(v, b, 1))}</td>`; };
+    const pvrCell = c => { const v = PVR(c); if (!c.nl) return `<td>${pc(v, 2)}</td>`; const b = PVR(c.BP); return `<td>${GB(pc(v, 2), v, b, judge(v, b, 1))}</td>`; };
     const bt = k => { const v = x => x ? K[k].f(K[k].v(x)) : '—'; return tip(`baseline ${v(M.CB)}`); };
-    const pvt = M.BN ? tip(`ไม่มีตะกร้า: เข้าโปรไฟล์ baseline ${pc(PVR(M.BN), 2)}`) : '';
-    const head = `<thead><tr><th class="l">ครีเอเตอร์ / คลิป</th><th data-k="sp">ค่า Ads${arrow('sp')}</th><th data-k="hook">Hook rate ${bt('hook')}${arrow('hook')}</th><th data-k="hold">Hold rate ${bt('hold')}${arrow('hold')}</th><th data-k="ctr">CTR ${bt('ctr')}${arrow('ctr')}</th><th data-k="pv">Product view ${pvt}${arrow('pv')}</th><th data-k="atc">Assisted add to cart${arrow('atc')}</th><th data-k="atcpv">ATC ÷ Page view ${bt('atcpv')}${arrow('atcpv')}</th><th class="l" data-k="q">แนวโน้มคลิป ${tip('สถานะของคลิปตลอดอายุการใช้งาน ดูจากแนวโน้มย้อนหลัง 28 วัน ณ วันสุดท้ายที่คลิปมี Impression')}${arrow('q')}</th><th class="l" data-k="dg">ผลประเมิน${arrow('dg')}</th></tr></thead>`;
-    if (!rows.length) { $('ttkClipTbl').innerHTML = head + `<tbody><tr><td class="ttk-empty" colspan="10">${M.clips.length ? 'ไม่มีคลิปที่ตรงกับตัวกรอง / คำค้นหา' : `ไม่มีคลิป ${TAB_NAME[tab]} ในช่วงนี้`}</td></tr></tbody>`; renderPagerHtml('ttkClipPager', 1, 1, 'ttKpi.clipGo'); return; }
+    const pvt = tip(`เข้าโปรไฟล์ ÷ Impression${M.BN ? ` · baseline (คลิปไม่มีตะกร้า) ${pc(PVR(M.BN), 2)}` : ''}`);
+    const head = `<thead><tr><th class="l">ครีเอเตอร์ / คลิป</th><th data-k="sp">ค่า Ads${arrow('sp')}</th><th data-k="hook">Hook rate ${bt('hook')}${arrow('hook')}</th><th data-k="hold">Hold rate ${bt('hold')}${arrow('hold')}</th><th data-k="ctr">CTR ${bt('ctr')}${arrow('ctr')}</th><th data-k="pvr">เข้าโปรไฟล์ ${pvt}${arrow('pvr')}</th><th data-k="pv">Product view${arrow('pv')}</th><th data-k="atc">Assisted ATC${arrow('atc')}</th><th data-k="atcpv">Assist to page view ${tip(`Assisted add to cart ÷ Assisted product page view · baseline ${M.CB ? K.atcpv.f(K.atcpv.v(M.CB)) : '—'}`)}${arrow('atcpv')}</th><th class="l" data-k="q">แนวโน้มคลิป ${tip('สถานะของคลิปตลอดอายุการใช้งาน ดูจากแนวโน้มย้อนหลัง 28 วัน ณ วันสุดท้ายที่คลิปมี Impression')}${arrow('q')}</th><th class="l" data-k="dg">ผลประเมิน${arrow('dg')}</th></tr></thead>`;
+    if (!rows.length) { $('ttkClipTbl').innerHTML = head + `<tbody><tr><td class="ttk-empty" colspan="11">${M.clips.length ? 'ไม่มีคลิปที่ตรงกับตัวกรอง / คำค้นหา' : `ไม่มีคลิป ${TAB_NAME[tab]} ในช่วงนี้`}</td></tr></tbody>`; renderPagerHtml('ttkClipPager', 1, 1, 'ttKpi.clipGo'); return; }
     $('ttkClipTbl').innerHTML = head + '<tbody>' + rows.map(c => `<tr class="ttk-row${openClip === c.id ? ' is-open' : ''}" data-id="${esc(c.id)}" title="กดเพื่อดูกราฟรายวันของคลิปนี้">
       <td class="l"><div class="ttk-clip">${thumb(c.id)}<div class="ttk-cr">${creator(c)}</div></div></td>
       <td>${n0(c.sp)}</td><td>${cl('hook', c, pc(K.hook.v(c)))}</td><td>${cl('hold', c, pc(K.hold.v(c)))}</td><td>${cl('ctr', c, pc(K.ctr.v(c), 2))}</td>
-      ${c.nl ? nlCell(c) : `<td>${n0(c.pdp)}</td><td>${n0(c.atc)}</td><td>${c.atc == null ? pc(K.atcpv.v(c)) : cl('atcpv', c, pc(K.atcpv.v(c)))}</td>`}
+      ${pvrCell(c)}${c.nl ? '<td><span class="ttk-nc">ไม่มีตะกร้า</span></td><td>—</td><td>—</td>' : `<td>${n0(c.pdp)}</td><td>${n0(c.atc)}</td><td>${c.atc == null ? pc(K.atcpv.v(c)) : cl('atcpv', c, pc(K.atcpv.v(c)))}</td>`}
       ${qCell(c)}<td class="l ttk-dg">${c.dg.b === 'few' ? `<span class="ttk-v n">—</span><small>Impression ไม่ถึง ${n0(MIN_IMP)} ยังไม่ประเมิน</small>` : `<span class="ttk-v ${c.dg.cls}">${esc(c.dg.t)}</span>`}</td></tr>` +
-      (openClip === c.id ? `<tr class="ttk-exp"><td colspan="10"><div class="ttk-exp-in" id="ttkExp"><div class="ttk-empty" style="height:330px">กำลังโหลด…</div></div></td></tr>` : '')).join('') + '</tbody>';
+      (openClip === c.id ? `<tr class="ttk-exp"><td colspan="11"><div class="ttk-exp-in" id="ttkExp"><div class="ttk-empty" style="height:330px">กำลังโหลด…</div></div></td></tr>` : '')).join('') + '</tbody>';
     $('ttkClipTbl').querySelectorAll('th[data-k]').forEach(th => th.onclick = () => { const k = th.dataset.k; clipSort = { k, d: clipSort.k === k ? -clipSort.d : -1 }; renderClips(M); });
     $('ttkClipTbl').querySelectorAll('tr.ttk-row').forEach(tr => tr.onclick = () => { openClip = openClip === tr.dataset.id ? null : tr.dataset.id; renderClips(M); });
     renderPagerHtml('ttkClipPager', clipPage, pages, 'ttKpi.clipGo');
@@ -484,7 +485,7 @@
   // ตัวเลือกกราฟในแถวคลิป: 4 ตัวแรก = สัญญาณคลิปล้า (เส้นเฉลี่ย 3 วัน + เส้นประเกณฑ์) · ที่เหลือ = รายวัน + เส้นประ baseline
   const CM = {
     hook: ['Hook rate', 1, 1], freq: ['Frequency 7 วัน', 0, 1], cpm: ['CPM', 0, 1], cvr: ['CVR', 1, 1],
-    hold: ['Hold rate', 1, 0], ctr: ['CTR', 1, 0], atcpv: ['ATC ÷ Page view', 1, 0], pvr: ['อัตราเข้าโปรไฟล์', 1, 0], sp: ['ค่า Ads', 0, 0]
+    hold: ['Hold rate', 1, 0], ctr: ['CTR', 1, 0], atcpv: ['Assist to page view', 1, 0], pvr: ['อัตราเข้าโปรไฟล์', 1, 0], sp: ['ค่า Ads', 0, 0]
   };
   async function clipDaily(M, c) {
     const to = getDateValue('To'), f0 = getDateValue('From');
