@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.15-b"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.15-c"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -10367,7 +10367,6 @@ function renderShAdsLog(daily) {
   const rows = daily.slice().sort((a, b) => b.stat_date.localeCompare(a.stat_date));
   document.getElementById('shads-log-count').textContent = `${fmt(rows.length)} วัน`;
   const money = v => v === null || v === undefined ? '<span style="color:var(--text3);">—</span>' : fmt(v);
-  const roasColor = v => v === null ? 'var(--text3)' : v >= 8 ? 'var(--green)' : v >= 1 ? 'var(--accent)' : 'var(--red)';
   tb.innerHTML = rows.map(r => {
     const filled = !!_shAdsManual[r.stat_date];
     const real = r.real_revenue; const roas = !r._partial && r.total_all > 0 && real !== null ? real / r.total_all : null;
@@ -10377,7 +10376,7 @@ function renderShAdsLog(daily) {
       <td>${filled ? money(r.meta_ads) : money(null)}</td><td>${filled ? money(r.coins) : money(null)}</td><td>${money(r.cpas)}</td><td>${r.manual_other ? money(r.manual_other) : money(null)}</td>
       <td style="font-weight:700;color:#ee4d2d;">${money(r.total_all)}</td>
       <td style="font-weight:600;">${money(real)}</td>
-      <td${roas === null ? ' style="color:var(--text3);"' : roas >= 1 && roas < 8 ? ' style="color:var(--accent);"' : ''}>${roas !== null ? window.adPctHtml(real, r.total_all, roas >= 8 ? 1 : roas < 1 ? -1 : 0) : '—'}</td></tr>`;
+      <td${roas === null ? ' style="color:var(--text3);"' : ''}>${roas !== null ? window.adPctHtml(real, r.total_all, 100 / roas <= 15 ? 1 : -1) : '—'}</td></tr>`;
   }).join('') || '<tr><td colspan="11" class="empty">ไม่มีข้อมูล</td></tr>';
   // (2026-11-02) แถวรวมล่างสุด (เส้นเข้มด้านบน) — รวมเฉพาะตัวเลขที่มีแล้ว
   const tf = document.getElementById('tfootShAdsLog');
@@ -10385,8 +10384,8 @@ function renderShAdsLog(daily) {
     const RC = roasCapOf(rows.map(r => ({ date: r.stat_date, rev: r.real_revenue || 0, ads: +r.total_all || 0, partial: r._partial }))), rT = RC.ads > 0 ? RC.rev / RC.ads : null;   // ROAS แถวรวม = ตัวเดียวกับการ์ดด้านบน
     tf.innerHTML = rows.length ? `<tr><td class="l">รวม ${fmt(rows.length)} วัน</td><td>${fmt(rows.filter(r => !r._noapi).reduce((a, r) => a + (+r.expense || 0), 0))}</td><td>${fmt(S('brand_ads'))}</td><td>${fmt(S('live_ads'))}</td>
       <td>${fmt(S('meta_ads'))}</td><td>${fmt(S('coins'))}</td><td>${fmt(S('cpas'))}</td><td>${fmt(S('manual_other'))}</td><td style="color:#ee4d2d;">${fmt(tot)}</td><td>${fmt(real)}</td>
-      <td${rT === null ? ' style="color:var(--text3);"' : rT >= 1 && rT < 8 ? ' style="color:var(--accent);"' : ''}>${rT !== null ? window.adPctHtml(RC.rev, RC.ads, rT >= 8 ? 1 : rT < 1 ? -1 : 0) : '—'}</td></tr>` : ''; }
-  const li = document.getElementById('shads-log-info'); if (li) li.innerHTML = fbeInfoIcon('shads-info-log', 'ค่า Ads รวม = Product/Shop + Brand + Live + Meta + เหรียญ + CPAS on Meta + อื่น ๆ (เฉพาะรายการที่มีตัวเลขแล้ว — ช่อง "—" คือยังไม่มีข้อมูลวันนั้น)<br>% ค่า Ads = ค่า Ads รวม ÷ ยอดขายจริง (ยิ่งต่ำยิ่งดี) · ROAS = ยอดขายจริง ÷ ค่า Ads รวม<br>ยอดขายจริง <b>รวม</b> Shopee Mall + 24hr');
+      <td${rT === null ? ' style="color:var(--text3);"' : ''}>${rT !== null ? window.adPctHtml(RC.rev, RC.ads, 100 / rT <= 15 ? 1 : -1) : '—'}</td></tr>` : ''; }
+  const li = document.getElementById('shads-log-info'); if (li) li.innerHTML = fbeInfoIcon('shads-info-log', 'ค่า Ads รวม = Product/Shop + Brand + Live + Meta + เหรียญ + CPAS on Meta + อื่น ๆ (เฉพาะรายการที่มีตัวเลขแล้ว — ช่อง "—" คือยังไม่มีข้อมูลวันนั้น)<br>% ค่า Ads = ค่า Ads รวม ÷ ยอดขายจริง (ยิ่งต่ำยิ่งดี) · ROAS = ยอดขายจริง ÷ ค่า Ads รวม<br>ยอดขายจริง <b>รวม</b> Shopee Mall + 24hr<br><b>สี</b> ใช้เป้าเดียวกับการ์ดบนสุด: <b>เขียว ▼</b> = % ค่า Ads ไม่เกิน 15% · <b>แดง ▲</b> = เกิน 15%');
 }
 // ---- กราฟรายวัน: เลือก metric ได้ (แท่ง / เส้น / เส้นแกนขวา) ----
 let _shAdsDaily = [];
