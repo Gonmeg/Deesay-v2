@@ -86,6 +86,9 @@
     const day = {}, chd = {};
     (D.sales || []).forEach(r => { const d = String(r.d).slice(0, 10); day[d] = (day[d] || 0) + (+r.r || 0); (chd[d] = chd[d] || {})[r.ch] = (chd[d][r.ch] || 0) + (+r.r || 0); });
     const avg = (d, c) => { let t = 0; for (let i = 1; i <= 7; i++) { const k = add(d, -i); t += c ? ((chd[k] || {})[c] || 0) : (day[k] || 0); } return t / 7; };
+    // (2026-12-15) เลือก Channel แถบบน → งาน KOL / แคมเปญ ตามช่องทางนั้นด้วย (Platform ในไฟล์ KOL: Tiktok → TikTok · Facebook / FB group → Facebook · อื่น ๆ เช่น Lemon8 / Twitter / Instagram ขึ้นเฉพาะทุกช่องทาง)
+    const kolCh = pf => { const p = String(pf || '').trim().toLowerCase(); return p === 'tiktok' ? 'TikTok' : p === 'facebook' || p === 'fb group' ? 'Facebook' : p === 'shopee' ? 'Shopee' : p === 'lazada' ? 'Lazada' : ''; };
+    if (ch) { D.kol = (D.kol || []).filter(r => kolCh(r.pf) === ch); D.camp = (D.camp || []).filter(c => !c.ch || c.ch === ch); }
     const by = k => { const m = {}; (D[k] || []).forEach(r => { const d = String(r.d).slice(0, 10); (m[d] = m[d] || []).push(r); }); return m; };
     return { m0: String(D.m0).slice(0, 10), m1: String(D.m1).slice(0, 10), today: String(D.today || todayISO()).slice(0, 10), day, chd, avg, up: by('up'), kol: by('kol'), live: by('live'), camp: D.camp || [], canEdit: !!D.can_edit, ch };
   }
@@ -110,7 +113,7 @@
     for (let i = 0; i < nDays; i++) g += cell(add(X.m0, i));
     const canPrev = X.m0 > (typeof SALES_DATA_START !== 'undefined' ? SALES_DATA_START : '2026-01-01');
     const lg = `<span class="mc-c k">KOL</span><span class="mc-c l">Live</span><span class="mc-c e">แคมเปญ</span>`
-      + tip('ตัวเลข = ยอดขายทั้งวัน ตามตัวกรอง Channel / Sub-channel แถบบน · ไม่นับตัวแทน / Modern Trade (ยอดเข้าเป็นก้อนตามวันอัปโหลด) · หักยกเลิก / คืนแล้ว · ป้าย = เทียบค่าเฉลี่ย 7 วันก่อนหน้า · วันนี้ยังไม่จบวันจึงไม่เทียบ · KOL = งานในไฟล์ทีม KOL ตามวันโพสต์ (หลังวันนี้ = แผน) · Live = ไลฟ์ Presenter (แก้มบุ๋ม) ยอดทั้งไลฟ์ · แคมเปญ = ทีมเพิ่มเองบนหน้านี้');
+      + tip('ตัวเลข = ยอดขายทั้งวัน ตามตัวกรอง Channel / Sub-channel แถบบน · ไม่นับตัวแทน / Modern Trade (ยอดเข้าเป็นก้อนตามวันอัปโหลด) · หักยกเลิก / คืนแล้ว · ป้าย = เทียบค่าเฉลี่ย 7 วันก่อนหน้า · วันนี้ยังไม่จบวันจึงไม่เทียบ · KOL = งานในไฟล์ทีม KOL ตามวันโพสต์ (หลังวันนี้ = แผน) · เลือก Channel แล้ว KOL / แคมเปญ แสดงเฉพาะช่องทางนั้น (Facebook รวม FB group · Lemon8 / Twitter / Instagram แสดงเฉพาะทุกช่องทาง) · Live = ไลฟ์ Presenter (แก้มบุ๋ม) ยอดทั้งไลฟ์ · แคมเปญ = ทีมเพิ่มเองบนหน้านี้');
     R.innerHTML = `<div class="mc-wrap"><div class="mc-box">
       <div class="mc-top"><button class="mc-nav" type="button" data-m="-1" aria-label="เดือนก่อน" ${canPrev ? '' : 'disabled'}>‹</button><h2>${TMF[first.getMonth()]} ${first.getFullYear() + 543}</h2><button class="mc-nav" type="button" data-m="1" aria-label="เดือนถัดไป">›</button>
         <div class="ui-dd mc-pick" id="mcPick"><button type="button" class="ui-dd-btn"><span>${S.sku ? esc(nm(S.sku)) : 'ทุกสินค้า'}</span></button>
@@ -153,7 +156,7 @@
     const l = X.live[d] || [];
     if (l.length) h += `<h4><span class="mc-c l">Live</span> Presenter</h4>` + l.map(r => `<div class="mc-r"><span>แก้มบุ๋ม <small>· TikTok Presenter · ยอดทั้งไลฟ์</small></span><b>${f(r.rev)}</b></div>`).join('');
     const k = X.kol[d] || [];
-    h += `<h4><span class="mc-c k">KOL</span> ${k.length ? f(k.length) + ' งาน' + (fut ? ' (แผน)' : '') : ''}${tip('งานในไฟล์ทีม KOL ตามวันโพสต์ · กดเพื่อดูแนวโน้มสินค้าที่ KOL ทำ')}</h4>`
+    h += `<h4><span class="mc-c k">KOL</span> ${k.length ? f(k.length) + ' งาน' + (fut ? ' (แผน)' : '') : ''}${tip('งานในไฟล์ทีม KOL ตามวันโพสต์ · ตาม Channel แถบบน (ทุกช่องทาง = ทุก Platform ในไฟล์) · กดเพื่อดูแนวโน้มสินค้าที่ KOL ทำ')}</h4>`
       + (k.length ? k.slice((S.kp - 1) * PG, S.kp * PG).map(r => `<div class="mc-r${r.sku ? ' ck' : ''}" ${r.sku ? `data-sku="${esc(r.sku)}"` : ''}><span><span class="h">@${esc(r.h)}</span> <small>· ${esc(r.pf || '')} · ${esc(r.sku ? nm(r.sku) : r.p || '')}${r.t ? ' · ' + esc(r.t) : ''}</small></span><small>${esc(fut ? 'แผน' : r.pg || '—')}</small></div>`).join('') : '<div class="mc-none">ไม่มีงาน KOL</div>') + pager(k.length, S.kp, 'kol');
     const c = campsOn(d);
     h += `<h4><span class="mc-c e">แคมเปญ</span>${X.canEdit ? ' <button type="button" class="mc-add" id="mcAddDay" style="margin-left:auto;padding:4px 10px;font-size:12.5px">+ เพิ่ม</button>' : ''}</h4>`
