@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.15-d"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.15-f"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -952,13 +952,6 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
       </div>
       <!-- (2026-11-16) หน้า PR Performance: เลือกช่วง Baseline (ใช้ทั้งหน้า · prtest.js เติมตัวเลือก) -->
       <div class="filter-group" id="prBaseGroup" style="display:none;padding:0;background:transparent;border:none;"></div>
-      <!-- (2026-12-15) หน้า TikTok Ads แท็บ C-Ads / PR: เลือกช่วง Baseline (ttkpi.js เติมตัวเลือก) -->
-      <!-- (2026-12-15) หน้า TikTok Ads: เลือก Funnel (ภาพรวม / GMV Max · C-Ads · PR / Awareness) อยู่แถบบนข้างวันที่ -->
-      <div class="filter-group" id="ttFunnelGroup" style="display:none;padding:0;background:transparent;border:none;">
-        <div class="ui-dd" id="ttFunDd"><button class="ui-dd-btn" type="button" onclick="ttFunToggle(event)"><small>Funnel</small> <span id="ttFunLbl">ภาพรวม / GMV Max</span></button>
-          <div class="ui-dd-menu" id="ttTabs"><button class="ui-dd-item" type="button" data-t="main" aria-selected="true" onclick="ttSetTab('main')">ภาพรวม / GMV Max</button><button class="ui-dd-item" type="button" data-t="cads" aria-selected="false" onclick="ttSetTab('cads')">C-Ads</button><button class="ui-dd-item" type="button" data-t="pr" aria-selected="false" onclick="ttSetTab('pr')">PR / Awareness</button></div></div>
-      </div>
-      <div class="filter-group" id="ttBaseGroup" style="display:none;padding:0;background:transparent;border:none;gap:6px;align-items:center;"></div>
       <!-- (2026-10-28) หน้ามูลค่าสินค้าคงคลัง: แสดงมูลค่า ไม่รวม VAT / รวม VAT (ใช้ทั้งหน้า) -->
       <div class="filter-group" id="ivVatGroup" style="display:none;padding:0;background:transparent;border:none;">
         <div class="ui-presets" role="group" aria-label="แสดงมูลค่า"><button type="button" data-vat="ex" aria-pressed="true" onclick="window.InvValue && InvValue.setVat('ex')">ไม่รวม VAT</button><button type="button" data-vat="in" aria-pressed="false" onclick="window.InvValue && InvValue.setVat('in')">รวม VAT</button></div>
@@ -1537,7 +1530,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
     <div class="page" id="page-ttads">
       <!-- (2026-11-02) หน้าตาแบบ C (ชุดเดียวกับ Shopee Ads): แถบบน = ยอดจริง · ส่วน Ads Performance = ตัวเลขที่ TikTok นับ · ช่องตอนโหลดสูงเท่าของจริง (กันหน้าเด้ง) -->
       <!-- (2026-12-15) แท็บ: ภาพรวม / GMV Max = เนื้อหาเดิม · C-Ads / PR = ttkpi.js (ตัวชี้วัดหลักเทียบ baseline + คำสรุปรายคลิป) -->
-      <div id="tta-main">
+      <div id="tta-top"><!-- (2026-12-15) ส่วนบน = ยอดรวมทุก Funnel (แสดงทุกแท็บ) -->
       <section id="tta-hero" class="ui-metrics sa-hero sa-hero3" aria-label="ตัวเลขหลัก"><div class="ui-metric is-static"><span class="ui-metric-l">ยอดขายจริง TikTok</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">ค่า Ads รวม</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">% ค่า Ads</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div></section>
 
       <!-- (2026-11-03) กราฟเต็มความกว้าง + ตาราง "ค่า Ads แยกประเภท" เพิ่มยอดขายจริงที่คู่กัน (แทนตารางเดิมข้างกราฟ ไม่ซ้ำกัน) -->
@@ -1586,59 +1579,16 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
         <div class="table-wrap" style="overflow-x:auto;"><table id="tblTtaDailyRep" class="ui-table sa-tbl tdr-tbl" data-no-page data-no-sort><thead id="theadTtaDailyRep"></thead><tbody id="tbodyTtaDailyRep"><tr><td class="empty">กำลังโหลด…</td></tr></tbody><tfoot id="tfootTtaDailyRep"></tfoot></table></div>
       </div>
 
-      <div class="sa-ph" style="margin:4px 0 10px;"><h2>TikTok Ads Performance <span class="sa-scope">ยอดขายตามที่ TikTok นับให้ Ads (GMV Max)</span> <span id="tta-pp-info"></span></h2></div>
+      </div><!-- /tta-top -->
+      <!-- (2026-12-15) ส่วนคลิปแยกตาม Funnel: ปุ่มเลือก Funnel + Baseline อยู่หัวส่วนนี้ (เมฆขอ: แถบบนเป็นยอดรวมทุก Funnel ไม่ใช่ตัวกรองทั้งหน้า) -->
+      <div class="sa-ph tt-fun-hd"><h2>TikTok Ads Performance แยกตาม Funnel <span class="sa-scope" id="ttFunScope">ยอดขายตามที่ TikTok นับให้ Ads (GMV Max)</span> <span id="tta-pp-info"></span></h2>
+        <div class="tt-fun-ctl"><div class="ui-presets" id="ttTabs" role="group" aria-label="Funnel"><button type="button" data-t="main" aria-pressed="true" onclick="ttSetTab('main')">GMV Max</button><button type="button" data-t="cads" aria-pressed="false" onclick="ttSetTab('cads')">C-Ads</button><button type="button" data-t="pr" aria-pressed="false" onclick="ttSetTab('pr')">PR / Awareness</button></div>
+          <div class="filter-group" id="ttBaseGroup" style="display:flex;padding:0;background:transparent;border:none;gap:6px;align-items:center;"></div></div></div>
+      <style>.tt-fun-hd { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:8px 0 12px; } .tt-fun-ctl { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }</style>
+      <div id="tta-main">
       <div id="tta-kpis" class="ui-metrics sa-strip2" style="grid-template-columns:repeat(4, minmax(0, 1fr)) !important;"><div class="ui-metric is-static"><span class="ui-metric-l">ยอดขายจาก Ads</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">% ค่า Ads (Platform นับ)</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">ออเดอร์จาก Ads</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">คลิปที่ยิง Ads</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div></div>
-      <!-- (2026-09-28) สรุปตาม Creator: เปลี่ยนจากการ์ด Top 10 เป็นตารางแบบหน้า Facebook Ads (ทุกคน · เรียง/เลือกคอลัมน์ได้) -->
-      <div class="card" style="margin-bottom:20px;"><div class="section-header" style="flex-wrap:wrap;gap:8px;">
-          <div class="section-title">Creator ที่ยิง Ads <span class="ui-basis gross" data-ib='{"t": "ตัวเลขที่ TikTok นับ", "d": "ใช้ดูผลของ Ads ตามที่ TikTok รายงาน ไม่ใช่ยอดขายจริง", "y": ["ออเดอร์ที่ลูกค้ากดสั่ง", "ยกเลิก / คืนภายหลัง"], "r": [["ต่างจากยอดจริง", "ยังไม่หักยกเลิก / คืน จึงมักสูงกว่ายอดขายจริง · ไม่ใช้รวมกับยอดขาย"]]}'>TikTok นับ · รวมยกเลิก</span> <span class="ui-i" data-ib='{"t": "Creator ที่ยิง Ads", "d": "1 แถว = 1 Creator รวมทุกคลิปของคนนั้นที่ยิง Ads ในช่วงนี้", "y": ["ยอดขาย / ออเดอร์ที่ TikTok นับให้ Ads (GMV Max)", "ยกเลิก / คืนภายหลัง"], "n": ["ยอดขายจริงทั้งร้าน"], "r": [["รูป", "คลิปที่ใช้ค่า Ads มากสุดของคนนั้น (กดเปิดช่อง TikTok)"], ["Metrics", "ปุ่ม ⚙ เลือก / เรียงคอลัมน์ได้ จำแยกแต่ละคน"]]}'>ⓘ</span> <span id="tta-creator-count" style="font-size:11px;font-weight:400;color:var(--text3);"></span></div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <select class="ls-input" id="ttaCreatorSrc" style="width:130px;padding:6px 10px;font-size:12px;" onchange="_ttaCrShow=50;renderTtaCreatorSummary()"><option value="">ทุกแหล่ง</option><option value="deesay">🏠 Deesay</option><option value="kol">🎭 KOL</option></select>
-            <input type="text" class="ls-input" id="ttaCreatorSearch" placeholder="🔎 ค้นหา creator เช่น @beam_reviews" oninput="debouncedTtaCreatorAndTable()" style="width:220px;padding:6px 10px;font-size:12px;">
-            <div style="position:relative;"><button class="btn btn-ghost" id="ttaCreatorMetricsBtn" onclick="toggleMetricsPanel('ttaCreator')">⚙ Metrics <span id="ttaCreator-metric-count" style="color:var(--accent);"></span></button>
-              <div id="ttaCreator-metrics-panel" class="metrics-panel" style="display:none;"><div style="font-size:9.5px;color:var(--text3);margin-bottom:8px;font-family:'Sarabun',sans-serif;">ลาก ⠿ เพื่อสลับลำดับ · ติ๊กเพื่อเปิด/ปิด</div><div id="ttaCreator-metrics-checks"></div>
-                <div style="display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);"><button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="resetMetrics('ttaCreator')">ค่าแนะนำ</button><button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="allMetrics('ttaCreator')">เลือกทั้งหมด</button></div></div></div>
-            <button class="btn btn-ghost" onclick="exportTable('tblTtaCreator')">⬇ Export CSV</button>
-          </div></div>
-        <div class="table-wrap" style="overflow-x:auto;"><table id="tblTtaCreator"><thead id="theadTtaCreator"></thead><tbody id="tbodyTtaCreator"></tbody></table></div>
-        <div id="ttaCreatorMore" style="text-align:center;margin-top:10px;"></div>
-      </div>
-
-      <!-- (2026-11-02) ตาราง "สรุปตาม Campaign" ตัดออก (Campaign GMV Max ส่วนใหญ่มี 1 คลิป ซ้ำกับตารางคลิป) → ใช้ช่องเลือก Campaign ในตารางคลิปแทน -->
-      <div class="card" style="margin-bottom:20px;">
-      <div class="section-header">
-        <div class="section-title">รายละเอียดคลิปทั้งหมด <span class="ads-info-wrap" style="position:relative;display:inline-block;" onclick="event.stopPropagation()"><span onclick="event.stopPropagation();toggleTip('tip-tta-clips')" style="cursor:pointer;color:var(--text3);font-size:11px;font-weight:400;">ⓘ</span><div id="tip-tta-clips" class="ads-info-popover" style="display:none;text-transform:none;letter-spacing:normal;font-family:'Sarabun',sans-serif;position:absolute;top:18px;left:0;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11.5px;line-height:1.65;width:300px;z-index:60;box-shadow:0 4px 16px rgba(0,0,0,0.3);color:var(--text2);text-align:left;font-weight:400;white-space:normal;">1 แถว = 1 คลิปที่ยิง Ads พร้อม Campaign / วัตถุประสงค์ / ช่วงที่ยิง — ใช้ดูว่าคลิปไหนคุ้ม</div></span></div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <div class="toggle-group" id="ttaSourceFilter">
-            <button class="toggle-btn active" data-src="all" onclick="setTtaSourceFilter('all',this)">ทั้งหมด</button>
-            <button class="toggle-btn" data-src="deesay" onclick="setTtaSourceFilter('deesay',this)">🏠 Deesay</button>
-            <button class="toggle-btn" data-src="kol" onclick="setTtaSourceFilter('kol',this)">🎭 KOL</button>
-          </div>
-          <div style="position:relative;">
-            <button class="btn btn-ghost" id="ttaMetricsBtn" onclick="toggleMetricsPanel('tta')">
-              ⚙ Metrics <span id="tta-metric-count" style="color:var(--accent);"></span>
-            </button>
-            <div id="tta-metrics-panel" class="metrics-panel" style="display:none;">
-              <div style="font-size:9.5px;color:var(--text3);margin-bottom:8px;font-family:'Sarabun',sans-serif;">ลาก ⠿ เพื่อสลับลำดับ · ติ๊กเพื่อเปิด/ปิด</div>
-              <div id="tta-metrics-checks"></div>
-              <div style="display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
-                <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="resetMetrics('tta')">ค่าแนะนำ</button>
-                <button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="allMetrics('tta')">เลือกทั้งหมด</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div style="display:flex;gap:8px;margin-bottom:12px;"><select class="ls-input" id="ttaCampFilter" onchange="ttaPage=1;renderTtaTable()" style="width:300px;padding:6px 10px;font-size:12px;"><option value="">ทุก Campaign</option></select>
-      <input type="text" id="ttaClipSearch" placeholder="🔍 ค้นหาคลิป (แคปชั่น / Campaign / ชื่อช่อง)..." oninput="debouncedTtaClipSearch()" style="flex:1;"></div>
-
-      <div class="table-wrap">
-        <table id="tblTtaAll" class="sticky-head-table">
-          <thead id="ttaTableHead"></thead>
-          <tbody id="ttaTableBody"></tbody>
-        </table>
-      </div>
-      <div id="ttaTablePager"></div>
-      </div>
+      <!-- (2026-12-15) ตารางคลิป GMV Max ตารางเดียว (ดูตามคลิป / ดูตาม Creator) แทน "Creator ที่ยิง Ads" + "รายละเอียดคลิปทั้งหมด" · โค้ด ttgmv.js -->
+      <section class="card sa-panel" id="ttgRoot" style="margin-bottom:20px;min-height:640px;"></section>
 
       <!-- (2026-09-19) GMV Max รายสินค้า · อยู่ล่างสุดของหน้า
            (2026-10-16) TikTok ให้ค่า Ads เป็นรายตะกร้า → แบ่งค่า Ads ของแต่ละตะกร้าลงสินค้าตามที่ขายออกจริงในตะกร้านั้น (mv_tt_listing_w) · กดสินค้าเพื่อดูรายตะกร้า (ชื่อ/รูปจาก TikTok Shop) -->
@@ -2977,7 +2927,7 @@ function showPage(page, lockCh, el) {
     const kg = document.getElementById('kpMonthGroup'); if (kg) kg.style.display = page === 'kpi' ? 'flex' : 'none';
     { const ivg = document.getElementById('ivVatGroup'); if (ivg) ivg.style.display = page === 'invvalue' ? 'flex' : 'none'; }
     { const pbg = document.getElementById('prBaseGroup'); if (pbg) pbg.style.display = page === 'prtest' ? 'flex' : 'none'; }
-    { const tbg = document.getElementById('ttBaseGroup'); if (tbg) tbg.style.display = page === 'ttads' && ttTab !== 'main' ? 'flex' : 'none'; const tfg = document.getElementById('ttFunnelGroup'); if (tfg) tfg.style.display = page === 'ttads' ? 'flex' : 'none'; }   // (2026-12-15)   // (2026-11-16)   // (2026-10-28)
+    // (2026-11-16)   // (2026-10-28)
     const vg = document.getElementById('kpViewGroup'); if (vg) { const kt = window.kpTabNow ? window.kpTabNow() : 'main'; vg.style.display = page === 'kpi' ? 'flex' : 'none'; vg.querySelectorAll('[data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === kt)); const ms = document.getElementById('kpModeSlot'); if (ms) ms.style.display = kt === 'main' ? '' : 'none'; } }   // (2026-10-27)   // (2026-10-07) หน้าเป้าหมาย KPI: เลือกเดือนแถบบน เปลี่ยนแล้วโหลดทันที   // (2026-10-07) ตัวเลือกวันของหน้าแรกอยู่แถบบน
   { const og = document.getElementById('opChGroup'); if (og) og.style.display = page === 'ordprofit' ? 'flex' : 'none'; }   // (2026-10-26)
   // สลับ filter: หน้า MONTH_ONLY_PAGES ใช้ตัวเลือก "เดือน" / หน้า NO_DATE_FILTER_PAGES ไม่มีตัวกรองวันที่เลย / หน้าอื่นใช้ช่วงวันที่ตามปกติ
@@ -3199,8 +3149,7 @@ function renderCurrentPage() {
   else if (currentPage === 'fbengage') renderFbEngagePage();
   else if (currentPage === 'tthub') renderTtHub();
   else if (currentPage === 'ttcontent') loadTtContentPage();
-  else if (currentPage === 'ttads' && ttTab !== 'main') ttKpiRender();   // (2026-12-15) แท็บ C-Ads / PR
-  else if (currentPage === 'ttads') { if (!TT_HANDLE_MAP) loadTtHandleMap().then(() => { if (currentPage === 'ttads') renderTta(); }); renderTta(); renderTtProduct(); }
+  else if (currentPage === 'ttads') { if (!TT_HANDLE_MAP) loadTtHandleMap().then(() => { if (currentPage === 'ttads') renderTta(); }); renderTta(); if (ttTab === 'main') renderTtProduct(); else ttKpiRender(); }   // (2026-12-15) ส่วนบนแสดงทุก Funnel · ส่วนคลิปตาม Funnel ที่เลือก
   else if (currentPage === 'shhub') renderShHub();
   else if (currentPage === 'shads') renderShAds();
   else if (currentPage === 'lzhub') renderLzHub();
@@ -8656,24 +8605,33 @@ function loadTtKpiJs() {
   });
   return window._ttKpiJsP;
 }
-function ttKpiRender() { loadTtKpiJs().then(() => { if (currentPage === 'ttads' && ttTab !== 'main') window.ttKpi.render(ttTab); }).catch(e => showError(e.message)); }
-function ttFunToggle(ev) {
-  if (ev) ev.stopPropagation();
-  const el = document.getElementById('ttFunDd'); if (!el) return; const open = !el.classList.contains('is-open');
-  document.querySelectorAll('.ui-dd.is-open').forEach(x => x.classList.remove('is-open'));
-  if (open) { el.classList.add('is-open'); setTimeout(() => document.addEventListener('click', function h(e) { if (!el.contains(e.target)) { el.classList.remove('is-open'); document.removeEventListener('click', h); } }), 0); }
+// (2026-12-15) แท็บ GMV Max: ตารางคลิปเดียว (ดูตามคลิป / Creator) อยู่ใน ttgmv.js · baseline = RPC tt_gmv_clip_base
+function loadTtGmvJs() {
+  if (window.ttGmv) return Promise.resolve();
+  if (!window._ttGmvJsP) window._ttGmvJsP = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'ttgmv.js?v=1';
+    s.onload = res; s.onerror = () => { window._ttGmvJsP = null; rej(new Error('โหลด ttgmv.js ไม่สำเร็จ — เช็คว่า push ไฟล์ขึ้น GitHub แล้ว')); };
+    document.head.appendChild(s);
+  });
+  return window._ttGmvJsP;
 }
-function ttSetTab(t) {
-  ttTab = t; localStorage.setItem('ttTab', t);
-  document.querySelectorAll('#ttTabs [data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === t ? 'true' : 'false'));
-  { const l = document.getElementById('ttFunLbl'), b = document.querySelector(`#ttTabs [data-t="${t}"]`); if (l && b) l.textContent = b.textContent; const d = document.getElementById('ttFunDd'); if (d) d.classList.remove('is-open'); }
+function ttGmvRender() { loadTtGmvJs().then(() => { if (currentPage === 'ttads' && ttTab === 'main') window.ttGmv.render(); }).catch(e => showError(e.message)); }
+function ttKpiRender() { loadTtKpiJs().then(() => { if (currentPage === 'ttads' && ttTab !== 'main') window.ttKpi.render(ttTab); }).catch(e => showError(e.message)); }
+const TT_FUN_SCOPE = { main: 'ยอดขายตามที่ TikTok นับให้ Ads (GMV Max)', cads: 'Campaign ประเภท Brand consideration เทียบ baseline', pr: 'Campaign ประเภท Video views / Reach เทียบ baseline' };
+function ttTabUi(t) {
+  document.querySelectorAll('#ttTabs [data-t]').forEach(b => b.setAttribute('aria-pressed', b.dataset.t === t ? 'true' : 'false'));
+  const sc = document.getElementById('ttFunScope'); if (sc) sc.textContent = TT_FUN_SCOPE[t] || '';
+  const pp = document.getElementById('tta-pp-info'); if (pp) pp.style.display = t === 'main' ? '' : 'none';
   const main = document.getElementById('tta-main'), k = document.getElementById('ttkpi-root');
   if (main) main.hidden = t !== 'main'; if (k) k.hidden = t === 'main';
-  const tbg = document.getElementById('ttBaseGroup'); if (tbg) tbg.style.display = t !== 'main' ? 'flex' : 'none';
-  if (t === 'main') { if (!TT_HANDLE_MAP) loadTtHandleMap().then(() => { if (currentPage === 'ttads' && ttTab === 'main') renderTta(); }); renderTta(); renderTtProduct(); }
+}
+function ttSetTab(t) {
+  if (t === ttTab && document.getElementById('ttTabs')?.querySelector(`[data-t="${t}"][aria-pressed="true"]`)) return;
+  ttTab = t; localStorage.setItem('ttTab', t); ttTabUi(t);
+  if (t === 'main') { ttGmvRender(); renderTtProduct(); }   // ข้อมูลคลิปโหลดไว้แล้วตอนเปิดหน้า (renderTta)
   else ttKpiRender();
 }
-document.addEventListener('DOMContentLoaded', () => { if (ttTab !== 'main') { const main = document.getElementById('tta-main'), k = document.getElementById('ttkpi-root'); document.querySelectorAll('#ttTabs [data-t]').forEach(b => b.setAttribute('aria-selected', b.dataset.t === ttTab ? 'true' : 'false')); { const l = document.getElementById('ttFunLbl'), b = document.querySelector(`#ttTabs [data-t="${ttTab}"]`); if (l && b) l.textContent = b.textContent; } if (main) main.hidden = true; if (k) k.hidden = false; } });
+document.addEventListener('DOMContentLoaded', () => ttTabUi(ttTab));
 // (2026-11-13) ทดลอง PR · TikTok: โค้ดอยู่ใน prtest.js (โหลดครั้งแรกที่เปิดหน้า)
 function loadPrTestJs() {
   if (window.prTest) return Promise.resolve();
@@ -9637,9 +9595,7 @@ async function renderTta() {
   const ppi = document.getElementById('tta-pp-info'); if (ppi) ppi.innerHTML = fbeInfoIcon('tta-pp', 'ส่วนนี้ใช้ยอดขาย / ออเดอร์ที่ TikTok นับให้ Ads (GMV Max ทั้ง Product และ LIVE)<br><b>ไม่ใช่</b>ยอดขายจริงทั้งร้าน — ยอดจริงอยู่ในแถบด้านบนและรายงานรายวัน');
   const oi = document.getElementById('tta-obj-info'); if (oi) oi.innerHTML = fbeInfoIcon('tta-obj', 'Awareness → Consideration → Conversion จัดกลุ่มจากวัตถุประสงค์ Ads จริงของ TikTok (เฉพาะคลิปที่มีข้อมูล objective)<br>เอาเมาส์วางที่กราฟเพื่อดูยอดรายวันทุกก้อนพร้อมกัน');
   renderTtaTypes();
-  renderTtaCreatorSummary();
-  fillTtaCampFilter();
-  renderTtaTable();
+  ttGmvRender();
   renderTtaDaily();
   renderTtaDailyReport();
 }
@@ -10028,6 +9984,7 @@ let _ttaCrSort = 'spend', _ttaCrDir = 'desc', _ttaCrShow = 50;
 // รูปที่เก็บในระบบเอง = ถาวร (2) · ลิงก์ TikTok ที่ยังไม่หมดอายุ (1) · หมดอายุแล้ว (0 — โหลดไม่ขึ้น)
 function ttThumbQuality(u) { const t = String(u || ''); if (t.includes('/object/public/tt-covers/')) return 2; const m = t.match(/x-expires=(\d+)/); return !m || +m[1] * 1000 > Date.now() ? 1 : 0; }
 function renderTtaCreatorSummary() {
+  if (!document.getElementById('tbodyTtaCreator')) return;   // (2026-12-15) ตารางนี้ย้ายไปรวมใน ttgmv.js แล้ว
   const q = (document.getElementById('ttaCreatorSearch')?.value || '').toLowerCase().trim();
   const src = document.getElementById('ttaCreatorSrc')?.value || '';
   const by = {};
@@ -10140,6 +10097,7 @@ function ttaSortValue(c, key) {
   }
 }
 function renderTtaTable() {
+  if (!document.getElementById('ttaTableBody')) return;   // (2026-12-15) ตารางนี้ย้ายไปรวมใน ttgmv.js แล้ว
   const cols = activeCols('tta');
   const filtered = ttaFilteredClips().sort((a, b) => {
     const va = ttaSortValue(a, ttaSortKey), vb = ttaSortValue(b, ttaSortKey);

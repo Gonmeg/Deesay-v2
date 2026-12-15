@@ -3,7 +3,7 @@
 //   ค่า Ads / Impression / Reach / Clicks / ดู 2-6 วินาที / Product view = จากระบบ (tiktok_campaign_daily · คลิป = tiktok_ad_daily)
 //   Assisted add to cart / page view / purchases / GMV = ไฟล์ Ads Manager ที่อัปในหน้าอัปโหลด (tiktok_assisted_daily) — ช่วงที่ยังไม่มีไฟล์ขึ้น "—"
 //   C-Ads = Campaign ประเภท Brand consideration · PR / Awareness = Video views + Reach + Engagement (บัญชี Fimiq B / Awareness / PR)
-//   baseline = ค่ารวมของช่วงย้อนหลังก่อนวันเริ่มที่เลือก (30 วัน / 3 เดือน / 6 เดือน) · ดี / ไม่ดี = เทียบ baseline (ต่างไม่ถึง 3% = เท่าเดิม)
+//   baseline = ค่ารวมของช่วงย้อนหลังก่อนวันเริ่มที่เลือก (3 เดือน / 6 เดือน / 1 ปี · เปิดหน้าใหม่ = 3 เดือน) · ดี / ไม่ดี = เทียบ baseline (ต่างไม่ถึง 3% = เท่าเดิม)
 //   คำสรุปรายคลิป = ตามตารางที่ผู้ดูแลระบบอนุมัติ 15 ธ.ค. 2569 (สรุปรวม → จุดแรกที่หลุด → คำเตือน Frequency / CPM)
 (function () {
   'use strict';
@@ -14,21 +14,20 @@
   const n2 = v => v == null || !isFinite(v) ? '—' : (+v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pc = (v, d = 1) => v == null || !isFinite(v) ? '—' : (v * 100).toFixed(d) + '%';
   const div = (a, b) => (a == null || b == null || !b) ? null : a / b;
-  const tip = t => `<span class="pr-i" data-tip="${esc(t)}">ⓘ</span>`;
+  const tip = t => `<span class="pr-i" data-tip="${esc(String(t).replace(/<\/?b>/g, ''))}">ⓘ</span>`;   // ⓘ แสดงเป็นตัวหนังสือล้วน
   const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   const dTh = s => { const [y, m, d] = String(s).split('-').map(Number); return `${d} ${TH_M[m - 1]} ${y + 543}`; };
-  const BASES = [[30, '30 วันก่อนหน้า'], [90, '3 เดือนก่อนหน้า'], [180, '6 เดือนก่อนหน้า']];
+  const BASES = [[90, '3 เดือนก่อนหน้า'], [180, '6 เดือนก่อนหน้า'], [365, '1 ปีก่อนหน้า']];   // เปิดหน้าใหม่ = 3 เดือนเสมอ (ไม่จำค่า) · ใช้ค่าเดียวกันทุก Funnel (window.ttBaseDays)
   const TAB_NAME = { cads: 'C-Ads', pr: 'PR / Awareness' };
   const MIN_IMP = 5000;   // คลิปที่ Impression ไม่ถึง = ยังไม่ตัดสิน
 
-  let tab = 'cads', baseDays = +(localStorage.getItem('ttkBase') || 90), sel = 'hook', clipPage = 1, campSort = { k: 'sp', d: -1 }, clipSort = { k: 'sp', d: -1 };
+  let tab = 'cads', baseDays = 90, sel = 'hook', clipPage = 1, campSort = { k: 'sp', d: -1 }, clipSort = { k: 'sp', d: -1 };
   let D = null, KEY = '', seq = 0;
   let clipQ = '', clipF = 'all', clipQF = 'all', openClip = null, clipMet = 'hook';
   const CLIP_DAY = {};
   let FAT = null;   // สัญญาณคลิปล้า (RPC tt_kpi_fatigue)   // คลิป|แท็บ|ช่วง → แถวรายวัน (โหลดตอนกดแถว)
   const BK = { good: ['ผลดี', 'up', 'ผลดีทุกขั้น / ผลดีถึงขั้นเข้าหน้าสินค้า (ยังประเมินขั้นใส่ตะกร้าไม่ได้ เพราะช่วง baseline ยังไม่มีไฟล์ Assisted) / ผลดี'], fix: ['ควรปรับปรุง', 'n', 'มีอย่างน้อย 1 ขั้นที่ต่ำกว่า baseline ควรปรับตามคำแนะนำ'], stop: ['ควรหยุดใช้', 'dn', 'Hook rate, Hold rate และ CTR ต่ำกว่า baseline ทั้งหมด (คลิปที่ไม่มีลิงก์สินค้า: Hook rate, Hold rate และอัตราเข้าโปรไฟล์)'], few: ['ข้อมูลไม่เพียงพอ', 'n', `Impression ยังไม่ถึง ${MIN_IMP.toLocaleString('en-US')} จึงยังไม่ประเมิน`] };
   let optCols = JSON.parse(localStorage.getItem('ttkCols') || '[]');
-  if (![30, 90, 180].includes(baseDays)) baseDays = 90;
 
   // ---------- คิดตัวเลขจากผลรวม ----------
   // แถว: sp imp reach clk w2 w6 pdp atc ppv buy gmv sp_a
@@ -263,7 +262,7 @@
   // ---------- แถบบน: baseline ----------
   function baseBar() {
     const g = $('ttBaseGroup'); if (!g) return;
-    const cur = BASES.find(b => b[0] === baseDays) || BASES[1];
+    const cur = BASES.find(b => b[0] === baseDays) || BASES[0];
     g.innerHTML = `<div class="ui-dd" id="ttkBaseDd"><button class="ui-dd-btn" type="button" onclick="ttKpi.ddToggle('ttkBaseDd', event)"><small>Baseline</small> ${cur[1]}</button>
       <div class="ui-dd-menu"><div class="ui-dd-h">เทียบกับค่าเฉลี่ยของช่วง</div>${BASES.map(b => `<button class="ui-dd-item" type="button" aria-selected="${b[0] === baseDays}" onclick="ttKpi.setBase(${b[0]})">${b[1]}</button>`).join('')}</div></div>
       ${tip('baseline = ค่ารวมของช่วงก่อนวันเริ่มที่เลือก ใช้ตัดสินว่าดี (เขียว) / ไม่ดี (แดง) · ต่างไม่ถึง 3% = เท่าเดิม (เทา)')}`;
@@ -467,7 +466,7 @@
     const bt = k => { const v = x => x ? K[k].f(K[k].v(x)) : '—'; return tip(`baseline ${v(M.CB)}`); };
     const pvt = tip(`เข้าโปรไฟล์ ÷ Impression${M.BN ? ` · baseline (คลิปไม่มีตะกร้า) ${pc(PVR(M.BN), 2)}` : ''}`);
     const head = `<thead><tr><th class="l">ครีเอเตอร์ / คลิป</th><th data-k="sp">ค่า Ads${arrow('sp')}</th><th data-k="hook">Hook rate ${bt('hook')}${arrow('hook')}</th><th data-k="hold">Hold rate ${bt('hold')}${arrow('hold')}</th><th data-k="ctr">CTR ${bt('ctr')}${arrow('ctr')}</th><th data-k="pvr">เข้าโปรไฟล์ ${pvt}${arrow('pvr')}</th><th data-k="pv">Product view${arrow('pv')}</th><th data-k="atc">Assisted ATC${arrow('atc')}</th><th data-k="atcpv">Assist to page view ${tip(`Assisted add to cart ÷ Assisted product page view · baseline ${M.CB ? K.atcpv.f(K.atcpv.v(M.CB)) : '—'}`)}${arrow('atcpv')}</th><th class="l" data-k="q">แนวโน้มคลิป ${tip('สถานะของคลิปตลอดอายุการใช้งาน ดูจากแนวโน้มย้อนหลัง 28 วัน ณ วันสุดท้ายที่คลิปมี Impression')}${arrow('q')}</th><th class="l" data-k="dg">ผลประเมิน${arrow('dg')}</th></tr></thead>`;
-    if (!rows.length) { $('ttkClipTbl').innerHTML = head + `<tbody><tr><td class="ttk-empty" colspan="11">${M.clips.length ? 'ไม่มีคลิปที่ตรงกับตัวกรอง / คำค้นหา' : `ไม่มีคลิป ${TAB_NAME[tab]} ในช่วงนี้`}</td></tr></tbody>`; renderPagerHtml('ttkClipPager', 1, 1, 'ttKpi.clipGo'); return; }
+    if (!rows.length) { $('ttkClipTbl').innerHTML = head + `<tbody><tr><td class="ttk-empty" colspan="11">${M.clips.length ? 'ไม่มีคลิปที่ตรงกับตัวกรอง / คำค้นหา' : `ไม่มีคลิป ${TAB_NAME[tab]} ในช่วงนี้`}</td></tr></tbody>`; renderPagerHtml('ttkClipPager', 1, 1, 'ttKpiClipGo'); return; }
     $('ttkClipTbl').innerHTML = head + '<tbody>' + rows.map(c => `<tr class="ttk-row${openClip === c.id ? ' is-open' : ''}" data-id="${esc(c.id)}" title="กดเพื่อดูกราฟรายวันของคลิปนี้">
       <td class="l"><div class="ttk-clip">${thumb(c.id)}<div class="ttk-cr">${creator(c)}</div></div></td>
       <td>${n0(c.sp)}</td><td>${cl('hook', c, pc(K.hook.v(c)))}</td><td>${cl('hold', c, pc(K.hold.v(c)))}</td><td>${cl('ctr', c, pc(K.ctr.v(c), 2))}</td>
@@ -476,7 +475,7 @@
       (openClip === c.id ? `<tr class="ttk-exp"><td colspan="11"><div class="ttk-exp-in" id="ttkExp"><div class="ttk-empty" style="height:330px">กำลังโหลด…</div></div></td></tr>` : '')).join('') + '</tbody>';
     $('ttkClipTbl').querySelectorAll('th[data-k]').forEach(th => th.onclick = () => { const k = th.dataset.k; clipSort = { k, d: clipSort.k === k ? -clipSort.d : -1 }; renderClips(M); });
     $('ttkClipTbl').querySelectorAll('tr.ttk-row').forEach(tr => tr.onclick = () => { openClip = openClip === tr.dataset.id ? null : tr.dataset.id; renderClips(M); });
-    renderPagerHtml('ttkClipPager', clipPage, pages, 'ttKpi.clipGo');
+    renderPagerHtml('ttkClipPager', clipPage, pages, 'ttKpiClipGo');
     if (openClip && rows.some(c => c.id === openClip)) clipTimeline(M, M.clips.find(c => c.id === openClip));
   }
 
@@ -556,8 +555,10 @@
 
   let MODEL = null;
   window.addEventListener('resize', () => { const tb = document.querySelector('.topbar'); document.documentElement.style.setProperty('--ttk-top', (tb ? tb.offsetHeight : 0) + 'px'); });
+  window.ttKpiClipGo = p => window.ttKpi && window.ttKpi.clipGo(p);   // ชื่อเดียว (ไม่มีจุด) ให้ setPgSize เรียกได้
   async function render(t) {
     if (t) tab = t;
+    baseDays = window.ttBaseDays || 90;   // ใช้ช่วง baseline เดียวกันทุก Funnel
     const root = $('ttkpi-root'); if (!root) return;
     css(); baseBar();
     if (!root.dataset.tab || root.dataset.tab !== tab) { root.dataset.tab = tab; clipQ = ''; clipF = 'all'; clipQF = 'all'; openClip = null; skeleton(root); colsMenu(); }
@@ -573,7 +574,7 @@
   window.ttKpi = {
     render, ddToggle,
     pick(k) { sel = k; if (MODEL) { renderKpi(MODEL); renderChart(MODEL); } },
-    setBase(n) { baseDays = n; localStorage.setItem('ttkBase', n); document.querySelectorAll('.ui-dd.is-open').forEach(x => x.classList.remove('is-open')); render(); },
+    setBase(n) { baseDays = window.ttBaseDays = n; document.querySelectorAll('.ui-dd.is-open').forEach(x => x.classList.remove('is-open')); render(); },
     toggleCol(k) { optCols = optCols.includes(k) ? optCols.filter(x => x !== k) : optCols.concat(k); localStorage.setItem('ttkCols', JSON.stringify(optCols)); colsMenu(); if (MODEL) renderCamps(MODEL); },
     clipGo(p) { clipPage = p; if (MODEL) renderClips(MODEL); },
     search(v) { clipQ = v || ''; clipPage = 1; if (MODEL) renderClips(MODEL); },
