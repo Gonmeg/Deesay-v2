@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.15-g"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.16-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -2000,10 +2000,10 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
           <div class="chart-wrap" style="height:280px;"><canvas id="chartShAdsDaily"></canvas></div>
         </section>
         <section class="card sa-panel">
-          <div class="sa-ph"><h2>ค่า Ads แยกประเภท <span id="shads-mix-info"></span></h2></div>
+          <div class="sa-ph"><h2>ค่า Ads แยกประเภท <span id="shads-mix-info"></span></h2><span class="ui-cmp-note" id="shads-mix-cmp" data-tip="ช่วงวันเดียวกันของเดือนก่อน · นับถึงวันล่าสุดที่ยอดขายและค่า Ads ทุกประเภทเข้าครบ"></span></div>
           <table class="ui-table sa-tbl" data-no-sort data-no-page><thead><tr><th class="l">ประเภท</th><th class="num">ค่า Ads</th><th class="l">สัดส่วน</th></tr></thead>
             <!-- (2026-11-16) โครงตอนโหลดสูงเท่าของจริง กันหน้าเด้งเมื่อข้อมูลมาช้า -->
-            <tbody id="shads-mix-body"><tr><td class="l">Product/Shop Ads<small>ROAS Ads —</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Brand Ads</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Live Ads</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Meta Ads ผ่าน Shopee</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">เหรียญแจกใน Live<small>1 เหรียญ = 1 บาท</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">CPAS on Meta<small>Ads Meta ที่ยิงเข้าร้าน Shopee (จ่ายฝั่ง Meta)</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr></tbody><tfoot id="shads-mix-foot"><tr><td class="l">รวมทุกประเภท</td><td class="num">—</td><td class="l">100%</td></tr></tfoot></table>
+            <style>#shads-mix-body .ui-cmp, #shads-mix-foot .ui-cmp { display:table; margin:2px 0 0 auto; }</style><tbody id="shads-mix-body"><tr><td class="l">Product/Shop Ads<small>ROAS Ads —</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Brand Ads</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Live Ads</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Meta Ads ผ่าน Shopee</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">เหรียญแจกใน Live<small>1 เหรียญ = 1 บาท</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">CPAS on Meta<small>Ads Meta ที่ยิงเข้าร้าน Shopee (จ่ายฝั่ง Meta)</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr></tbody><tfoot id="shads-mix-foot"><tr><td class="l">รวมทุกประเภท</td><td class="num">—</td><td class="l">100%</td></tr></tfoot></table>
         </section>
       </div>
       <section class="card sa-panel" style="margin-bottom:20px;">
@@ -2018,7 +2018,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
         </details>
       </section>
       <!-- ส่วนล่าง: Shopee Ads Product Performance (Product/Shop Ads เท่านั้น) -->
-      <div class="sa-ph" style="margin:4px 0 10px;"><h2>Shopee Ads Product Performance <span class="sa-scope">เฉพาะ Product/Shop Ads · ยอดขายตามที่ Shopee นับ</span> <span id="shads-pp-info"></span></h2></div>
+      <div class="sa-ph" style="margin:4px 0 10px;"><h2>Shopee Ads Product Performance <span class="sa-scope">เฉพาะ Product/Shop Ads · ยอดขายตามที่ Shopee นับ</span> <span id="shads-pp-info"></span></h2><span class="ui-cmp-note" id="shads-pp-cmp"></span></div>
       <div id="shads-kpis" class="ui-metrics sa-strip2"><div class="ui-metric is-static"><span class="ui-metric-l">ค่า Ads Product/Shop</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">ยอดขายจาก Ads</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">% ค่า Ads (Platform นับ)</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">ออเดอร์จาก Ads</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">คลิก / CPC</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">Impression</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div></div>
       <div class="card" style="margin-bottom:20px;">
         <div class="section-header" style="flex-wrap:wrap;gap:8px;">
@@ -10264,6 +10264,8 @@ async function renderShAds() {
   let daily = [], camps = [];
   // ยอดขายจริงตามบัญชี (sales_summary บน v_orders_clean — แหล่งเดียวกับหน้าภาพรวม Shopee) โหลดขนานกับข้อมูลแอด
   const salesReady = ensureSalesSummary(from, to, () => { if (currentPage === 'shads' && seq === _shAdsSeq) renderShAds(); }).catch(e => console.warn('sales_summary (shads)', e.message));
+  // (2026-12-15) ช่วงวันเดียวกันของเดือนก่อน (รายวันแยกประเภท) โหลดขนานกัน · โหลดไม่ได้ = ไม่มีป้ายเทียบ ไม่กระทบตัวเลขหลัก
+  const prevReady = Promise.all([shAdsPrevDaily(getPrevPeriodRange(from, to)), ensureSalesDone()]).then(x => x[0]).catch(e => { console.warn('shads prev', e.message || e); return null; });
   try {
     const [r1, r2, r3, r5, r6, r7] = await Promise.all([
       fetch(`${window.SUPABASE_URL}/rest/v1/shopee_ads_daily?select=stat_date,expense,broad_gmv,direct_gmv,broad_order,direct_order,impression,clicks,broad_item_sold,synced_at&stat_date=gte.${from}&stat_date=lte.${to}&order=stat_date.asc`, { headers }),
@@ -10282,7 +10284,7 @@ async function renderShAds() {
     _shAdsManual = {}; (await r5.json()).forEach(m => { _shAdsManual[m.stat_date] = m; });
     // CPAS on Meta (แอด Meta ที่ยิงเข้าร้าน Shopee ผ่าน Collaborative Ads) — (2026-09-16) จาก Meta API บัญชี Deesay Shopee CPAS ผ่าน view shopee_cpas_meta_daily (ไม่ใช้ชีทแล้ว)
     _shAdsCpas = {}; (await r6.json()).forEach(c => { _shAdsCpas[c.stat_date] = c; });
-    await salesReady;
+    await salesReady; _shAdsPrevT = await prevReady;
     if (seq !== _shAdsSeq) return;
     // ยอดขายจริงรายวันของ Shopee (ยอดสุทธิตามสูตรบัญชี รวมแถวคืนเงินติดลบ) — เก็บทั้งช่วงไว้ทำ KPI แม้วันนั้นยังไม่มีข้อมูลแอด
     _shAdsRealByDate = {}; salesRows(from, to, 'Shopee').forEach(s => { _shAdsRealByDate[s.date] = (_shAdsRealByDate[s.date] || 0) + (parseFloat(s.net_revenue) || 0); });
@@ -10318,14 +10320,18 @@ async function renderShAds() {
   renderShAdsTotalCard(daily, spend, gmv, from, to);
   const lastSync = daily.length ? daily[daily.length - 1].synced_at : null;
   document.getElementById('shads-sync-note').textContent = daily.length ? `${fmt(daily.length)} วัน · ข้อมูลล่าสุด ${thShort(daily[daily.length - 1].stat_date)} · อัปเดต ${lastSync ? new Date(lastSync).toLocaleString('th-TH', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—'}` : 'ยังไม่มีข้อมูลในช่วงนี้';
-  const kc = (label, value, sub, inf, color) => `<div class="ui-metric is-static"><span class="ui-metric-l">${label}${inf || ''}</span><span class="ui-metric-v" data-fit${color ? ` style="color:${color};"` : ''}>${value}</span><span class="sa-md"><span>${sub}</span></span></div>`;
+  const kc = (label, value, sub, inf, color, cm) => `<div class="ui-metric is-static"><span class="ui-metric-l">${label}${inf || ''}</span><span class="ui-metric-v" data-fit${color ? ` style="color:${color};"` : ''}>${value}</span><span class="sa-md">${cm || ''}<span>${sub}</span></span></div>`;
+  // (2026-12-15) ป้ายเทียบช่วงวันเดียวกันของเดือนก่อน (_shAdsX คิดใน renderShAdsTotalCard)
+  const X = _shAdsX, pS = o => o.broad_gmv > 0 && o.expense > 0 ? o.expense / o.broad_gmv * 100 : null, cmX = (k, dir, pt, f) => { if (!X) return ''; const c = typeof k === 'function' ? k(X.C) : X.C[k], p = typeof k === 'function' ? k(X.P) : X.P[k];
+    return c == null || p == null ? '' : window.uiCmp(c, p, { dir, pt, tip: `${dLbl(X.R.cf)} – ${dLbl(X.R.ct)}: ${f(c)} · เดือนก่อน (${dLbl(X.R.pf)} – ${dLbl(X.R.pt)}): ${f(p)}` }); };
+  const ppn = document.getElementById('shads-pp-cmp'); if (ppn) ppn.innerHTML = X ? `▲▼ เทียบ ${dLbl(X.R.pf)} – ${dLbl(X.R.pt)}${X.R.cut ? ` · นับถึง ${dLbl(X.R.ct)}` : ''}` : '';
   kpi.innerHTML =
-    kc('ค่า Ads Product/Shop', fmt(spend), `เฉลี่ย ${fmt(daily.length ? spend / daily.length : 0)} / วัน`, fbeInfoIcon('shads-info-pspend', '<b>รวม</b> Product Ads + Shop Ads ของร้าน Shopee Mall และ Shopee 24hr<br><b>ไม่รวม</b> Brand / Live / Meta / เหรียญ / CPAS (ดูในแถบด้านบน)')) +
-    kc('ยอดขายจาก Ads', fmt(gmv), `เฉพาะสินค้าที่ยิง ${fmt(dgmv)}`, fbeInfoIcon('shads-info-gmv', 'ยอดขายที่ Shopee นับว่ามาจาก Ads: ยอดหลังคนคลิก Ads <b>รวม</b>สินค้าอื่นในร้านที่ซื้อพร้อมกัน (ค่าเดียวกับหน้า Shopee Ads ใน Seller Centre)<br>บรรทัดเล็ก = เฉพาะสินค้าที่ยิง Ads<br><b>ไม่ใช่</b>ยอดขายตามบัญชี · <b>ไม่รวม</b>ยอดจาก Brand / Live / Meta / CPAS')) +
-    kc('% ค่า Ads (Shopee นับ)', roas !== null ? window.adPctR(roas) : '—', 'ค่า Ads ÷ ยอดที่ Shopee นับ', fbeInfoIcon('shads-info-proas', 'ยอดขายที่ Shopee นับว่ามาจาก Ads ÷ ค่า Ads Product/Shop<br><b>ไม่ใช่</b> ROAS จริง (ROAS จริงใช้ยอดขายตามบัญชี ÷ ค่า Ads ทุกประเภท อยู่ในแถบด้านบน)'), shAdsRoasColor(roas)) +
-    kc('ออเดอร์จาก Ads', fmt(orders), `${fmt(items)} ชิ้น · ${fmt(orders ? spend / orders : 0)} / ออเดอร์`) +
-    kc('คลิก / CPC', fmtB(clicks), `CPC ${(clicks ? spend / clicks : 0).toFixed(2)} · CTR ${imp ? (clicks / imp * 100).toFixed(2) : 0}%`) +
-    kc('Impression', fmtB(imp), `CVR ${clicks ? (orders / clicks * 100).toFixed(1) : 0}%`);
+    kc('ค่า Ads Product/Shop', fmt(spend), `เฉลี่ย ${fmt(daily.length ? spend / daily.length : 0)} / วัน`, fbeInfoIcon('shads-info-pspend', '<b>รวม</b> Product Ads + Shop Ads ของร้าน Shopee Mall และ Shopee 24hr<br><b>ไม่รวม</b> Brand / Live / Meta / เหรียญ / CPAS (ดูในแถบด้านบน)'), null, cmX('expense', 0, false, shF)) +
+    kc('ยอดขายจาก Ads', fmt(gmv), `เฉพาะสินค้าที่ยิง ${fmt(dgmv)}`, fbeInfoIcon('shads-info-gmv', 'ยอดขายที่ Shopee นับว่ามาจาก Ads: ยอดหลังคนคลิก Ads <b>รวม</b>สินค้าอื่นในร้านที่ซื้อพร้อมกัน (ค่าเดียวกับหน้า Shopee Ads ใน Seller Centre)<br>บรรทัดเล็ก = เฉพาะสินค้าที่ยิง Ads<br><b>ไม่ใช่</b>ยอดขายตามบัญชี · <b>ไม่รวม</b>ยอดจาก Brand / Live / Meta / CPAS'), null, cmX('broad_gmv', 1, false, shF)) +
+    kc('% ค่า Ads (Shopee นับ)', roas !== null ? window.adPctR(roas) : '—', 'ค่า Ads ÷ ยอดที่ Shopee นับ', fbeInfoIcon('shads-info-proas', 'ยอดขายที่ Shopee นับว่ามาจาก Ads ÷ ค่า Ads Product/Shop<br><b>ไม่ใช่</b> ROAS จริง (ROAS จริงใช้ยอดขายตามบัญชี ÷ ค่า Ads ทุกประเภท อยู่ในแถบด้านบน)'), shAdsRoasColor(roas), cmX(pS, -1, true, shPf)) +
+    kc('ออเดอร์จาก Ads', fmt(orders), `${fmt(items)} ชิ้น · ${fmt(orders ? spend / orders : 0)} / ออเดอร์`, '', null, cmX('broad_order', 1, false, shF)) +
+    kc('คลิก / CPC', fmtB(clicks), `CPC ${(clicks ? spend / clicks : 0).toFixed(2)} · CTR ${imp ? (clicks / imp * 100).toFixed(2) : 0}%`, '', null, cmX('clicks', 1, false, shF)) +
+    kc('Impression', fmtB(imp), `CVR ${clicks ? (orders / clicks * 100).toFixed(1) : 0}%`, '', null, cmX('impression', 1, false, shF));
   const ppi = document.getElementById('shads-pp-info'); if (ppi) ppi.innerHTML = fbeInfoIcon('shads-info-pp', 'ส่วนนี้นับเฉพาะ Product/Shop Ads และใช้ยอดขายที่ Shopee นับว่ามาจาก Ads (attribution) ไม่ใช่ยอดขายตามบัญชี<br>ยอดขาย / ออเดอร์นับรวมสินค้าอื่นที่ซื้อพร้อมกันหลังคลิก Ads (ค่าเดียวกับหน้า Shopee Ads ใน Seller Centre)<br>คอลัมน์ "(สินค้าที่ยิง)" = เฉพาะสินค้าที่ยิง Ads');
   _shAdsDaily = daily; renderShAdsChart();
   _shAdsRows = camps.map(c => {
@@ -10350,6 +10356,43 @@ window.roasCapOf = roasCapOf;
 const roasCapNote = (cap, to) => cap && cap < to ? `<br>นับถึง ${grainDayLabel(cap)} (วันล่าสุดที่ทั้งยอดขายและค่า Ads เข้าครบ)` : '';
 let _shAdsManual = {}, _shAdsCpas = {}, _shAdsRealByDate = {};
 const SHADS_REAL_INFO = '<b>ยอดขายจริง</b> = ยอดสุทธิ Shopee ตามสูตรบัญชี (ชุดเดียวกับหน้าภาพรวม Shopee)<br>• เดือนที่ปิดแล้ว = ไฟล์บัญชี หักยกเลิก / ตีกลับ / คืนเงินแล้ว<br>• เดือนปัจจุบัน = ไฟล์รายวัน ยังไม่หักออเดอร์ที่ยกเลิก / คืนเงินทีหลัง จึงอาจสูงกว่าจริงเล็กน้อยจนกว่าจะปิดเดือน';
+// (2026-12-15) ป้ายเทียบช่วงวันเดียวกันของเดือนก่อน — ค่า Ads รายวันแยกประเภท (สูตรเดียวกับตัวเลขของช่วงนี้ในหน้านี้)
+let _shAdsPrevT = null, _shAdsX = null;
+async function shAdsPrevDaily(pr) {
+  if (!pr || !pr.from) return null;
+  const headers = { apikey: window.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + authJwt() };
+  const q = async (t, sel, col, extra) => { const r = await fetch(`${window.SUPABASE_URL}/rest/v1/${t}?select=${sel}&${col}=gte.${pr.from}&${col}=lte.${pr.to}${extra || ''}`, { headers }); if (!r.ok) throw new Error(t + ': ' + await r.text()); return r.json(); };
+  const [a, m, c, sh] = await Promise.all([q('shopee_ads_daily', 'stat_date,expense,broad_gmv,broad_order,impression,clicks', 'stat_date'), q('shopee_ads_manual', '*', 'stat_date'),
+    q('shopee_cpas_meta_daily', 'stat_date,spend', 'stat_date'), q('mv_ad_spend_daily', 'date,tag,ads', 'date', '&channel=eq.Shopee&source=eq.shopee_sheet')]);
+  const D = {}, g = d => D[d] = D[d] || { expense: 0, broad_gmv: 0, broad_order: 0, impression: 0, clicks: 0, brand_ads: 0, live_ads: 0, meta_ads: 0, coins: 0, manual_other: 0, cpas: 0 };
+  a.forEach(r => { const o = g(r.stat_date); ['expense', 'broad_gmv', 'broad_order', 'impression', 'clicks'].forEach(k => o[k] += +r[k] || 0); });
+  sh.forEach(r => { const o = g(r.date); if (r.tag === 'Live') o.live_ads += +r.ads || 0; else o.expense += +r.ads || 0; });
+  m.forEach(r => { const o = g(r.stat_date); o.brand_ads += +r.brand_ads || 0; o.live_ads += +r.live_ads || 0; o.meta_ads += +r.meta_ads || 0; o.coins += +r.coins || 0; o.manual_other += +r.other_ads || 0; });
+  c.forEach(r => { g(r.stat_date).cpas += +r.spend || 0; });
+  return { from: pr.from, to: pr.to, D };
+}
+// ยอดของช่วงนี้ (นับถึงวันที่ยอดขายและค่า Ads ทุกประเภทเข้าครบ) กับยอดเดือนก่อนช่วงเดียวกัน · null = ไม่เทียบ
+function shAdsCmpCalc(daily, cap, from, to) {
+  const P0 = _shAdsPrevT; if (!P0 || !((_salesDone && _salesDone.complete) || {}).Shopee) return null;
+  const R0 = cmpRange(from, to, 'Shopee'); if (R0.none || R0.noPrev) return null;
+  const ct = cap && cap < R0.ct ? cap : R0.ct; if (!ct || ct < from) return null;
+  const pr = getPrevPeriodRange(from, ct); if (pr.from < SALES_DATA_START || pr.from < P0.from || pr.to > P0.to) return null;
+  const K = ['expense', 'broad_gmv', 'broad_order', 'impression', 'clicks', 'brand_ads', 'live_ads', 'meta_ads', 'coins', 'manual_other', 'cpas'];
+  const C = {}, P = {}; K.forEach(k => { C[k] = 0; P[k] = 0; });
+  daily.filter(r => r.stat_date <= ct).forEach(r => K.forEach(k => C[k] += +r[k] || 0));
+  Object.entries(P0.D).filter(([d]) => d >= pr.from && d <= pr.to).forEach(([, o]) => K.forEach(k => P[k] += o[k] || 0));
+  [C, P].forEach(o => o.total = o.expense + o.brand_ads + o.live_ads + o.meta_ads + o.coins + o.manual_other + o.cpas);
+  C.rev = Object.entries(_shAdsRealByDate).filter(([d]) => d <= ct).reduce((a, [, v]) => a + v, 0);
+  P.rev = salesRows(pr.from, pr.to, 'Shopee').reduce((a, x) => a + (parseFloat(x.net_revenue) || 0), 0);
+  return { C, P, R: { cf: from, ct, cut: ct < to, pf: pr.from, pt: pr.to } };
+}
+// ป้ายเทียบ + ข้อความ "เทียบเดือนก่อน …" ใต้ตัวเลขในการ์ด (ชุดเดียวกับหน้า TikTok Ads)
+function shAdsCmpMd(X, k, dir, pt, f) {
+  if (!X) return ''; const cur = typeof k === 'function' ? k(X.C) : X.C[k], prev = typeof k === 'function' ? k(X.P) : X.P[k]; if (cur == null || prev == null) return '';
+  const R = X.R, cut = R.cut ? `ถึง ${dLbl(R.ct)} ` : '';
+  return window.uiCmp(cur, prev, { dir, pt, tip: `${dLbl(R.cf)} – ${dLbl(R.ct)}: ${f(cur)} · เดือนก่อน (${dLbl(R.pf)} – ${dLbl(R.pt)}): ${f(prev)}` }) + `<span>${cut}เทียบเดือนก่อน ${f(prev)}</span>`;
+}
+const shF = v => fmt(Math.round(v)), shPf = v => v.toFixed(1) + '%';
 function renderShAdsTotalCard(daily, apiSpend, apiGmv, from, to) {
   const el = document.getElementById('shads-total-card'); if (!el) return;
   const sumK = k => daily.reduce((a, r) => a + (+r[k] || 0), 0);
@@ -10363,22 +10406,26 @@ function renderShAdsTotalCard(daily, apiSpend, apiGmv, from, to) {
   const RC = roasCapOf([...new Set([...Object.keys(_shAdsRealByDate), ...Object.keys(adsBy)])].map(d => ({ date: d, rev: _shAdsRealByDate[d] || 0, ads: adsBy[d] || 0, partial: part.has(d) })));
   const realRoas = RC.ads > 0 ? RC.rev / RC.ads : null;
   const pctAds = RC.rev > 0 && RC.ads > 0 ? RC.ads / RC.rev * 100 : null, capNote = roasCapNote(RC.cap, to);
+  const X = _shAdsX = shAdsCmpCalc(daily, RC.cap, from, to), pcOf = o => o.rev > 0 && o.total > 0 ? o.total / o.rev * 100 : null;
   // (2026-11-02) แถบบน: ตัวเลขหลัก + ป้ายเทียบเป้า (เป้าของเมฆ: ค่า Ads ทุกประเภทไม่เกิน 15% ของยอดขาย Shopee · ROAS 10x ขึ้นไป)
   const cell = (label, value, d, inf, color) => `<div class="ui-metric is-static"><span class="ui-metric-l">${label}${inf || ''}</span><span class="ui-metric-v" data-fit${color ? ` style="color:${color};"` : ''}>${value}</span><span class="sa-md">${d}</span></div>`;
   const tgt = (ok, txt) => `<span class="ui-chip ${ok === null ? '' : ok ? 'up' : 'dn'}">${txt}</span>`;
   el.innerHTML =
-    cell('ยอดขายจริง Shopee', fmt(realTotal), `<span>ตามบัญชี · ${fmt(daysInRange)} วัน</span>`, fbeInfoIcon('shads-info-real', SHADS_REAL_INFO + '<br><b>รวม</b> Shopee Mall + Shopee 24hr')) +
-    cell('ค่า Ads รวมทุกประเภท', fmt(total), `<span>เฉลี่ย ${fmt(daily.length ? total / daily.length : 0)} / วัน${nFull < daysInRange ? ` · ครบทุกประเภท ${fmt(nFull)} จาก ${fmt(daysInRange)} วัน` : ''}</span>`,
+    cell('ยอดขายจริง Shopee', fmt(realTotal), X ? shAdsCmpMd(X, 'rev', 1, false, shF) : `<span>ตามบัญชี · ${fmt(daysInRange)} วัน</span>`, fbeInfoIcon('shads-info-real', SHADS_REAL_INFO + '<br><b>รวม</b> Shopee Mall + Shopee 24hr')) +
+    cell('ค่า Ads รวมทุกประเภท', fmt(total), X ? shAdsCmpMd(X, 'total', 0, false, shF) : `<span>เฉลี่ย ${fmt(daily.length ? total / daily.length : 0)} / วัน${nFull < daysInRange ? ` · ครบทุกประเภท ${fmt(nFull)} จาก ${fmt(daysInRange)} วัน` : ''}</span>`,
       fbeInfoIcon('shads-info-total', '<b>รวม</b> Product/Shop Ads + Brand Ads + Live Ads + Meta Ads ผ่าน Shopee + เหรียญที่แจกใน Live + CPAS on Meta + อื่น ๆ<br>นับเฉพาะรายการที่มีตัวเลขแล้ว — วันที่ยังไม่มีข้อมูลบางประเภท ค่ารวมของวันนั้นจะยังไม่ครบ')) +
-    cell('% ค่า Ads', window.adPctHtml(RC.rev, RC.ads), tgt(pctAds === null ? null : pctAds <= 15, 'เป้าไม่เกิน 15%'), fbeInfoIcon('shads-info-pct', '<b>% ค่า Ads</b> = ค่า Ads รวมทุกประเภท ÷ ยอดขายจริง Shopee (ยิ่งต่ำยิ่งดี)<br>เป้า: ไม่เกิน 15% · ป้ายเขียว = ถึงเป้า · แดง = เกินเป้า<br>ตัวเล็กข้าง ๆ คือ <b>ROAS (Return on Ad Spend)</b> = ยอดขายจริง ÷ ค่า Ads รวมทุกประเภท — <b>ไม่ใช่</b> ROAS Ads ด้านล่าง (ROAS Ads ใช้ยอดที่ Shopee นับเอง และนับเฉพาะ Product/Shop Ads)' + capNote));
+    cell('% ค่า Ads', window.adPctHtml(RC.rev, RC.ads), tgt(pctAds === null ? null : pctAds <= 15, 'เป้าไม่เกิน 15%') + (X && pcOf(X.C) != null && pcOf(X.P) != null ? shAdsCmpMd(X, pcOf, -1, true, shPf) : ''), fbeInfoIcon('shads-info-pct', '<b>% ค่า Ads</b> = ค่า Ads รวมทุกประเภท ÷ ยอดขายจริง Shopee (ยิ่งต่ำยิ่งดี)<br>เป้า: ไม่เกิน 15% · ป้ายเขียว = ถึงเป้า · แดง = เกินเป้า<br>ตัวเล็กข้าง ๆ คือ <b>ROAS (Return on Ad Spend)</b> = ยอดขายจริง ÷ ค่า Ads รวมทุกประเภท — <b>ไม่ใช่</b> ROAS Ads ด้านล่าง (ROAS Ads ใช้ยอดที่ Shopee นับเอง และนับเฉพาะ Product/Shop Ads)' + capNote));
   if (window.UI && UI.fit) UI.fit();
   // ค่า Ads แยกประเภท: ตารางเดียว แถวรวมล่างสุด = ค่า Ads รวมทุกประเภทในแถบบน
+  const mk = { 'Product/Shop Ads': 'expense', 'Brand Ads': 'brand_ads', 'Live Ads': 'live_ads', 'Meta Ads ผ่าน Shopee': 'meta_ads', 'เหรียญแจกใน Live': 'coins', 'CPAS on Meta': 'cpas', 'อื่น ๆ': 'manual_other' };
+  const mixC = (n, k) => !X ? '' : window.uiCmp(X.C[k], X.P[k], { dir: 0, tip: `${n} · ${dLbl(X.R.cf)} – ${dLbl(X.R.ct)}: ${shF(X.C[k])} · เดือนก่อน (${dLbl(X.R.pf)} – ${dLbl(X.R.pt)}): ${shF(X.P[k])}` });
   const mix = [['Product/Shop Ads', apiSpend, `${apiSpend && apiGmv ? (apiSpend / apiGmv * 100).toFixed(1) + '% ของยอดที่ Shopee นับ · ROAS Ads ' + (apiGmv / apiSpend).toFixed(2) + 'x' : 'ROAS Ads —'}`], ['Brand Ads', brand], ['Live Ads', live], ['Meta Ads ผ่าน Shopee', meta],
     ['เหรียญแจกใน Live', coins, '1 เหรียญ = 1 บาท'], ['CPAS on Meta', cpas, 'Ads Meta ที่ยิงเข้าร้าน Shopee (จ่ายฝั่ง Meta)']].concat(other ? [['อื่น ๆ', other]] : []);
   const mb = document.getElementById('shads-mix-body'), mf = document.getElementById('shads-mix-foot');
   if (mb) mb.innerHTML = mix.map(([n, v, sub]) => { const sh = total ? v / total * 100 : 0;
-    return `<tr><td class="l">${n}${sub ? `<small>${sub}</small>` : ''}</td><td class="num">${fmt(v)}</td><td class="l"><span class="sa-bar"><b style="width:${Math.min(100, sh).toFixed(1)}%"></b></span>${Math.round(sh)}%</td></tr>`; }).join('');
-  if (mf) mf.innerHTML = `<tr><td class="l">รวมทุกประเภท</td><td class="num">${fmt(total)}</td><td class="l">100%</td></tr>`;
+    return `<tr><td class="l">${n}${sub ? `<small>${sub}</small>` : ''}</td><td class="num">${fmt(v)}${mixC(n, mk[n])}</td><td class="l"><span class="sa-bar"><b style="width:${Math.min(100, sh).toFixed(1)}%"></b></span>${Math.round(sh)}%</td></tr>`; }).join('');
+  if (mf) mf.innerHTML = `<tr><td class="l">รวมทุกประเภท</td><td class="num">${fmt(total)}${mixC('รวมทุกประเภท', 'total')}</td><td class="l">100%</td></tr>`;
+  const mn = document.getElementById('shads-mix-cmp'); if (mn) mn.innerHTML = X ? `▲▼ เทียบ ${dLbl(X.R.pf)} – ${dLbl(X.R.pt)}${X.R.cut ? ` · นับถึง ${dLbl(X.R.ct)}` : ''}` : '';
   const mi = document.getElementById('shads-mix-info'); if (mi) mi.innerHTML = fbeInfoIcon('shads-info-mix', 'ค่า Ads ของช่วงที่เลือก แยกตามประเภท · % = สัดส่วนของค่า Ads รวมทุกประเภท<br>แถวรวมเท่ากับ "ค่า Ads รวมทุกประเภท" ในแถบด้านบน');
   const ci = document.getElementById('shads-chart-info'); if (ci) ci.innerHTML = fbeInfoIcon('shads-info-chart', 'แท่งม่วง = ยอดขายจริง (บัญชี) · แท่งส้ม = ค่า Ads รวมทุกประเภท · เส้นเขียว (แกนขวา) = % ค่า Ads ต่อยอดขาย');
   const tblInfo = document.getElementById('shads-info-real-tbl'); if (tblInfo) tblInfo.innerHTML = fbeInfoIcon('shads-info-real2', SHADS_REAL_INFO);
