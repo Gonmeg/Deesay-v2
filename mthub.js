@@ -194,7 +194,7 @@ async function renderMtHub() {
   mtSet('theadMtProd', `<tr><th>สินค้า</th><th class="num">รวม</th>${cols.map(c => `<th class="num">${R ? PL_TH_M(c) : `<span class="mt-dot" style="background:${MT_COLORS[c]};"></span>${c}`}</th>`).join('')}</tr>`);
   // ห้างเดียว: ใต้ยอดแต่ละเดือนบอก % เทียบเดือนก่อน (▲ เพิ่ม / ▼ ลด)
   const chg = (cur, prev) => { if (!cur || !prev) return ''; const p = (cur - prev) / Math.abs(prev) * 100;
-    return `<div style="font-size:10.5px;margin-top:2px;color:${p >= 0 ? 'var(--green)' : 'var(--red)'};">${p >= 0 ? '▲' : '▼'} ${Math.abs(p).toFixed(0)}%</div>`; };
+    return `<div style="font-size:10.5px;margin-top:3px;">${window.uiGB(Math.abs(p).toFixed(0) + '%', p >= 0 ? 1 : -1, p >= 0 ? 1 : -1)}</div>`; };
   const pick = (v, c) => K === 'qty' ? (R ? v.monQ[c] : v.retQ[c]) : (R ? v.mon[c] : v.ret[c]);
   const cellA = (sku, kind, key) => `class="num mt-cell" onclick="mtBranchOpen('${ttcEsc(sku)}','${kind}','${ttcEsc(key)}')" title="คลิกเพื่อดูว่ามาจากสาขาไหนบ้าง"`;
   mtSet('tbodyMtProd', prods.length ? prods.map(([sku, v]) => `<tr>${prodCell(sku)}<td ${cellA(sku, 'all', '')}><b class="mt-v">${U(K === 'qty' ? v.qty : v.sales)}</b></td>${cols.map((c, ci) => { const x = pick(v, c);

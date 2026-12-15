@@ -46,7 +46,8 @@ body.light-theme, .ui-light {
   --text: #18222F; --text2: #5A6576; --text3: #8D97A6;
   --accent: #B8893A; --accent2: #A57A30; --accent-ink: #1B1408; --accent-text: #8A6320;
   --accent-soft: rgba(184,137,58,.15);
-  --green: #0E7A45; --red: #CC2F36; --blue: #2563EB; --purple: #7C3AED; --orange: #EA580C; --pink: #DB2777; --cyan: #0891B2;
+  --green: #07603A; --red: #A8201A; --blue: #2563EB;   /* (2026-12-15) เขียว / แดงเข้มขึ้น อ่านชัดบนพื้นขาว (≥ 6:1) — เดิม #0E7A45 / #CC2F36 */
+  --purple: #7C3AED; --orange: #EA580C; --pink: #DB2777; --cyan: #0891B2;
   --good: var(--green); --bad: var(--red); --warn: #C9690A;
   --grid: rgba(15,23,42,.06);
   --shadow-pop: 0 12px 28px rgba(15,23,42,.14);
@@ -54,8 +55,8 @@ body.light-theme, .ui-light {
   --sh: 0 1px 2px rgba(24,34,47,.06), 0 16px 34px -18px rgba(24,34,47,.30);
   --panel-line: transparent;   /* โหมดสว่าง: กล่องไม่มีเส้นขอบ ใช้เงาแทน */
   --hero: linear-gradient(180deg, #FFFFFF, #F7F9FC); --hero-line: linear-gradient(115deg, #C9D3E2, #7F95B8 32%, #C9D3E2 58%, #9DAECA);
-  --up-bg: #DCF1E5; --dn-bg: #FBE1E2; --warn-bg: #FCEBD9;
-  --alert-edge: linear-gradient(180deg, #CC2F36, #C9690A);
+  --up-bg: #E3F4EA; --dn-bg: #FDE8E8; --warn-bg: #FCEBD9;   /* (2026-12-15) พื้นป้ายจางลงนิด ให้ตัวเลขบนป้ายคมชัดขึ้น */
+  --alert-edge: linear-gradient(180deg, #A8201A, #C9690A);
   --tot-line: #3A4555;
   --row-sum: #EAF0F8; --row-sum-line: #C9D5E6;   /* (2026-10-20) แถวสรุป / แถวรวม: ฟ้าเทาอ่อน (เดิมเทา กลืนกับพื้นหลังในธีมขาว) */
   /* (2026-10-19) สีช่องทางชุดเดียวทั้งเว็บ: TikTok / Facebook / Shopee / Lazada = สี CI ของแบรนด์ (Lazada = ชมพูจากโลโก้หัวใจ) · ตัวแทน = เขียวอมฟ้า · Modern Trade = ม่วง */
@@ -304,6 +305,14 @@ tr.ui-grp:hover > td { background: var(--grp-bg, transparent) !important; }
 /* (2026-11-02) ป้ายเทียบ: เขียว = ดี · แดง = ไม่ดี · เทา = เปลี่ยนน้อย */
 .ui-chip { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; background: var(--bg3); color: var(--text3); }
 .ui-chip.up { background: var(--up-bg); color: var(--good); } .ui-chip.dn { background: var(--dn-bg); color: var(--bad); }
+/* (2026-12-15) ตัวเลขดี / ไม่ดี ในตารางและการ์ด (แบบ C ที่เมฆเลือก): ป้ายพื้นจาง + ตัวหนา + ลูกศร — ไม่พึ่งสีอย่างเดียว
+   .ui-gd = ดีกว่าเกณฑ์ / baseline · .ui-bd = แย่กว่า · .hi = สูงกว่าค่าที่เทียบ (▲) · .lo = ต่ำกว่า (▼) · ไม่ต่าง = ไม่ใส่ class (ตัวเลขปกติ)
+   ใช้ผ่าน uiGB(ข้อความ, ดี 1 / ไม่ดี -1 / 0, สูงกว่า 1 / ต่ำกว่า -1) ใน ui.js · ⓘ หัวคอลัมน์ต้องบอกค่า baseline / เกณฑ์ที่ใช้เทียบ */
+.ui-gd, .ui-bd { display: inline-block; padding: 1px 8px; border-radius: 6px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.45; }
+.ui-gd { color: var(--good); background: var(--up-bg); } .ui-bd { color: var(--bad); background: var(--dn-bg); }
+.ui-gd.hi::before, .ui-bd.hi::before { content: "▲"; font-size: .78em; margin-right: 4px; vertical-align: .08em; }
+.ui-gd.lo::before, .ui-bd.lo::before { content: "▼"; font-size: .78em; margin-right: 4px; vertical-align: .08em; }
+.ui-adp b.ui-gd, .ui-adp b.ui-bd { padding: 0 7px; }
 /* (2026-11-02) กล่องเรื่องที่ต้องดู: แถบไล่สีแดง→เหลืองด้านซ้าย */
 .ui-alertbox { position: relative; overflow: hidden; } .ui-alertbox::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--alert-edge); }
 

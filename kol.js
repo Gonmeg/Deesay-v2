@@ -431,7 +431,7 @@ function renderKolTable() {
   const dash = '<span style="color:var(--text3);">—</span>';
   const vCell = v => v == null ? dash : fmt(Math.round(v));
   const gCell = g => g == null ? dash : g > 0 ? `<b>+${fmt(Math.round(g))}</b>` : '0';
-  const cpvCell = x => x == null ? dash : `<span style="${_kjClip && _kjClip.cpm && x <= _kjClip.cpm ? 'color:var(--green);font-weight:700;' : ''}">${x.toLocaleString('en-US', { minimumFractionDigits: x >= 1000 ? 0 : 2, maximumFractionDigits: x >= 1000 ? 0 : 2 })}</span>`;
+  const cpvCell = x => x == null ? dash : window.uiGB(x.toLocaleString('en-US', { minimumFractionDigits: x >= 1000 ? 0 : 2, maximumFractionDigits: x >= 1000 ? 0 : 2 }), _kjClip && _kjClip.cpm && x <= _kjClip.cpm ? 1 : 0, -1);
   const TIP_V = kjTip(`<b>Views</b> = ยอดวิวสะสมของคลิป TikTok · รวมวิวจาก Ads<br>เฉพาะงาน TikTok ที่มีลิงก์โพสต์ · ช่องทางอื่น / ยังไม่โพสต์ = —${_kjView === 'job' ? `<br><b>Facebook</b>: ไม่มีข้อมูล Views (Facebook ไม่เปิดเผยยอดวิวของโพสต์รูปภาพ)` : ''}`);
   // (2026-11-29) ตารางตามงาน: Engagement / กระแส ใช้ร่วมกันทั้ง TikTok และ Facebook
   const TIP_N = kjTip(`<b>Engagement</b> = ยอดมีส่วนร่วมสะสม ณ รอบล่าสุด<br>• <b>TikTok</b>: Likes + Comments + Shares + Saves<br>• <b>Facebook</b>: Reactions + Comments + Shares จากหน้าโพสต์<br><b>ไม่รวม</b> โพสต์ในกลุ่ม Facebook / Seeding / Reels (Facebook ไม่เปิดเผยข้อมูล)`);

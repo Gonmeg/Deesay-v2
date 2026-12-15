@@ -1385,7 +1385,7 @@
     #page-execfee .fe2-in{width:62px!important;height:26px;box-sizing:border-box;border:1px solid var(--border);border-radius:6px;background:var(--bg3);color:var(--text);text-align:right;padding:0 7px;font:inherit;font-size:12.5px;-moz-appearance:textfield}
     #page-execfee .fe2-in::-webkit-outer-spin-button,#page-execfee .fe2-in::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
     #page-execfee .fe2-u{display:inline-block;width:30px;text-align:left;margin-left:5px;font-size:12px;color:var(--text3)}
-    #page-execfee .fe2-up{color:#dc2626;font-weight:600} #page-execfee .fe2-dn{color:#16a34a} #page-execfee .fe2-z{color:var(--text3);font-weight:400}
+    #page-execfee .fe2-up{color:var(--bad);background:var(--dn-bg);font-weight:700;padding:1px 7px;border-radius:6px} #page-execfee .fe2-up::before{content:'▲ ';font-size:.78em} #page-execfee .fe2-dn{color:var(--good);background:var(--up-bg);font-weight:700;padding:1px 7px;border-radius:6px} #page-execfee .fe2-dn::before{content:'▼ ';font-size:.78em} #page-execfee .fe2-z{color:var(--text3);font-weight:400}
     .pv-fm{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:12px;color:var(--text2)} .pv-fm .pr-seg button{padding:4px 12px;font-size:12px} .pv-fm-n{font-size:11.5px;color:var(--text3)}
     #page-execfee .fe2-wide{overflow-x:auto}
     #page-execfee table.fe2-cmp th{vertical-align:bottom;white-space:nowrap} #page-execfee table.fe2-cmp td{vertical-align:top}

@@ -309,9 +309,14 @@
 
   // (2026-11-18) % ค่า Ads เป็นตัวหลัก · ROAS ตัวเล็กข้าง ๆ — ใช้ตัวเดียวทุกหน้า (ค่า Ads ÷ ยอดขาย · ยิ่งต่ำยิ่งดี)
   window.adPctOf = (rev, ads) => rev > 0 && ads > 0 ? ads / rev * 100 : null;
-  window.adPctHtml = (rev, ads) => { const p = window.adPctOf(rev, ads); return p == null ? '—' : `<span class="ui-adp"><b>${p.toFixed(1)}%</b><small><span class="ui-adp-w">ROAS </span>${(rev / ads).toFixed(2)}x</small></span>`; };
+  // (2026-12-15) ตัวเลขดี / ไม่ดี แบบเดียวทั้งเว็บ: j = 1 ดี / -1 ไม่ดี / 0 หรือ null ปกติ · dir = 1 สูงกว่าค่าที่เทียบ (▲) / -1 ต่ำกว่า (▼) / 0 ไม่มีลูกศร
+  window.uiGBc = (j, dir) => j > 0 || j < 0 ? (j > 0 ? 'ui-gd' : 'ui-bd') + (dir > 0 ? ' hi' : dir < 0 ? ' lo' : '') : '';
+  window.uiGB = (html, j, dir) => { const c = window.uiGBc(j, dir); return c ? `<span class="${c}">${html}</span>` : html; };
+  // % ค่า Ads ยิ่งต่ำยิ่งดี: ดี = ต่ำกว่าเกณฑ์ (▼) · ไม่ดี = สูงกว่าเกณฑ์ (▲) · j (ไม่บังคับ) = 1 ดี / -1 ไม่ดี
+  const adpB = (txt, j) => j > 0 || j < 0 ? `<b class="${window.uiGBc(j, j > 0 ? -1 : 1)}">${txt}</b>` : `<b>${txt}</b>`;
+  window.adPctHtml = (rev, ads, j) => { const p = window.adPctOf(rev, ads); return p == null ? '—' : `<span class="ui-adp">${adpB(p.toFixed(1) + '%', j)}<small><span class="ui-adp-w">ROAS </span>${(rev / ads).toFixed(2)}x</small></span>`; };
   // จากค่า ROAS ตรง ๆ (เช่นตัวเลขที่ Platform นับให้) · col = สีของตัว % (ถ้ามี) · lbl = คำนำหน้าตัวเล็ก (ค่าเริ่ม ROAS)
-  window.adPctR = (r, col, lbl) => !(r > 0) || !isFinite(r) ? '—' : `<span class="ui-adp"><b${col ? ` style="color:${col};"` : ''}>${(100 / r).toFixed(1)}%</b><small><span class="ui-adp-w">${lbl || 'ROAS'} </span>${(+r).toFixed(2)}x</small></span>`;
+  window.adPctR = (r, col, lbl) => !(r > 0) || !isFinite(r) ? '—' : `<span class="ui-adp">${col === 'var(--good)' || col === 'var(--green)' ? adpB((100 / r).toFixed(1) + '%', 1) : col === 'var(--bad)' || col === 'var(--red)' ? adpB((100 / r).toFixed(1) + '%', -1) : `<b${col ? ` style="color:${col};"` : ''}>${(100 / r).toFixed(1)}%</b>`}<small><span class="ui-adp-w">${lbl || 'ROAS'} </span>${(+r).toFixed(2)}x</small></span>`;
   window.adPctChip = (cur, prev, tip) => { if (cur == null || prev == null) return `<span class="ui-chip"${tip ? ` title="${String(tip).replace(/"/g, '&quot;')}"` : ''}>—</span>`; const d = cur - prev;
     return `<span class="ui-chip ${Math.abs(d) < 0.5 ? '' : d < 0 ? 'up' : 'dn'}"${tip ? ` title="${String(tip).replace(/"/g, '&quot;')}"` : ''}>${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)} pt</span>`; };
   window.UI = { fit: queueFit, enhanceDates: enhanceAll, showDate, showMonth, setupCharts };

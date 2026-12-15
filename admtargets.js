@@ -110,7 +110,7 @@
 .at-in { width:100%; max-width:120px; text-align:right; padding:4px 6px; font-size:12.5px; border:1.5px solid #b8862f; border-radius:6px; background:var(--bg, #fff); color:inherit; font-family:inherit; }
 .at-hint { font-size:11.5px; opacity:.6; margin-top:10px; line-height:1.6; }
 .at-empty { padding:24px; text-align:center; opacity:.6; }
-.at-tbl td.at-chk { cursor:default; font-weight:700; font-size:12px; } .at-tbl td.at-chk.ok { color:#16a34a; } .at-tbl td.at-chk.ng { color:#dc2626; background:rgba(220,38,38,.08); }
+.at-tbl td.at-chk { cursor:default; font-weight:700; font-size:12px; } .at-tbl td.at-chk.ok { color:var(--good); } .at-tbl td.at-chk.ng { color:var(--bad); background:var(--dn-bg); }
 .at-warn { background:rgba(220,38,38,.08); border:1px solid rgba(220,38,38,.35); color:#b91c1c; border-radius:10px; padding:9px 12px; font-size:12.5px; margin-bottom:12px; line-height:1.6; }`;
     document.head.appendChild(st);
   }
