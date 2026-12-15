@@ -9613,19 +9613,29 @@ async function loadTtaDr(from, to) {
 //   คืน { R, C: ยอดรวมช่วงนี้ถึงวันที่เข้าครบ, P: ยอดรวมช่วงเดือนก่อน } · ไม่มีช่วงให้เทียบ = ไม่มี C / P (ไม่แสดงป้าย)
 let _ttaDrCmp = { key: '', p: null };
 function loadTtaDrCmp(from, to) {
-  const key = from + '|' + to; if (_ttaDrCmp.key === key && _ttaDrCmp.p) return _ttaDrCmp.p;
+  const key = from + '|' + to; if (_ttaDrCmp.key === key && _ttaDrCmp.p && Date.now() - _ttaDrCmp.t < 600000) return _ttaDrCmp.p;   // เก่าเกิน 10 นาที = คิดวันที่ยอดเข้าครบใหม่
   const p = (async () => {
     await ensureSalesDone();
-    const R = cmpRange(from, to, 'TikTok'); if (R.none || R.noPrev) return { R };
-    const [cur, prev] = await Promise.all([loadTtaDr(from, to), Auth.rpc('tta_daily_report', { p_from: R.pf, p_to: R.pt })]);
-    if (!cur || !Array.isArray(prev)) return { R };
+    if (!((_salesDone && _salesDone.complete) || {}).TikTok) throw new Error('sales_completeness ไม่มี TikTok');   // ไม่รู้ว่ายอดเข้าถึงวันไหน → ไม่เทียบ (กันเทียบวันที่ยังไม่จบกับทั้งเดือนก่อน)
+    const R0 = cmpRange(from, to, 'TikTok'); if (R0.none || R0.noPrev) return { R: R0 };
+    // ยอดช่วงนี้ของตัวเอง (ไม่ผูกกับช่วงที่หน้าแสดงตอนนี้ — กันผลค้างตอนเปลี่ยนช่วงเร็ว ๆ)
+    let cur = _ttaDr.key === key ? _ttaDr.rows : await loadTtaDr(from, to);
+    if (!cur) cur = await Auth.rpc('tta_daily_report', { p_from: from, p_to: to });
+    if (!Array.isArray(cur)) throw new Error('tta_daily_report');
+    // นับถึงวันล่าสุดที่ทั้งยอดขายและค่า Ads เข้าครบ (ชุดเดียวกับ % ค่า Ads ที่แถบบน)
+    const RC = roasCapOf(cur.map(r => ({ date: String(r.date).slice(0, 10), rev: +r.sales || 0, ads: +r.spend || 0 })));
+    const ct = RC.cap && RC.cap < R0.ct ? RC.cap : R0.ct; if (ct < from) return { R: null };
+    const pr = getPrevPeriodRange(from, ct); if (pr.from < SALES_DATA_START) return { R: R0 };
+    const R = { ...R0, ct, cut: ct < to, pf: pr.from, pt: pr.to };
+    const prev = await Auth.rpc('tta_daily_report', { p_from: R.pf, p_to: R.pt });
+    if (!Array.isArray(prev)) throw new Error('tta_daily_report prev');
     return { R, C: tdrSumRows(cur.filter(r => String(r.date).slice(0, 10) <= R.ct)), P: tdrSumRows(prev) };
   })().catch(e => { console.warn('tta cmp', e.message || e); if (_ttaDrCmp.p === p) _ttaDrCmp = { key: '', p: null }; return { R: null }; });
-  _ttaDrCmp = { key, p }; return p;
+  _ttaDrCmp = { key, p, t: Date.now() }; return p;
 }
 // ข้อความบนหน้า: เทียบช่วงไหน (และนับถึงวันไหน ถ้าวันท้าย ๆ ยอดยังเข้าไม่ครบ) — บอกบนหน้าเลยเพราะค่าเทียบอาจนับต่างจากตัวเลขหลัก
-function ttaCmpNote(X) { const R = X && X.R; if (!R || !X.P) return R && R.tip ? `<span class="ui-muted" data-tip="${R.tip}">ไม่มีช่วงให้เทียบ</span>` : '';
-  return `▲▼ เทียบ ${dLbl(R.pf)} – ${dLbl(R.pt)} (ช่วงเดียวกันเดือนก่อน)${R.cut ? ` · นับถึง ${dLbl(R.ct)} เพราะ ${dLbl(dayAdd(R.ct, 1))} ยอดยังเข้าไม่ครบ` : ''}`; }
+function ttaCmpNote(X) { const R = X && X.R; if (!R || !X.P) return R && R.tip ? `<span class="ui-muted" data-tip="${ttcEscAttr(R.tip)}">ไม่มีช่วงให้เทียบ</span>` : '';
+  return `▲▼ เทียบ ${dLbl(R.pf)} – ${dLbl(R.pt)} (ช่วงเดียวกันเดือนก่อน)${R.cut ? ` · นับถึง ${dLbl(R.ct)} เพราะ ${dLbl(dayAdd(R.ct, 1))} ยอดขาย / ค่า Ads ยังเข้าไม่ครบ` : ''}`; }
 async function renderTtaHero(totalSpend, spendTip) {
   const el = document.getElementById('tta-hero'); if (!el) return;
   const from = getDateValue('From'), to = getDateValue('To');

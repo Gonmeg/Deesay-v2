@@ -327,7 +327,7 @@
     const esc = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     let txt, small, s;
     if (o.pt) { s = cur - prev; txt = Math.abs(s).toFixed(1) + ' จุด'; small = Math.abs(s) < 0.3; }
-    else { if (!prev) return ''; s = (cur - prev) / Math.abs(prev) * 100; if (!isFinite(s)) return ''; txt = (Math.abs(s) >= 999 ? '999+' : Math.abs(s).toFixed(Math.abs(s) >= 100 ? 0 : 1)) + '%'; small = Math.abs(s) < 3; }
+    else { if (!prev) return ''; s = (cur - prev) / Math.abs(prev) * 100; if (!isFinite(s)) return ''; const a1 = +Math.abs(s).toFixed(1); txt = (a1 >= 999 ? '999+' : a1.toFixed(a1 >= 100 ? 0 : 1)) + '%'; small = Math.abs(s) < 3; }
     if (/^0\.0 /.test(txt) || txt === '0.0%') s = 0;
     const ar = s > 0 ? '▲' : s < 0 ? '▼' : '';
     const cls = small || !o.dir ? '' : (s > 0) === (o.dir > 0) ? ' up' : ' dn';
