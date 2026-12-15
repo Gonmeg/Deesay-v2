@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.15-f"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.15-g"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1540,7 +1540,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
           <div class="chart-wrap" style="height:280px;"><canvas id="chartTtaDaily"></canvas></div>
         </section>
         <section class="card sa-panel" style="margin-bottom:16px;">
-          <div class="sa-ph"><h2>ค่า Ads แยกประเภท เทียบยอดขายจริง <span class="pr-i" data-tip="ค่า Ads ของช่วงที่เลือกแยกตามประเภท · จับคู่กับยอดขายจริงของช่องทางที่ Ads นั้นดัน · แถวรวมเท่ากับค่า Ads รวมและยอดขายจริงในแถบด้านบน">ⓘ</span></h2></div>
+          <div class="sa-ph"><h2>ค่า Ads แยกประเภท เทียบยอดขายจริง <span class="pr-i" data-tip="ค่า Ads ของช่วงที่เลือกแยกตามประเภท · จับคู่กับยอดขายจริงของช่องทางที่ Ads นั้นดัน · แถวรวมเท่ากับค่า Ads รวมและยอดขายจริงในแถบด้านบน">ⓘ</span></h2><span class="ui-cmp-note" id="ttaDrCmpNote"></span></div>
           <div id="ttaDrSum"><div class="empty">กำลังโหลด...</div></div>
         </section>
 
@@ -1556,6 +1556,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
         .tdr-tbl th.gap, .tdr-tbl td.gap { padding-left:14px; border-left:1px solid var(--border); }
         .tdr-tbl thead tr.tdr-g th.gap { background:color-mix(in srgb, var(--gc) 9%, var(--bg2)); }
         .tdr-sum td.l .tdr-sub { color:var(--text2); }
+        .ui-cmp-note { font-size:12px; color:var(--text3); }
         .tdr-sum tbody td { height:52px; padding-top:4px; padding-bottom:4px; }   /* (2026-12-04) ทุกแถวสูงเท่ากัน (เดิมแถวที่มี ROAS 2 บรรทัดสูงกว่าแถวย่อย) */
         .tdr-sum tr.tdr-child td { font-size:12.5px; }
         .tdr-sum tr.tdr-child td.l { padding-left:40px; position:relative; }
@@ -9608,6 +9609,23 @@ async function loadTtaDr(from, to) {
   if (!Array.isArray(d)) throw new Error((d && d.message) || 'tta_daily_report');   // (2026-12-03) error ≠ ไม่มีข้อมูล
   _ttaDr = { key, rows: d }; return _ttaDr.rows;
 }
+// (2026-12-15) เทียบช่วงวันเดียวกันของเดือนก่อน (เช่น 1–14 ธ.ค. กับ 1–14 พ.ย.) — นับถึงวันที่ยอด TikTok เข้าครบ (cmpRange) · ใช้ร่วมแถบบน + ตาราง "ค่า Ads แยกประเภท"
+//   คืน { R, C: ยอดรวมช่วงนี้ถึงวันที่เข้าครบ, P: ยอดรวมช่วงเดือนก่อน } · ไม่มีช่วงให้เทียบ = ไม่มี C / P (ไม่แสดงป้าย)
+let _ttaDrCmp = { key: '', p: null };
+function loadTtaDrCmp(from, to) {
+  const key = from + '|' + to; if (_ttaDrCmp.key === key && _ttaDrCmp.p) return _ttaDrCmp.p;
+  const p = (async () => {
+    await ensureSalesDone();
+    const R = cmpRange(from, to, 'TikTok'); if (R.none || R.noPrev) return { R };
+    const [cur, prev] = await Promise.all([loadTtaDr(from, to), Auth.rpc('tta_daily_report', { p_from: R.pf, p_to: R.pt })]);
+    if (!cur || !Array.isArray(prev)) return { R };
+    return { R, C: tdrSumRows(cur.filter(r => String(r.date).slice(0, 10) <= R.ct)), P: tdrSumRows(prev) };
+  })().catch(e => { console.warn('tta cmp', e.message || e); if (_ttaDrCmp.p === p) _ttaDrCmp = { key: '', p: null }; return { R: null }; });
+  _ttaDrCmp = { key, p }; return p;
+}
+// ข้อความบนหน้า: เทียบช่วงไหน (และนับถึงวันไหน ถ้าวันท้าย ๆ ยอดยังเข้าไม่ครบ) — บอกบนหน้าเลยเพราะค่าเทียบอาจนับต่างจากตัวเลขหลัก
+function ttaCmpNote(X) { const R = X && X.R; if (!R || !X.P) return R && R.tip ? `<span class="ui-muted" data-tip="${R.tip}">ไม่มีช่วงให้เทียบ</span>` : '';
+  return `▲▼ เทียบ ${dLbl(R.pf)} – ${dLbl(R.pt)} (ช่วงเดียวกันเดือนก่อน)${R.cut ? ` · นับถึง ${dLbl(R.ct)} เพราะ ${dLbl(dayAdd(R.ct, 1))} ยอดยังเข้าไม่ครบ` : ''}`; }
 async function renderTtaHero(totalSpend, spendTip) {
   const el = document.getElementById('tta-hero'); if (!el) return;
   const from = getDateValue('From'), to = getDateValue('To');
@@ -9619,11 +9637,18 @@ async function renderTtaHero(totalSpend, spendTip) {
   const RC = roasCapOf(rows.map(r => ({ date: r.date, rev: +r.sales || 0, ads: +r.spend || 0 }))), capped = RC.cap && RC.cap < to && rows.some(r => r.date > RC.cap && ((+r.sales || 0) > 0 || (+r.spend || 0) > 0));
   const rR = capped ? RC.rev : real, aR = capped ? RC.ads : totalSpend, capNote = capped ? roasCapNote(RC.cap, to) : '';
   const pct = rR > 0 && aR > 0 ? aR / rR * 100 : null, roas = aR > 0 && rR > 0 ? rR / aR : null;
+  // (2026-12-15) ป้ายเทียบช่วงเดียวกันของเดือนก่อน + ยอดเดือนก่อน (ตัวเลขเต็ม) · ป้ายนับถึงวันที่ยอดเข้าครบ → บอกบนการ์ดว่านับถึงวันไหน
+  let X = null; try { X = await loadTtaDrCmp(from, to); } catch (e) {}
+  if (getDateValue('From') !== from || getDateValue('To') !== to) return;
+  const C = X && X.C, P = X && X.P, R = X && X.R, rng = R && P ? `${dLbl(R.pf)} – ${dLbl(R.pt)}` : '';
+  const cut = R && P && R.cut ? `ถึง ${dLbl(R.ct)} ` : '';
+  const cmpMd = (cur, prev, dir, f, pt) => !P ? '' : window.uiCmp(cur, prev, { dir, pt, tip: `${cut ? `${dLbl(R.cf)} – ${dLbl(R.ct)}` : 'ช่วงนี้'}: ${f(cur)} · เดือนก่อน (${rng}): ${f(prev)}` }) + `<span>${cut}เทียบเดือนก่อน ${f(prev)}</span>`;
+  const pctF = v => v == null ? '—' : v.toFixed(1) + '%', pc = T => T && T.sales > 0 && T.spend > 0 ? T.spend / T.sales * 100 : null;
   const cell = (label, value, d, inf) => `<div class="ui-metric is-static"><span class="ui-metric-l">${label}${inf || ''}</span><span class="ui-metric-v" data-fit>${value}</span><span class="sa-md">${d}</span></div>`;
   el.innerHTML =
-    cell('ยอดขายจริง TikTok', fmt(real), `<span>ทั้งร้าน · มียอด ${fmt(withSales)}${withSales < days ? ` จาก ${fmt(days)}` : ''} วัน</span>`, fbeInfoIcon('tta-h-real', 'ยอดขายทั้งร้าน TikTok จากออเดอร์ (สูตรเดียวกับหน้าภาพรวมยอดขาย)<br><b>รวม</b> ทุกช่องทางของร้าน (คลิป · LIVE · หน้าร้าน · Affiliate)<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน · วันที่ยังไม่มียอดไม่นับ')) +
-    cell('ค่า Ads รวม', fmt(totalSpend), `<span>เฉลี่ย ${fmt(totalSpend / Math.max(1, rows.filter(r => +r.spend > 0).length))} / วัน</span>`, fbeInfoIcon('tta-kpi-spend', '<b>รวม</b> ' + spendTip)) +
-    cell('% ค่า Ads', window.adPctHtml(rR, aR), '<span>ค่า Ads ÷ ยอดขายจริง</span>', fbeInfoIcon('tta-h-pct', '<b>% ค่า Ads</b> = ค่า Ads รวม ÷ ยอดขายจริง TikTok ทั้งร้าน (ยิ่งต่ำยิ่งดี)<br>ตัวเล็กข้าง ๆ คือ <b>ROAS (Return on Ad Spend)</b> = ยอดขายจริง ÷ ค่า Ads รวม — <b>ไม่ใช่</b> ROAS Ads ด้านล่าง (ROAS Ads ใช้ยอดที่ TikTok นับให้ Ads เท่านั้น)' + capNote));
+    cell('ยอดขายจริง TikTok', fmt(real), P ? cmpMd(C.sales, P.sales, 1, v => fmt(Math.round(v))) : `<span>ทั้งร้าน · มียอด ${fmt(withSales)}${withSales < days ? ` จาก ${fmt(days)}` : ''} วัน</span>`, fbeInfoIcon('tta-h-real', 'ยอดขายทั้งร้าน TikTok จากออเดอร์ (สูตรเดียวกับหน้าภาพรวมยอดขาย)<br><b>รวม</b> ทุกช่องทางของร้าน (คลิป · LIVE · หน้าร้าน · Affiliate)<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน · วันที่ยังไม่มียอดไม่นับ')) +
+    cell('ค่า Ads รวม', fmt(totalSpend), P ? cmpMd(C.spend, P.spend, 0, v => fmt(Math.round(v))) : `<span>เฉลี่ย ${fmt(totalSpend / Math.max(1, rows.filter(r => +r.spend > 0).length))} / วัน</span>`, fbeInfoIcon('tta-kpi-spend', '<b>รวม</b> ' + spendTip)) +
+    cell('% ค่า Ads', window.adPctHtml(rR, aR), P && pc(C) != null && pc(P) != null ? cmpMd(pc(C), pc(P), -1, pctF, true) : '<span>ค่า Ads ÷ ยอดขายจริง</span>', fbeInfoIcon('tta-h-pct', '<b>% ค่า Ads</b> = ค่า Ads รวม ÷ ยอดขายจริง TikTok ทั้งร้าน (ยิ่งต่ำยิ่งดี)<br>ตัวเล็กข้าง ๆ คือ <b>ROAS (Return on Ad Spend)</b> = ยอดขายจริง ÷ ค่า Ads รวม — <b>ไม่ใช่</b> ROAS Ads ด้านล่าง (ROAS Ads ใช้ยอดที่ TikTok นับให้ Ads เท่านั้น)' + capNote));
   if (window.UI && UI.fit) UI.fit();
 }
 // (2026-11-03) รายงานรายวันแยกส่วน — ค่า Ads ต่อประเภท (types) คู่กับยอดขายจริงต่อช่องทาง (ch จาก mv_tt_channel_daily ชุดเดียวกับภาพรวม TikTok)
@@ -9667,7 +9692,7 @@ const TDR_X = {
   ctr: { h: 'CTR', tip: 'คลิก ÷ Impressions', f: r => +r.impressions ? (r.clicks / r.impressions * 100).toFixed(2) + '%' : '—' },
   orders: { h: 'ออเดอร์จริง', f: r => tdrF(+r.orders) },
 };
-let _tdrRows = [], _tdrTot = null;
+let _tdrRows = [], _tdrTot = null, _ttaCmpX = null;
 // (รอบ m) ส่วนของค่า Ads ที่ไม่อยู่ในตาราง Creator / คลิป (ไม่มีคลิปให้ผูก) — คิดจากค่า Ads แยกประเภทของหน้า (_tdrTot) ลบยอดในตาราง
 function ttaReconRows(clips) {
   const T = _tdrTot; if (!T) return null;
@@ -9739,6 +9764,9 @@ async function renderTtaDailyReport() {
     try { if (!(await loadTtaDr(from, to))) return; }   // (2026-10-16) ช่วงเปลี่ยนระหว่างโหลด → ทิ้งผลเก่า
     catch (e) { tb.innerHTML = `<tr><td class="empty">โหลดไม่สำเร็จ: ${e.message || e}</td></tr>`; return; }
   }
+  _ttaCmpX = await loadTtaDrCmp(from, to);   // (2026-12-15) ยอดช่วงเดียวกันของเดือนก่อน (โหลดคู่กับแถบบน ไม่ยิงซ้ำ)
+  if (getDateValue('From') + '|' + getDateValue('To') !== key) return;
+  const cn = document.getElementById('ttaDrCmpNote'); if (cn) cn.innerHTML = ttaCmpNote(_ttaCmpX);
   const rows = _tdrRows = [..._ttaDr.rows].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const T = _tdrTot = tdrSumRows(rows);
   const dTH = d => new Date(String(d).slice(0, 10) + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' });
@@ -9751,26 +9779,42 @@ async function renderTtaDailyReport() {
   const share = v => spend > 0 && Math.round(v) ? (v / spend * 100).toFixed(1) + '%' : tdrMuted;
   const pgmS = tdrPgmSales(T), liveS = tdrLiveAds(T), baseS = pgmS + liveS;   // (รอบ m) สัดส่วนยอดขาย: Product GMV Max กับ LIVE เทียบกันเอง · แถวย่อย LIVE เทียบในยอด Live
   const pctOf = (v, b) => b > 0 && Math.round(v) ? (v / b * 100).toFixed(1) + '%' : null;
-  const row = (cls, label, a, sv, tt, info, isDot, ss = null, ok = null, pa = null) => `<tr class="${cls}"><td class="l">${isDot ? dot(label) : ''}${label}${info ? tdrTip(info) : ''}</td>
-      <td class="num">${a === null ? na : tdrF(a)}</td><td class="num">${a === null ? na : share(a)}</td>
-      <td class="num">${sv === null ? na : tdrF(sv)}</td><td class="num">${ss === null ? na : ss}</td><td class="num">${pa !== null ? pa : a === null || sv === null ? na : tdrPct(a, sv, ok)}</td>
-      <td class="num">${tt === null ? na : tdrF(tt)}</td><td class="num">${tt === null || a === null ? na : tdrRoas(tt, a, ok)}</td></tr>`;
+  // (2026-12-15) ป้ายเทียบช่วงวันเดียวกันของเดือนก่อน (▲▼) ข้างตัวเลข · k = แถวไหน (คิดค่าเดียวกันจากยอดเดือนก่อนด้วย KV)
+  const XC = _ttaCmpX && _ttaCmpX.C, XP = _ttaCmpX && _ttaCmpX.P;
+  const typeTotOf = Z => { const o = {}; Object.entries(Z.types || {}).forEach(([q, v]) => { const n = ttaTypeName(q); o[n] = (o[n] || 0) + v; }); return o; };
+  const KV = (Z, k) => { const y = typeTotOf(Z), [g, n] = k.split('|'), awA = Object.keys(y).filter(q => q !== 'Product GMV Max' && q !== 'LIVE GMV Max').reduce((a, q) => a + y[q], 0);
+    return ({ pgm: () => ({ a: y['Product GMV Max'] || 0, sv: tdrPgmSales(Z), tt: Z.pgm_tt }), lgm: () => ({ a: y['LIVE GMV Max'] || 0, sv: tdrLiveAds(Z), tt: Z.lgm_tt }),
+      in: () => ({ a: tdrLgC(Z, 'in'), sv: tdrLiveShop(Z), tt: tdrLgT(Z, 'in') }), aff: () => ({ a: tdrLgC(Z, 'aff'), sv: tdrAffAds(Z), tt: tdrLgT(Z, 'aff') }),
+      pre: () => ({ a: tdrLgC(Z, 'pre'), sv: tdrPreAds(Z), tt: tdrLgT(Z, 'pre') }), oth: () => ({ a: tdrLgC(Z, 'oth'), tt: tdrLgT(Z, 'oth') }),
+      aw: () => ({ a: awA, pv: Z.sales > 0 ? awA / Z.sales * 100 : null }), awt: () => ({ a: y[n] || 0, pv: Z.sales > 0 ? (y[n] || 0) / Z.sales * 100 : null }),
+      other: () => ({ sv: tdrOther(Z) }), op: () => ({ sv: (tdrOtherParts(Z).find(x => x[0] === n) || [0, 0])[1] }),
+      tot: () => ({ a: Z.spend, sv: Z.sales, tt: Z.pgm_tt + Z.lgm_tt }) }[g] || (() => ({})))(); };
+  const cmpRng = XP ? `${dLbl(_ttaCmpX.R.pf)} – ${dLbl(_ttaCmpX.R.pt)}` : '', cmpCur = XP ? `${dLbl(_ttaCmpX.R.cf)} – ${dLbl(_ttaCmpX.R.ct)}` : '';
+  const cmpOf = (k, lbl) => { if (!XC || !XP || !k) return {}; const c = KV(XC, k), p = KV(XP, k), f = v => fmt(Math.round(v)), pf = v => v.toFixed(1) + '%';
+    const pv = v => v.pv != null ? v.pv : v.a > 0 && v.sv > 0 ? v.a / v.sv * 100 : null, pt = v => v.a > 0 && v.tt > 0 ? v.a / v.tt * 100 : null;
+    const ch = (x, y, dir, isPt, what) => x == null || y == null ? '' : window.uiCmp(x, y, { dir, pt: isPt, tip: `${lbl} · ${what}\n${cmpCur}: ${(isPt ? pf : f)(x)}\nเดือนก่อน ${cmpRng}: ${(isPt ? pf : f)(y)}` });
+    return { a: ch(c.a, p.a, 0, false, 'ค่า Ads'), sv: ch(c.sv, p.sv, 1, false, 'ยอดขายจริง'), p: ch(pv(c), pv(p), /^aw/.test(k) ? 0 : -1, true, '% ค่า Ads'), tt: ch(c.tt, p.tt, 1, false, 'TikTok นับยอดให้'), ptt: ch(pt(c), pt(p), -1, true, '% ค่า Ads (TikTok นับ)') }; };
+  const addC = (h, c) => !c ? h : /<\/b>/.test(h) ? h.replace('</b>', '</b>' + c) : h + c;
+  const row = (cls, label, a, sv, tt, info, isDot, ss = null, ok = null, pa = null, k = null) => { const X = cmpOf(k, label); return `<tr class="${cls}"><td class="l">${isDot ? dot(label) : ''}${label}${info ? tdrTip(info) : ''}</td>
+      <td class="num">${a === null ? na : addC(tdrF(a), X.a)}</td><td class="num">${a === null ? na : share(a)}</td>
+      <td class="num">${sv === null ? na : addC(tdrF(sv), X.sv)}</td><td class="num">${ss === null ? na : ss}</td><td class="num">${addC(pa !== null ? pa : a === null || sv === null ? na : tdrPct(a, sv, ok), pa !== null || (a !== null && sv !== null) ? X.p : '')}</td>
+      <td class="num">${tt === null ? na : addC(tdrF(tt), X.tt)}</td><td class="num">${tt === null || a === null ? na : addC(tdrRoas(tt, a, ok), X.ptt)}</td></tr>`; };
   const awKeys = Object.keys(typeTot).filter(n => n !== 'Product GMV Max' && n !== 'LIVE GMV Max' && Math.round(typeTot[n])).sort((x, y) => typeTot[y] - typeTot[x]);
   let body = '';
   if (Math.round(typeTot['Product GMV Max'] || 0) || Math.round(tdrPgmSales(T)))
-    body += row('tdr-parent', 'Product GMV Max', typeTot['Product GMV Max'] || 0, tdrPgmSales(T), T.pgm_tt, 'เทียบกับยอดขายจากหน้าสินค้า + คลิป (ร้านและ Affiliate)', 1, pctOf(pgmS, baseS));
+    body += row('tdr-parent', 'Product GMV Max', typeTot['Product GMV Max'] || 0, tdrPgmSales(T), T.pgm_tt, 'เทียบกับยอดขายจากหน้าสินค้า + คลิป (ร้านและ Affiliate)', 1, pctOf(pgmS, baseS), null, null, 'pgm');
   if (Math.round(typeTot['LIVE GMV Max'] || 0) || Math.round(tdrLiveAds(T)))
-    body += row('tdr-parent', 'LIVE GMV Max', typeTot['LIVE GMV Max'] || 0, tdrLiveAds(T), T.lgm_tt, 'เทียบกับยอด Live ทั้งหมด (ร้าน + Affiliate + Presenter) · % จึงต่างจากแถว In House ที่เทียบเฉพาะ Live ของบัญชีร้าน · เป้า % Ads ไม่เกิน 7% (เกิน = แดง)', 1, pctOf(liveS, baseS), TDR_LIVE_OK.in)
-      + row('tdr-child', TDR_LG.in, tdrLgC(T, 'in'), tdrLiveShop(T), tdrLgT(T, 'in'), 'แคมเปญที่ชื่อมีคำว่า In House · เทียบกับยอด Live ของบัญชีร้าน · เป้า % Ads ไม่เกิน 7% (เกิน = แดง)', 0, pctOf(tdrLiveShop(T), liveS), TDR_LIVE_OK.in)
-      + row('tdr-child', TDR_LG.aff, tdrLgC(T, 'aff'), tdrAffAds(T), tdrLgT(T, 'aff'), 'แคมเปญที่ชื่อมีคำว่า Affiliate · เทียบกับยอด Live ของ Affiliate ทั้งหมด · เป้า % Ads ไม่เกิน 5% (เกิน = แดง)', 0, pctOf(tdrAffAds(T), liveS), TDR_LIVE_OK.aff)
-      + row('tdr-child', TDR_LG.pre, tdrLgC(T, 'pre'), tdrPreAds(T), tdrLgT(T, 'pre'), 'แคมเปญที่ชื่อมีคำว่า Kambum · เทียบกับยอด Live ของ kambum_live ทั้งหมด · เป้า % Ads ไม่เกิน 5% (เกิน = แดง)', 0, pctOf(tdrPreAds(T), liveS), TDR_LIVE_OK.pre)
-      + (Math.round(tdrLgC(T, 'oth')) ? row('tdr-child', TDR_LG.oth, tdrLgC(T, 'oth'), null, tdrLgT(T, 'oth'), 'แคมเปญที่ชื่อไม่มีคำว่า In House / Affiliate / Kambum') : '');
+    body += row('tdr-parent', 'LIVE GMV Max', typeTot['LIVE GMV Max'] || 0, tdrLiveAds(T), T.lgm_tt, 'เทียบกับยอด Live ทั้งหมด (ร้าน + Affiliate + Presenter) · % จึงต่างจากแถว In House ที่เทียบเฉพาะ Live ของบัญชีร้าน · เป้า % Ads ไม่เกิน 7% (เกิน = แดง)', 1, pctOf(liveS, baseS), TDR_LIVE_OK.in, null, 'lgm')
+      + row('tdr-child', TDR_LG.in, tdrLgC(T, 'in'), tdrLiveShop(T), tdrLgT(T, 'in'), 'แคมเปญที่ชื่อมีคำว่า In House · เทียบกับยอด Live ของบัญชีร้าน · เป้า % Ads ไม่เกิน 7% (เกิน = แดง)', 0, pctOf(tdrLiveShop(T), liveS), TDR_LIVE_OK.in, null, 'in')
+      + row('tdr-child', TDR_LG.aff, tdrLgC(T, 'aff'), tdrAffAds(T), tdrLgT(T, 'aff'), 'แคมเปญที่ชื่อมีคำว่า Affiliate · เทียบกับยอด Live ของ Affiliate ทั้งหมด · เป้า % Ads ไม่เกิน 5% (เกิน = แดง)', 0, pctOf(tdrAffAds(T), liveS), TDR_LIVE_OK.aff, null, 'aff')
+      + row('tdr-child', TDR_LG.pre, tdrLgC(T, 'pre'), tdrPreAds(T), tdrLgT(T, 'pre'), 'แคมเปญที่ชื่อมีคำว่า Kambum · เทียบกับยอด Live ของ kambum_live ทั้งหมด · เป้า % Ads ไม่เกิน 5% (เกิน = แดง)', 0, pctOf(tdrPreAds(T), liveS), TDR_LIVE_OK.pre, null, 'pre')
+      + (Math.round(tdrLgC(T, 'oth')) ? row('tdr-child', TDR_LG.oth, tdrLgC(T, 'oth'), null, tdrLgT(T, 'oth'), 'แคมเปญที่ชื่อไม่มีคำว่า In House / Affiliate / Kambum', 0, null, null, null, 'oth') : '');
   if (awKeys.length)
-    body += row('tdr-parent', 'Ads สร้างการรับรู้', awKeys.reduce((a, n) => a + typeTot[n], 0), null, null, 'Ads ที่ไม่ใช่ GMV Max ใช้สร้างการรู้จัก / ยอดวิว จึงไม่มียอดขายผูกตรง · % ค่า Ads = ค่า Ads ÷ ยอดขายจริงทั้งร้าน (ไม่มีเป้า จึงไม่มีสีเขียว / แดง)', 0, null, null, pctOf(awKeys.reduce((a, n) => a + typeTot[n], 0), sales))   // (2026-12-04) แถว Ads รับรู้มี % เทียบยอดขายรวม
-      + awKeys.map(n => row('tdr-child', n, typeTot[n], null, null, '', 1, null, null, pctOf(typeTot[n], sales))).join('');
-  body += row('tdr-parent', 'ยอดอื่น', null, tdrOther(T), null, 'ยอดขายที่ไม่ได้ผ่านหน้าสินค้า คลิป หรือ Live · รวมไว้ให้ยอดทุกกลุ่มรวมกันเท่ายอดขายจริงทั้งร้าน', 0)
-    + tdrOtherParts(T).filter(x => Math.round(x[1])).map(([l, v]) => row('tdr-child', l, null, v, null, /^ลดหนี้/.test(l) ? 'ใบลดหนี้ที่บัญชีออกหลังปิดเดือน หักจากยอดขาย TikTok' : /^โชว์เคส/.test(l) ? 'ลูกค้ากดซื้อจากหน้าโชว์เคส (ตะกร้าในโปรไฟล์) ของ Affiliate ไม่ได้ซื้อผ่าน Live หรือคลิป' : '', 0)).join('');
-  const sumEl = document.getElementById('ttaDrSum');
+    body += row('tdr-parent', 'Ads สร้างการรับรู้', awKeys.reduce((a, n) => a + typeTot[n], 0), null, null, 'Ads ที่ไม่ใช่ GMV Max ใช้สร้างการรู้จัก / ยอดวิว จึงไม่มียอดขายผูกตรง · % ค่า Ads = ค่า Ads ÷ ยอดขายจริงทั้งร้าน (ไม่มีเป้า จึงไม่มีสีเขียว / แดง)', 0, null, null, pctOf(awKeys.reduce((a, n) => a + typeTot[n], 0), sales), 'aw')   // (2026-12-04) แถว Ads รับรู้มี % เทียบยอดขายรวม
+      + awKeys.map(n => row('tdr-child', n, typeTot[n], null, null, '', 1, null, null, pctOf(typeTot[n], sales), 'awt|' + n)).join('');
+  body += row('tdr-parent', 'ยอดอื่น', null, tdrOther(T), null, 'ยอดขายที่ไม่ได้ผ่านหน้าสินค้า คลิป หรือ Live · รวมไว้ให้ยอดทุกกลุ่มรวมกันเท่ายอดขายจริงทั้งร้าน', 0, null, null, null, 'other')
+    + tdrOtherParts(T).filter(x => Math.round(x[1])).map(([l, v]) => row('tdr-child', l, null, v, null, /^ลดหนี้/.test(l) ? 'ใบลดหนี้ที่บัญชีออกหลังปิดเดือน หักจากยอดขาย TikTok' : /^โชว์เคส/.test(l) ? 'ลูกค้ากดซื้อจากหน้าโชว์เคส (ตะกร้าในโปรไฟล์) ของ Affiliate ไม่ได้ซื้อผ่าน Live หรือคลิป' : '', 0, null, null, null, 'op|' + l)).join('');
+  const sumEl = document.getElementById('ttaDrSum'), XT = cmpOf('tot', 'รวมทั้งร้าน');
   if (sumEl) sumEl.innerHTML = `
     <table class="ui-table sa-tbl tdr-sum" data-no-sort data-no-page><thead><tr>
       <th class="l">ประเภท</th><th class="num">ค่า Ads</th><th class="num">สัดส่วนค่า Ads</th>
@@ -9779,7 +9823,7 @@ async function renderTtaDailyReport() {
       <th class="num">% ค่า Ads${tdrTip('ค่า Ads ÷ ยอดขายจริง · เขียว = ไม่เกิน 18% (LIVE GMV Max รวม และ LIVE · In House ไม่เกิน 7% · LIVE · Affiliate / Presenter ไม่เกิน 5%) · ตัวเล็ก = ROAS (ยอดขายจริง ÷ ค่า Ads)')}</th>
       <th class="num">TikTok นับยอดให้${tdrTip('ยอดขายที่ TikTok นับให้ Ads (GMV Max) ตาม TikTok Ads Manager · ยังไม่หักยกเลิก / คืน')}</th>
       <th class="num">% ค่า Ads (TikTok นับ)${tdrTip('ค่า Ads ÷ ยอดที่ TikTok นับให้ (ยังไม่หักยกเลิก / คืน) · ตัวเล็ก = ROAS ตาม TikTok')}</th></tr></thead><tbody>${body}</tbody>
-    <tfoot><tr><td class="l">รวมทั้งร้าน</td><td class="num">${fmt(Math.round(spend))}</td><td class="num">${spend > 0 ? '100%' : '—'}</td><td class="num">${fmt(Math.round(sales))}</td><td class="num">${na}</td><td class="num">${tdrPct(spend, sales)}</td><td class="num">${tdrF(T.pgm_tt + T.lgm_tt)}</td><td class="num">${tdrRoas(T.pgm_tt + T.lgm_tt, spend)}</td></tr></tfoot></table>`;
+    <tfoot><tr><td class="l">รวมทั้งร้าน</td><td class="num">${addC(fmt(Math.round(spend)), XT.a)}</td><td class="num">${spend > 0 ? '100%' : '—'}</td><td class="num">${addC(fmt(Math.round(sales)), XT.sv)}</td><td class="num">${na}</td><td class="num">${addC(tdrPct(spend, sales), XT.p)}</td><td class="num">${addC(tdrF(T.pgm_tt + T.lgm_tt), XT.tt)}</td><td class="num">${addC(tdrRoas(T.pgm_tt + T.lgm_tt, spend), XT.ptt)}</td></tr></tfoot></table>`;
 
   // ---- ตารางรายวัน (หัว 2 ชั้น · คอลัมน์กว้างเท่ากัน · กลุ่มเลือกได้ใน ⚙ Metrics) ----
   const on = k => !!(metricState.ttaDailyRep && metricState.ttaDailyRep.active[k]);

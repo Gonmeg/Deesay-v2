@@ -319,6 +319,20 @@
   window.adPctR = (r, col, lbl) => !(r > 0) || !isFinite(r) ? '—' : `<span class="ui-adp">${col === 'var(--good)' || col === 'var(--green)' ? adpB((100 / r).toFixed(1) + '%', 1) : col === 'var(--bad)' || col === 'var(--red)' ? adpB((100 / r).toFixed(1) + '%', -1) : `<b${col ? ` style="color:${col};"` : ''}>${(100 / r).toFixed(1)}%</b>`}<small><span class="ui-adp-w">${lbl || 'ROAS'} </span>${(+r).toFixed(2)}x</small></span>`;
   window.adPctChip = (cur, prev, tip) => { if (cur == null || prev == null) return `<span class="ui-chip"${tip ? ` title="${String(tip).replace(/"/g, '&quot;')}"` : ''}>—</span>`; const d = cur - prev;
     return `<span class="ui-chip ${Math.abs(d) < 0.5 ? '' : d < 0 ? 'up' : 'dn'}"${tip ? ` title="${String(tip).replace(/"/g, '&quot;')}"` : ''}>${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)} pt</span>`; };
+  // (2026-12-15) ป้ายเทียบ "ช่วงเดียวกันของเดือนก่อน" ในตาราง / การ์ด — ใช้ตัวเดียวทุกหน้า
+  //   uiCmp(ค่านี้, ค่าเดือนก่อน, { dir: 1 สูงขึ้น = ดี / -1 ต่ำลง = ดี / 0 ไม่ตัดสิน (เทา), pt: true = ตัวเลขเป็น % → บอกต่างกี่จุด, tip: ข้อความตอนชี้ })
+  //   เปลี่ยนน้อยกว่า 3% (หรือ < 0.3 จุด) = เทา · ไม่มีค่าเดือนก่อน = ไม่แสดง (คืน '')
+  window.uiCmp = (cur, prev, o) => {
+    o = o || {}; if (cur == null || prev == null || !isFinite(cur) || !isFinite(prev)) return '';
+    const esc = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    let txt, small, s;
+    if (o.pt) { s = cur - prev; txt = Math.abs(s).toFixed(1) + ' จุด'; small = Math.abs(s) < 0.3; }
+    else { if (!prev) return ''; s = (cur - prev) / Math.abs(prev) * 100; if (!isFinite(s)) return ''; txt = (Math.abs(s) >= 999 ? '999+' : Math.abs(s).toFixed(Math.abs(s) >= 100 ? 0 : 1)) + '%'; small = Math.abs(s) < 3; }
+    if (/^0\.0 /.test(txt) || txt === '0.0%') s = 0;
+    const ar = s > 0 ? '▲' : s < 0 ? '▼' : '';
+    const cls = small || !o.dir ? '' : (s > 0) === (o.dir > 0) ? ' up' : ' dn';
+    return `<span class="ui-chip ui-cmp${cls}"${o.tip ? ` data-tip="${esc(o.tip)}"` : ''}>${ar}${ar ? ' ' : ''}${txt}</span>`;
+  };
   window.UI = { fit: queueFit, enhanceDates: enhanceAll, showDate, showMonth, setupCharts };
 })();
 
