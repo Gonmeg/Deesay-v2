@@ -16,7 +16,7 @@
 // v20260930b: ยอดเงินแสดงเต็ม (ไม่ย่อ K/M) ยกเว้นตัวเลขบนแกนกราฟ
 // v20260930a: ตัวกรอง / ตารางเป็นระดับ "เพจ" แทนบัญชีโฆษณา (บัญชีที่ยิงเพจเดียวกันรวมกัน · boost โพสต์ KOL แยกกลุ่ม) · CPAS → Shopee ย้ายไปหน้า Shopee Ads
 (function () {
-  let _data = null, _prevData = null, _seq = 0, _sortKey = 'spend', _sortDir = 'desc', _adsSortKey = 'spend', _adsSortDir = 'desc', _filterAccount = '', _filterObjective = '', _filterBucket = '';
+  let _data = null, _prevData = null, _prevRange = null, _seq = 0, _sortKey = 'spend', _sortDir = 'desc', _adsSortKey = 'spend', _adsSortDir = 'desc', _filterAccount = '', _filterObjective = '', _filterBucket = '';
   const BUCKET_TH = { Conversion: 'Conversion — ยิงให้เพจขาย', PR: 'PR — เพจอื่น / KOL / awareness', CPAS: 'CPAS — ยิงเข้า Shopee' };
   const OBJ_TH = { OUTCOME_SALES: 'ยอดขาย', OUTCOME_ENGAGEMENT: 'การมีส่วนร่วม', OUTCOME_TRAFFIC: 'คลิกเข้าเว็บ', OUTCOME_LEADS: 'ลูกค้าเป้าหมาย', OUTCOME_AWARENESS: 'การรับรู้', OUTCOME_APP_PROMOTION: 'แอป', MESSAGES: 'ข้อความ', CONVERSIONS: 'คอนเวอร์ชัน', LINK_CLICKS: 'คลิกลิงก์', POST_ENGAGEMENT: 'การมีส่วนร่วม', REACH: 'การเข้าถึง', VIDEO_VIEWS: 'ยอดวิว' };
   const obj = o => OBJ_TH[o] || o || '—';
@@ -124,7 +124,7 @@
           <div class="chart-wrap" style="height:280px;"><canvas id="chartFbaDaily"></canvas></div>
           <div id="fbaDailyTailNote" style="font-size:10.5px;color:#f59e0b;margin-top:4px;"></div>
         </div>
-        <div class="sa-ph" style="margin:4px 0 10px;"><h2>Facebook Ads Performance <span class="sa-scope">ตัวเลขที่ Meta นับ · ตามตัวกรองวันที่ / เพจ / Objective ด้านบน</span> <span class="pr-i" style="font-size:11px;color:var(--text3);font-weight:400;" data-tip="ส่วนนี้ใช้ตัวเลขจาก Meta (ทักแชท · คลิก · ซื้อที่ pixel จับได้)<br>ยอดซื้อที่ Meta นับต่ำกว่าจริง เพราะขายผ่านแชท ใช้ดูแนวโน้มเท่านั้น · ยอดจริงอยู่ในแถบด้านบน">ⓘ</span></h2></div>
+        <div class="sa-ph" style="margin:4px 0 10px;"><h2>Facebook Ads Performance <span class="sa-scope">ตัวเลขที่ Meta นับ · ตามตัวกรองวันที่ / เพจ / Objective ด้านบน</span> <span class="pr-i" style="font-size:11px;color:var(--text3);font-weight:400;" data-tip="ส่วนนี้ใช้ตัวเลขจาก Meta (ทักแชท · คลิก · ซื้อที่ pixel จับได้)<br>ยอดซื้อที่ Meta นับต่ำกว่าจริง เพราะขายผ่านแชท ใช้ดูแนวโน้มเท่านั้น · ยอดจริงอยู่ในแถบด้านบน">ⓘ</span></h2><span class="ui-cmp-note" id="fba-perf-cmp"></span></div>
         <div id="fba-perf" class="ui-metrics sa-strip2" style="grid-template-columns:repeat(4, minmax(0, 1fr)) !important;"><div class="ui-metric is-static"><span class="ui-metric-l">ทักแชท</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">คลิกลิงก์</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">ซื้อ (Meta นับ)</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">% ค่า Ads (Meta นับ)</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div></div>
         <div class="grid-2" style="margin-bottom:20px;">
           <div class="card" style="grid-column:span 2;">
@@ -198,11 +198,12 @@
       const getPage = window.sigCachedRpc ? sigCachedRpc('fb_ads_page', { p_from: from, p_to: to }, 'fb_ads_page_check') : supaRpc('fb_ads_page', { p_from: from, p_to: to });
       const [d] = await Promise.all([getPage, loadKolReview()]);
       if (seq !== _seq) return;
-      _data = d; _prevData = null;
-      // (2026-11-20) เส้นประเดือนก่อน: ดึงช่วงวันเดียวกันของเดือนก่อน ตามหลัง ไม่ให้หน้ารอ (ช่วงไม่เกิน 31 วัน)
-      if (cmpDaily(from, to)) { const pr = getPrevPeriodRange(from, to);
-        (window.sigCachedRpc ? sigCachedRpc('fb_ads_page', { p_from: pr.from, p_to: pr.to }, 'fb_ads_page_check') : supaRpc('fb_ads_page', { p_from: pr.from, p_to: pr.to }))
-          .then(x => { if (seq !== _seq) return; _prevData = x; renderMoneyChart(); renderTrafficChart(); }).catch(e => console.warn('fbads prev', e.message)); }
+      _data = d; _prevData = null; _prevRange = null;
+      // (2026-11-20) เส้นประเดือนก่อน: ดึงช่วงวันเดียวกันของเดือนก่อน ตามหลัง ไม่ให้หน้ารอ
+      // (2026-12-15) ใช้กับป้ายเทียบเดือนก่อนบนการ์ดด้วย → โหลดทุกช่วง (เส้นประในกราฟยังวาดเฉพาะช่วงไม่เกิน 31 วัน ตาม prevPairs)
+      { const pr = getPrevPeriodRange(from, to);
+        if (pr.from && pr.from >= SALES_DATA_START) Promise.all([window.sigCachedRpc ? sigCachedRpc('fb_ads_page', { p_from: pr.from, p_to: pr.to }, 'fb_ads_page_check') : supaRpc('fb_ads_page', { p_from: pr.from, p_to: pr.to }), ensureSalesDone()])
+          .then(([x]) => { if (seq !== _seq) return; _prevData = x; _prevRange = pr; render(); }).catch(e => console.warn('fbads prev', e.message)); }
       // ตัวกรอง
       const accSel = document.getElementById('fbaFilterAccount'), objSel = document.getElementById('fbaFilterObjective');   // อยู่แถบตัวกรองด้านบน (dashboard.html)
       const keep = (sel, values) => { if (!sel) return; const cur = sel.value; sel.innerHTML = sel.options[0].outerHTML + values.map(v => `<option value="${ttcEscAttr(v.value)}">${ttcEsc(v.label)}</option>`).join(''); if ([...sel.options].some(o => o.value === cur)) sel.value = cur; else { sel.value = ''; } };
@@ -255,6 +256,16 @@
     else (d.rev_sub || []).forEach(r => { if (!fbaSubMatch(r.sub, _filterAccount)) return; const o = M[r.d]; if (o) o.revenue += +r.rev || 0; });
     return out;
   }
+  // (2026-12-15) ยอดของช่วงนี้ (ถึงวันที่ยอดขายและค่า Ads เข้าครบ) กับช่วงวันเดียวกันของเดือนก่อน · ตัวกรองเพจ / Objective เดียวกัน · null = ไม่เทียบ
+  function fbaCmp(RC) {
+    if (!_prevData || !_prevRange || typeof _salesDone === 'undefined' || !((_salesDone && _salesDone.complete) || {}).Facebook) return null;
+    const from = getDateValue('From'), to = getDateValue('To'), R0 = cmpRange(from, to, 'Facebook'); if (R0.none || R0.noPrev) return null;
+    const ct = RC && RC.cap && RC.cap < R0.ct ? RC.cap : R0.ct; if (!ct || ct < from) return null;
+    const pr = getPrevPeriodRange(from, ct); if (pr.from < _prevRange.from || pr.to > _prevRange.to) return null;
+    const sum = (rows, f, t) => { const o = { spend: 0, spend_conv: 0, revenue: 0, msg_started: 0, link_clicks: 0, purchases: 0, purchase_value: 0 };
+      rows.forEach(r => { const d = String(r.d).slice(0, 10); if (d < f || d > t) return; Object.keys(o).forEach(k => { o[k] += +r[k] || 0; }); }); return o; };
+    return { C: sum(dailyRows(), from, ct), P: sum(dailyRows(_prevData), pr.from, pr.to), R: { cf: from, ct, cut: ct < to, pf: pr.from, pt: pr.to } };
+  }
   function render() {
     const d = _data; if (!d) return;
     const filtered = _filterAccount || _filterObjective;
@@ -280,17 +291,24 @@
     const rR = RC.cap ? RC.rev : rev, cR = RC.cap ? RC.ads : conv, lastD = dailyRows().reduce((m, r) => { const k = String(r.d).slice(0, 10); return k > m ? k : m; }, '');
     const capNote = RC.cap && RC.cap < lastD ? `<br>นับถึง ${grainDayLabel(RC.cap)} (วันล่าสุดที่ทั้งยอดขายและค่า Ads เข้าครบ)` : '';
     const noRev = !!_filterObjective, pctAds = !noRev && rR > 0 && cR > 0 ? cR / rR * 100 : null;
+    // (2026-12-15) ป้ายเทียบช่วงวันเดียวกันของเดือนก่อน (ตามตัวกรองเพจ / Objective เดียวกัน) · นับถึงวันที่ทั้งยอดขายและค่า Ads เข้าครบ
+    const X = fbaCmp(RC), xf = v => fmt(Math.round(v)), xp = v => v.toFixed(1) + '%';
+    const xChip = (k, dir, pt, f) => { if (!X) return ''; const c = typeof k === 'function' ? k(X.C) : X.C[k], p = typeof k === 'function' ? k(X.P) : X.P[k];
+      return c == null || p == null ? '' : window.uiCmp(c, p, { dir, pt, tip: `${dLbl(X.R.cf)} – ${dLbl(X.R.ct)}: ${f(c)} · เดือนก่อน (${dLbl(X.R.pf)} – ${dLbl(X.R.pt)}): ${f(p)}` }); };
+    const xMd = (k, dir, pt, f) => { const ch = xChip(k, dir, pt, f); if (!ch) return ''; const p = typeof k === 'function' ? k(X.P) : X.P[k]; return ch + `<span>${X.R.cut ? `ถึง ${dLbl(X.R.ct)} ` : ''}เทียบเดือนก่อน ${f(p)}</span>`; };
+    const pcA = o => o.revenue > 0 && o.spend_conv > 0 ? o.spend_conv / o.revenue * 100 : null, pcM = o => o.purchase_value > 0 && o.spend_conv > 0 ? o.spend_conv / o.purchase_value * 100 : null;
+    const xn = document.getElementById('fba-perf-cmp'); if (xn) xn.innerHTML = X ? `▲▼ เทียบ ${dLbl(X.R.pf)} – ${dLbl(X.R.pt)}${X.R.cut ? ` · นับถึง ${dLbl(X.R.ct)}` : ''}` : '';
     const roasV = !noRev && cR > 0 ? rR / cR : null;
     document.getElementById('fba-kpis').innerHTML =
-      cell('ยอดขายจริง Facebook', noRev ? '—' : fmt(rev), `<span>${noRev ? 'ยอดขายไม่แยกตาม Objective' : _filterAccount ? 'เฉพาะออเดอร์ของเพจนี้' : 'ทุกเพจขาย'}</span>`, fbeInfoIcon('fba-info-rev', 'ออเดอร์ Facebook ในระบบเรา (ขายผ่านแชท) ช่วงเดียวกัน · <b>ไม่รวม</b>ออเดอร์ที่ยกเลิก / คืน และเพจที่ไม่ใช่ยอดขาย Deesay (ตัวแทน / Modern Trade / เคลม / รีวิว / ใช้ภายใน / เพจ Fasai)<br><b>เลือกเพจ</b> = เฉพาะออเดอร์ของเพจนั้น (<b>ไม่รวม</b> Line, Telesales, รีวิว, ส่ง MT)<br><b>เลือก Objective</b> = แยกยอดขายไม่ได้ เพราะไม่รู้ว่าออเดอร์มาจากโฆษณาแบบไหน')) +
-      cell('ค่า Ads Facebook รวม', fmt(fbSpend), `<span>Conversion ${fmt(bk.Conversion || 0)} · PR ${fmt(bk.PR || 0)}</span>`, fbeInfoIcon('fba-info-bk', '<b>รวม</b> 2 ประเภทตามเพจ<br>• Conversion = Ads ที่ยิงให้เพจขาย → ใช้คิด ROAS<br>• PR = ที่เหลือ (boost โพสต์ KOL, เพจอื่น, บัญชี PR, Modern Trade) → ไม่หารยอดขาย ดูส่วน PR ด้านล่าง<br><b>ไม่รวม</b> CPAS (อยู่หน้า Shopee Ads)' + kolTip)) +
-      cell('% ค่า Ads', roasV !== null && pctAds !== null ? window.adPctHtml(rR, cR) : '—', `<span>${noRev ? 'ดูเมื่อไม่ได้เลือก Objective' : cR ? `ค่า Ads Conversion ${fmt(conv)} ÷ ยอดขายจริง` : '&nbsp;'}</span>`, fbeInfoIcon('fba-info-pct', '<b>% ค่า Ads</b> = ค่า Ads Conversion ÷ ยอดขายจริง Facebook (ยิ่งต่ำยิ่งดี)<br>ตัวเล็กข้าง ๆ คือ <b>ROAS (Return on Ad Spend)</b> = ยอดขายจริง ÷ ค่า Ads Conversion<br><b>ไม่รวม</b> PR / KOL, Modern Trade · CPAS อยู่หน้า Shopee Ads' + capNote), '');   // (2026-12-08) ยังไม่มีเป้า Facebook → ไม่ใส่สี ให้ตรงหน้าภาพรวม Facebook
+      cell('ยอดขายจริง Facebook', noRev ? '—' : fmt(rev), (!noRev && xMd('revenue', 1, false, xf)) || `<span>${noRev ? 'ยอดขายไม่แยกตาม Objective' : _filterAccount ? 'เฉพาะออเดอร์ของเพจนี้' : 'ทุกเพจขาย'}</span>`, fbeInfoIcon('fba-info-rev', 'ออเดอร์ Facebook ในระบบเรา (ขายผ่านแชท) ช่วงเดียวกัน · <b>ไม่รวม</b>ออเดอร์ที่ยกเลิก / คืน และเพจที่ไม่ใช่ยอดขาย Deesay (ตัวแทน / Modern Trade / เคลม / รีวิว / ใช้ภายใน / เพจ Fasai)<br><b>เลือกเพจ</b> = เฉพาะออเดอร์ของเพจนั้น (<b>ไม่รวม</b> Line, Telesales, รีวิว, ส่ง MT)<br><b>เลือก Objective</b> = แยกยอดขายไม่ได้ เพราะไม่รู้ว่าออเดอร์มาจากโฆษณาแบบไหน')) +
+      cell('ค่า Ads Facebook รวม', fmt(fbSpend), xMd('spend', 0, false, xf) || `<span>Conversion ${fmt(bk.Conversion || 0)} · PR ${fmt(bk.PR || 0)}</span>`, fbeInfoIcon('fba-info-bk', '<b>รวม</b> 2 ประเภทตามเพจ<br>• Conversion = Ads ที่ยิงให้เพจขาย → ใช้คิด ROAS<br>• PR = ที่เหลือ (boost โพสต์ KOL, เพจอื่น, บัญชี PR, Modern Trade) → ไม่หารยอดขาย ดูส่วน PR ด้านล่าง<br><b>ไม่รวม</b> CPAS (อยู่หน้า Shopee Ads)' + kolTip)) +
+      cell('% ค่า Ads', roasV !== null && pctAds !== null ? window.adPctHtml(rR, cR) : '—', (!noRev && xMd(pcA, -1, true, xp)) || `<span>${noRev ? 'ดูเมื่อไม่ได้เลือก Objective' : cR ? `ค่า Ads Conversion ${fmt(conv)} ÷ ยอดขายจริง` : '&nbsp;'}</span>`, fbeInfoIcon('fba-info-pct', '<b>% ค่า Ads</b> = ค่า Ads Conversion ÷ ยอดขายจริง Facebook (ยิ่งต่ำยิ่งดี)<br>ตัวเล็กข้าง ๆ คือ <b>ROAS (Return on Ad Spend)</b> = ยอดขายจริง ÷ ค่า Ads Conversion<br><b>ไม่รวม</b> PR / KOL, Modern Trade · CPAS อยู่หน้า Shopee Ads' + capNote), '');   // (2026-12-08) ยังไม่มีเป้า Facebook → ไม่ใส่สี ให้ตรงหน้าภาพรวม Facebook
     const roasMeta = conv > 0 && T.purchase_value ? T.purchase_value / conv : null;   // (2026-12-08) ใช้ค่า Ads Conversion เหมือนการ์ด % ค่า Ads (PR ไม่หารยอดขาย)
     document.getElementById('fba-perf').innerHTML =
-      cell('ทักแชท', fmt(T.msg_started), `<span>${T.link_clicks ? (T.msg_started / T.link_clicks * 100).toFixed(1) + '% ของคนคลิก · ' : ''}${T.msg_started ? fmt(T.spend / T.msg_started) : '—'} / ทัก</span>`, fbeInfoIcon('fba-info-msg', 'จำนวนคนที่เริ่มคุยจาก Ads (Meta นับ) · <b>รวม</b>ทุกประเภท Ads ตามตัวกรอง')) +
-      cell('คลิกลิงก์', fmt(T.link_clicks), `<span>${T.impressions ? (T.link_clicks / T.impressions * 100).toFixed(2) : 0}% ของคนเห็น (${fmtB(T.impressions)}) · ${T.link_clicks ? fmt(T.spend / T.link_clicks) : '—'} / คลิก</span>`, fbeInfoIcon('fba-info-lc', 'คนเห็น (Impressions) → คลิกลิงก์ → ทักแชท → ซื้อ<br>บรรทัดเล็กของแต่ละช่อง = % ที่ไปต่อจากขั้นก่อนหน้า (แทนกล่อง Funnel เดิม)')) +
-      cell('ซื้อ (Meta นับ)', fmt(T.purchases), `<span>${T.msg_started ? (T.purchases / T.msg_started * 100).toFixed(1) + '% ของคนทัก · ' : ''}มูลค่า ${fmt(T.purchase_value || 0)}</span>`, fbeInfoIcon('fba-info-pur', 'จำนวนซื้อที่ pixel ของ Meta จับได้ — ต่ำกว่าจริงเพราะขายผ่านแชท ใช้ดูแนวโน้มเท่านั้น')) +
-      cell('% ค่า Ads (Meta นับ)', roasMeta !== null ? window.adPctR(roasMeta) : '—', '<span>ค่า Ads Conversion ÷ มูลค่าที่ Meta นับ</span>', fbeInfoIcon('fba-info-roasm', '<b>% ค่า Ads (Meta นับ)</b> = ค่า Ads Conversion ÷ มูลค่าซื้อที่ Meta นับ (ตามตัวกรอง) · <b>ไม่รวม</b> ค่า Ads PR · ตัวเล็ก = ROAS Meta<br><b>ไม่ใช่</b> ROAS จริง (ROAS จริงใช้ยอดขายจริงในระบบ อยู่ในแถบด้านบน)'));
+      cell('ทักแชท', fmt(T.msg_started), xChip('msg_started', 1, false, xf) + `<span>${T.link_clicks ? (T.msg_started / T.link_clicks * 100).toFixed(1) + '% ของคนคลิก · ' : ''}${T.msg_started ? fmt(T.spend / T.msg_started) : '—'} / ทัก</span>`, fbeInfoIcon('fba-info-msg', 'จำนวนคนที่เริ่มคุยจาก Ads (Meta นับ) · <b>รวม</b>ทุกประเภท Ads ตามตัวกรอง')) +
+      cell('คลิกลิงก์', fmt(T.link_clicks), xChip('link_clicks', 1, false, xf) + `<span>${T.impressions ? (T.link_clicks / T.impressions * 100).toFixed(2) : 0}% ของคนเห็น (${fmtB(T.impressions)}) · ${T.link_clicks ? fmt(T.spend / T.link_clicks) : '—'} / คลิก</span>`, fbeInfoIcon('fba-info-lc', 'คนเห็น (Impressions) → คลิกลิงก์ → ทักแชท → ซื้อ<br>บรรทัดเล็กของแต่ละช่อง = % ที่ไปต่อจากขั้นก่อนหน้า (แทนกล่อง Funnel เดิม)')) +
+      cell('ซื้อ (Meta นับ)', fmt(T.purchases), xChip('purchases', 1, false, xf) + `<span>${T.msg_started ? (T.purchases / T.msg_started * 100).toFixed(1) + '% ของคนทัก · ' : ''}มูลค่า ${fmt(T.purchase_value || 0)}</span>`, fbeInfoIcon('fba-info-pur', 'จำนวนซื้อที่ pixel ของ Meta จับได้ — ต่ำกว่าจริงเพราะขายผ่านแชท ใช้ดูแนวโน้มเท่านั้น')) +
+      cell('% ค่า Ads (Meta นับ)', roasMeta !== null ? window.adPctR(roasMeta) : '—', xChip(pcM, -1, true, xp) + '<span>ค่า Ads Conversion ÷ มูลค่าที่ Meta นับ</span>', fbeInfoIcon('fba-info-roasm', '<b>% ค่า Ads (Meta นับ)</b> = ค่า Ads Conversion ÷ มูลค่าซื้อที่ Meta นับ (ตามตัวกรอง) · <b>ไม่รวม</b> ค่า Ads PR · ตัวเล็ก = ROAS Meta<br><b>ไม่ใช่</b> ROAS จริง (ROAS จริงใช้ยอดขายจริงในระบบ อยู่ในแถบด้านบน)'));
     if (window.UI && UI.fit) UI.fit();
 
     const sc = document.getElementById('fba-scope'); if (sc) sc.innerHTML = `กำลังดู: <b>${_filterAccount ? fbaEsc(_filterAccount) : 'ทุกเพจ'}</b> · <b>${_filterObjective ? fbaEsc(_filterObjective) : 'ทุก Objective'}</b>`;

@@ -308,6 +308,7 @@ tr.ui-grp:hover > td { background: var(--grp-bg, transparent) !important; }
 /* (2026-12-15) ป้ายเทียบเดือนก่อนในตาราง (uiCmp ใน ui.js): เล็กกว่าป้ายการ์ด อยู่ข้างตัวเลข */
 .ui-cmp { font-size: 11px; padding: 0 6px; margin-left: 6px; line-height: 1.5; vertical-align: .08em; cursor: default; }
 .ui-metric .ui-cmp { font-size: 12px; margin-left: 0; margin-right: 6px; }
+.ui-cmp-note { font-size: 12px; color: var(--text3); }   /* ข้อความ "▲▼ เทียบ … (นับถึง …)" ข้างหัวข้อ */
 /* (2026-12-15) ตัวเลขดี / ไม่ดี ในตารางและการ์ด (แบบ C ที่เมฆเลือก): ป้ายพื้นจาง + ตัวหนา + ลูกศร — ไม่พึ่งสีอย่างเดียว
    .ui-gd = ดีกว่าเกณฑ์ / baseline · .ui-bd = แย่กว่า · .hi = สูงกว่าค่าที่เทียบ (▲) · .lo = ต่ำกว่า (▼) · ไม่ต่าง = ไม่ใส่ class (ตัวเลขปกติ)
    ใช้ผ่าน uiGB(ข้อความ, ดี 1 / ไม่ดี -1 / 0, สูงกว่า 1 / ต่ำกว่า -1) ใน ui.js · ⓘ หัวคอลัมน์ต้องบอกค่า baseline / เกณฑ์ที่ใช้เทียบ */
