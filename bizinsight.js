@@ -190,12 +190,12 @@
   const CHMETA = { 'TikTok': ['var(--ch-tiktok)', 'ช่องทางออนไลน์'], 'Shopee Mall': ['var(--ch-shopee)', 'ช่องทางออนไลน์'], 'Shopee 24': ['var(--ch-shopee)', 'ช่องทางออนไลน์'],
     'Lazada Mall': ['var(--ch-lazada)', 'ช่องทางออนไลน์'], 'Lazada 24': ['var(--ch-lazada)', 'ช่องทางออนไลน์'], 'FB-COD': ['var(--ch-facebook)', 'ช่องทางออนไลน์'],
     'FB-โอนเงิน': ['var(--ch-facebook)', 'ช่องทางออนไลน์'], 'Line my shop': ['var(--ch-facebook)', 'ช่องทางออนไลน์'], 'Telesales': ['var(--ch-facebook)', 'ช่องทางออนไลน์'], 'Eve&Boy': ['var(--ch-mt)', 'Modern Trade'],
-    'Konvy': ['var(--ch-mt)', 'Modern Trade'], 'Watsons': ['var(--ch-mt)', 'Modern Trade'], 'CJ': ['var(--ch-mt)', 'Modern Trade'], 'Thaimart': ['var(--ch-mt)', 'Modern Trade'],
+    'Konvy': ['var(--ch-mt)', 'Modern Trade'], 'Watsons': ['var(--ch-mt)', 'Modern Trade'], 'CJ': ['var(--ch-mt)', 'Modern Trade'], 'Thaimart': ['var(--ch-mt)', 'Modern Trade'], 'Castle': ['var(--ch-mt)', 'Modern Trade'],
     'ตัวแทน': ['var(--ch-dealer)', 'ตัวแทนจำหน่าย'] };
 
   // (2026-11-12) รายช่องทางจัดกลุ่มตาม Platform — แถว Platform = ผลรวมของร้านในกลุ่ม · Telesale อยู่ท้ายสุด
   const CHGRP = [['TikTok', 'var(--ch-tiktok)', ['TikTok']], ['Facebook', 'var(--ch-facebook)', ['FB-COD', 'FB-โอนเงิน', 'Line my shop']], ['Shopee', 'var(--ch-shopee)', ['Shopee Mall', 'Shopee 24']],
-    ['Lazada', 'var(--ch-lazada)', ['Lazada Mall', 'Lazada 24']], ['Modern Trade', 'var(--ch-mt)', ['Eve&Boy', 'Konvy', 'Watsons', 'Thaimart', 'CJ']], ['ตัวแทนจำหน่าย', 'var(--ch-dealer)', ['ตัวแทน']], ['Telesale', 'var(--text3)', ['Telesales']]];
+    ['Lazada', 'var(--ch-lazada)', ['Lazada Mall', 'Lazada 24']], ['Modern Trade', 'var(--ch-mt)', ['Eve&Boy', 'Konvy', 'Watsons', 'Thaimart', 'CJ', 'Castle']], ['ตัวแทนจำหน่าย', 'var(--ch-dealer)', ['ตัวแทน']], ['Telesale', 'var(--text3)', ['Telesales']]];
   const chOpen = new Set();
 
   // ---------- ข้อมูล ----------
