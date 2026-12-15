@@ -318,7 +318,7 @@
   // จากค่า ROAS ตรง ๆ (เช่นตัวเลขที่ Platform นับให้) · col = สีของตัว % (ถ้ามี) · lbl = คำนำหน้าตัวเล็ก (ค่าเริ่ม ROAS)
   window.adPctR = (r, col, lbl) => !(r > 0) || !isFinite(r) ? '—' : `<span class="ui-adp">${col === 'var(--good)' || col === 'var(--green)' ? adpB((100 / r).toFixed(1) + '%', 1) : col === 'var(--bad)' || col === 'var(--red)' ? adpB((100 / r).toFixed(1) + '%', -1) : `<b${col ? ` style="color:${col};"` : ''}>${(100 / r).toFixed(1)}%</b>`}<small><span class="ui-adp-w">${lbl || 'ROAS'} </span>${(+r).toFixed(2)}x</small></span>`;
   window.adPctChip = (cur, prev, tip) => { if (cur == null || prev == null) return `<span class="ui-chip"${tip ? ` title="${String(tip).replace(/"/g, '&quot;')}"` : ''}>—</span>`; const d = cur - prev;
-    return `<span class="ui-chip ${Math.abs(d) < 0.5 ? '' : d < 0 ? 'up' : 'dn'}"${tip ? ` title="${String(tip).replace(/"/g, '&quot;')}"` : ''}>${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)} pt</span>`; };
+    return `<span class="ui-chip ${Math.abs(d) < 0.5 ? '' : d < 0 ? 'up' : 'dn'}"${tip ? ` title="${String(tip).replace(/"/g, '&quot;')}"` : ''}>${d > 0 ? '▲ ' : d < 0 ? '▼ ' : ''}${Math.abs(d).toFixed(1)}</span>`; };   // (2026-12-15) เมฆเลือก: ▲▼ + ตัวเลขเปล่า (เดิม +1.7 pt)
   // (2026-12-15) ป้ายเทียบ "ช่วงเดียวกันของเดือนก่อน" ในตาราง / การ์ด — ใช้ตัวเดียวทุกหน้า
   //   uiCmp(ค่านี้, ค่าเดือนก่อน, { dir: 1 สูงขึ้น = ดี / -1 ต่ำลง = ดี / 0 ไม่ตัดสิน (เทา), pt: true = ตัวเลขเป็น % → บอกส่วนต่างของ % ตรง ๆ, tip: ข้อความตอนชี้ })
   //   เปลี่ยนน้อยกว่า 3% (หรือ % ต่างไม่ถึง 0.3) = เทา · ไม่มีค่าเดือนก่อน = ไม่แสดง (คืน '')
