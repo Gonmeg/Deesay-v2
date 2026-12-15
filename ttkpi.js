@@ -540,7 +540,7 @@
       ref = clipMet === 'sp' ? null : clipMet === 'pvr' ? PVR(c.BP) : K[clipMet].v(c.B); refL = 'baseline';
     }
     const labels = rows.map(r => `${+r.date.slice(8)}/${+r.date.slice(5, 7)}`);
-    const lbl = CM[clipMet][0] + (useF ? ' (เฉลี่ย 3 วัน)' : '');
+    const lbl = CM[clipMet][0];
     const ds = [{ label: lbl, data, borderColor: col, backgroundColor: col, spanGaps: true }];
     if (pk != null) ds.push({ label: 'จุดสูงสุดของคลิป', data: labels.map(() => sc(pk)), borderColor: acc, backgroundColor: acc, borderDash: [2, 3], borderWidth: 1.2 });
     if (ref != null) ds.push({ label: refL, data: labels.map(() => sc(ref)), borderColor: bc, backgroundColor: bc, borderDash: [5, 4], borderWidth: 1.5 });
@@ -548,7 +548,9 @@
     const fmt = v => isP ? v + '%' : (+v).toLocaleString('en-US');
     makeChart('ttkExpCh', 'line', labels, ds, { legend: { display: false }, scales: {
         y: { ticks: { color: col, font: { family: 'Sarabun', size: 10 }, maxTicksLimit: 5, callback: fmt }, grid: { color: chartGridColor() }, border: { display: false } } },
-      tooltip: { callbacks: { label: x => `${x.dataset.label}: ${x.parsed.y == null ? '—' : isP ? x.parsed.y.toFixed(2) + '%' : x.parsed.y.toLocaleString('en-US', { maximumFractionDigits: 2 })}` } } });
+      tooltip: { filter: x => pk == null || x.datasetIndex === 0, callbacks: {
+        label: x => `${x.dataset.label}: ${x.parsed.y == null ? '—' : isP ? x.parsed.y.toFixed(2) + '%' : x.parsed.y.toLocaleString('en-US', { maximumFractionDigits: 2 })}`,
+        footer: items => { const x = items.find(i => i.datasetIndex === 0); if (pk == null || !x || x.parsed.y == null) return ''; const p = sc(pk), d = (x.parsed.y - p) / p * 100; return Math.abs(d) < 0.05 ? 'เท่ากับจุดสูงสุดของคลิป' : `${d < 0 ? 'ลดลง' : 'สูงขึ้น'} ${Math.abs(d).toFixed(1)}% จากจุดสูงสุด (${isP ? p.toFixed(2) + '%' : p})`; } } } });
   }
 
   let MODEL = null;
