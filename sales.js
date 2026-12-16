@@ -58,7 +58,7 @@
   // (2026-11-18) ตัวเลขยอดขาย / ออเดอร์ / ค่า Ads ในตาราง กดดูที่มาได้ (แผงกลาง traceSales / traceAds ของ dashboard.html)
   const tS = (v, ch, from, to, sub, mode) => v ? `<span class="pl-trace" data-tsales="${esc(ch || '')}|${from}|${to}||${esc(sub || '')}${mode ? '|' + mode : ''}">${fmt(v)}</span>` : fmt(v);
   const tA = (v, ch, from, to) => v ? `<span class="pl-trace" data-tads="${esc(ch)}|${from}|${to}">${fmt(v)}</span>` : fmt(v);
-  const chipOf = (v, inv, tip) => `<span class="ui-chip ${Math.abs(v) < 3 ? '' : ((v > 0) !== !!inv ? 'up' : 'dn')}"${tip ? ` title="${esc(tip)}"` : ''}>${v > 0 ? '▲ ' : v < 0 ? '▼ ' : ''}${Math.abs(v).toFixed(1)}%</span>`;   // (2026-12-15) ▲▼ แบบเดียวกับหน้า Ads (เดิม + / −)
+  const chipOf = (v, inv, tip) => `<span class="ui-chip ${Math.abs(v) < 3 ? '' : ((v > 0) !== !!inv ? 'up' : 'dn')}"${tip ? ` title="${esc(tip)}"` : ''}>${+v.toFixed(1) > 0 ? '▲ ' : +v.toFixed(1) < 0 ? '▼ ' : ''}${Math.abs(v).toFixed(1)}%</span>`;   // (2026-12-15) ▲▼ แบบเดียวกับหน้า Ads (เดิม + / −)
   // id ของชิ้นส่วนในหน้า: หน้าภาพรวมยอดขายใช้ id เดิม · หน้าภาพรวมรายช่องทางเติมชื่อหน้าข้างหน้า (กัน id ซ้ำกันข้ามหน้า)
   const idOf = (o, s) => o.page === 'overview' ? s : o.page + '-' + s;
   const $ = (o, s) => document.getElementById(idOf(o, s));

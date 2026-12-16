@@ -24,10 +24,10 @@
   const rangeTxt = () => D.from === D.to ? PL_TH_M(D.from) : `${PL_TH_M(D.from)} – ${PL_TH_M(D.to)}`;
   const prevTxt = () => D.prev_from === D.prev_to ? PL_TH_M(D.prev_from) : `${PL_TH_M(D.prev_from)} – ${PL_TH_M(D.prev_to)}`;
   const prevLbl = () => D.from === D.to ? 'เดือนก่อน' : 'ช่วงก่อน';
-  const chipP = (a, b) => !(b > 0) || !isFinite(a) ? '' : (v => `<span class="ui-chip ${Math.abs(v) < 3 ? '' : v > 0 ? 'up' : 'dn'}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%</span>`)((a - b) / b * 100);
-  const chipPt = (a, b) => !isFinite(a) || !isFinite(b) ? '' : (v => `<span class="ui-chip ${Math.abs(v) < 0.5 ? '' : v > 0 ? 'up' : 'dn'}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)} pt</span>`)(a - b);
+  const chipP = (a, b) => !(b > 0) || !isFinite(a) ? '' : (v => `<span class="ui-chip ${Math.abs(v) < 3 ? '' : v > 0 ? 'up' : 'dn'}">${+v.toFixed(1) > 0 ? '▲ ' : +v.toFixed(1) < 0 ? '▼ ' : ''}${Math.abs(v).toFixed(1)}%</span>`)((a - b) / b * 100);
+  const chipPt = (a, b) => !isFinite(a) || !isFinite(b) ? '' : (v => `<span class="ui-chip ${Math.abs(v) < 0.5 ? '' : v > 0 ? 'up' : 'dn'}">${+v.toFixed(1) > 0 ? '▲ ' : +v.toFixed(1) < 0 ? '▼ ' : ''}${Math.abs(v).toFixed(1)}</span>`)(a - b);
 
-  const chipPtInv = (a, b) => !isFinite(a) || !isFinite(b) ? '' : (v => `<span class="ui-chip ${Math.abs(v) < 0.5 ? '' : v > 0 ? 'dn' : 'up'}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)} pt</span>`)(a - b);   // (2026-12-02) % ค่าใช้จ่าย: เพิ่ม = แดง · ลด = เขียว
+  const chipPtInv = (a, b) => !isFinite(a) || !isFinite(b) ? '' : (v => `<span class="ui-chip ${Math.abs(v) < 0.5 ? '' : v > 0 ? 'dn' : 'up'}">${+v.toFixed(1) > 0 ? '▲ ' : +v.toFixed(1) < 0 ? '▼ ' : ''}${Math.abs(v).toFixed(1)}</span>`)(a - b);   // (2026-12-02) % ค่าใช้จ่าย: เพิ่ม = แดง · ลด = เขียว
   function injectCss() {
     if ($('mk-css')) return;
     const s = document.createElement('style'); s.id = 'mk-css';
@@ -81,9 +81,9 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     root.innerHTML = `<div class="mk">
       <section class="ui-metrics" id="mkTiles" aria-label="ตัวเลขหลัก">
         ${tile('rev', 'ยอดขาย (ถอด VAT)', '<b>นับ: ออนไลน์</b> = TikTok / Shopee / Facebook (รวม Line) / Lazada · <b>ทุกช่องทาง</b> = รวมตัวแทน / Modern Trade<br>' + (typeof ML_REV_TIP === 'string' ? ML_REV_TIP : 'ยอดขาย ÷ 1.07'))}
-        ${tile('kol', 'ค่า KOL', '% = ค่า KOL ÷ ยอดขาย (ถอด VAT) <br>ป้าย = เปลี่ยนกี่ pt จากช่วงก่อนหน้าที่ยาวเท่ากัน (เพิ่ม = แดง · ลด = เขียว)<br>ชี้เมาส์ที่ตัวเลข = แยก Conversion / PR<br>งบในไฟล์ทีม KOL (Conversion + PR) ตามเดือนที่โพสต์ — ตรงกับหน้า KOL<br>รวมงานที่ไฟล์ทีม KOL ยังไม่ระบุสินค้า<br>Business Insight ใช้ยอดบัญชี จึงอาจต่างกัน')}
-        ${tile('ads', 'ค่า Ads', '% = ค่า Ads ÷ ยอดขาย (ถอด VAT) <br>ป้าย = เปลี่ยนกี่ pt จากช่วงก่อนหน้าที่ยาวเท่ากัน (เพิ่ม = แดง · ลด = เขียว)<br>ชี้เมาส์ที่ตัวเลข = แยก Product / Shared<br>ยอดใช้จ่ายจริง ไม่รวม VAT<br><b>Product Ads</b> = ยิงสินค้านี้ตรง ๆ<br><b>Shared Ads</b> = Ads ที่ไม่ผูกสินค้า ปันตามยอดขายในช่องทาง · Ads PR ปันตามยอดขายทุกช่องทาง<br>นับแบบออนไลน์ ไม่รวมส่วนแบ่ง Ads PR ที่ปันให้ตัวแทน / Modern Trade (ประมาณ 0.5% ของค่า Ads)')}
-        ${tile('cm1', 'CM1', '<b>CM1 · Contribution Margin 1</b><br>ยอดขาย − ค่า KOL − ค่า Ads<br>เงินที่เหลือหลังจ่ายค่าการตลาด (ตัวเลขใหญ่ = % ของยอดขาย · ชี้เมาส์ดูเป็นบาท)<br>ป้าย = เปลี่ยนกี่ pt (จุด %) จากช่วงก่อนหน้าที่ยาวเท่ากัน')}
+        ${tile('kol', 'ค่า KOL', '% = ค่า KOL ÷ ยอดขาย (ถอด VAT) <br>ป้าย ▲▼ = % เพิ่ม / ลดกี่หน่วย จากช่วงก่อนหน้าที่ยาวเท่ากัน (เพิ่ม = แดง · ลด = เขียว)<br>ชี้เมาส์ที่ตัวเลข = แยก Conversion / PR<br>งบในไฟล์ทีม KOL (Conversion + PR) ตามเดือนที่โพสต์ — ตรงกับหน้า KOL<br>รวมงานที่ไฟล์ทีม KOL ยังไม่ระบุสินค้า<br>Business Insight ใช้ยอดบัญชี จึงอาจต่างกัน')}
+        ${tile('ads', 'ค่า Ads', '% = ค่า Ads ÷ ยอดขาย (ถอด VAT) <br>ป้าย ▲▼ = % เพิ่ม / ลดกี่หน่วย จากช่วงก่อนหน้าที่ยาวเท่ากัน (เพิ่ม = แดง · ลด = เขียว)<br>ชี้เมาส์ที่ตัวเลข = แยก Product / Shared<br>ยอดใช้จ่ายจริง ไม่รวม VAT<br><b>Product Ads</b> = ยิงสินค้านี้ตรง ๆ<br><b>Shared Ads</b> = Ads ที่ไม่ผูกสินค้า ปันตามยอดขายในช่องทาง · Ads PR ปันตามยอดขายทุกช่องทาง<br>นับแบบออนไลน์ ไม่รวมส่วนแบ่ง Ads PR ที่ปันให้ตัวแทน / Modern Trade (ประมาณ 0.5% ของค่า Ads)')}
+        ${tile('cm1', 'CM1', '<b>CM1 · Contribution Margin 1</b><br>ยอดขาย − ค่า KOL − ค่า Ads<br>เงินที่เหลือหลังจ่ายค่าการตลาด (ตัวเลขใหญ่ = % ของยอดขาย · ชี้เมาส์ดูเป็นบาท)<br>ป้าย ▲▼ = % เพิ่ม / ลดกี่หน่วย จากช่วงก่อนหน้าที่ยาวเท่ากัน')}
         ${tile('mer', 'MER', '<b>MER · Marketing Efficiency Ratio</b><br>ยอดขาย ÷ (ค่า KOL + ค่า Ads)<br>ลงการตลาด 1 บาท ได้ยอดขายกี่บาท<br>ป้าย = เปลี่ยนกี่ % จากช่วงก่อนหน้าที่ยาวเท่ากัน')}
       </section>
       <div class="mk-note" id="mkNote">&nbsp;</div>

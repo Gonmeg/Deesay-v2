@@ -282,7 +282,7 @@
     if (!PM || PM === 'err') return `<div class="pt-mom" data-k="${k}">เดือนก่อน ${PM === 'err' ? '—' : '…'}</div>`;
     const v = cfg[0](M), p = cfg[0](PM), d = v - p, pc = p > 0 ? d / p * 100 : null, cls = pc == null || Math.abs(pc) < 3 ? '' : d > 0 ? 'up' : 'dn';
     const rg = `${dTh(PR.from)} – ${dTh(PR.to)}`;
-    return `<div class="pt-mom" data-k="${k}">เดือนก่อน ${n0(p)} <span class="ui-chip ${cls}">${d >= 0 ? 'เพิ่ม' : 'ลด'} ${n0(Math.abs(d))} ${cfg[1]}${pc != null ? ` · ${d >= 0 ? '+' : '−'}${Math.abs(pc).toFixed(0)}%` : ''}</span>${tip(`เทียบช่วงวันเดียวกันของเดือนก่อน ${rg}\n${cfg[2]} · นับแบบเดียวกับตัวเลขด้านบน`)}</div>`;
+    return `<div class="pt-mom" data-k="${k}">เดือนก่อน ${n0(p)} <span class="ui-chip ${cls}">${d > 0 ? '▲ ' : d < 0 ? '▼ ' : ''}${pc != null ? Math.abs(pc).toFixed(1) + '%' : n0(Math.abs(d)) + ' ' + cfg[1]}</span>${tip(`เทียบช่วงวันเดียวกันของเดือนก่อน ${rg}\n${cfg[2]} · นับแบบเดียวกับตัวเลขด้านบน`)}</div>`;
   }
   async function loadPrev(base) {
     const pk = PKEY, my = ++pseq;
