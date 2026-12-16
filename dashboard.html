@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.17-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.17-b"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1819,7 +1819,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
         <div id="cpp-overview">
           <div class="card" style="margin-bottom:20px;">
             <div class="section-header" style="flex-wrap:wrap;gap:8px;">
-              <div class="section-title">สินค้าที่ขายผ่าน creator <span class="ads-info-wrap" style="position:relative;display:inline-block;"><span onclick="toggleFbeInfo('cpp-info-sku')" style="cursor:pointer;color:var(--text3);font-size:11px;font-weight:400;">ⓘ</span><div id="cpp-info-sku" class="ads-info-popover" style="display:none;text-transform:none;letter-spacing:normal;font-family:'Sarabun',sans-serif;position:absolute;top:16px;left:0;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11px;line-height:1.6;white-space:normal;width:300px;z-index:50;box-shadow:0 4px 16px rgba(0,0,0,0.3);color:var(--text2);font-weight:400;">ยอดขาย TikTok แยกตามสินค้า เฉพาะออเดอร์ที่มาจาก creator (ไม่รวมร้านขายเอง deesaythailand)<br><br><b>สัดส่วน creator</b> = ยอดผ่าน creator ÷ ยอด TikTok ทั้งหมดของสินค้านั้น — บอกว่าสินค้าไหน "พึ่ง creator" แค่ไหน<br><br><b>กระจุก top 5</b> = creator 5 อันดับแรกกินกี่ % ของยอด creator — สูงมาก = ยอดแขวนอยู่กับไม่กี่คน (เสี่ยงถ้าคนนั้นหยุด)<br><br>เทียบช่วงก่อน = ช่วงเวลายาวเท่ากันก่อนหน้า · ยอดก่อนหักยกเลิก · คลิกแถวเพื่อเจาะสินค้า</div></span></div>
+              <div class="section-title">สินค้าที่ขายผ่าน creator <span class="ads-info-wrap" style="position:relative;display:inline-block;"><span onclick="toggleFbeInfo('cpp-info-sku')" style="cursor:pointer;color:var(--text3);font-size:11px;font-weight:400;">ⓘ</span><div id="cpp-info-sku" class="ads-info-popover" style="display:none;text-transform:none;letter-spacing:normal;font-family:'Sarabun',sans-serif;position:absolute;top:16px;left:0;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:11px;line-height:1.6;white-space:normal;width:300px;z-index:50;box-shadow:0 4px 16px rgba(0,0,0,0.3);color:var(--text2);font-weight:400;">ยอดขาย TikTok แยกตามสินค้า เฉพาะออเดอร์ที่มาจาก creator (ไม่รวมร้านขายเอง deesaythailand)<br><br><b>สัดส่วน creator</b> = ยอดผ่าน creator ÷ ยอด TikTok ทั้งหมดของสินค้านั้น — บอกว่าสินค้าไหน "พึ่ง creator" แค่ไหน<br><br><b>กระจุก top 5</b> = creator 5 อันดับแรกกินกี่ % ของยอด creator — สูงมาก = ยอดแขวนอยู่กับไม่กี่คน (เสี่ยงถ้าคนนั้นหยุด)<br><br>เทียบเดือนก่อน = ช่วงวันเดียวกันของเดือนก่อน นับถึงวันที่ข้อมูลครบ (เช่น 1–15 ธ.ค. เทียบ 1–15 พ.ย.) · ยอดก่อนหักยกเลิก · คลิกแถวเพื่อเจาะสินค้า</div></span></div>
               <button class="btn btn-ghost" onclick="exportTable('tblCppSku')">⬇ Export CSV</button>
             </div>
             <div class="table-wrap">
@@ -1827,7 +1827,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
                 <thead><tr>
                   <th>#</th><th>SKU</th><th>ชื่อสินค้า</th>
                   <th class="sortable-th" onclick="cppSortBy('creator_rev')">ยอดผ่าน creator <span class="sort-ind" id="cpps-creator_rev"></span></th>
-                  <th>เทียบช่วงก่อน</th>
+                  <th>เทียบเดือนก่อน</th>
                   <th class="sortable-th" onclick="cppSortBy('creator_qty')">ชิ้น <span class="sort-ind" id="cpps-creator_qty"></span></th>
                   <th class="sortable-th" onclick="cppSortBy('share')">สัดส่วน creator <span class="sort-ind" id="cpps-share"></span></th>
                   <th class="sortable-th" onclick="cppSortBy('n_creators')">creator ที่ขายได้ <span class="sort-ind" id="cpps-n_creators"></span></th>
@@ -1866,7 +1866,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
             </div>
             <div class="table-wrap">
               <table id="tblCppCreators">
-                <thead><tr><th>#</th><th>Creator</th><th>ยอดขาย</th><th>ชิ้น</th><th>% ของยอด creator</th><th>เทียบช่วงก่อน</th><th>ขายครั้งแรก</th><th>ขายล่าสุด</th><th>สถานะ</th></tr></thead>
+                <thead><tr><th>#</th><th>Creator</th><th>ยอดขาย</th><th>ชิ้น</th><th>% ของยอด creator</th><th>เทียบเดือนก่อน</th><th>ขายครั้งแรก</th><th>ขายล่าสุด</th><th>สถานะ</th></tr></thead>
                 <tbody id="tbodyCppCreators"></tbody>
               </table>
             </div>
@@ -4064,19 +4064,22 @@ async function renderCpProductView() {
   if (cppSelectedSku) renderCppDetail(); else { renderCppSkuTable(); renderCppHeatmap(); }
 }
 
+// (2026-12-16) เทียบช่วงวันเดียวกันของเดือนก่อน (เมฆสั่ง) · RPC ส่ง cmp_* = ยอดช่วงนี้นับถึงวันที่ข้อมูลครบ (cmp_to) ให้เทียบกับเดือนก่อนจำนวนวันเท่ากัน
+const cppCmp = (r, f) => r && r['cmp_' + f] != null ? +r['cmp_' + f] : +((r || {})[f]) || 0;
+const cppCmpTxt = k => `<span>เทียบ ${cppDate(k.prev_from)}–${cppDate(k.prev_to)}${k.cmp_to && k.cmp_to < getDateValue('To') ? ` · นับถึง ${cppDate(k.cmp_to)}` : ''}</span>`;
 function renderCppKpis() {
   const k = cppData.kpi || {}, skus = cppData.skus || [];
   const total = (+k.creator_rev || 0) + (+k.shop_rev || 0), pTotal = (+k.prev_creator_rev || 0) + (+k.prev_shop_rev || 0);
   const share = total ? k.creator_rev / total : 0, pShare = pTotal ? k.prev_creator_rev / pTotal : 0;
   const row = cppSelectedSku ? skus.find(x => x.sku === cppSelectedSku) : null;
   const cards = row ? [
-    ['ยอดผ่าน creator', fmt(row.creator_rev), `${cppDelta(+row.creator_rev, +row.prev_creator_rev)} <span>เทียบ ${cppDate(k.prev_from)}–${cppDate(k.prev_to)}</span>`],
+    ['ยอดผ่าน creator', fmt(row.creator_rev), `${cppDelta(cppCmp(row, 'creator_rev'), +row.prev_creator_rev)} ${cppCmpTxt(k)}`],
     ['สัดส่วน creator ของสินค้านี้', (row.creator_rev + row.shop_rev ? row.creator_rev / (row.creator_rev + row.shop_rev) * 100 : 0).toFixed(0) + '%', `<span>ร้านขายเอง ${fmt(row.shop_rev)}</span>`],
     ['creator ที่ขายได้', fmt(row.n_creators) + ' คน', `<span>top: ${row.top_handle || '—'} ${row.creator_rev ? '(' + (row.top_rev / row.creator_rev * 100).toFixed(0) + '%)' : ''}</span>`],
     ['ชิ้นที่ขายผ่าน creator', fmt(row.creator_qty), `<span>เฉลี่ย ${fmt(row.creator_qty ? row.creator_rev / row.creator_qty : 0)}/ชิ้น</span>`],
   ] : [
-    ['ยอดผ่าน creator', fmt(k.creator_rev), `${cppDelta(+k.creator_rev, +k.prev_creator_rev)} <span>เทียบ ${cppDate(k.prev_from)}–${cppDate(k.prev_to)}</span>`],
-    ['สัดส่วน creator ของ TikTok', (share * 100).toFixed(0) + '%', `<span>ช่วงก่อน ${(pShare * 100).toFixed(0)}% · ร้านขายเอง ${fmt(k.shop_rev)}</span>`],
+    ['ยอดผ่าน creator', fmt(k.creator_rev), `${cppDelta(cppCmp(k, 'creator_rev'), +k.prev_creator_rev)} ${cppCmpTxt(k)}`],
+    ['สัดส่วน creator ของ TikTok', (share * 100).toFixed(0) + '%', `<span>เดือนก่อน ${(pShare * 100).toFixed(0)}% · ร้านขายเอง ${fmt(k.shop_rev)}</span>`],
     ['สินค้าที่ creator ขายได้', fmt(k.sku_count) + ' SKU', `<span>จาก ${skus.length} SKU ที่มียอด TikTok</span>`],
     ['creator ที่ขายได้', fmt(k.creator_count) + ' คน', `<span>เฉลี่ย ${fmt(k.creator_count ? k.creator_rev / k.creator_count : 0)}/คน</span>`],
   ];
@@ -4096,7 +4099,7 @@ function renderCppSkuTable() {
       <td class="rank ${i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : ''}">${i + 1}</td>
       <td class="cpp-sku">${r.sku}</td><td>${skuToName(r.sku)}</td>
       <td style="font-weight:600;">${fmt(r.creator_rev)}</td>
-      <td>${cppDelta(r.creator_rev, +r.prev_creator_rev)}</td>
+      <td>${cppDelta(cppCmp(r, 'creator_rev'), +r.prev_creator_rev)}</td>
       <td>${fmt(r.creator_qty)}</td>
       <td>${cppShareBar(r.share)}</td>
       <td>${fmt(r.n_creators)}</td>
@@ -4149,7 +4152,7 @@ function renderCppDetail() {
       <td>${cppHandleLink(r.handle)}${isNew ? ' <span class="cpp-delta new">เริ่มขายช่วงนี้</span>' : ''}</td>
       <td style="font-weight:600;">${fmt(r.rev)}</td><td>${fmt(r.qty)}</td>
       <td>${cppShareBar(crTotal ? r.rev / crTotal : 0)}</td>
-      <td>${cppDelta(+r.rev, +r.prev_rev)}</td>
+      <td>${cppDelta(cppCmp(r, 'rev'), +r.prev_rev)}</td>
       <td>${cppDate(r.first_date)}</td><td>${cppDate(r.last_date)}</td><td>${st}</td>
     </tr>`; }).join('') : '<tr><td colspan="9" class="empty">ยังไม่มี creator ขายสินค้านี้ในช่วงที่เลือก</td></tr>';
   // น่าส่งของให้ลอง
