@@ -3,7 +3,7 @@
 //   Supabase สรุปให้ที่ RPC mt_hub_page (ห้าง × เดือน × สินค้า + รายสาขา) — ไม่ส่งตารางดิบทั้งตารางมาคิดในเครื่องแล้ว
 //   กดตัวเลขในตารางสินค้า → RPC mt_branch_detail (มาจากสาขาไหนบ้าง) · Business Insight ยังใช้ใบกำกับขายเข้า (ตรงงบ)
 //   ใช้ของกลางจาก dashboard.html: _mtRetailer, MT_RETAILERS, supaRpc, fmt, PL_TH_M, makeChart, trOpenShell, pageNote, DG_SCHED
-const MT_COLORS = { Eveandboy: '#D4537E', Konvy: '#1D9E75', Watsons: '#378ADD', CJ: '#BA7517' };   // ค่าเริ่มต้น — ทีมเปลี่ยนได้ที่ปุ่ม 🎨 สีห้าง (เก็บใน ui_settings.mt_colors)
+const MT_COLORS = { Eveandboy: '#D4537E', Konvy: '#1D9E75', Watsons: '#378ADD', CJ: '#BA7517', CastleC: '#8B5CF6' };   // ค่าเริ่มต้น — ทีมเปลี่ยนได้ที่ปุ่ม 🎨 สีห้าง (เก็บใน ui_settings.mt_colors)
 const MT_PALETTE = ['#D4537E', '#E1306C', '#F43F5E', '#EF4444', '#F97316', '#F59E0B', '#EAB308', '#BA7517', '#84CC16', '#22C55E',
   '#1D9E75', '#14B8A6', '#06B6D4', '#0EA5E9', '#378ADD', '#6366F1', '#8B5CF6', '#A855F7', '#EC4899', '#64748B'];
 let _mtColorsLoaded = false;
@@ -89,7 +89,7 @@ function mtSet(id, html) { const el = document.getElementById(id); if (!el || el
 
 async function renderMtHub() {
   { const sel = document.getElementById('filterSubChannel'); if (sel && sel.dataset.mt) _mtRetailer = sel.value || ''; }   // ห้างที่เลือกในช่องด้านบน (กดค้นหา)
-  { const M = { 'MT-EVE': 'Eveandboy', 'MT-KONVY': 'Konvy', 'MT-WATSONS': 'Watsons', 'MT-CJ': 'CJ' }; if (M[_mtRetailer]) _mtRetailer = M[_mtRetailer]; }   // กันค่ารหัสเก่าค้าง
+  { const M = { 'MT-EVE': 'Eveandboy', 'MT-KONVY': 'Konvy', 'MT-WATSONS': 'Watsons', 'MT-CJ': 'CJ', 'MT-CASTLE': 'CastleC' }; if (M[_mtRetailer]) _mtRetailer = M[_mtRetailer]; }   // กันค่ารหัสเก่าค้าง
   const R = _mtRetailer;
   { const t = document.getElementById('pageTitle'); if (t) t.textContent = R ? `Modern Trade — ${R}` : pageTitles.mthub; }
   document.getElementById('mtAdsCard').style.display = R ? 'none' : '';
@@ -116,7 +116,7 @@ async function renderMtHub() {
   const waiting = empty && latest && from > latest;   // ช่วงที่เลือกอยู่หลังไฟล์ล่าสุด = ห้างยังไม่ส่งยอด
   const emptyTxt = waiting ? `ห้างยังไม่ส่งยอดของช่วงนี้ · ไฟล์ล่าสุดถึง ${PL_TH_M(latest)}` : 'ไม่มียอดในช่วงที่เลือก';
   const nBr = brs.filter(b => b.has).length;
-  const src = mtTip('ยอดขายจากไฟล์รายงานของห้าง (Watsons / Eveandboy / Konvy / CJ) = ยอดที่ห้างขายออกจริง คิดราคาที่ห้างจ่ายเรา รวม VAT · ยอดเป็นรายเดือน ลงไว้วันที่ 1 เลือกช่วงให้ครอบวันที่ 1 ถึงจะเห็นยอดเดือนนั้น · ทุกหน้าใช้ชุดนี้ ยกเว้น Business Insight (ใช้ใบกำกับขายตามงบ)');
+  const src = mtTip('ยอดขายจากไฟล์รายงานของห้าง (Watsons / Eveandboy / Konvy / CJ / CastleC) = ยอดที่ห้างขายออกจริง คิดราคาที่ห้างจ่ายเรา รวม VAT · Konvy = หลังหัก DC 3% · ยอดเป็นรายเดือน ลงไว้วันที่ 1 เลือกช่วงให้ครอบวันที่ 1 ถึงจะเห็นยอดเดือนนั้น · ทุกหน้าใช้ชุดนี้ ยกเว้น Business Insight (ใช้ใบกำกับขายตามงบ)');
 
   // KPI
   let kpis;

@@ -907,7 +907,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.16-b"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.17-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1942,7 +1942,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
         #page-mthub .seg-sm button { border:0; background:var(--bg2); color:var(--text2); font:inherit; font-size:12px; padding:5px 12px; cursor:pointer; }
         #page-mthub #tblMtBranch { table-layout:fixed; width:100%; } #page-mthub #tblMtBranch th:first-child { width:44px; } #page-mthub #tblMtBranch td:nth-child(2) { white-space:normal; }
         #page-mthub #tblMtSide.mt-fixed { table-layout:fixed; width:100%; } #page-mthub #tblMtSide.mt-fixed th:first-child { width:28%; }
-        #page-mthub #tblMtProd { table-layout:fixed; width:100%; } #page-mthub #tblMtProd th:first-child { width:170px; } #page-mthub #tblMtProd th:nth-child(2) { width:84px; } #page-mthub #tblMtProd th:nth-child(n+2), #page-mthub #tblMtProd td:nth-child(n+2) { padding-left:6px; padding-right:6px; } #page-mthub #tblMtProd td:first-child { white-space:normal; }   /* ความกว้างคอลัมน์คงที่: ชื่อสินค้าตัดบรรทัดได้ คอลัมน์ห้างครบในจอ 1440 และตารางไม่ขยับตอนแบ่งหน้า */
+        #page-mthub #tblMtProd { table-layout:fixed; width:100%; } #page-mthub #tblMtProd th:nth-child(2) { width:84px; } #page-mthub #tblMtProd th:nth-child(n+2), #page-mthub #tblMtProd td:nth-child(n+2) { padding-left:6px; padding-right:6px; } #page-mthub #tblMtProd td:first-child { white-space:normal; } #page-mthub #tblMtProd th:first-child { width:140px; } #page-mthub #tblMtProd thead th:nth-child(n+3) { white-space:normal; line-height:1.25; vertical-align:bottom; } #page-mthub #tblMtProd thead th:nth-child(n+3) .mt-dot { display:block; margin:0 0 3px auto; }   /* (2026-12-17) 5 ห้าง: จุดสีอยู่บรรทัดบน ชื่อห้างบรรทัดล่าง ไม่ทับกันที่จอ 1440 */   /* ความกว้างคอลัมน์คงที่: ชื่อสินค้าตัดบรรทัดได้ คอลัมน์ห้างครบในจอ 1440 และตารางไม่ขยับตอนแบ่งหน้า */
         #page-mthub .mt-empty { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; font-size:13px; color:var(--text2); text-align:center; }
         #page-mthub .mt-empty[hidden] { display:none; }
         #page-mthub .seg-sm button.on { background:var(--accent, #b8862f); color:#fff; font-weight:700; }
@@ -2897,7 +2897,7 @@ function showPage(page, lockCh, el) {
 
   // หน้า "ภาพรวมยอดขาย" และ "แยกตาม Channel" ให้กลับไปเป็นค่า default เสมอทุกครั้งที่กดเข้ามา
   // (ทุกช่องทาง + ปีนี้) กันปัญหา filter ค้างจากหน้า Hub ที่เพิ่งดูมาก่อนหน้า
-  // (2026-09-30) หน้า Modern Trade: ช่อง Sub-Channel ด้านบนใช้เลือกห้าง (ทั้งหมด / Eveandboy / Konvy / Watsons / CJ) — ออกจากหน้านี้แล้วคืนเป็น Sub-Channel ปกติ
+  // (2026-09-30) หน้า Modern Trade: ช่อง Sub-Channel ด้านบนใช้เลือกห้าง (ทั้งหมด / Eveandboy / Konvy / Watsons / CJ / CastleC) — ออกจากหน้านี้แล้วคืนเป็น Sub-Channel ปกติ
   { const mtSel = document.getElementById('filterSubChannel'), mtLbl = document.querySelector('#subChannelGroup .filter-label');
     if (page === 'mthub' && mtSel) {
       if (subGroup) { subGroup.style.display = 'flex'; subGroup.style.opacity = '1'; subGroup.style.pointerEvents = 'auto'; }
@@ -3795,13 +3795,13 @@ let lsSelectedCreators = [];
 let _lsAllCreators = [];
 
 // ===== MODERN TRADE HUB =====
-const MT_STORE_NAMES = { 'MT-EVE': 'Eveandboy', 'MT-KONVY': 'Konvy', 'MT-WATSONS': 'Watsons', 'MT-CJ': 'CJ' };
+const MT_STORE_NAMES = { 'MT-EVE': 'Eveandboy', 'MT-KONVY': 'Konvy', 'MT-WATSONS': 'Watsons', 'MT-CJ': 'CJ', 'MT-CASTLE': 'CastleC' };   // (2026-12-17) เพิ่ม CastleC
 function mtStoreName(sub) { return MT_STORE_NAMES[sub] || sub || 'ไม่ระบุ'; }
 
 // ===== Modern Trade — โค้ดหน้าอยู่ใน mthub.js (แยกออก 2026-11-04 · โหลดครั้งแรกที่เปิดหน้า) =====
 //   ที่เหลือตรงนี้ = ของที่หน้าอื่น / เมนู / ตัวกรองด้านบนใช้ด้วย
 let _mtRetailer = '';
-const MT_RETAILERS = ['Eveandboy', 'Konvy', 'Watsons', 'CJ'];
+const MT_RETAILERS = ['Eveandboy', 'Konvy', 'Watsons', 'CJ', 'CastleC'];
 function mtGo(r) { _mtRetailer = r || ''; showPage('mthub'); }
 function loadMtHubPage() {
   if (window.renderMtHub) { window.renderMtHub(); return; }
