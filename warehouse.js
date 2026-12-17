@@ -84,19 +84,24 @@
     : ([...new Set(list.map(o => o.shop).filter(Boolean).map(String))].map(id => (SHOPS.find(x => x[0] === id) || [id, 'Shopee ' + id])[1]).join(' + ') || 'Shopee');
   const apiP = body => S.platform === 'shopee' ? api({ ...body, shop: 'all' }, 'wh-shopee') : api(body);
   async function api(body, fn) {
+    await fixReady();   // (2026-12-17) ตารางแปลงรหัสพร้อมก่อนแตกรายการสินค้า
     const r = await fetch(window.SUPABASE_URL + '/functions/v1/' + (fn || 'wh-labels'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + Auth.token(), apikey: window.SUPABASE_ANON_KEY }, body: JSON.stringify(body) });
     let j = null; try { j = await r.json(); } catch (e) {}
     if (!r.ok || !j || j.error) throw new Error((j && j.error) || ('เชื่อมต่อไม่ได้ (' + r.status + ')'));
     return j;
   }
 
+  // (2026-12-17) รหัสที่ตั้งผิดใน Platform → รหัสจริง (ตาราง wh_sku_fix เช่น BODYBRUSH → TTBBR) ใช้ทั้งใบหยิบและยอดตัดสต๊อก · ฝั่งฐานข้อมูล wh_stock_out_put แปลงซ้ำอีกชั้น
+  const FIX = {}; let fixP = null;
+  const fixReady = () => fixP || (fixP = Promise.resolve(Auth.client.from('wh_sku_fix').select('from_sku, to_sku')).then(({ data, error }) => { if (error) throw error; (data || []).forEach(r => { FIX[String(r.from_sku).toUpperCase()] = String(r.to_sku).toUpperCase(); }); }).catch(e => { fixP = null; console.warn('wh_sku_fix', e); }));
+  const fx = c => FIX[c] || c;
   // ───── แปลงคำสั่งซื้อ: แตกรหัสชุด "AAAx1+BBBx2" เป็นสินค้าจริงทีละตัว ─────
   function splitSku(s) {
     const out = [];
     String(s || '').split('+').forEach(p => {
       p = p.trim(); if (!p) return;
       const m = p.match(/^(.*?)\s*[xX×]\s*(\d+)$/);
-      out.push(m && m[1] ? { code: m[1].trim().toUpperCase(), qty: Number(m[2]) } : { code: p.toUpperCase(), qty: 1 });
+      out.push(m && m[1] ? { code: fx(m[1].trim().toUpperCase()), qty: Number(m[2]) } : { code: fx(p.toUpperCase()), qty: 1 });
     });
     return out.length ? out : [{ code: '(ไม่มี SKU)', qty: 1 }];
   }
@@ -215,7 +220,7 @@
     if (force !== true && fresh('ship')) { showTab(); return; }
     if (S.lzBusy === plat) { if (force === true) S.lzAgain = plat; return; } S.lzBusy = plat; S.err = ''; stamp();   // กำลังโหลดอยู่ + สั่งโหลดใหม่ (หลังอัปไฟล์) = โหลดซ้ำอีกรอบเมื่อรอบนี้เสร็จ
     try {
-      const j = await FM(plat).orders(ymdL(new Date()), force === true);
+      const [j] = await Promise.all([FM(plat).orders(ymdL(new Date()), force === true), fixReady()]);
       LC[keyOf('ship', plat)] = { j: { names: j.names, printed: {} }, rows: j.orders.map(derive), got: Date.now() };
     } catch (e) { if (S.platform === plat) S.err = PL(plat) + ': ' + e.message; }
     if (S.lzBusy === plat) S.lzBusy = false;
