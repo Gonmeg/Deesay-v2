@@ -110,8 +110,11 @@ body.light-theme .ap .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     const set = (k, v, d) => { const el = $('apTiles').querySelector(`[data-k="${k}"]`); el.querySelector('.ui-metric-v').innerHTML = v; el.querySelector('.ui-metric-d').innerHTML = d; };
     set('gmv', n0(g), `${chip(g, pg, 'up')}<span>${pg ? `${lbl} ${n0(pg)}` : ''}</span>`);
     set('ads', n0(a), `${chip(a, pa)}<span>${pa ? `${lbl} ${n0(pa)}` : ''}</span>`);
-    const R = roasOf()._all;
-    set('pct', window.adPctHtml(R.g, R.a), `${R.g && pg ? chipPt(R.a / R.g * 100, pa / pg * 100) : ''}<span>${pg && pa ? `ก่อน ${pc(pa, pg)} · ${xx(pg, pa)}` : ''}</span>`);
+    const RO = roasOf(), R = RO._all;
+    // (2026-12-19) % ค่า Ads นับถึงวันที่ข้อมูลครบของแต่ละช่องทาง → ถ้ามีช่องทางที่ยังไม่ถึงวันสุดท้ายของช่วง บอกบนหน้าเลย (ตัวเลขไม่เท่ากับ ค่า Ads ÷ ยอดขาย ด้านซ้าย)
+    const cap0 = CHS.map(c => RO[c] && RO[c].cap).filter(Boolean).sort()[0], toD = String(D.to || '').slice(0, 10);
+    const capNote = cap0 && toD && cap0 < toD ? `<span>บางช่องทางนับถึง ${+cap0.slice(8, 10)} ${MONTHS_TH[+cap0.slice(5, 7) - 1]}</span>` : '';
+    set('pct', window.adPctHtml(R.g, R.a), `${R.g && pg ? chipPt(R.a / R.g * 100, pa / pg * 100) : ''}<span>${pg && pa ? `ก่อน ${pc(pa, pg)} · ${xx(pg, pa)}` : ''}</span>${capNote}`);
   }
 
   function drawChart() {

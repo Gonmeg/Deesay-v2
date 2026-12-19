@@ -1900,7 +1900,7 @@ async function clMonthsRender(cur) {
   const box = document.getElementById('clMonths'); if (!box) return
   const ms = clMonthsList()
   const res = await Promise.all(ms.map(m => DB.rpc('month_close_status', { p_month: m + '-01' }).then(r => r.data).catch(() => null)))
-  box.innerHTML = ms.map((m, i) => { const d = res[i], st = d ? clBuild(d).filter(x => x.st !== 'last') : [], n = st.filter(x => x.st === 'done').length
+  box.innerHTML = ms.map((m, i) => { const d = res[i], st = d ? clBuild(d).filter(x => x.key !== 'exp' && x.st !== 'last') : [], n = st.filter(x => x.st === 'done').length
     return `<button type="button" class="ph-tab${m === cur ? ' on' : ''}" data-m="${m}"><b>${closeMonLbl(m)}</b><small class="${st.length && n === st.length ? 'ok' : ''}">${!d ? '—' : n === st.length ? '✓ ครบ' : `${n} / ${st.length}`}</small></button>` }).join('')
   box.querySelectorAll('.ph-tab').forEach(b => b.onclick = () => { if (_clUpKey) clUnInline(); const mi = document.getElementById('closeMonth'); mi.value = b.dataset.m; _clOpen = null; _clCheck = null; closeLoadStatus() })
 }
@@ -1921,7 +1921,7 @@ async function closeLoadStatus() {
   try {
     const { data: d, error } = await DB.rpc('month_close_status', { p_month: mo + '-01' })
     if (error) throw new Error(error.message)
-    const steps = clBuild(d), tasks = steps.filter(x => x.st !== 'last'), nDone = tasks.filter(x => x.st === 'done').length
+    const steps = clBuild(d), tasks = steps.filter(x => x.key !== 'exp' && x.st !== 'last'), nDone = tasks.filter(x => x.st === 'done').length
     const next = steps.find(x => x.st !== 'done'), pct = Math.round(nDone / tasks.length * 100)
     if (!_clOpen || !steps.some(x => x.key === _clOpen)) _clOpen = next ? next.key : null
     document.getElementById('clHero').innerHTML = `<div class="cl-ring" style="--p:${pct}"><span>${nDone}/${tasks.length}</span></div>
