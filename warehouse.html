@@ -98,6 +98,13 @@ table.wh-t{width:100%;border-collapse:collapse;font-size:13px}
 /* (2026-12-01) ตัวเลือกวันที่แบบ Dashboard: ปุ่มเดียว → แผง ซ้าย = ช่วงลัด · ขวา = เลือกวัน (ปฏิทินกลาง ui.js) */
 .wh-day .drp-btn{min-width:190px;height:34px}.wh-day .drp-btn svg{flex:none;color:var(--text3)}.wh-day .drp-menu{left:auto;right:0;padding:8px;min-width:0}.ui-dd.wh-day.is-open .drp-menu{display:flex;gap:8px}
 .wh-day .drp-l{display:flex;flex-direction:column;min-width:150px;padding-right:8px;border-right:1px solid var(--border)}.wh-day .drp-r{width:240px;display:flex;flex-direction:column}.wh-day .drp-custom{padding:0 6px}.wh-day .drp-custom .ui-datebtn{width:100%;justify-content:flex-start}.wh-day .drp-ok{margin:10px 6px 2px auto}.wh-day .ui-dd-item:disabled{opacity:.35;cursor:default}
+/* (2026-12-19) ช่วงวันที่แบบ Dashboard: รายเดือน + ตั้งแต่–ถึง */
+.wh-rng .drp-r{width:300px}.wh-rng .drp-custom{display:flex;align-items:center;gap:6px;padding:0 6px}.wh-rng .drp-custom .ui-datebtn{flex:1;width:auto}
+.drp-yr{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 6px}.drp-yr b{font-size:13px;font-weight:600;color:var(--text)}
+.drp-yr button{width:28px;height:28px;border:0;border-radius:var(--r-sm,6px);background:none;color:var(--text2);font-size:17px;cursor:pointer}.drp-yr button:hover:not(:disabled){background:var(--bg3);color:var(--text)}.drp-yr button:disabled{opacity:.3;cursor:default}
+.drp-mg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:0 6px 4px}.drp-mg button{height:30px;border:1px solid var(--border);border-radius:var(--r-sm,6px);background:var(--bg2);color:var(--text2);font:inherit;font-size:13px;cursor:pointer}
+.drp-mg button:hover:not(:disabled){background:var(--bg3);color:var(--text)}.drp-mg button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}.drp-mg button:disabled{opacity:.3;cursor:default}
+.wh-rng .drp-btn{min-width:230px}
 .wh-t th.wh-gh{border-bottom:1px solid var(--border);padding-bottom:6px}
 #stkTbl .gs{border-left:1px solid var(--border)}#stkTbl .gx{background:rgba(239,68,68,.08)}#stkTbl th.gx{color:#f87171}body.light-theme #stkTbl th.gx{color:#dc2626}#stkTbl td.gx{background:rgba(239,68,68,.10)}body.light-theme #stkTbl td.gx,body.light-theme #stkTbl th.gx{background:rgba(239,68,68,.06)}#stkTbl tfoot .gx{background:transparent}   /* แบ่งกลุ่ม ออกตามใบปะหน้า | ยกเลิกหลังพิมพ์ (พื้นจาง) | ชีท */   /* หัวกลุ่มคอลัมน์ (สต็อกวันนี้) */
 .wh-t tr.gone td{background:var(--red-soft,rgba(220,60,60,.06))}.wh-t tr.gone .wh-btn.sm{margin-top:4px}   /* (2026-11-24) กำลังแพ็ค: คำสั่งซื้อที่ไม่อยู่ในรอจัดส่งแล้ว */
@@ -259,14 +266,20 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
 
   <!-- หน้า 2: สรุปการจัดส่งวันนี้ -->
   <section class="wh-page" id="v-summary">
-    <div class="wh-top"><h1>สรุปการจัดส่งวันนี้</h1><span class="wh-status" id="stSum">—</span><span class="sp"></span>
-      <div style="width:170px"><input class="wh-in" type="date" id="sumDate"></div><button class="wh-btn pri" id="sumBtn" type="button">ค้นหา</button></div>
-    <div class="wh-kp cards">
+    <div class="wh-top"><h1 id="sumH">สรุปการจัดส่งวันนี้</h1><span class="wh-status" id="stSum">—</span><span class="sp"></span>
+      <div style="width:170px"><input class="wh-in" type="date" id="sumDate"><input class="wh-in" type="date" id="sumTo"></div><button class="wh-btn pri" id="sumBtn" type="button">ค้นหา</button></div>
+    <div class="wh-kp cards" id="sumK1">
       <div><small>พิมพ์ใบปะหน้าแล้วทั้งหมด <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>พิมพ์ใบปะหน้าแล้วทั้งหมด</b><br>คำสั่งซื้อที่กดจัดส่งและพิมพ์ใบปะหน้าในวันที่เลือก (เวลาไทย) ทั้งจากหน้านี้และ Seller Center<br><b>รวม</b> TikTok + Shopee Mall + Shopee 24hr และคำสั่งซื้อที่ถูกยกเลิกภายหลัง เนื่องจากหยิบสินค้าออกจากคลังแล้ว<br>นับตามเวลาที่กดจัดส่ง ไม่ใช่เวลาที่ลูกค้าสั่งซื้อ · Shopee ที่กดจัดส่งจาก Seller Center ใช้เวลาของเหตุการณ์แรกในการติดตามพัสดุ (Tracking) แทน<br><b>ไม่รวม</b> Lazada / Facebook / Fasai (ตามไฟล์ Upload ไม่มีสถานะ) — แสดงจำนวนแยกใต้ตัวเลข และอยู่ในตาราง<br>Fasai = ไฟล์ Upload Fasai TikTok / Shopee + เพจ Fasai ในไฟล์ Facebook</span></span></small><b id="sP">—</b><span class="wh-sub" id="sPs"></span></div>
       <div><small>รอขนส่งเข้ารับ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รอขนส่งเข้ารับ</b><br>คำสั่งซื้อที่พิมพ์ใบปะหน้าในวันที่เลือก และขนส่งยังไม่เข้ารับ<br><b>ไม่รวม</b> คำสั่งซื้อที่ถูกยกเลิก</span></span></small><b id="sA">—</b></div>
       <div><small>ขนส่งรับแล้ว <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ขนส่งรับแล้ว</b><br>คำสั่งซื้อที่พิมพ์ใบปะหน้าในวันที่เลือก และขนส่งรับแล้ว (อยู่ระหว่างจัดส่ง / จัดส่งสำเร็จ)</span></span></small><b id="sB">—</b></div>
       <div><small>ยกเลิกหลังพิมพ์ใบปะหน้า <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ยกเลิกหลังพิมพ์ใบปะหน้า</b><br>คำสั่งซื้อที่พิมพ์ใบปะหน้าในวันที่เลือก แล้วลูกค้ายกเลิกภายหลัง ขนส่งสแกนรับไม่ได้ ต้องรับคืนเข้าคลัง<br>นับเฉพาะที่พิมพ์ในวันที่เลือก · แท็บ "ยกเลิกหลังพิมพ์" ในหน้าพิมพ์ใบปะหน้าแสดงย้อนหลัง 7 วัน ตัวเลขจึงมากกว่า</span></span></small><b id="sD">—</b></div>
       <div><small>รอจัดส่ง (คงค้างทั้งหมด) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รอจัดส่ง (คงค้างทั้งหมด)</b><br>คำสั่งซื้อที่ยังไม่ได้กดจัดส่ง ทุกวันที่สั่งซื้อ ณ เวลาปัจจุบัน<br><b>รวม</b> TikTok + Shopee Mall + Shopee 24hr · ไม่ขึ้นกับวันที่เลือก</span></span></small><b id="sC">—</b></div>
+    </div>
+    <!-- (2026-12-19) เลือกหลายวัน: นับจากที่ระบบเก็บไว้ (ไม่มีสถานะขนส่ง) -->
+    <div class="wh-kp cards" id="sumK2" style="display:none">
+      <div><small>พิมพ์ใบปะหน้าแล้วทั้งหมด <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>พิมพ์ใบปะหน้าแล้วทั้งหมด (หลายวัน)</b><br>คำสั่งซื้อที่กดจัดส่ง + พิมพ์ใบปะหน้าจากหน้านี้ในช่วงที่เลือก (เวลาไทย) นับครั้งแรกที่พิมพ์ของแต่ละคำสั่งซื้อ<br><b>รวม</b> TikTok + Shopee Mall + Shopee 24hr และคำสั่งซื้อที่ถูกยกเลิกภายหลัง<br><b>ไม่รวม</b> ที่กดจัดส่งจาก Seller Center (ดูวันเดียวนับด้วย จึงอาจมากกว่าเล็กน้อย ปกติ Shopee ต่างวันละไม่กี่ออเดอร์) · Lazada / Facebook / Fasai (ตามไฟล์ Upload) แสดงแยกใต้ตัวเลข<br>มีข้อมูลตั้งแต่ 23 พ.ย. 69 (Lazada / Facebook ตั้งแต่ 1 ธ.ค. · Fasai ตั้งแต่ 8 ธ.ค.)</span></span></small><b id="rP">—</b><span class="wh-sub" id="rPs"></span></div>
+      <div><small>เฉลี่ยต่อวัน <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>เฉลี่ยต่อวัน</b><br>พิมพ์ใบปะหน้าแล้วทั้งหมด ÷ จำนวนวันที่มีการจัดส่งในช่วงที่เลือก<br><b>รวม</b> TikTok + Shopee Mall + Shopee 24hr<br><b>ไม่รวม</b> วันที่ไม่มีการจัดส่ง (เช่น วันหยุด) · Lazada / Facebook / Fasai</span></span></small><b id="rA">—</b><span class="wh-sub" id="rAs"></span></div>
+      <div><small>วันที่พิมพ์มากสุด <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>วันที่พิมพ์มากสุด</b><br>วันที่มีคำสั่งซื้อพิมพ์ใบปะหน้ามากที่สุดในช่วงที่เลือก<br><b>รวม</b> TikTok + Shopee Mall + Shopee 24hr<br><b>ไม่รวม</b> Lazada / Facebook / Fasai</span></span></small><b id="rM">—</b><span class="wh-sub" id="rMs"></span></div>
     </div>
     <div class="wh-card fitc"><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:8px"><span style="font-weight:600" id="sumTtl">คำสั่งซื้อที่พิมพ์ใบปะหน้า แยกตามบริษัทขนส่ง × ช่องทาง</span></div>
       <table class="wh-t" id="sumTbl"><thead id="sumHead"></thead><tbody id="sumBody"></tbody><tfoot id="sumFoot"></tfoot></table>
@@ -330,14 +343,15 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
   <section class="wh-page" id="v-history">
     <div class="wh-top"><h1>ประวัติการพิมพ์ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>พิมพ์ซ้ำ (Reprint)</b><br>ข้ามวันได้ · ขนส่งรับแล้วก็พิมพ์ได้<br><b>ก่อนขนส่งรับ</b> = ขอใบปะหน้าใหม่จาก TikTok / Shopee<br><b>หลังขนส่งรับ</b> = ใช้ไฟล์ที่ระบบเก็บไว้ 30 วัน (พิมพ์ตั้งแต่ 26 พ.ย. 69) · ไม่มีไฟล์ = ลองขอจาก TikTok / Shopee<br><b>ไม่รวม</b> คำสั่งซื้อที่ถูกยกเลิก<br><b>เลือกบางรายการ</b> = ติ๊กเฉพาะเลขที่ต้องการ</span></span></h1><span class="wh-status" id="stHis">—</span></div>
     <div class="mv-bar" style="margin-bottom:14px">
-      <div class="f"><label>วันที่พิมพ์</label><input type="date" id="hisDate"></div>
+      <div class="f"><label>วันที่พิมพ์</label><div><input type="date" id="hisDate"><input type="date" id="hisTo"></div></div>
       <div class="f" style="width:200px"><label>Platform</label><div class="ui-dd wh-sel" id="hisPlat"></div></div>
       <div class="f" style="width:240px"><label>เลขคำสั่งซื้อ</label><input class="wh-in" id="hisQ" placeholder="พิมพ์หรือวางเลข" autocomplete="off"></div>
       <button class="wh-btn pri" id="hisBtn" type="button">ค้นหา</button>
     </div>
     <div class="wh-card">
       <table class="wh-t"><thead><tr><th>เวลาที่พิมพ์</th><th>Platform</th><th class="l">ผู้พิมพ์</th><th>จัดส่ง + พิมพ์</th><th>พิมพ์ซ้ำ</th><th>ไม่สำเร็จ</th><th></th></tr></thead><tbody id="hisBody"></tbody></table>
-      <div class="wh-empty" id="hisEmpty" style="display:none"></div></div>
+      <div class="wh-empty" id="hisEmpty" style="display:none"></div>
+      <div class="wh-pager"><span id="hisPgInfo"></span><span class="pg" id="hisPgBtns"></span></div></div>
   </section>
 </main>
 
