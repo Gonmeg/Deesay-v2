@@ -168,6 +168,7 @@ body.light-theme .sa-hero .ui-metric, body.light-theme .sa-strip2 .ui-metric { b
 .sa-hero .ui-metric:last-child, .sa-strip2 .ui-metric:last-child { box-shadow:none; }
 .sa-hero .ui-metric-v { font-size:clamp(22px, 2vw, 30px); }
 .sa-md { display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--text3); white-space:nowrap; overflow:hidden; font-variant-numeric:tabular-nums; }
+#shads-kpis .sa-md { flex-wrap:wrap; white-space:normal; row-gap:2px; }   /* (2026-12-19) ป้าย ▲▼ + ข้อความใต้ตัวเลขไม่ถูกตัดที่จอ 1440 */
 .sa-strip2 { background:var(--bg2) !important; border:1px solid var(--panel-line, var(--border)) !important; box-shadow:var(--sh) !important; border-radius:12px !important; grid-template-columns:repeat(6, minmax(0, 1fr)) !important; margin-bottom:16px; }
 .sa-grid2 { display:grid; grid-template-columns:minmax(0, 1.6fr) minmax(0, 1fr); gap:16px; align-items:stretch; margin-bottom:16px; }
 .sa-grid2 > .card { margin:0; }
@@ -539,7 +540,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
   #tblKj tr.pl-detail > td, #tblKj tr.pl-detail:hover > td { background:transparent !important; }
   .kj-ic { display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; padding:0 4px; border-radius:5px; font:700 10.5px/1 'Sarabun', sans-serif; margin-right:3px; vertical-align:middle; }
   #tblKj td { overflow:hidden; text-overflow:ellipsis; } #tblKj td.kj-icons { white-space:nowrap; overflow:visible; text-overflow:clip; }
-  @media (max-width:1500px) { #tblKj th, #tblKj td:not(.c-left):not(.kj-icons) { white-space:normal; } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก: หัวคอลัมน์ / ข้อความยาวขึ้นบรรทัดใหม่แทนโดนตัด */
+  @media (max-width:1500px) { #tblKj th, #tblKj td:not(.c-left):not(.kj-icons) { white-space:normal; } #tblKj th.kj-st, #tblKj td.kj-st { padding-left:6px; padding-right:6px; } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก: หัวคอลัมน์ / ข้อความยาวขึ้นบรรทัดใหม่แทนโดนตัด */
   .kj-cal { width:100%; border-collapse:separate; border-spacing:3px; font-family:'Sarabun',sans-serif; }
   .kj-cal th { font-size:11.5px; color:var(--text2); font-weight:600; padding:6px 4px; text-align:center; white-space:nowrap; }
   .kj-cal td { text-align:center; padding:8px 4px; border-radius:7px; font-size:12px; min-width:78px; background:var(--h, transparent); cursor:default; }
@@ -907,7 +908,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.17-b"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.19-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1941,6 +1942,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
         #page-mthub .seg-sm { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
         #page-mthub .seg-sm button { border:0; background:var(--bg2); color:var(--text2); font:inherit; font-size:12px; padding:5px 12px; cursor:pointer; }
         #page-mthub #tblMtBranch { table-layout:fixed; width:100%; } #page-mthub #tblMtBranch th:first-child { width:44px; } #page-mthub #tblMtBranch td:nth-child(2) { white-space:normal; }
+        #page-mthub .grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }   /* (2026-12-19) กราฟไม่ดันการ์ด ยอดขายแยกห้าง จนแคบที่จอ 1440 */
         #page-mthub #tblMtSide.mt-fixed { table-layout:fixed; width:100%; } #page-mthub #tblMtSide.mt-fixed th:first-child { width:28%; }
         #page-mthub #tblMtProd { table-layout:fixed; width:100%; } #page-mthub #tblMtProd th:nth-child(2) { width:84px; } #page-mthub #tblMtProd th:nth-child(n+2), #page-mthub #tblMtProd td:nth-child(n+2) { padding-left:6px; padding-right:6px; } #page-mthub #tblMtProd td:first-child { white-space:normal; } #page-mthub #tblMtProd th:first-child { width:140px; } #page-mthub #tblMtProd thead th:nth-child(n+3) { white-space:normal; line-height:1.25; vertical-align:bottom; } #page-mthub #tblMtProd thead th:nth-child(n+3) .mt-dot { display:block; margin:0 0 3px auto; }   /* (2026-12-17) 5 ห้าง: จุดสีอยู่บรรทัดบน ชื่อห้างบรรทัดล่าง ไม่ทับกันที่จอ 1440 */   /* ความกว้างคอลัมน์คงที่: ชื่อสินค้าตัดบรรทัดได้ คอลัมน์ห้างครบในจอ 1440 และตารางไม่ขยับตอนแบ่งหน้า */
         #page-mthub .mt-empty { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; font-size:13px; color:var(--text2); text-align:center; }
@@ -2002,7 +2004,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
           <div class="sa-ph"><h2>ค่า Ads แยกประเภท <span id="shads-mix-info"></span></h2><span class="ui-cmp-note" id="shads-mix-cmp" data-tip="ช่วงวันเดียวกันของเดือนก่อน · นับถึงวันล่าสุดที่ยอดขายและค่า Ads ทุกประเภทเข้าครบ"></span></div>
           <table class="ui-table sa-tbl" data-no-sort data-no-page><thead><tr><th class="l">ประเภท</th><th class="num">ค่า Ads</th><th class="l">สัดส่วน</th></tr></thead>
             <!-- (2026-11-16) โครงตอนโหลดสูงเท่าของจริง กันหน้าเด้งเมื่อข้อมูลมาช้า -->
-            <style>#shads-mix-body .ui-cmp, #shads-mix-foot .ui-cmp { display:table; margin:2px 0 0 auto; }</style><tbody id="shads-mix-body"><tr><td class="l">Product/Shop Ads<small>ROAS Ads —</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Brand Ads</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Live Ads</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Meta Ads ผ่าน Shopee</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">เหรียญแจกใน Live<small>1 เหรียญ = 1 บาท</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">CPAS on Meta<small>Ads Meta ที่ยิงเข้าร้าน Shopee (จ่ายฝั่ง Meta)</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr></tbody><tfoot id="shads-mix-foot"><tr><td class="l">รวมทุกประเภท</td><td class="num">—</td><td class="l">100%</td></tr></tfoot></table>
+            <style>#shads-mix-body .ui-cmp, #shads-mix-foot .ui-cmp { display:table; margin:2px 0 0 auto; } #shads-mix-body td.l:first-child { white-space:normal; }   /* (2026-12-19) จอ 1440: ชื่อประเภท + บรรทัดเล็กตัดขึ้นบรรทัดใหม่ได้ ตารางไม่ล้นกล่อง */</style><tbody id="shads-mix-body"><tr><td class="l">Product/Shop Ads<small>ROAS Ads —</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Brand Ads</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Live Ads</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Meta Ads ผ่าน Shopee</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">เหรียญแจกใน Live<small>1 เหรียญ = 1 บาท</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">CPAS on Meta<small>Ads Meta ที่ยิงเข้าร้าน Shopee (จ่ายฝั่ง Meta)</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr></tbody><tfoot id="shads-mix-foot"><tr><td class="l">รวมทุกประเภท</td><td class="num">—</td><td class="l">100%</td></tr></tfoot></table>
         </section>
       </div>
       <section class="card sa-panel" style="margin-bottom:20px;">
@@ -10547,7 +10549,7 @@ function renderShAdsTable() {
   const money = v => fmt(v), money2 = v => v === null || v === undefined ? '—' : (+v).toFixed(2);
   const cell = (r, k) => {
     switch (k) {
-      case 'campaign': return `<td style="max-width:360px;"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${ttcEscAttr(r.ad_name || '')}">${ttcEsc(r.ad_name || ('#' + r.campaign_id))}</div><div style="font-size:10px;color:var(--text3);">${r.product ? ttcEsc(r.product) : `item ${(r.item_id_list || []).join(', ')}`} · ${r.bidding_method === 'auto' ? 'Item GMV Max' : ttcEsc(r.bidding_method || '')}</div></td>`;
+      case 'campaign': return `<td style="max-width:280px;"><div style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${ttcEscAttr(r.ad_name || '')}">${ttcEsc(r.ad_name || ('#' + r.campaign_id))}</div><div style="font-size:10px;color:var(--text3);">${r.product ? ttcEsc(r.product) : `item ${(r.item_id_list || []).join(', ')}`} · ${r.bidding_method === 'auto' ? 'Item GMV Max' : ttcEsc(r.bidding_method || '')}</div></td>`;
       case 'status': return `<td>${stBadge(r.campaign_status)}</td>`;
       case 'budget': return `<td>${r.campaign_budget ? money(r.campaign_budget) : '—'}</td>`;
       case 'roas_target': return `<td>${r.roas_target ? r.roas_target + 'x' : '—'}</td>`;
