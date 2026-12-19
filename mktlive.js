@@ -71,6 +71,7 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .mk-pt th:first-child,.mk-pt td:first-child{text-align:left}
 .mk-pt td{padding:8px;text-align:right;border-bottom:1px solid var(--row-border,var(--border))}
 .mk-pt tfoot td{font-weight:700;border-top:1px solid var(--border);border-bottom:0}
+.mk-pt .sm{display:block;color:var(--text3);font-size:12px;font-weight:400;margin-top:1px}
 .mk-chnote{margin-top:10px;font-size:12.5px;color:var(--text3)}`;
     document.head.appendChild(s);
   }
@@ -217,13 +218,20 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
             if (c === 'Facebook') { const s = ent.reduce((t, x) => t + x[1], 0); if (Math.abs(v - s) > 1) ent.push(['หักออเดอร์ตีกลับ', v - s]); }
             return { label: c, amount: v, children: bdTop(bdFrom(ent), 8) }; }) }));
         draw(null); draw(await loadSub(sku));
-      } else {   // ชื่อสินค้า: เทียบผลแต่ละช่องทาง · ค่า KOL ไม่ผูกช่องทาง → แบ่งตามสัดส่วนยอดขาย
-        const L = chRows.map(r => { const x = { ch: r.ch, rev: num(r.rev), ads: num(r.ad) + num(r.aa) }; x.kol = o.rev > 0 ? o.kol * Math.max(x.rev, 0) / o.rev : 0; x.cm1 = x.rev - x.ads - x.kol; x.mer = x.ads + x.kol > 0 ? x.rev / (x.ads + x.kol) : 0; return x; }).sort((a, b) => b.rev - a.rev);
+      } else {   // ชื่อสินค้า: เทียบผลแต่ละช่องทาง
+        // (2026-12-19) ค่า KOL ลงช่องทางตาม Platform ที่ KOL ลงงาน (TikTok → TikTok · Facebook / FB group → Facebook) ให้ตรงกับแผง "ค่า KOL"
+        //   งานหลาย Platform แบ่งเท่า ๆ กัน · Platform ที่ไม่ใช่ช่องทางขาย (IG, Lemon8, YouTube, ไม่ระบุ) แบ่งตามสัดส่วนยอดขาย
+        const KCH = p => /^tiktok$/i.test(p) ? 'TikTok' : /^(facebook|fb\b)/i.test(p) ? 'Facebook' : null;
+        const kolCh = {}; let kolFree = 0;
+        (D.kol || []).filter(r => r.sku === sku).forEach(r => { const ps = String(r.plat || '').split(',').map(x => x.trim()).filter(Boolean), share = num(r.amt) / (ps.length || 1);
+          (ps.length ? ps : ['']).forEach(p => { const c = KCH(p); if (c && chRows.some(z => z.ch === c)) kolCh[c] = (kolCh[c] || 0) + share; else kolFree += share; }); });
+        const revPos = chRows.reduce((t, r) => t + Math.max(num(r.rev), 0), 0);
+        const L = chRows.map(r => { const x = { ch: r.ch, rev: num(r.rev), ads: num(r.ad) + num(r.aa) }; x.kol = (kolCh[r.ch] || 0) + (revPos > 0 ? kolFree * Math.max(x.rev, 0) / revPos : 0); x.cm1 = x.rev - x.ads - x.kol; x.mer = x.ads + x.kol > 0 ? x.rev / (x.ads + x.kol) : 0; return x; }).sort((a, b) => b.rev - a.rev);
         const T = L.reduce((t, x) => { ['rev', 'ads', 'kol', 'cm1'].forEach(q => { t[q] += x[q]; }); return t; }, { rev: 0, ads: 0, kol: 0, cm1: 0 });
         const row = (x, b) => `<td>${b ? '<b>รวม</b>' : `<span class="mk-dot" style="background:var(${CH_VAR[x.ch] || '--text3'});margin-right:7px;"></span>${esc(x.ch)}`}</td><td>${fmt(Math.round(x.rev))}<span class="sm">${pc(x.rev, o.rev)}</span></td>
-          <td>${fmt(Math.round(x.ads))}<span class="sm">${pc(x.ads, x.rev)}</span></td><td>${fmt(Math.round(x.kol))}<span class="sm">${pc(x.kol, x.rev)}</span></td>
+          <td>${fmt(Math.round(x.ads))}<span class="sm">${pc(x.ads, x.rev)}</span></td><td>${x.kol >= 0.5 ? `${fmt(Math.round(x.kol))}<span class="sm">${pc(x.kol, x.rev)}</span>` : '—'}</td>
           <td><b${x.cm1 < 0 ? ' class="mk-neg"' : ''}>${pc(x.cm1, x.rev)}</b><span class="sm">${fmt(Math.round(x.cm1))}</span></td><td><b>${xx(x.ads + x.kol > 0 ? x.rev / (x.ads + x.kol) : 0)}</b></td>`;
-        put(`<table class="mk-pt"><thead><tr><th>ช่องทาง</th><th>ยอดขาย</th><th>ค่า Ads</th><th>ค่า KOL ${info('mk-i-pkol', 'ค่า KOL ไม่ได้ผูกช่องทางขาย จึงแบ่งตามสัดส่วนยอดขายของสินค้าในแต่ละช่องทาง')}</th><th>CM1</th><th>MER</th></tr></thead>
+        put(`<table class="mk-pt"><thead><tr><th>ช่องทาง</th><th>ยอดขาย ${info('mk-i-prev', 'ยอดขายถอด VAT 7% ชุดเดียวกับคอลัมน์ยอดขายในตาราง<br><b>ไม่รวม</b> ออเดอร์ยกเลิก / คืนเงิน และของแถม · Facebook หักออเดอร์ตีกลับแล้ว<br>บรรทัดเล็ก = สัดส่วนของยอดขายสินค้านี้ทั้งหมด')}</th><th>ค่า Ads ${info('mk-i-pads', 'Product Ads + Shared Ads ของช่องทางนั้น (ยอดใช้จ่ายจริง)<br>บรรทัดเล็ก = % ของยอดขายช่องทางนั้น')}</th><th>ค่า KOL ${info('mk-i-pkol', 'งบ KOL ลงช่องทางตาม Platform ที่ KOL ลงงาน (TikTok → TikTok · Facebook / FB group → Facebook) ตรงกับแผง "ค่า KOL"<br>Platform ที่ไม่ได้ขายของ (IG, Lemon8, YouTube, ไม่ระบุ) แบ่งตามสัดส่วนยอดขาย<br>บรรทัดเล็ก = % ของยอดขายช่องทางนั้น')}</th><th>CM1 ${info('mk-i-pcm', 'CM1 = ยอดขาย − ค่า Ads − ค่า KOL<br>ตัวหนา = % ของยอดขายช่องทางนั้น · บรรทัดเล็ก = ยอดเงิน')}</th><th>MER ${info('mk-i-pmer', 'MER = ยอดขาย ÷ (ค่า Ads + ค่า KOL)')}</th></tr></thead>
           <tbody>${L.map(x => `<tr>${row(x)}</tr>`).join('') || '<tr><td colspan="6" class="ui-muted">ไม่มีข้อมูลรายช่องทาง</td></tr>'}</tbody><tfoot><tr>${row(T, true)}</tr></tfoot></table>`);
       }
     } catch (e) { const b = body(); if (b) b.innerHTML = `<div class="tr-warn">แสดงผลไม่สำเร็จ: ${esc(e.message)}</div>`; }
