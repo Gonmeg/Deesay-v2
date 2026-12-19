@@ -908,7 +908,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.19-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.19-b"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1942,7 +1942,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
         #page-mthub .seg-sm { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
         #page-mthub .seg-sm button { border:0; background:var(--bg2); color:var(--text2); font:inherit; font-size:12px; padding:5px 12px; cursor:pointer; }
         #page-mthub #tblMtBranch { table-layout:fixed; width:100%; } #page-mthub #tblMtBranch th:first-child { width:44px; } #page-mthub #tblMtBranch td:nth-child(2) { white-space:normal; }
-        #page-mthub .grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }   /* (2026-12-19) กราฟไม่ดันการ์ด ยอดขายแยกห้าง จนแคบที่จอ 1440 */
+        #page-mthub .grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); } #page-mthub .table-wrap:has(> #tblMtSide.mt-fixed) { overflow-x:clip; }   /* (2026-12-19) กราฟไม่ดันการ์ด ยอดขายแยกห้าง จนแคบที่จอ 1440 */
         #page-mthub #tblMtSide.mt-fixed { table-layout:fixed; width:100%; } #page-mthub #tblMtSide.mt-fixed th:first-child { width:28%; }
         #page-mthub #tblMtProd { table-layout:fixed; width:100%; } #page-mthub #tblMtProd th:nth-child(2) { width:84px; } #page-mthub #tblMtProd th:nth-child(n+2), #page-mthub #tblMtProd td:nth-child(n+2) { padding-left:6px; padding-right:6px; } #page-mthub #tblMtProd td:first-child { white-space:normal; } #page-mthub #tblMtProd th:first-child { width:140px; } #page-mthub #tblMtProd thead th:nth-child(n+3) { white-space:normal; line-height:1.25; vertical-align:bottom; } #page-mthub #tblMtProd thead th:nth-child(n+3) .mt-dot { display:block; margin:0 0 3px auto; }   /* (2026-12-17) 5 ห้าง: จุดสีอยู่บรรทัดบน ชื่อห้างบรรทัดล่าง ไม่ทับกันที่จอ 1440 */   /* ความกว้างคอลัมน์คงที่: ชื่อสินค้าตัดบรรทัดได้ คอลัมน์ห้างครบในจอ 1440 และตารางไม่ขยับตอนแบ่งหน้า */
         #page-mthub .mt-empty { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; font-size:13px; color:var(--text2); text-align:center; }
