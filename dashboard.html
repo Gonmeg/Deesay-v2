@@ -4983,8 +4983,8 @@ function fillCpCostKpis(fee, spend, rev, subtitle) {
   const total = fee + spend, roi = total ? rev / total : null;
   const roiCol = roi === null ? 'var(--text3)' : roi >= 3 ? 'var(--green)' : roi >= 1 ? 'var(--accent)' : 'var(--red)';
   // (2026-12-19) ตัวหาร = ยอดขายคลิป (ไม่ใช่ยอดขายรวมในการ์ดข้าง ๆ) → บอกในชื่อการ์ด + ตัวเลขยอดขายคลิปใต้ตัวเลข · ROAS 1–3 เดิมขึ้น "คุ้ม" ทั้งที่ต้นทุนกินยอดขาย 33–100% → เปลี่ยนเป็นบอกตรง ๆ
-  const roiTag = roi === null ? 'ยังไม่มีต้นทุน' : roi >= 3 ? 'คุ้ม' : roi >= 1 ? 'ยอดขายมากกว่าต้นทุน' : 'ยังไม่คุ้ม';
-  roiEl.innerHTML = cpMetricInner('% ต้นทุนต่อยอดขายคลิป', roi !== null ? window.adPctR(roi) : '—', `<span style="color:${roiCol};font-weight:600;">${roiTag}</span>${roi !== null ? `<span>ยอดขายคลิป ${fmt(rev)} · ${kolRoiPct(roi)}</span>` : ''}`,
+  const roiTag = roi === null ? 'ยังไม่มีต้นทุน' : roi >= 3 ? 'คุ้ม' : roi >= 1 ? 'ยอดขายเกินต้นทุน' : 'ยังไม่คุ้ม';
+  roiEl.innerHTML = cpMetricInner('% ต้นทุนต่อยอดขายคลิป', roi !== null ? window.adPctR(roi) : '—', `<span style="color:${roiCol};font-weight:600;">${roiTag}</span>${roi !== null ? `<span>ยอดขายคลิป ${fmt(rev)}</span>` : ''}`,
     'ROAS = ยอดขาย Videos (ออเดอร์จริง) ÷ ต้นทุนรวม · ROI = ROAS − 1&#10;ต้นทุนรวม = ค่าจ้าง KOL งาน TikTok (ไฟล์ทีม KOL ตามวันโพสต์ ตรงกับหน้า KOL) + ค่า Ads ที่ยิงคลิป (ตามวันที่ใช้เงิน รวมคลิปที่ไม่รู้ชื่อ Creator · เท่าเส้นค่า Ads ในกราฟ)&#10;ไม่รวม LIVE · ยังไม่หักต้นทุนสินค้า&#10;เขียว ≥ 3x · ทอง 1–3x · แดง < 1x', roi !== null ? roiCol : '');
   costEl.innerHTML = cpMetricInner('ต้นทุนรวม', fmt(total), `<span><span style="color:#a78bfa;">●</span> ค่าจ้าง ${fmt(fee)}</span><span><span style="color:#ef4444;">●</span> ค่า Ads ${fmt(spend)}</span>`);
   if (window.UI && UI.fit) UI.fit();
