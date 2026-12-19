@@ -2914,7 +2914,7 @@ function showPage(page, lockCh, el) {
     window._ovNextCh = null;
     const subSel = document.getElementById('filterSubChannel');
     if (subSel) subSel.value = '';
-    setDefaultDateFilter();
+    // (2026-12-19) ไม่รีเซ็ตช่วงวันที่แล้ว — เดิมตั้งเป็น "ปีนี้" ทุกครั้ง ทำให้ทุกหน้าที่เปิดต่อจากนี้เปลี่ยนเป็นปีนี้ตาม (ช่วงวันที่ใช้ร่วมกันทุกหน้า) · คืนค่าเฉพาะ Channel / Sub-channel
   }
 
   // (2026-09-22) MKT Tracking ดูทุกช่องทางรวม (แยกช่องทางดูในหน้า) → ซ่อน Channel / Sub-channel
@@ -4356,7 +4356,7 @@ async function renderCreatorPerf() {
   const skel = '<span class="skeleton" style="display:inline-block;width:70%;height:22px;border-radius:4px;"></span>';
   document.getElementById('cp-kpis').innerHTML =
     `<div class="ui-metric is-static">${cpMetricInner('ยอดขายรวม', fmt(totalRev), `<span>${fmt(totalOrd)} ออเดอร์ · เฉลี่ย ${fmt(aov)} · ก่อนหักลดหนี้ (CN)</span>`, 'ออเดอร์ / AOV <b>ไม่รวม</b> ออเดอร์ 0 บาท (ตัวอย่างฟรี)<br>ยอดขาย TikTok ที่มี Creator / บัญชีร้านกำกับ ตามช่วงวันที่ด้านบน · ออเดอร์จริง หักยกเลิก / คืนแล้ว · รวมทุกแถวของตาราง Creator ทั้งหมด<br><b>ไม่หัก</b> ลดหนี้ (CN) ที่บัญชีออกหลังปิดเดือน (แบ่งให้ Creator ไม่ได้) — หน้าภาพรวม TikTok หักแล้ว ตัวเลขที่นั่นจึงน้อยกว่าเท่ายอด CN')}</div>`
-    + `<div class="ui-metric is-static" id="cp-kpi-roi">${cpMetricInner('% ต้นทุนต่อยอดขาย', skel, '<span>&nbsp;</span>')}</div>`
+    + `<div class="ui-metric is-static" id="cp-kpi-roi">${cpMetricInner('% ต้นทุนต่อยอดขายคลิป', skel, '<span>&nbsp;</span>')}</div>`
     + `<div class="ui-metric is-static" id="cp-kpi-cost">${cpMetricInner('ต้นทุนรวม', skel, '<span>&nbsp;</span>')}</div>`
     + `<div class="ui-metric is-static">${cpMetricInner('ยอดยกเลิก / คืน', fmt(cancelledRev), `<span>${cancelledOrd ? fmt(cancelledOrd) + ' ออเดอร์' : ((totalRev + cancelledRev) ? (cancelledRev / (totalRev + cancelledRev) * 100).toFixed(1) + '% ของยอดก่อนหักยกเลิก' : '—')}</span>`, 'ยอดของออเดอร์ที่ยกเลิก / คืนเงิน · ไม่รวมในยอดขายรวม แยกไว้ให้ดู', cancelledRev ? 'var(--red)' : '')}</div>`;
   document.getElementById('cp-sku-title').textContent = cpSelectedCreator
@@ -4521,7 +4521,7 @@ async function loadCpCosts() {
   } catch (e) {
     console.error('loadCpCosts fetch failed:', e);
     if (seq !== _cpAdsLoadSeq) return;
-    ['cp-kpi-roi', 'cp-kpi-cost'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = cpMetricInner(id.endsWith('roi') ? '% ต้นทุนต่อยอดขาย' : 'ต้นทุนรวม', '—', '<span style="color:var(--red);">โหลดไม่สำเร็จ</span>'); });
+    ['cp-kpi-roi', 'cp-kpi-cost'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = cpMetricInner(id.endsWith('roi') ? '% ต้นทุนต่อยอดขายคลิป' : 'ต้นทุนรวม', '—', '<span style="color:var(--red);">โหลดไม่สำเร็จ</span>'); });
     return;
   }
   apply();
@@ -4982,8 +4982,9 @@ function fillCpCostKpis(fee, spend, rev, subtitle) {
   if (!roiEl || !costEl) return;
   const total = fee + spend, roi = total ? rev / total : null;
   const roiCol = roi === null ? 'var(--text3)' : roi >= 3 ? 'var(--green)' : roi >= 1 ? 'var(--accent)' : 'var(--red)';
-  const roiTag = roi === null ? 'ยังไม่มีต้นทุน' : roi >= 3 ? 'คุ้มมาก' : roi >= 1 ? 'คุ้ม' : 'ยังไม่คุ้ม';
-  roiEl.innerHTML = cpMetricInner('% ต้นทุนต่อยอดขาย', roi !== null ? window.adPctR(roi) : '—', `<span style="color:${roiCol};font-weight:600;">${roiTag}</span>${roi !== null ? `<span>${kolRoiPct(roi)}</span>` : ''}`,
+  // (2026-12-19) ตัวหาร = ยอดขายคลิป (ไม่ใช่ยอดขายรวมในการ์ดข้าง ๆ) → บอกในชื่อการ์ด + ตัวเลขยอดขายคลิปใต้ตัวเลข · ROAS 1–3 เดิมขึ้น "คุ้ม" ทั้งที่ต้นทุนกินยอดขาย 33–100% → เปลี่ยนเป็นบอกตรง ๆ
+  const roiTag = roi === null ? 'ยังไม่มีต้นทุน' : roi >= 3 ? 'คุ้ม' : roi >= 1 ? 'ยอดขายมากกว่าต้นทุน' : 'ยังไม่คุ้ม';
+  roiEl.innerHTML = cpMetricInner('% ต้นทุนต่อยอดขายคลิป', roi !== null ? window.adPctR(roi) : '—', `<span style="color:${roiCol};font-weight:600;">${roiTag}</span>${roi !== null ? `<span>ยอดขายคลิป ${fmt(rev)} · ${kolRoiPct(roi)}</span>` : ''}`,
     'ROAS = ยอดขาย Videos (ออเดอร์จริง) ÷ ต้นทุนรวม · ROI = ROAS − 1&#10;ต้นทุนรวม = ค่าจ้าง KOL งาน TikTok (ไฟล์ทีม KOL ตามวันโพสต์ ตรงกับหน้า KOL) + ค่า Ads ที่ยิงคลิป (ตามวันที่ใช้เงิน รวมคลิปที่ไม่รู้ชื่อ Creator · เท่าเส้นค่า Ads ในกราฟ)&#10;ไม่รวม LIVE · ยังไม่หักต้นทุนสินค้า&#10;เขียว ≥ 3x · ทอง 1–3x · แดง < 1x', roi !== null ? roiCol : '');
   costEl.innerHTML = cpMetricInner('ต้นทุนรวม', fmt(total), `<span><span style="color:#a78bfa;">●</span> ค่าจ้าง ${fmt(fee)}</span><span><span style="color:#ef4444;">●</span> ค่า Ads ${fmt(spend)}</span>`);
   if (window.UI && UI.fit) UI.fit();
@@ -5912,6 +5913,9 @@ function renderCRMTrendChart() {
   { let last = monthsToShow.length - 1; while (last >= 0 && !(newCounts[last] + returningCounts[last] > 0)) last--;
     for (let i = last + 1; i < monthsToShow.length; i++) { newCounts[i] = null; returningCounts[i] = null; returningPct[i] = null; } }
 
+  // (2026-12-19) ช่วงสุดท้ายยังไม่จบ (รายวัน = วันนี้ · รายเดือน = เดือนนี้) → เส้นประ แบบหน้าอื่น (เดิมเส้นทึบดิ่งลงเหมือนลูกค้าหาย)
+  const crmSeg = (() => { let li = monthsToShow.length - 1; while (li > 0 && newCounts[li] == null) li--; const k = String(monthsToShow[li] || ''), td = fmtDateISO(new Date());
+    return li > 0 && (gCrm === 'day' ? k >= td : k.length === 7 && k >= td.slice(0, 7)) ? { borderDash: c => c.p1DataIndex === li ? [5, 4] : undefined } : undefined; })();
   if (charts['chartCRMTrend']) charts['chartCRMTrend'].destroy();
   const ctx = document.getElementById('chartCRMTrend');
   if (!ctx) return;
@@ -5919,8 +5923,8 @@ function renderCRMTrendChart() {
     data: {
       labels: monthLabels,
       datasets: [
-        { type: 'line', label: 'ลูกค้าใหม่', data: newCounts, backgroundColor: '#60a5fa', borderColor: '#60a5fa', borderWidth: 2, pointRadius: 2.5, tension: 0.3, yAxisID: 'y' },
-        { type: 'line', label: 'ลูกค้าเก่าที่กลับมาซื้อ', data: returningCounts, backgroundColor: '#4ade80', borderColor: '#4ade80', borderWidth: 2, pointRadius: 2.5, tension: 0.3, yAxisID: 'y' },
+        { type: 'line', label: 'ลูกค้าใหม่', data: newCounts, backgroundColor: '#60a5fa', borderColor: '#60a5fa', borderWidth: 2, pointRadius: 2.5, tension: 0.3, yAxisID: 'y', segment: crmSeg },
+        { type: 'line', label: 'ลูกค้าเก่าที่กลับมาซื้อ', data: returningCounts, backgroundColor: '#4ade80', borderColor: '#4ade80', borderWidth: 2, pointRadius: 2.5, tension: 0.3, yAxisID: 'y', segment: crmSeg },
         { type: 'line', label: '% ลูกค้าเก่าที่กลับมา (แกนขวา)', data: returningPct, borderColor: '#c8a96e', backgroundColor: '#c8a96e', borderWidth: 2, borderDash: [5, 4], pointRadius: 2.5, pointBackgroundColor: '#c8a96e', tension: 0.3, yAxisID: 'y2' }
       ]
     },

@@ -1887,7 +1887,7 @@ function clBuild(d) {   // ขั้นตอนปิดเดือนจา�
       + (lz.map(x => `${x.sub} ได้เงินแล้ว <span class="${lzPct(x) >= 95 ? 'cl-ok' : 'cl-no'}">${lzPct(x)}%</span>`).join(' · ') || '—')
       + (lz.some(x => x.payable > x.paid) && d.lz_settle_at ? ` <span class="cl-s">· ที่เหลือ ${clNf(lz.reduce((t, x) => t + x.payable - x.paid, 0))} ออเดอร์ มักได้เงินเดือนถัดไป จะครบเมื่ออัปไฟล์รับเงินเดือนหน้า</span>` : '') + ' <span class="cl-s">(ไม่นับออเดอร์ยกเลิก / คืน)</span>',
     act: `<button class="cl-btn${lzPaid ? '' : ' pri'}" onclick="clUpload('settlement','Lazada','lzp')">อัปไฟล์รับเงิน</button>`, det: '<div class="cl-up" id="clUp-lzp"></div>' })
-  steps.push({ key: 'exp', st: 'last', t: 'ส่งออกต้นทุนวอลเล็ทให้บัญชี',
+  steps.push({ key: 'exp', st: d.acct_link ? 'done' : 'last', t: 'ส่งออกต้นทุนวอลเล็ทให้บัญชี',   // (2026-12-19) บัญชีส่งงบกลับมาแล้ว (ขั้นถัดไป) = ส่งไฟล์นี้ไปแล้ว → ขึ้นเสร็จ (เดิมค้างเป็นขั้นที่ยังไม่ทำ ทั้งที่หัวบอกครบแล้ว)
     s: 'ทำเมื่อปิดเดือนทุกช่องทางแล้ว — จำนวนชิ้นที่ได้เงินแล้ว ระดับสินค้าย่อย ไฟล์หน้าตาเดียวกับที่ส่งทุกเดือน',
     act: `<button class="cl-btn pri" id="clExportBtn" onclick="clExport()">Export Excel</button>`, det: '<div class="cl-det" id="clExportOut" style="display:none;"></div>' })
   // (2026-11-10) งบบัญชีเป็นขั้นสุดท้าย (บัญชีทำงบหลังได้ไฟล์ต้นทุนวอลเล็ท)
