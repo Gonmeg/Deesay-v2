@@ -32,7 +32,8 @@
     const first = s => { const c = [...s]; return /^[เแโใไ]$/.test(c[0]) && c[1] ? c[1] : c[0]; };
     return w.length ? (first(w[0]) + (w[1] ? first(w[1]) : '')).toUpperCase() : '·';
   }
-  const APP_LABEL = { '263902037430900': 'ตอบจาก Business Suite', '1658549758190315': 'ตอบจากระบบเรา' };
+  const APP_LABEL = { '263902037430900': 'ตอบจาก Business Suite', '1658549758190315': 'ตอบจากระบบเรา', '542930903948328': 'ข้อความอัตโนมัติ Meta' };
+  const META_AUTO = '542930903948328';   // (2026-12-21) ข้อความอัตโนมัติของ Meta (ตอบคอมเมนต์ใต้โพสต์ / ทักทาย)
   const PAYS = ['เก็บเงินปลายทาง', 'การโอนเงิน'];
 
   const S = {
@@ -136,7 +137,7 @@
     } catch (e) { if (my === listSeq) box.innerHTML = `<div class="empty">โหลดรายการแชทไม่ได้<br>${esc(e.message)}</div>`; }
   }
   // (2026-12-03) สถานะแชท (คิดจากฐานข้อมูล chat_inbox_list): ยังไม่เคยตอบ / ลูกค้าทักล่าสุด / เพจตอบล่าสุด / มีบิลใน 7 วัน
-  const STT = { new: 'แชทใหม่', wait_admin: 'รอแอดมิน', wait_cust: 'รอลูกค้า', closed: 'ปิดการขายแล้ว', done: 'ไม่ต้องตอบ', unreachable: 'ติดต่อไม่ได้', spam: 'แบน / สแปม', sent: 'ลูกค้ายังไม่ตอบ' };   // (2026-12-14) แบน / สแปม = ไม่เข้ารอตอบถาวร จนกว่าจะเอาออก   // (2026-12-08) ไม่ต้องตอบ / ติดต่อไม่ได้ (ลูกค้าบล็อกเพจ)
+  const STT = { new: 'แชทใหม่', wait_admin: 'รอแอดมิน', wait_cust: 'รอลูกค้า', closed: 'ปิดการขายแล้ว', done: 'ไม่ต้องตอบ', unreachable: 'ติดต่อไม่ได้', spam: 'แบน / สแปม', sent: 'ลูกค้ายังไม่ตอบ', comment: 'คอมเมนต์ใต้โพสต์' };   // (2026-12-14) แบน / สแปม = ไม่เข้ารอตอบถาวร จนกว่าจะเอาออก   // (2026-12-08) ไม่ต้องตอบ / ติดต่อไม่ได้ (ลูกค้าบล็อกเพจ)
   // ลิงก์ Ads Manager ของ Ads ตัวนั้น (บัญชี act_xxx → ตัวเลข)
   const amUrl = (acct, ad) => acct && ad ? `https://adsmanager.facebook.com/adsmanager/manage/ads?act=${encodeURIComponent(String(acct).replace(/^act_/, ''))}&selected_ad_ids=${encodeURIComponent(ad)}` : '';
   function renderList() {
@@ -250,20 +251,35 @@
     { const a = $('spamOn'), b = $('spamOff'); if (a) a.onclick = () => setSpam(true); if (b) b.onclick = () => setSpam(false); }
     const box = $('msgs'), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
     let html = '';
-    if (ad) {
+    // (2026-12-21) รูป Ads ขึ้นตรงจุดที่ลูกค้ากดเข้ามาแต่ละรอบ (adCard) · การ์ดบนสุดเหลือไว้เฉพาะตอนจุดที่กดเข้ามาเก่าเกินข้อความที่โหลด
+    const ADS = S.thread.ads || {};
+    const inlineAds = messages.some(m => m.ad_id && ADS[m.ad_id]);
+    if (ad && !inlineAds) {
       html += `<div class="adcard"><div class="th">${ad.thumb ? `<img src="${esc(ad.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : '▶'}</div>
         <div class="x">ลูกค้าทักมาจาก Ads <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>Ads ที่พาลูกค้ามาแชท</b><br>Meta ส่งรหัส Ads มากับแชทตอนลูกค้ากดจาก Ads · สินค้าจับคู่จากชื่อคอนเทนต์ในชีททีม Ads (แบบเดียวกับหน้า Facebook Ads)</span></span><br><b>${esc(ad.title || ad.name || ad.ad_id)}</b>${ad.campaign ? ` · ${esc(ad.campaign)}` : ''}<br>สินค้า (ชีททีม Ads): <span class="p">${esc(ad.product || 'ยังไม่ได้จับคู่')}</span>${ad.account ? `<br><a class="amlink" href="${esc(amUrl(ad.account, ad.ad_id))}" target="_blank" rel="noopener">เปิด Ads นี้ใน Ads Manager ↗</a>` : ''}</div></div>`;
     }
     let lastDay = '', i = 0;
-    const found = [];
+    const found = [], adShown = {};
+    const adCard = (id, d) => { const a = ADS[id] || {};
+      return `<div class="adcard"><div class="th">${a.thumb ? `<img src="${esc(a.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : '▶'}</div>
+        <div class="x">ลูกค้ากดมาจาก Ads · ${esc(fmtT(d))}<br><b>${esc(a.title || id)}</b><br>สินค้า (ชีททีม Ads): <span class="p">${esc(a.product || 'ยังไม่ได้จับคู่')}</span>${a.account ? `<br><a class="amlink" href="${esc(amUrl(a.account, id))}" target="_blank" rel="noopener">เปิด Ads นี้ใน Ads Manager ↗</a>` : ''}</div></div>`; };
     while (i < messages.length) {
       const m = messages[i], d = new Date(m.at), dk = dayKey(d);
       if (dk !== lastDay) { html += `<div class="day">${esc(fmtDay(d))}</div>`; lastDay = dk; }
-      if (m.kind === 'referral') { html += `<div class="note-c">ลูกค้ากดมาจาก Ads · ${esc(fmtT(d))}</div>`; i++; continue; }
+      // จุดที่ลูกค้ากดมาจาก Ads (ทุกรอบ) → การ์ดรูป Ads · referral + ข้อความแรกของรอบเดียวกันโชว์ครั้งเดียว
+      if (m.ad_id && m.dir === 'in' && ADS[m.ad_id] && !(adShown[m.ad_id] && d - adShown[m.ad_id] < 600000)) {
+        adShown[m.ad_id] = d; html += adCard(m.ad_id, d);
+      }
+      if (m.kind === 'referral') { if (!ADS[m.ad_id]) html += `<div class="note-c">ลูกค้ากดมาจาก Ads · ${esc(fmtT(d))}</div>`; i++; continue; }
+      // ข้อความอัตโนมัติของ Meta ที่ไม่มีลูกค้าทักมาก่อน 10 นาที = ลูกค้าคอมเมนต์ใต้โพสต์
+      if (m.dir === 'out' && m.app_id === META_AUTO && !messages.some(x => x.dir === 'in' && new Date(x.at) <= d && d - new Date(x.at) < 600000)) {
+        html += `<div class="note-c">ลูกค้าคอมเมนต์ใต้โพสต์ · Meta ส่งข้อความด้านล่างให้อัตโนมัติ (บรรทัดแรก = คำที่ลูกค้าคอมเมนต์) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>แชทจากคอมเมนต์</b><br>ลูกค้าคอมเมนต์ใต้โพสต์ แล้วระบบตอบอัตโนมัติของ Meta ทักไปทางแชท · Meta ไม่ส่งมาว่าเป็นโพสต์ไหน ดูโพสต์ได้จากปุ่มเปิดใน Facebook</span></span></div>`;
+      }
       if (m.kind === 'note') { html += `<div class="b nt"><span class="nb">Note ภายใน · ${esc(m.by || '')} · ${esc(fmtT(d))}${m.edited ? ' · แก้ไขแล้ว' : ''}${ntTools(m)}</span>${esc(m.text)}</div>`; i++; continue; }
       // กลุ่มข้อความติดกันจากฝั่งเดียวกัน ภายใน 5 นาที → เวลาใต้กลุ่ม
       let j = i; const grp = [];
       while (j < messages.length && messages[j].kind !== 'referral' && messages[j].kind !== 'note' && messages[j].dir === m.dir && dayKey(new Date(messages[j].at)) === dk
+             && !(j > i && ((messages[j].ad_id && messages[j].dir === 'in') || messages[j].app_id === META_AUTO))   // จุดเริ่มรอบใหม่ (Ads / คอมเมนต์) ขึ้นกลุ่มใหม่
              && new Date(messages[j].at) - new Date(messages[Math.max(i, j - 1)].at) < 300000) { grp.push(messages[j]); j++; }
       let cards = 0;   // การ์ดข้อความ (ปุ่ม / สินค้า / สรุปคำสั่งซื้อ) ติดกัน → รวมเป็นบรรทัดเดียว
       const flush = dir => { if (cards) html += `<div class="b ${dir} cardm">การ์ดข้อความ${cards > 1 ? ' ' + cards + ' รายการ' : ''} · ดูใน Facebook</div>`; cards = 0; };
