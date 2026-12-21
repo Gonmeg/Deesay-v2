@@ -109,7 +109,7 @@
     if (!force && C.loaded && C.from === f && C.to === t) return;
     const my = ++C.seq; $('stCod').textContent = 'กำลังโหลด…'; $('stCod').classList.remove('bad'); $('stCod').classList.add('ld');
     try {
-      const j = await Auth.rpc('flash_recon', { p_from: f, p_to: t }); if (my !== C.seq) return;
+      const [j, cal] = await Promise.all([Auth.rpc('flash_recon', { p_from: f, p_to: t }), Auth.rpc('flash_cod_cal', { p_from: f, p_to: t }).catch(() => [])]); if (my !== C.seq) return; C.cal = cal || [];
       C.from = f; C.to = t; C.loaded = true; C.rows = (j.rows || []).map(enrich).sort((a, b) => (a.pickup_date < b.pickup_date ? -1 : a.pickup_date > b.pickup_date ? 1 : a.tracking < b.tracking ? -1 : 1)); C.outside = j.cod_outside || []; C.page = 1;
       $('stCod').classList.remove('ld');
       $('stCod').textContent = j.last_ship || j.last_cod ? `ไฟล์ค่าส่งถึง ${thd(j.last_ship)} · ยอดโอนถึง ${thd(j.last_cod)}` : 'ยังไม่มีไฟล์ Flash';
@@ -141,7 +141,28 @@
     $('codDayE').style.display = days.length ? 'none' : ''; $('codDayE').textContent = 'ยังไม่มีพัสดุ Flash ในช่วงนี้ · กด "อัปไฟล์ Flash" เพื่อเพิ่มไฟล์ค่าส่ง';
     $('codOut').style.display = C.outside.length ? '' : 'none';
     $('codOut').innerHTML = C.outside.length ? `มียอดโอน COD ${n0(C.outside.length)} พัสดุ (${n0(C.outside.reduce((s, r) => s + Number(r.cod), 0))}) ที่ยังไม่มีในไฟล์ค่าส่ง · อัปไฟล์ค่าส่งของวันนั้นเพิ่ม ${info('ยอดโอนที่ไม่มีไฟล์ค่าส่ง', 'พัสดุในไฟล์ยอด COD ที่วันรับงานอยู่ในช่วงที่เลือก แต่ยังไม่พบในไฟล์ค่าส่ง (shipping) · ยังไม่นับในตัวเลขด้านบน')}` : '';
-    renderList();
+    renderCal(); renderList();
+  }
+  // ปฏิทินยอดโอน COD (ตามวันที่ Flash โอน) — แบบแท็บปฏิทินรายเดือนในไฟล์ cod-report · 1 เดือน 1 ตาราง จันทร์–อาทิตย์
+  function renderCal() {
+    const by = {}; (C.cal || []).forEach(x => { by[String(x.d).slice(0, 10)] = x; });
+    const [fy, fm] = C.from.split('-').map(Number), [ty, tm] = C.to.split('-').map(Number), out = [];
+    const DOW = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัส', 'ศุกร์', 'เสาร์', 'อาทิตย์'];
+    for (let y = fy, m = fm; y < ty || (y === ty && m <= tm); m === 12 ? (y++, m = 1) : m++) {
+      const first = new Date(y, m - 1, 1), nd = new Date(y, m, 0).getDate(), lead = (first.getDay() + 6) % 7; let cells = '', tn = 0, ta = 0, td = 0;
+      for (let i = 0; i < lead; i++) cells += '<td class="e"></td>';
+      for (let d = 1; d <= nd; d++) {
+        const k = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`, x = by[k], inR = k >= C.from && k <= C.to;
+        if (x) { tn += +x.n; ta += +x.amt; td++; }
+        cells += `<td class="${inR ? '' : 'out'}${x ? ' has' : ''}"><div class="dn">${d}</div>${x ? `<div class="wh-sub">${n0(x.n)} พัสดุ</div><b>${n0(x.amt)}</b>` : ''}</td>`;
+        if ((lead + d) % 7 === 0 && d < nd) cells += '</tr><tr>';
+      }
+      for (let i = (lead + nd) % 7; i && i < 7; i++) cells += '<td class="e"></td>';
+      out.push(`<div class="cod-cal-m"><div class="cod-cal-h"><b>${['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'][m - 1]} ${y + 543}</b><span class="wh-sub">รวม ${n0(tn)} พัสดุ · ${n0(ta)} · โอน ${td} วัน</span></div>
+        <table class="cod-cal"><thead><tr>${DOW.map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody><tr>${cells}</tr></tbody></table></div>`);
+    }
+    $('codCal').innerHTML = out.join('');
+    $('codCalE').style.display = (C.cal || []).length ? 'none' : '';
   }
   function curList() {
     const f = FLT.find(x => x[0] === C.flt) || FLT[0], q = C.q.toUpperCase().split(/[\s,]+/).filter(Boolean);
