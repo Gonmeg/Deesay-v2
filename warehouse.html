@@ -173,6 +173,7 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
 .wh-rounds input{width:110px}
 .wh-link{color:var(--accent-text);cursor:pointer;font-size:12px;background:none;border:0;padding:0;text-decoration:underline}
 .wh-page{display:none}.wh-page.on{display:block}
+#v-cod .mono{font-family:var(--font-code);font-size:12.5px}#v-cod .bad-t{color:var(--bad);font-weight:600}#v-cod .uline{border-bottom:1px dashed var(--text3);cursor:pointer}#codUpSt:empty{display:none}#codUpSt.ok{color:var(--green)}#codUpSt.bad{color:var(--red)}#codDay td:first-child{text-align:left}   /* (2026-12-21) กระทบยอด COD */
 #printArea{display:none}
 @media print{
   body{background:#fff;color:#000}
@@ -201,6 +202,7 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
   <a data-view="summary">สรุปการจัดส่งวันนี้</a>
   <a data-view="stock">สต็อกวันนี้ <span class="wh-pill cod">ทดลอง</span></a>
   <a data-view="history">ประวัติการพิมพ์</a>
+  <a data-view="cod">กระทบยอด COD</a>
   <div class="who"><span id="whoMail"></span><br><a id="themeBtn">สลับโหมดสว่าง / มืด</a> · <a id="outBtn">ออกจากระบบ</a></div>
 </aside>
 <!-- (2026-11-26) เมนูซ้ายกลาง sidebar.js แบบเดียวกับ Dashboard (เมนูเดิมด้านบนซ่อนไว้ กดผ่านเมนูนี้) -->
@@ -339,6 +341,35 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
       <table class="wh-t"><thead><tr><th>เวลาที่พิมพ์</th><th>Platform</th><th class="l">ผู้พิมพ์</th><th>จัดส่ง + พิมพ์</th><th>พิมพ์ซ้ำ</th><th>ไม่สำเร็จ</th><th></th></tr></thead><tbody id="hisBody"></tbody></table>
       <div class="wh-empty" id="hisEmpty" style="display:none"></div></div>
   </section>
+  <!-- หน้า 5 (2026-12-21): กระทบยอด COD กับ Flash — whcod.js · อัปไฟล์ shipping + cod-report จาก Flash -->
+  <section class="wh-page" id="v-cod">
+    <div class="wh-top"><h1>กระทบยอด COD · Flash</h1><span class="wh-status ld" id="stCod">—</span><span class="sp"></span>
+      <label class="wh-btn" for="codFile" style="display:inline-flex;align-items:center;gap:6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>อัปไฟล์ Flash</label><input type="file" id="codFile" accept=".xlsx,.xls" multiple hidden>
+      <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>อัปไฟล์ Flash</b><br>เลือกได้หลายไฟล์พร้อมกัน ระบบดูหัวตารางเองว่าเป็นไฟล์ไหน<br>1) ไฟล์ค่าส่งรายพัสดุ (shipping-รหัส-วันที่.xlsx)<br>2) ไฟล์ยอด COD ที่โอนเข้า (cod-report-รหัส-วันที่.xlsx)<br>อัปไฟล์เดิมซ้ำได้ ระบบใช้ข้อมูลล่าสุดของแต่ละเลขพัสดุ ไม่นับซ้ำ</span></span>
+      <span class="wh-plab">วันที่รับงาน</span><div style="width:150px"><input type="date" id="codFrom"></div><span class="wh-plab">ถึง</span><div style="width:150px"><input type="date" id="codTo"></div><button class="wh-btn pri" id="codBtn" type="button">ค้นหา</button></div>
+    <div id="codUpSt" class="wh-sub" style="margin:-6px 0 12px"></div>
+    <div class="wh-kp cards">
+      <div><small>ยอด COD ที่ต้องได้ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ยอด COD ที่ต้องได้</b><br>ยอดเก็บเงินปลายทาง (COD Amount) ของพัสดุที่ Flash รับในช่วงวันที่ที่เลือก<br><b>รวม</b> พัสดุ COD ทุกเพจ / ทุกออเดอร์ที่ส่งผ่าน Flash บัญชีนี้<br><b>ไม่รวม</b> พัสดุที่ไม่เก็บเงินปลายทาง (โอนเงิน / ตัวแทน / Modern Trade ที่ COD = 0) และพัสดุที่ถูกตีกลับ</span></span></small><b id="codK1">—</b><span class="wh-sub" id="codK1S">&nbsp;</span></div>
+      <div><small>เงินเข้าแล้ว <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>เงินเข้าแล้ว</b><br>ยอด COD ที่ Flash โอนเข้า ตามไฟล์ยอด COD (cod-report) ที่อัป · จับคู่ด้วยเลขพัสดุ<br><b>รวม</b> เฉพาะพัสดุในยอดที่ต้องได้<br>ยอดไม่ตรง = เงินเข้าไม่เท่า COD Amount ของพัสดุนั้น</span></span></small><b id="codK2">—</b><span class="wh-sub" id="codK2S">&nbsp;</span></div>
+      <div><small>ยังไม่เข้า <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ยังไม่เข้า</b><br>พัสดุ COD ที่ยังไม่พบในไฟล์ยอด COD และยังไม่ถูกตีกลับ<br>ตัวแดง = มีพัสดุค้างเกิน 7 วันนับจากวันที่รับงาน (ต้องตามกับ Flash)<br>กดตัวเลขเพื่อดูรายพัสดุ</span></span></small><b id="codK3">—</b><span class="wh-sub" id="codK3S">&nbsp;</span></div>
+      <div><small>ตีกลับ (พัสดุ) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ตีกลับ</b><br>พัสดุที่รับในช่วงที่เลือก แล้ว Flash ส่งคืน (มีพัสดุ Parcel Type = Return ที่ Order No. เดียวกัน) · ไม่ได้ยอด COD<br>ออเดอร์ Facebook ดูต่อได้ว่ารับเข้าสต็อกแล้วหรือยัง (จากชีทตีกลับ)<br>กดตัวเลขเพื่อดูรายพัสดุ</span></span></small><b id="codK4">—</b><span class="wh-sub" id="codK4S">&nbsp;</span></div>
+      <div><small>ค่าส่งต้องจ่าย Flash <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ค่าส่งต้องจ่าย Flash</b><br>ช่อง Total ในไฟล์ค่าส่ง ของทุกพัสดุที่รับในช่วงที่เลือก<br>เฉลี่ยต่อพัสดุ หารด้วยพัสดุขาไป (ไม่นับพัสดุขากลับ)<br><b>รวม</b> ค่าขนส่ง + COD Fee + VAT COD + ห่างไกล + ค่าอื่น (ประกัน ค่าน้ำมัน ค่าตีกลับ ฯลฯ) และพัสดุตีกลับ<br>เลือกทั้งเดือน = ยอดที่ต้องชำระ Flash เดือนนั้น</span></span></small><b id="codK5">—</b><span class="wh-sub" id="codK5S">&nbsp;</span></div>
+    </div>
+    <div class="wh-card" style="margin-bottom:16px"><div class="lz-head"><b>รายวัน ตามวันที่รับงาน</b> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รายวัน</b><br>1 แถว = พัสดุที่ Flash รับในวันนั้น (พัสดุ = ขาไป + ขากลับ)<br>ยังไม่เข้า ตัวแดง = มีพัสดุค้างเกิน 7 วัน<br>อื่น ๆ = ประกัน ค่าน้ำมัน Box Shield ค่าตีกลับ ฯลฯ<br>รวม = ช่อง Total ที่ Flash เรียกเก็บ (อาจต่างจากผลบวกช่องอื่นเล็กน้อยจากการปัดเศษของ Flash)</span></span><span class="sp"></span><span class="wh-sub" id="codOut" style="display:none"></span></div>
+      <table class="wh-t" id="codDay"><thead><tr><th class="l" rowspan="2">วันที่รับงาน</th><th rowspan="2">พัสดุ</th><th colspan="4" class="wh-gh">ยอด COD</th><th colspan="6" class="wh-gh">ค่าส่งที่ต้องจ่าย Flash</th></tr>
+        <tr><th>ต้องได้</th><th>เข้าแล้ว</th><th>ยังไม่เข้า</th><th>ตีกลับ</th><th>ค่าขนส่ง</th><th>COD Fee</th><th>ห่างไกล</th><th>VAT COD</th><th>อื่น ๆ</th><th>รวม</th></tr></thead>
+        <tbody id="codDayB"></tbody><tfoot id="codDayF"></tfoot></table>
+      <div class="wh-empty" id="codDayE" style="display:none"></div></div>
+    <div class="wh-card" id="codListCard" style="margin-bottom:16px"><div class="lz-head" style="flex-wrap:wrap;row-gap:8px"><b>รายพัสดุ</b> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รายพัสดุ</b><br>ต้องตาม = ยังไม่เข้าเกิน 7 วัน + ยอดเข้าไม่ตรง<br>ตีกลับ = พัสดุขาไปที่ถูกตีกลับ (พัสดุขากลับ Parcel Type = Return ดูได้ในแท็บทั้งหมด)<br>ไม่พบในไฟล์ Facebook = พัสดุ COD ที่เลขพัสดุไม่ตรงกับไฟล์ Facebook ที่อัปในเมนู Upload<br>เลขคำสั่งซื้อ / เพจ จับคู่จากเลขพัสดุในไฟล์ Facebook</span></span><span class="wh-seg" id="codFlt"></span><span class="sp"></span>
+        <input class="wh-in" id="codQ" placeholder="ค้นหาเลขพัสดุ / เลขคำสั่งซื้อ" style="width:230px" autocomplete="off"><button class="wh-btn" id="codXls" type="button">ดาวน์โหลด Excel</button></div>
+      <table class="wh-t"><thead><tr><th>วันที่รับงาน</th><th>เลขพัสดุ</th><th class="l">เลขคำสั่งซื้อ · เพจ</th><th class="l">สินค้า</th><th>COD</th><th>เงินเข้า</th><th>วันที่โอน</th><th>สถานะ</th><th>ค่าส่งรวม</th></tr></thead><tbody id="codListB"></tbody></table>
+      <div class="wh-empty" id="codListE" style="display:none"></div>
+      <div class="wh-pager"><span id="codPgInfo"></span><span class="pg" id="codPgBtns"></span>
+        <span>แสดงต่อหน้า &nbsp;<span class="wh-seg sm" id="codPgSize"><button data-v="50" type="button">50</button><button data-v="100" type="button">100</button><button data-v="250" type="button">250</button></span></span></div></div>
+    <div class="wh-card"><div class="lz-head"><b>ไฟล์ที่อัปล่าสุด</b> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ไฟล์ที่อัปล่าสุด</b><br>10 ไฟล์ล่าสุด · ช่วงวันที่ = วันที่รับงาน (ไฟล์ค่าส่ง) หรือวันที่โอน (ไฟล์ยอด COD)</span></span></div>
+      <table class="wh-t"><thead><tr><th class="l">เวลา</th><th class="l">ไฟล์</th><th class="l">ชื่อไฟล์</th><th>ช่วงวันที่</th><th>พัสดุ</th><th>ยอดรวมในไฟล์</th><th class="l">โดย</th></tr></thead><tbody id="codLogB"></tbody></table>
+      <div class="wh-empty" id="codLogE" style="display:none">ยังไม่มีไฟล์</div></div>
+  </section>
 </main>
 
 <!-- กล่องรายการเตรียมสินค้า / ยืนยัน / ผลลัพธ์ -->
@@ -352,5 +383,6 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
 <script src="lzup.js?v=1"></script>
 <script src="fbup.js?v=1"></script>
 <script src="fsup.js?v=1"></script>
+<script src="whcod.js?v=1"></script>
 </body>
 </html>
