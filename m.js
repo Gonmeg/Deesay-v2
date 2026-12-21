@@ -64,20 +64,22 @@
       const rows = CH.map(([n, cl, cd]) => { const isCh = r => r.channel === n, isAd = r => adChOf(r.channel) === n, on = ONLINE.includes(n);
         return { n, cl, cd, on, rev: S(sales, 'net_revenue', from, to, isCh), revC: S(sales, 'net_revenue', from, cap, isCh), revP: S(sales, 'net_revenue', pr.from, pr.to, isCh),
           ads: on ? S(ads, 'ads', from, to, isAd) : null }; });
+      // (2026-12-19) ช่องทางที่ยังไม่ส่งยอดช่วงนี้ (เช่น Modern Trade ห้างส่งยอดเดือนละครั้ง) ไม่นับในป้ายเทียบของยอดรวม — เดิมนับเป็น 0 ทำให้ป้ายลดลงเกินจริง
+      const noYet = rows.filter(r => !r.on && !r.revC && r.revP > 0).map(r => r.n), cmpCh = r => !noYet.includes(r.channel);
       const any = () => true, onl = r => ONLINE.includes(r.channel);
-      const T = { rev: S(sales, 'net_revenue', from, to, any), revC: S(sales, 'net_revenue', from, cap, any), revP: S(sales, 'net_revenue', pr.from, pr.to, any),
+      const T = { rev: S(sales, 'net_revenue', from, to, any), revC: S(sales, 'net_revenue', from, cap, cmpCh), revP: S(sales, 'net_revenue', pr.from, pr.to, cmpCh),
         on: S(sales, 'net_revenue', from, to, onl), onC: S(sales, 'net_revenue', from, cap, onl), onP: S(sales, 'net_revenue', pr.from, pr.to, onl),
         ads: S(ads, 'ads', from, to, any), adsC: S(ads, 'ads', from, cap, any), adsP: S(ads, 'ads', pr.from, pr.to, any) };
       const other = T.ads - rows.reduce((t, r) => t + (r.ads || 0), 0);
       const dark = document.documentElement.classList.contains('dark');
       const pct = (a, r) => r > 0 && a > 0 ? (a / r * 100).toFixed(1) + '%' : '—', roas = (a, r) => r > 0 && a > 0 ? `ROAS ${(r / a).toFixed(2)}x` : '';
       const st = $('sumSt'); if (st) { st.hidden = false; st.lastElementChild.textContent = 'ข้อมูลถึง ' + dTh(cap); }
-      body.innerHTML = `<div class="hero"><div class="h1"><span>ยอดขายรวมทุกช่องทาง</span><b>${n0(T.rev)}</b><div>${chip(T.revC, T.revP)}${T.revP > 0 ? `<em>เดือนก่อน ${n0(T.revP)}</em>` : ''}</div></div>
+      body.innerHTML = `<div class="hero"><div class="h1"><span>ยอดขายรวมทุกช่องทาง</span><b>${n0(T.rev)}</b><div>${chip(T.revC, T.revP)}${T.revP > 0 ? `<em>เดือนก่อน ${n0(T.revP)}${noYet.length ? ` · ไม่นับ ${esc(noYet.join(' / '))} (ยังไม่ส่งยอด)` : ''}</em>` : ''}</div></div>
           <div class="h2"><div><span>ออนไลน์</span><b>${n0(T.on)}</b><div>${chip(T.onC, T.onP)}</div></div>
             <div><span>ค่า Ads รวม</span><b>${n0(T.ads)}</b><div>${chip(T.adsC, T.adsP, true)}</div></div>
             <div><span>% ค่า Ads</span><b>${pct(T.ads, T.on)}</b><div><em>${roas(T.ads, T.on)}</em></div></div></div></div>
         <div class="sec">แยกตามช่องทาง <em>ป้าย % เทียบ ${rngTh(from, cap)} กับ ${rngTh(pr.from, pr.to)}</em></div>
-        ${rows.filter(r => r.rev || r.revP || r.ads).map(r => `<div class="ch"><div class="ch-h"><i style="background:${dark ? r.cd : r.cl}"></i><b>${esc(r.n)}</b>${chip(r.revC, r.revP)}</div>
+        ${rows.filter(r => r.rev || r.revP || r.ads).map(r => `<div class="ch"><div class="ch-h"><i style="background:${dark ? r.cd : r.cl}"></i><b>${esc(r.n)}</b>${noYet.includes(r.n) ? '<span class="chip fl">ยังไม่ส่งยอด</span>' : chip(r.revC, r.revP)}</div>
           <div class="ch-g"><div><span>ยอดขาย</span><b>${n0(r.rev)}</b></div><div><span>ค่า Ads</span><b>${r.on ? n0(r.ads) : '—'}</b></div>
             <div><span>% ค่า Ads</span><b>${r.on ? pct(r.ads, r.rev) : '—'}</b><em>${r.on ? roas(r.ads, r.rev) : 'ไม่มี Ads ของตัวเอง'}</em></div></div></div>`).join('')}
         ${other > 0.5 ? `<div class="ch"><div class="ch-h"><i style="background:var(--t3)"></i><b>ค่า Ads อื่น ๆ</b></div><div class="ch-g"><div><span>ยอดขาย</span><b>—</b></div><div><span>ค่า Ads</span><b>${n0(other)}</b></div><div><span>% ค่า Ads</span><b>—</b><em>นับรวมในค่า Ads รวมแล้ว</em></div></div></div>` : ''}

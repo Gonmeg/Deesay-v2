@@ -455,7 +455,7 @@
             </div>
           </div>
         </div>
-        <div class="table-wrap" style="max-height:1000px;overflow:auto;">
+        <div class="table-wrap">
           <table data-no-sort><thead><tr><th class="t-left">คลิป</th>${cols.map(k => `<th data-k="${k}" style="cursor:pointer;" title="${esc(M[k].tip)}">${M[k].label}${sortKey === k ? `<span class="sort-arrow">${sortDir < 0 ? '▼' : '▲'}</span>` : ''}</th>`).join('')}</tr></thead>
           <tbody>${rows.length ? rows.map(v => `
             <tr>
@@ -561,7 +561,7 @@
         <div id="ttcPullMsg" style="display:none;margin-bottom:12px;"></div>
 
         <div style="font-size:11px;color:var(--text3);margin-bottom:10px;">ค้างตอบทั้งหมด ${fmtN(DATA.unanswered_count)} · แสดง ${fmtN(list.length)}</div>
-        <div class="table-wrap" style="max-height:900px;overflow:auto;">
+        <div class="table-wrap">
           <table data-no-sort><thead><tr><th class="t-left">วันที่</th><th class="t-left">คนเขียน</th><th class="t-left">ข้อความ</th><th>ไลก์</th><th class="t-left">คลิป</th></tr></thead>
           <tbody>${list.length ? list.map(c => `
             <tr>

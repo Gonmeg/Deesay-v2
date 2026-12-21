@@ -16,9 +16,9 @@
   const info = (id, html) => typeof fbeInfoIcon === 'function' ? fbeInfoIcon(id, html) : '';
   const xx = (a, b) => b > 0 && a > 0 ? (a / b).toFixed(2) + 'x' : '—';
   const pc = (a, b) => b > 0 ? (a / b * 100).toFixed(1) + '%' : '—';
-  const chip = (a, b, good) => { if (!(b > 0) || !isFinite(a)) return ''; const v = (a - b) / b * 100, cls = Math.abs(v) < 3 || !good ? '' : (good === 'up' ? v > 0 : v < 0) ? 'up' : 'dn';
-    return `<span class="ui-chip ${cls}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}%</span>`; };
-  const chipPt = (a, b) => { if (!isFinite(a) || !isFinite(b)) return ''; const v = a - b; return `<span class="ui-chip ${Math.abs(v) < 0.3 ? '' : v < 0 ? 'up' : 'dn'}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)} pt</span>`; };   // %Ads ลดลง = ดีขึ้น
+  // (2026-12-19) ป้ายเทียบใช้ตัวกลาง uiCmp (▲▼ · % ค่า Ads เป็นตัวเลขเปล่าไม่มี pt · ปัดแล้ว 0.0 ไม่มีลูกศร) แบบเดียวกับทุกหน้า
+  const chip = (a, b, good) => !(b > 0) || !isFinite(a) ? '' : window.uiCmp(a, b, { dir: good === 'up' ? 1 : 0 });
+  const chipPt = (a, b) => !isFinite(a) || !isFinite(b) ? '' : window.uiCmp(a, b, { dir: -1, pt: true });   // %Ads ลดลง = ดีขึ้น
   const subName = (ch, s) => !s ? 'ไม่ระบุ' : String(s).replace(/^\d+\.\s*(FB|Line)\s*-\s*[A-Z]\s*-\s*/i, '').replace(/^\d+\.\s*/, '');
   // (2026-11-10) ช่วงก่อน: เลือกเต็มเดือน → เดือนก่อนหน้าเต็มเดือน (แบบแนวโน้มสินค้า / MKT Tracking) · ช่วงอื่น → จำนวนวันเท่ากันถอยหลัง (getPrevPeriodRange)
   const prevRange = (from, to) => {
@@ -66,7 +66,7 @@ body.light-theme .ap .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       <section class="ui-metrics" id="apTiles" aria-label="ตัวเลขหลัก">
         ${tile('gmv', 'ยอดขาย', 'ยอดขายของช่องทางที่ยิง Ads เอง: TikTok · Facebook (รวม Line) · Shopee · Lazada<br>ไม่นับตัวแทน / Modern Trade (ไม่มี Ads ของตัวเอง) · ยอดขายรวม VAT ไม่รวมยกเลิก / คืน (ชุดเดียวกับหน้าภาพรวมยอดขาย)<br>ป้าย = เทียบช่วงวันเดียวกันของเดือนก่อน')}
         ${tile('ads', 'ค่า Ads', 'ค่า Ads จริงของ 4 ช่องทาง ไม่รวม VAT (ชุดเดียวกับหน้าภาพรวม / MKT Tracking)<br>Facebook รวมบัญชี PR (KOL / boost) · Shopee รวม CPAS / Brand / Live / Meta in-app / Coins<br>ไม่รวมค่าจ้าง KOL (ดูที่หน้า KOL / MKT Tracking)')}
-        ${tile('pct', '% ค่า Ads', '<b>% ค่า Ads</b> = ค่า Ads ÷ ยอดขาย · ยิ่งต่ำยิ่งดี · ตัวเล็กข้าง ๆ คือ <b>ROAS (Return on Ad Spend)</b> = ยอดขาย ÷ ค่า Ads<br>นับถึงวันล่าสุดที่ทั้งยอดขายและค่า Ads เข้าครบ (กติกาเดียวกับหน้าภาพรวมของแต่ละช่องทาง)<br>ป้าย = เปลี่ยนกี่ pt (จุด %) จากช่วงก่อน · ลดลง = สีเขียว')}
+        ${tile('pct', '% ค่า Ads', '<b>% ค่า Ads</b> = ค่า Ads ÷ ยอดขาย · ยิ่งต่ำยิ่งดี · ตัวเล็กข้าง ๆ คือ <b>ROAS (Return on Ad Spend)</b> = ยอดขาย ÷ ค่า Ads<br>นับถึงวันล่าสุดที่ทั้งยอดขายและค่า Ads เข้าครบ (กติกาเดียวกับหน้าภาพรวมของแต่ละช่องทาง)<br>ป้าย ▲▼ = % ค่า Ads เปลี่ยนจากช่วงก่อนกี่ % (ลบกันตรง ๆ) · ลดลง = สีเขียว')}
       </section>
       <div class="ap-card"><div class="ap-head"><h2 id="apChartTtl">ยอดขาย vs ค่า Ads</h2><span id="apChartR"></span></div>
         <div style="position:relative;height:280px;"><canvas id="apChart"></canvas></div></div>
@@ -110,8 +110,11 @@ body.light-theme .ap .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     const set = (k, v, d) => { const el = $('apTiles').querySelector(`[data-k="${k}"]`); el.querySelector('.ui-metric-v').innerHTML = v; el.querySelector('.ui-metric-d').innerHTML = d; };
     set('gmv', n0(g), `${chip(g, pg, 'up')}<span>${pg ? `${lbl} ${n0(pg)}` : ''}</span>`);
     set('ads', n0(a), `${chip(a, pa)}<span>${pa ? `${lbl} ${n0(pa)}` : ''}</span>`);
-    const R = roasOf()._all;
-    set('pct', window.adPctHtml(R.g, R.a), `${R.g && pg ? chipPt(R.a / R.g * 100, pa / pg * 100) : ''}<span>${pg && pa ? `ก่อน ${pc(pa, pg)} · ${xx(pg, pa)}` : ''}</span>`);
+    const RO = roasOf(), R = RO._all;
+    // (2026-12-19) % ค่า Ads นับถึงวันที่ข้อมูลครบของแต่ละช่องทาง → ถ้ามีช่องทางที่ยังไม่ถึงวันสุดท้ายของช่วง บอกบนหน้าเลย (ตัวเลขไม่เท่ากับ ค่า Ads ÷ ยอดขาย ด้านซ้าย)
+    const cap0 = CHS.map(c => RO[c] && RO[c].cap).filter(Boolean).sort()[0], toD = String(D.to || '').slice(0, 10);
+    const capNote = cap0 && toD && cap0 < toD ? `<span>บางช่องทางนับถึง ${+cap0.slice(8, 10)} ${MONTHS_TH[+cap0.slice(5, 7) - 1]}</span>` : '';
+    set('pct', window.adPctHtml(R.g, R.a), `${R.g && pg ? chipPt(R.a / R.g * 100, pa / pg * 100) : ''}<span>${pg && pa ? `ก่อน ${pc(pa, pg)} · ${xx(pg, pa)}` : ''}</span>${capNote}`);
   }
 
   function drawChart() {
@@ -119,7 +122,7 @@ body.light-theme .ap .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     const m = {};
     (D.daily || []).forEach(r => { if (selCh && r.ch !== selCh) return; const k = monthly ? String(r.d).slice(0, 7) : String(r.d).slice(0, 10); const o = (m[k] = m[k] || { gmv: 0, ads: 0 }); o.gmv += num(r.gmv); o.ads += num(r.ads); });
     const keys = Object.keys(m).sort();
-    const labels = keys.map(k => monthly ? PL_TH_M(k) : k.slice(8, 10) + '/' + k.slice(5, 7));
+    const labels = keys.map(k => monthly ? PL_TH_M(k) : (+k.slice(8, 10)) + ' ' + MONTHS_TH[+k.slice(5, 7) - 1]);   // (2026-12-19) แกนวันที่แบบเดียวกับหน้าอื่น (1 ธ.ค.)
     // (2026-12-02) รายวัน: ตัดวันท้ายที่ยอดขาย / ค่า Ads ยังเข้าไม่ครบ (ตาม ⓘ) — ใช้วันครบล่าสุดของช่องทางที่ช้าที่สุด
     const RO = roasOf(), caps = (selCh ? [selCh] : CHS).map(c => RO[c] && RO[c].cap).filter(Boolean), cap = !monthly && caps.length ? caps.sort()[0] : '';
     const cut = k => cap && k > cap;

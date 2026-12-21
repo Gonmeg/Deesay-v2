@@ -331,8 +331,10 @@
   }
   const lbl = d => String(d).length === 7 ? PL_TH_M(d) : thShort(d);
   // รายเดือน: มีจุดทุกเดือน · เดือนสุดท้ายที่ยังไม่จบ = ช่วงสุดท้ายเป็นเส้นประ (แบบหน้าภาพรวม / Shopee Ads)
-  function mDs(ds, n) {
-    if (!isMonthly() || n < 2) return ds;
+  function mDs(ds, n, lastD) {
+    // (2026-12-19) รายวัน: วันสุดท้ายเป็นวันนี้ (ยังไม่จบวัน ยอดยังเข้าไม่ครบ) = ช่วงสุดท้ายเป็นเส้นประ — เดิมเส้นทึบดิ่งลงเหมือนยอดตก
+    if (!isMonthly()) { if (n > 1 && lastD && String(lastD).slice(0, 10) >= fmtDateISO(new Date())) ds.forEach(d => { if (!d.borderDash) d.segment = { borderDash: c => c.p1DataIndex === n - 1 ? [5, 4] : undefined }; }); return ds; }
+    if (n < 2) return ds;
     const to = getDateValue('To'), [yy, mm] = to.slice(0, 7).split('-').map(Number), endM = `${to.slice(0, 7)}-${String(new Date(yy, mm, 0).getDate()).padStart(2, '0')}`, part = to < endM || to >= fmtDateISO(new Date());
     ds.forEach(d => { d.pointRadius = 3; if (part) d.segment = { borderDash: c => c.p1DataIndex === n - 1 ? [5, 4] : undefined }; });
     return ds;
@@ -364,14 +366,14 @@
       makeChart('chartFbaDaily', 'line', labels, mDs(withPrev([
         line('ยอดขายจริง Facebook', daily.map(r => +r.revenue), '#22c55e', { yAxisID: 'y', borderWidth: 2 }),
         line('ค่า Ads Conversion', daily.map((r, i) => (i > la ? null : +r.spend_conv || 0)), '#ef4444', { yAxisID: 'y', borderWidth: 2 })
-      ], [[0, r => r.revenue == null ? null : +r.revenue, 'rev', false], [1, r => +r.spend_conv || 0, 'conv', null]]), labels.length), { options: { interaction: { mode: 'index', intersect: false } }, legend: legendOpts(),
+      ], [[0, r => r.revenue == null ? null : +r.revenue, 'rev', false], [1, r => +r.spend_conv || 0, 'conv', null]]), labels.length, (daily[daily.length - 1] || {}).d), { options: { interaction: { mode: 'index', intersect: false } }, legend: legendOpts(),
         scales: { x: xaxis(), y: Object.assign(axis(undefined, v => fmtB(v), 'บาท'), { position: 'left', beginAtZero: true }) },   // แกนเดียว สเกลเดียวกัน จะได้เห็นจริงว่าค่า Ads เล็กกว่ายอดขายแค่ไหน
         tooltip: tooltipOpts({ label: it => `${it.dataset.label}: ${fmt(it.raw)}`, footer: items => { const r = daily[items[0].dataIndex]; return +r.spend_conv ? `% ค่า Ads ${r.revenue ? ((+r.spend_conv) / r.revenue * 100).toFixed(1) : '—'}% (ROAS ${(r.revenue / r.spend_conv).toFixed(2)}x) · ทั้งหมด ${fmt(r.spend)}` : ''; } }) });
     } else {
       makeChart('chartFbaDaily', 'line', labels, mDs(withPrev([
         line('ROAS (Conversion)', daily.map(r => +r.spend_conv ? +(r.revenue / r.spend_conv).toFixed(2) : null), '#d4a017', { yAxisID: 'y', spanGaps: true, borderWidth: 2 }),
         line('% ค่า Ads Conversion ต่อยอด', daily.map(r => +r.revenue ? +((+r.spend_conv || 0) / r.revenue * 100).toFixed(1) : null), '#ef4444', { yAxisID: 'y1', spanGaps: true, borderWidth: 2 })
-      ], [[0, r => +r.spend_conv ? +(r.revenue / r.spend_conv).toFixed(2) : null, 'roas', false], [1, r => +r.revenue ? +((+r.spend_conv || 0) / r.revenue * 100).toFixed(1) : null, 'pct', true]]), labels.length), { options: { interaction: { mode: 'index', intersect: false } }, legend: legendOpts(),
+      ], [[0, r => +r.spend_conv ? +(r.revenue / r.spend_conv).toFixed(2) : null, 'roas', false], [1, r => +r.revenue ? +((+r.spend_conv || 0) / r.revenue * 100).toFixed(1) : null, 'pct', true]]), labels.length, (daily[daily.length - 1] || {}).d), { options: { interaction: { mode: 'index', intersect: false } }, legend: legendOpts(),
         scales: { x: xaxis(), y: Object.assign(axis('#d4a017', v => v + 'x', 'ROAS'), { position: 'left', beginAtZero: true }), y1: Object.assign(axis('#ef4444', v => v + '%', '% ค่า Ads'), { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } }) },
         tooltip: tooltipOpts({ label: it => `${it.dataset.label}: ${it.raw == null ? '—' : it.dataset.label === 'ROAS' ? it.raw + 'x' : it.raw + '%'}`, footer: items => { const r = daily[items[0].dataIndex]; return `ยอด ${fmt(r.revenue)} · ค่า Ads Conversion ${fmt(+r.spend_conv || 0)} · ทั้งหมด ${fmt(r.spend)}`; } }) });
     }
@@ -388,7 +390,7 @@
       line(mlabel(kr), daily.map((r, i) => (i > la ? null : mv(kr, r))), '#2563eb', { yAxisID: 'y1', borderWidth: 2 })
     ];
     if (PP) [[0, kl], [1, kr]].forEach(([i, k]) => dsT.push(prevLine(dsT[i], PP.rows.map(r => r ? mv(k, r) : null), PP.dates, i + ':' + k, invOf(k))));
-    makeChart('chartFbaTraffic', 'line', labels, mDs(dsT, labels.length), { options: { interaction: { mode: 'index', intersect: false } }, legend: legendOpts(),
+    makeChart('chartFbaTraffic', 'line', labels, mDs(dsT, labels.length, (daily[daily.length - 1] || {}).d), { options: { interaction: { mode: 'index', intersect: false } }, legend: legendOpts(),
       scales: { x: xaxis(), y: Object.assign(axis('#ec4899', tick(kl), mlabel(kl)), { position: 'left', beginAtZero: true }), y1: Object.assign(axis('#2563eb', tick(kr), mlabel(kr)), { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false } }) },
       tooltip: tooltipOpts({ label: it => `${it.dataset.label}: ${fmtv(it.datasetIndex % 2 === 0 ? kl : kr, it.raw)}` }) });
   }
