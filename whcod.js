@@ -15,7 +15,7 @@
   const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   const thd = s => { if (!s) return '—'; const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return `${d} ${TH_M[m - 1]} ${String(y + 543).slice(2)}`; };
   const LATE = 7;   // ค้างเกินกี่วันนับจากวันที่รับงาน = ต้องตาม
-  const C = { from: null, to: null, rows: null, outside: [], flt: 'follow', q: '', page: 1, size: 50, busy: false, seq: 0, loaded: false };
+  const C = { from: null, to: null, rows: null, outside: [], flt: 'follow', q: '', page: 1, size: 25, calSeq: 0, acct: null, accts: [], all: [], allOut: [], busy: false, seq: 0, loaded: false };
   const info = (t, b) => `<span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>${t}</b><br>${b}</span></span>`;
   const today = () => ymd(new Date());
   const ageOf = d => Math.round((new Date(today() + 'T00:00:00') - new Date(String(d).slice(0, 10) + 'T00:00:00')) / 864e5);
@@ -38,7 +38,7 @@
     return -1;
   }
   const SHIP = { pickup_date: 'วันที่รับงาน', acct: 'รหัส', tracking: 'tracking', order_no: 'order no.', parcel_type: 'parcel type', recipient: 'ผู้รับ', cod_amount: 'cod amount', freight: 'ค่าขนส่ง', remote: 'ห่างไกล', insurance: 'ประกัน', box_shield: 'box shield', ontime: 'ontime', happy_return: 'happy return', fuel: 'ค่าน้ำมัน', cod_fee: 'cod fee', vat_cod: 'vat cod', oversize: 'oversize', return_fee: 'ค่าตีกลับ', ppod_fee: 'ppod fee', total: 'total', remark: 'remark 1' };
-  const CODF = { tracking: 'เลขพัสดุ', order_no: 'order no.', pickup_date: 'pick up time', dest_date: 'destination date', transfer_date: 'วันที่โอน cod', cod: 'cod' };
+  const CODF = { acct: 'id ผู้ส่ง', tracking: 'เลขพัสดุ', order_no: 'order no.', pickup_date: 'pick up time', dest_date: 'destination date', transfer_date: 'วันที่โอน cod', cod: 'cod' };
   const NUMK = new Set(['cod_amount', 'freight', 'remote', 'insurance', 'box_shield', 'ontime', 'happy_return', 'fuel', 'cod_fee', 'vat_cod', 'oversize', 'return_fee', 'ppod_fee', 'total', 'cod']);
   const DATEK = new Set(['pickup_date', 'dest_date', 'transfer_date']);
   function parseBook(wb) {
@@ -71,8 +71,8 @@
         let r = null, done = 0;
         try { for (let i = 0; i < p.rows.length; i += 2000) { r = await Auth.rpc('flash_put', { p_kind: p.kind, p_rows: p.rows.slice(i, i + 2000), p_file: f.name, p_batch: r ? r.batch : null }); done = Math.min(p.rows.length, i + 2000); } }   // ไฟล์ใหญ่ส่งทีละ 2,000 แถว รวมเป็นไฟล์เดียวในประวัติ
         catch (e) { bad = true; msgs.push(`${f.name}: บันทึกได้ ${n0(done)} จาก ${n0(p.rows.length)} พัสดุ แล้วหยุด (${e.message || e}) · อัปไฟล์นี้ซ้ำได้ ไม่นับซ้ำ`); continue; }
-        const tot = r.rows || 0, amt = Number(r.amount || 0);
-        msgs.push(`${f.name}: ${p.kind === 'ship' ? 'ค่าส่ง' : 'ยอด COD'} ${n0(tot)} พัสดุ · ${p.kind === 'ship' ? 'ค่าส่งรวม ' + n2(amt) : 'ยอดโอน ' + n0(amt)}`);
+        const tot = r.rows || 0, amt = Number(r.amount || 0); const ac = (p.rows.find(x => x.acct) || {}).acct; if (ac) C.acct = ac;   // อัปไฟล์รหัสไหน เปิดรหัสนั้นให้ดู
+        msgs.push(`${f.name}: ${ac ? 'รหัส ' + ac + ' · ' : ''}${p.kind === 'ship' ? 'ค่าส่ง' : 'ยอด COD'} ${n0(tot)} พัสดุ · ${p.kind === 'ship' ? 'ค่าส่งรวม ' + n2(amt) : 'ยอดโอน ' + n0(amt)}`);
       }
     } catch (e) { bad = true; msgs.push('บันทึกไม่สำเร็จ: ' + (e.message || e)); }
     C.busy = false; st.className = 'wh-sub ' + (bad ? 'bad' : 'ok'); st.innerHTML = msgs.map(esc).join('<br>');
@@ -96,11 +96,11 @@
     diff: `<span class="wh-pill bad">ยอดเข้าไม่ตรง ${Number(r.got) - Number(r.cod_amount) > 0 ? '+' : '−'}${n0(Math.abs(Number(r.got) - Number(r.cod_amount)))}</span>`,
     late: `<span class="wh-pill bad">ยังไม่เข้า · ${r.age} วัน</span>`,
     wait: `<span class="wh-pill">ยังไม่เข้า · ${r.age} วัน</span>`,
-    ret: `<span class="wh-pill ${r.stock_tab ? 'cod' : 'bad'}">${r.stock_tab ? 'ตีกลับ' : 'ตีกลับ · ยังไม่ได้รับของ'}</span><div class="wh-sub">${[r.ret_date ? 'Flash ส่งคืน ' + thd(r.ret_date) : '', r.stock_tab ? 'รับเข้าสต็อกแล้ว' : 'ยังไม่อยู่ในชีทตีกลับ'].filter(Boolean).join(' · ')}</div>`,
+    ret: `<span class="wh-pill ${r.stock_tab ? 'cod' : 'bad'}">${r.stock_tab ? 'ตีกลับ' : 'ตีกลับ · ยังไม่ได้รับของ'}</span><div class="wh-sub ell" title="${[r.ret_date ? 'Flash ส่งคืน ' + thd(r.ret_date) : '', r.stock_tab ? 'รับเข้าสต็อกแล้ว' : 'ยังไม่อยู่ในชีทตีกลับ'].filter(Boolean).join(' · ')}">${[r.ret_date ? 'Flash ส่งคืน ' + thd(r.ret_date) : '', r.stock_tab ? 'รับเข้าสต็อกแล้ว' : 'ยังไม่อยู่ในชีทตีกลับ'].filter(Boolean).join(' · ')}</div>`,
     rp: `<span class="wh-pill cod">พัสดุตีกลับ</span><div class="wh-sub">${r.orig_tracking ? 'ขาไป <span class="mono">' + esc(r.orig_tracking) + '</span>' : 'ไม่พบพัสดุขาไป'}</div>`,
     nocod: '<span class="wh-pill">ไม่เก็บเงินปลายทาง</span>',
   })[r.st];
-  const FLT = [['follow', 'ต้องตาม', r => r.follow], ['wait', 'ยังไม่เข้า', r => r.st === 'late' || r.st === 'wait'], ['diff', 'ยอดไม่ตรง', r => r.st === 'diff'], ['ret', 'ตีกลับ', r => r.st === 'ret'], ['nofb', 'ไม่พบในไฟล์ Facebook', r => !r.order_id && r.cod], ['note', 'มีโน้ต', r => !!r.note_kind], ['all', 'ทั้งหมด', () => true]];
+  const FLT = [['follow', 'ต้องตาม', r => r.follow], ['wait', 'ยังไม่เข้า', r => r.st === 'late' || r.st === 'wait'], ['diff', 'ยอดไม่ตรง', r => r.st === 'diff'], ['ret', 'ตีกลับ', r => r.st === 'ret'], ['nofb', 'ไม่พบใน Facebook', r => !r.order_id && r.cod], ['note', 'มีโน้ต', r => !!r.note_kind], ['all', 'ทั้งหมด', () => true]];
 
   // ───── โหลด / แสดง ─────
   async function load(force) {
@@ -109,12 +109,22 @@
     if (!force && C.loaded && C.from === f && C.to === t) return;
     const my = ++C.seq; $('stCod').textContent = 'กำลังโหลด…'; $('stCod').classList.remove('bad'); $('stCod').classList.add('ld');
     try {
-      const [j, cal] = await Promise.all([Auth.rpc('flash_recon', { p_from: f, p_to: t }), Auth.rpc('flash_cod_cal', { p_from: f, p_to: t }).catch(() => [])]); if (my !== C.seq) return; C.cal = cal || [];
-      C.from = f; C.to = t; C.loaded = true; C.rows = (j.rows || []).map(enrich).sort((a, b) => (a.pickup_date < b.pickup_date ? -1 : a.pickup_date > b.pickup_date ? 1 : a.tracking < b.tracking ? -1 : 1)); C.outside = j.cod_outside || []; C.page = 1;
+      const j = await Auth.rpc('flash_recon', { p_from: f, p_to: t }); if (my !== C.seq) return;
+      C.from = f; C.to = t; C.loaded = true; C.all = (j.rows || []).map(enrich).sort((a, b) => (a.pickup_date < b.pickup_date ? -1 : a.pickup_date > b.pickup_date ? 1 : a.tracking < b.tracking ? -1 : 1)); C.allOut = j.cod_outside || [];
+      C.accts = j.accts || []; if (!C.accts.some(a => a.acct === C.acct)) C.acct = C.accts.length ? C.accts[0].acct : null;
       $('stCod').classList.remove('ld');
-      $('stCod').textContent = j.last_ship || j.last_cod ? `ไฟล์ค่าส่งถึง ${thd(j.last_ship)} · ยอดโอนถึง ${thd(j.last_cod)}` : 'ยังไม่มีไฟล์ Flash';
-      render();
+      applyAcct();
     } catch (e) { if (my !== C.seq) return; $('stCod').classList.remove('ld'); $('stCod').classList.add('bad'); $('stCod').textContent = 'โหลดไม่สำเร็จ: ' + (e.message || e); }
+  }
+  // ───── แยกตามรหัสบัญชี Flash (ไม่ปนกัน) · ทุกตัวเลขในหน้าเป็นของรหัสที่เลือก ─────
+  function applyAcct() {
+    const a = C.acct, x = C.accts.find(z => z.acct === a) || {};
+    $('codAcct').innerHTML = C.accts.map(z => `<button type="button" data-v="${esc(z.acct)}" class="${z.acct === a ? 'on' : ''}">${esc(z.acct)}</button>`).join('');
+    $('codAcct').style.display = C.accts.length ? '' : 'none';
+    C.rows = (C.all || []).filter(r => (r.acct || null) === a); C.outside = (C.allOut || []).filter(r => (r.acct || null) === a); C.page = 1;
+    $('stCod').textContent = x.last_ship || x.last_cod ? `ค่าส่งถึง ${x.last_ship ? thd(x.last_ship) : '—'} · โอนถึง ${x.last_cod ? thd(x.last_cod) : '—'}` : 'ยังไม่มีไฟล์ Flash';
+    C.cal = []; render();
+    const my = ++C.calSeq; Auth.rpc('flash_cod_cal', { p_from: C.from, p_to: C.to, p_acct: a }).then(c => { if (my === C.calSeq) { C.cal = c || []; renderCal(); } }).catch(() => {});
   }
   function render() {
     const R = C.rows || [], cod = R.filter(r => r.cod && r.st !== 'ret');
@@ -125,7 +135,7 @@
     const set = (id, v, sub) => { $(id).innerHTML = v; $(id + 'S').innerHTML = sub; };
     set('codK1', n0(need), `${n0(cod.length)} พัสดุ COD`);
     set('codK2', n0(got), need ? `${Math.floor(got / need * 1000) / 10}% ของยอดที่ต้องได้${diff.length ? ` · ยอดไม่ตรง ${diff.length} พัสดุ` : ''}` : '—');
-    set('codK3', `<span class="uline" data-go="wait">${n0(pend.reduce((s, r) => s + Number(r.cod_amount), 0))}</span>`, `${n0(pend.length)} พัสดุ · ${late.length ? `<span class="bad-t uline" data-go="follow">ค้างเกิน ${LATE} วัน ${n0(late.length)} พัสดุ (${n0(late.reduce((s, r) => s + Number(r.cod_amount), 0))})</span>` : `ไม่มีค้างเกิน ${LATE} วัน`}`);
+    set('codK3', `<span class="uline" data-go="wait">${n0(pend.reduce((s, r) => s + Number(r.cod_amount), 0))}</span>`, `${n0(pend.length)} พัสดุ · ${late.length ? `<span class="bad-t uline" data-go="follow" title="ยอด ${n0(late.reduce((s, r) => s + Number(r.cod_amount), 0))}">เกิน ${LATE} วัน ${n0(late.length)} พัสดุ</span>` : `ไม่มีค้างเกิน ${LATE} วัน`}`);
     set('codK4', `<span class="uline" data-go="ret">${n0(rets.length)}</span>`, `ยอด COD ${n0(retCod)}`);
     const out = R.filter(r => !r.ret).length; set('codK5', n2(fee), out ? `${n0(out)} พัสดุขาไป · เฉลี่ย ${n2(fee / out)} ต่อพัสดุ` : '—');
     // รายวัน (ตามวันที่รับงาน) · 2 ตาราง: ยอด COD / ค่าส่งที่ต้องจ่าย Flash · แยกรหัสบัญชี Flash (หัวกลุ่ม + ยอดรวมกลุ่ม) เมื่อมีมากกว่า 1 รหัส
@@ -134,12 +144,15 @@
       o.fr += +r.freight; o.cf += +r.cod_fee; o.rm += +r.remote; o.vat += +r.vat_cod; o.oth += +r.other_fee + +r.return_fee; o.tot += +r.total; };
     const G = {}, T = Z(); R.forEach(r => { const a = r.acct || 'ไม่ระบุรหัส', g = G[a] || (G[a] = { t: Z(), d: {} }); add(g.d[r.pickup_date] || (g.d[r.pickup_date] = Z()), r); add(g.t, r); add(T, r); });
     const accts = Object.keys(G).sort(), multi = accts.length > 1, dash = (v, f) => v ? f(v) : '—';
-    const codRow = (o, hl) => `<td>${dash(o.cn, n0)}</td><td>${dash(o.need, n0)}</td><td>${dash(o.got, n0)}</td><td>${o.pend ? `<span class="${hl && o.late ? 'bad-t' : ''}">${n0(o.pend)}</span>${hl ? `<div class="wh-sub">${o.pn} พัสดุ</div>` : ''}` : '—'}</td><td>${dash(o.ret, n0)}</td>`;
-    const feeRow = o => `<td>${n0(o.n)}</td><td>${n2(o.fr)}</td><td>${n2(o.cf)}</td><td>${n2(o.rm)}</td><td>${n2(o.vat)}</td><td>${n2(o.oth)}</td><td><b>${n2(o.tot)}</b></td>`;
-    const body = (fn, keep) => accts.map(a => (multi ? `<tr class="ui-grp"><td class="l">รหัส <span class="mono">${esc(a)}</span></td>${fn(G[a].t, false)}</tr>` : '') + Object.keys(G[a].d).sort().filter(d => keep(G[a].d[d])).map(d => `<tr><td class="l">${thd(d)}</td>${fn(G[a].d[d], true)}</tr>`).join('')).join('');
-    $('codDayB').innerHTML = body(codRow, o => o.cn || o.ret); $('codFeeB').innerHTML = body(feeRow, () => true);   // ตาราง COD ไม่แสดงวันที่ไม่มีพัสดุ COD / ตีกลับ
-    $('codDayF').innerHTML = R.length ? `<tr><td class="l">รวม${multi ? 'ทุกรหัส' : ''}</td>${codRow(T, false)}</tr>` : ''; $('codFeeF').innerHTML = R.length ? `<tr><td class="l">รวม${multi ? 'ทุกรหัส' : ''}</td>${feeRow(T)}</tr>` : '';
-    ['codDayE', 'codFeeE'].forEach(id => { $(id).style.display = R.length ? 'none' : ''; $(id).textContent = 'ยังไม่มีพัสดุ Flash ในช่วงนี้ · กด "อัปไฟล์ Flash" เพื่อเพิ่มไฟล์ค่าส่ง'; });
+    const codRow = (o, hl) => `<td>${dash(o.cn, n0)}</td><td>${dash(o.need, n0)}</td><td>${dash(o.got, n0)}</td><td>${o.pend ? `<span class="${hl && o.late ? 'bad-t' : ''}">${n0(o.pend)}</span>${hl ? `<span class="pn">${o.pn} พัสดุ</span>` : ''}` : '—'}</td><td>${dash(o.ret, n0)}</td>`;
+    const oth = Math.abs(T.oth) >= 0.005, m2 = v => Math.abs(v) < 0.005 ? '—' : n2(v);   // ไม่มีค่าอื่น ๆ ทั้งช่วง = ซ่อนคอลัมน์ · แถวรายวันที่เป็น 0 แสดง —
+    $('codFeeH').innerHTML = `<tr><th class="l">วันที่รับงาน</th><th>พัสดุ (ขาไป + ขากลับ)</th><th>ค่าขนส่ง</th><th>COD Fee</th><th>ห่างไกล</th><th>VAT COD</th>${oth ? '<th>อื่น ๆ</th>' : ''}<th>รวม</th></tr>`;
+    const feeRow = (o, hl) => `<td>${n0(o.n)}</td><td>${m2(o.fr, hl)}</td><td>${m2(o.cf, hl)}</td><td>${m2(o.rm, hl)}</td><td>${m2(o.vat, hl)}</td>${oth ? `<td>${m2(o.oth, hl)}</td>` : ''}<td>${hl ? m2(o.tot) : `<b>${m2(o.tot)}</b>`}</td>`;
+    const body = (fn, keep) => accts.filter(a => keep(G[a].t)).map(a => (multi ? `<tr class="ui-grp"><td class="l">รหัส <span class="mono">${esc(a)}</span></td>${fn(G[a].t, false)}</tr>` : '') + Object.keys(G[a].d).sort().filter(d => keep(G[a].d[d])).map(d => `<tr><td class="l">${thd(d)}</td>${fn(G[a].d[d], true)}</tr>`).join('')).join('');
+    $('codDayB').innerHTML = body(codRow, o => o.cn || o.ret); const noCod = !T.cn && !T.ret; $('codFeeB').innerHTML = body(feeRow, () => true);   // ตาราง COD ไม่แสดงวันที่ไม่มีพัสดุ COD / ตีกลับ
+    $('codDayF').innerHTML = R.length && !noCod ? `<tr><td class="l">รวม${multi ? 'ทุกรหัส' : ''}</td>${codRow(T, false)}</tr>` : ''; $('codFeeF').innerHTML = R.length ? `<tr><td class="l">รวม${multi ? 'ทุกรหัส' : ''}</td>${feeRow(T, false)}</tr>` : '';
+    ['codDayE', 'codFeeE'].forEach(id => { $(id).style.display = R.length ? 'none' : ''; $(id).textContent = 'ยังไม่มีพัสดุ Flash ในช่วงนี้ · กด "อัปไฟล์" เพื่อเพิ่มไฟล์ค่าส่ง Flash'; });
+    if (R.length && noCod) { $('codDayE').style.display = ''; $('codDayE').textContent = 'รหัสนี้ไม่มีพัสดุเก็บเงินปลายทางในช่วงนี้ · ดูค่าส่งได้ที่แท็บค่าส่งต้องจ่าย Flash'; }
     $('codOut').style.display = C.outside.length ? '' : 'none';
     $('codOut').innerHTML = C.outside.length ? `มียอดโอน COD ${n0(C.outside.length)} พัสดุ (${n0(C.outside.reduce((s, r) => s + Number(r.cod), 0))}) ที่ยังไม่มีในไฟล์ค่าส่ง · อัปไฟล์ค่าส่งของวันนั้นเพิ่ม ${info('ยอดโอนที่ไม่มีไฟล์ค่าส่ง', 'พัสดุในไฟล์ยอด COD ที่วันรับงานอยู่ในช่วงที่เลือก แต่ยังไม่พบในไฟล์ค่าส่ง (shipping) · ยังไม่นับในตัวเลขด้านบน')}` : '';
     renderCal(); renderList();
@@ -174,7 +187,7 @@
     $('codFlt').innerHTML = FLT.map(([k, l, fn]) => `<button type="button" data-v="${k}" class="${C.flt === k ? 'on' : ''}">${l} · ${n0(R.filter(fn).length)}</button>`).join('');
     const L = curList(), pages = Math.max(1, Math.ceil(L.length / C.size)); if (C.page > pages) C.page = pages;
     const part = L.slice((C.page - 1) * C.size, C.page * C.size);
-    $('codListB').innerHTML = part.map(r => `<tr><td>${thd(r.pickup_date)}</td><td class="mono">${esc(r.tracking)}</td><td class="l">${r.order_id ? `<span class="mono">${esc(r.order_id)}</span><div class="wh-sub">${esc(r.page || '')}</div>` : `<span class="wh-sub">ไม่พบในไฟล์ Facebook</span>${r.recipient ? `<div class="wh-sub">ผู้รับ ${esc(r.recipient)}</div>` : ''}`}</td><td class="l">${esc(r.remark || '—')}</td><td>${r.cod ? n0(r.cod_amount) : '—'}</td><td>${r.got != null ? n0(r.got) : '—'}</td><td>${r.transfer_date ? thd(r.transfer_date) : '—'}</td><td>${PILL(r)}</td><td>${n2(r.total)}</td><td class="l">${noteHtml(r)}</td></tr>`).join('');
+    $('codListB').innerHTML = part.map(r => `<tr><td>${thd(r.pickup_date)}</td><td class="mono">${esc(r.tracking)}</td><td class="l">${r.order_id ? `<span class="mono">${esc(r.order_id)}</span><div class="wh-sub ell" title="${esc(r.page || '')}">${esc(r.page || '')}</div>` : `<span class="wh-sub">ไม่พบในไฟล์ Facebook</span>${r.recipient ? `<div class="wh-sub">ผู้รับ ${esc(r.recipient)}</div>` : ''}`}</td><td class="l"><span class="ell" title="${esc(r.remark || '')}">${esc(r.remark || '—')}</span></td><td>${r.cod ? n0(r.cod_amount) : '—'}</td><td>${r.got != null ? n0(r.got) : '—'}</td><td>${r.transfer_date ? thd(r.transfer_date) : '—'}</td><td>${PILL(r)}</td><td>${n2(r.total)}</td><td class="l">${noteHtml(r)}</td></tr>`).join('');
     $('codListE').style.display = L.length ? 'none' : ''; $('codListE').textContent = R.length ? 'ไม่มีพัสดุตามตัวกรองนี้' : 'ยังไม่มีพัสดุ Flash ในช่วงนี้';
     $('codPgInfo').textContent = L.length ? `${n0((C.page - 1) * C.size + 1)}–${n0(Math.min(C.page * C.size, L.length))} จาก ${n0(L.length)}` : '';
     $('codPgBtns').innerHTML = pages > 1 ? `<button class="wh-btn sm" data-p="-1" ${C.page <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${C.page} / ${pages}</span><button class="wh-btn sm" data-p="1" ${C.page >= pages ? 'disabled' : ''}>ถัดไป ›</button>` : '';
@@ -183,7 +196,7 @@
   // ───── โน้ตรายพัสดุ (ทีมเห็นร่วมกัน · flash_note) ─────
   const NOTE = { lost: 'สูญหาย', not_ours: 'ตีกลับไม่ใช่ของร้าน', claim: 'รอเคลม', other: 'อื่น ๆ' };
   const noteHtml = r => r.note_kind
-    ? `<button class="cod-nt on" type="button" data-nt="${esc(r.tracking)}"><span class="wh-pill${r.note_kind === 'lost' ? ' bad' : r.note_kind === 'claim' ? ' cod' : ''}">${NOTE[r.note_kind]}</span>${r.note ? `<span class="wh-sub">${esc(r.note)}</span>` : ''}<span class="wh-sub">${esc(String(r.note_by || '').split('@')[0])} · ${r.note_at ? thd(ymd(new Date(r.note_at))) : ''}</span></button>`
+    ? `<button class="cod-nt on" type="button" data-nt="${esc(r.tracking)}" title="${esc((r.note ? r.note + ' · ' : '') + String(r.note_by || '').split('@')[0] + (r.note_at ? ' · ' + thd(ymd(new Date(r.note_at))) : ''))}"><span class="wh-pill${r.note_kind === 'lost' ? ' bad' : r.note_kind === 'claim' ? ' cod' : ''}">${NOTE[r.note_kind]}</span>${r.note ? `<span class="wh-sub ell">${esc(r.note)}</span>` : ''}</button>`
     : `<button class="wh-btn sm" type="button" data-nt="${esc(r.tracking)}">+ โน้ต</button>`;
   function noteDlg(tr) {
     const r = (C.rows || []).find(x => x.tracking === tr); if (!r) return; let k = r.note_kind || '';
@@ -231,6 +244,8 @@
     $('codPgBtns').onclick = e => { const b = e.target.closest('button'); if (b) { C.page += Number(b.dataset.p); renderList(); $('codListCard').scrollIntoView({ block: 'start' }); } };
     $('codPgSize').onclick = e => { const b = e.target.closest('button'); if (b) { C.size = Number(b.dataset.v); C.page = 1; renderList(); } };
     $('codXls').onclick = download;
+    $('codAcct').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.v === C.acct) return; C.acct = b.dataset.v; applyAcct(); };
+    $('codTab').onclick = e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v; [...$('codTab').children].forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('#v-cod .cod-pane, #v-cod .cod-ti').forEach(x => { x.hidden = x.dataset.p !== v; }); };
     $('codListB').onclick = e => { const b = e.target.closest('[data-nt]'); if (b) noteDlg(b.dataset.nt); };
     document.querySelector('#v-cod .wh-kp').onclick = e => { const g = e.target.closest('[data-go]'); if (!g) return; C.flt = g.dataset.go; C.page = 1; renderList(); $('codListCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.UI && UI.enhanceDates) UI.enhanceDates($('v-cod'));
