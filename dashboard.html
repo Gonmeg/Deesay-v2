@@ -169,6 +169,7 @@ body.light-theme .sa-hero .ui-metric, body.light-theme .sa-strip2 .ui-metric { b
 .sa-hero .ui-metric-v { font-size:clamp(22px, 2vw, 30px); }
 .sa-md { display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--text3); white-space:nowrap; overflow:hidden; font-variant-numeric:tabular-nums; }
 #shads-kpis .sa-md { flex-wrap:wrap; white-space:normal; row-gap:2px; }   /* (2026-12-19) ป้าย ▲▼ + ข้อความใต้ตัวเลขไม่ถูกตัดที่จอ 1440 */
+@media (max-width:1500px) { #shads-kpis { min-height:144px; } #shads-kpis .ui-adp { display:inline-block; line-height:1.15; } #shads-kpis .ui-adp small { display:block; margin-left:0; font-size:12px; } }   /* (2026-12-23) การ์ดแคบ: ROAS ลงบรรทัดล่างใต้ % ไม่ล้นการ์ด */
 .sa-strip2 { background:var(--bg2) !important; border:1px solid var(--panel-line, var(--border)) !important; box-shadow:var(--sh) !important; border-radius:12px !important; grid-template-columns:repeat(6, minmax(0, 1fr)) !important; margin-bottom:16px; }
 .sa-grid2 { display:grid; grid-template-columns:minmax(0, 1.6fr) minmax(0, 1fr); gap:16px; align-items:stretch; margin-bottom:16px; }
 .sa-grid2 > .card { margin:0; }
@@ -176,7 +177,7 @@ body.light-theme .sa-hero .ui-metric, body.light-theme .sa-strip2 .ui-metric { b
 #fbhub-ovTiles { grid-template-columns:repeat(4, minmax(0, 1fr)); }
 @media (min-width:1800px) { #fbhub-ovTiles { grid-template-columns:repeat(8, minmax(0, 1fr)); } }
 /* (2026-11-18) แถบ 3 การ์ด: % ค่า Ads กับ ROAS รวมเป็นการ์ดเดียว */
-#tta-hero .sa-md, #tta-kpis .sa-md { min-height:20px; }   /* (2026-12-22) เผื่อป้าย ▲▼ / ROAS ที่มาทีหลัง กันกราฟด้านล่างขยับ */
+#tta-hero .sa-md, #tta-kpis .sa-md, #shads-total-card .sa-md, #shads-kpis .sa-md { min-height:20px; }   /* (2026-12-22) เผื่อป้าย ▲▼ / ROAS ที่มาทีหลัง กันกราฟด้านล่างขยับ */
 .sa-hero.sa-hero3 { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; }
 @media (max-width:1366px) { .sa-grid2 { grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก: กล่องขวาได้ที่มากขึ้น ตารางไม่ล้นกล่อง */
 @media (max-width:1200px) { .sa-grid2 { grid-template-columns:1fr; } .sa-hero, .sa-strip2 { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; } }
@@ -909,7 +910,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.22-b"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.23-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1942,7 +1943,8 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
         #page-mthub td.mt-cell:hover .mt-v { color:var(--accent, #b8862f); }
         #page-mthub .seg-sm { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; }
         #page-mthub .seg-sm button { border:0; background:var(--bg2); color:var(--text2); font:inherit; font-size:12px; padding:5px 12px; cursor:pointer; }
-        #page-mthub #tblMtBranch { table-layout:fixed; width:100%; } #page-mthub #tblMtBranch th:first-child { width:44px; } #page-mthub #tblMtBranch td:nth-child(2) { white-space:normal; }
+        #page-mthub #tblMtBranch { table-layout:fixed; width:100%; } #page-mthub #tblMtBranch th:first-child { width:44px; } #page-mthub #tblMtBranch th:nth-child(6) { width:116px; } #page-mthub #tblMtBranch td:nth-child(2) { white-space:normal; }
+        @media (max-width:1500px) { #page-mthub #tblMtProd.mt-allret th:nth-child(2) { width:78px; } #page-mthub #tblMtProd.mt-allret th:nth-child(3) { width:80px; } }   /* (2026-12-23) หัว "Eveandboy" / "เดือนที่มียอด" ไม่ล้นช่อง */
         #page-mthub .grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); } #page-mthub .table-wrap:has(> #tblMtSide.mt-fixed) { overflow-x:clip; }   /* (2026-12-19) กราฟไม่ดันการ์ด ยอดขายแยกห้าง จนแคบที่จอ 1440 */
         #page-mthub #tblMtSide.mt-fixed { table-layout:fixed; width:100%; } #page-mthub #tblMtSide.mt-fixed th:first-child { width:28%; }
         #page-mthub #tblMtProd { table-layout:fixed; width:100%; } #page-mthub #tblMtProd th:nth-child(2) { width:84px; } #page-mthub #tblMtProd th:nth-child(n+2), #page-mthub #tblMtProd td:nth-child(n+2) { padding-left:6px; padding-right:6px; } #page-mthub #tblMtProd td:first-child { white-space:normal; } #page-mthub #tblMtProd th:first-child { width:140px; } #page-mthub #tblMtProd thead th:nth-child(n+3) { white-space:normal; line-height:1.25; vertical-align:bottom; } #page-mthub #tblMtProd thead th:nth-child(n+3) .mt-dot { display:block; margin:0 0 3px auto; }   /* (2026-12-17) 5 ห้าง: จุดสีอยู่บรรทัดบน ชื่อห้างบรรทัดล่าง ไม่ทับกันที่จอ 1440 */   /* ความกว้างคอลัมน์คงที่: ชื่อสินค้าตัดบรรทัดได้ คอลัมน์ห้างครบในจอ 1440 และตารางไม่ขยับตอนแบ่งหน้า */
@@ -2005,7 +2007,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
           <div class="sa-ph"><h2>ค่า Ads แยกประเภท <span id="shads-mix-info"></span></h2><span class="ui-cmp-note" id="shads-mix-cmp" data-tip="ช่วงวันเดียวกันของเดือนก่อน · นับถึงวันล่าสุดที่ยอดขายและค่า Ads ทุกประเภทเข้าครบ"></span></div>
           <table class="ui-table sa-tbl" data-no-sort data-no-page><thead><tr><th class="l">ประเภท</th><th class="num">ค่า Ads</th><th class="l">สัดส่วน</th></tr></thead>
             <!-- (2026-11-16) โครงตอนโหลดสูงเท่าของจริง กันหน้าเด้งเมื่อข้อมูลมาช้า -->
-            <style>#shads-mix-body .ui-cmp, #shads-mix-foot .ui-cmp { display:table; margin:2px 0 0 auto; } #shads-mix-body td.l:first-child { white-space:normal; }   /* (2026-12-19) จอ 1440: ชื่อประเภท + บรรทัดเล็กตัดขึ้นบรรทัดใหม่ได้ ตารางไม่ล้นกล่อง */</style><tbody id="shads-mix-body"><tr><td class="l">Product/Shop Ads<small>ROAS Ads —</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Brand Ads</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Live Ads</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Meta Ads ผ่าน Shopee</td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">เหรียญแจกใน Live<small>1 เหรียญ = 1 บาท</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">CPAS on Meta<small>Ads Meta ที่ยิงเข้าร้าน Shopee (จ่ายฝั่ง Meta)</small></td><td class="num">—</td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr></tbody><tfoot id="shads-mix-foot"><tr><td class="l">รวมทุกประเภท</td><td class="num">—</td><td class="l">100%</td></tr></tfoot></table>
+            <style>#shads-mix-body .ui-cmp, #shads-mix-foot .ui-cmp { display:table; margin:2px 0 0 auto; } #shads-mix-body td.l:first-child { white-space:normal; }   /* (2026-12-19) จอ 1440: ชื่อประเภท + บรรทัดเล็กตัดขึ้นบรรทัดใหม่ได้ ตารางไม่ล้นกล่อง */</style><tbody id="shads-mix-body"><tr><td class="l">Product/Shop Ads<small>ROAS Ads —</small></td><td class="num">—<span class="ui-cmp" style="visibility:hidden;">–</span></td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Brand Ads</td><td class="num">—<span class="ui-cmp" style="visibility:hidden;">–</span></td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Live Ads</td><td class="num">—<span class="ui-cmp" style="visibility:hidden;">–</span></td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">Meta Ads ผ่าน Shopee</td><td class="num">—<span class="ui-cmp" style="visibility:hidden;">–</span></td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">เหรียญแจกใน Live<small>1 เหรียญ = 1 บาท</small></td><td class="num">—<span class="ui-cmp" style="visibility:hidden;">–</span></td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr><tr><td class="l">CPAS on Meta<small>Ads Meta ที่ยิงเข้าร้าน Shopee (จ่ายฝั่ง Meta)</small></td><td class="num">—<span class="ui-cmp" style="visibility:hidden;">–</span></td><td class="l"><span class="sa-bar"><b style="width:0%"></b></span>—</td></tr></tbody><tfoot id="shads-mix-foot"><tr><td class="l">รวมทุกประเภท</td><td class="num">—<span class="ui-cmp" style="visibility:hidden;">–</span></td><td class="l">100%</td></tr></tfoot></table>
         </section>
       </div>
       <section class="card sa-panel" style="margin-bottom:20px;">
@@ -8318,10 +8320,29 @@ const TR_ADS_SRC = { 'Facebook': 'Meta Marketing API · Ads Conversion (ยิ�
 function trRange(a, b) { const f = v => new Date(v + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }); return a === b ? f(a) : `${f(a)} – ${f(b)}`; }
 function trThumb(u, fb) { return u ? `<img loading="lazy" decoding="async" src="${trEsc(u)}" data-tip-img="${trEsc(u)}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;flex:0 0 auto;background:var(--bg3);" onerror="this.style.visibility='hidden'">`
   : `<span style="width:36px;height:36px;border-radius:6px;background:var(--bg3);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:11px;color:var(--text3);">${fb ? 'FB' : 'TT'}</span>`; }
+// (2026-12-23) แผงที่มาเปิดช้าครั้งแรก (ฐานข้อมูลอ่านออเดอร์ยกเลิก / คืนจากดิสก์) → หน้าโหลดเสร็จแล้วเตรียมตัวเลขแรกไว้ก่อน 1 ครั้ง
+//   ใช้ผลที่เตรียมไว้ไม่เกิน 3 นาที · หน้าโหลดตัวเลขใหม่ = เตรียมใหม่ · ตัวเลขอื่นดึงสดทุกครั้งเหมือนเดิม
+let _trReady = null;   // { k, at, p }
+const trKey = args => JSON.stringify(args);
+function trSalesRpc(args) {
+  const c = _trReady; if (c && c.k === trKey(args) && Date.now() - c.at < 180000) return c.p;
+  return Auth.rpc('trace_sales', args);
+}
+const trSalesArgs = (a, b, ch, sku, sub) => ({ p_from: a, p_to: b, p_channel: ch || null, p_sku: sku || null, p_sub: sub || null });
+function trWarm(root) {
+  clearTimeout(trWarm._t); if (_trReady && Date.now() - _trReady.at > 10000) _trReady = null;   // หน้าวาดซ้ำติด ๆ กัน = ใช้ที่เพิ่งดึง ไม่ถามซ้ำ
+  trWarm._t = setTimeout(() => {
+    const el = root && root.offsetParent && root.querySelector('[data-tsales]'); if (!el) return;
+    const [ch, a, b, sku, sub] = el.dataset.tsales.split('|'), args = trSalesArgs(a, b, ch, sku, sub), k = trKey(args);
+    if (_trReady && _trReady.k === k) return;
+    const e = _trReady = { k, at: Date.now(), p: Auth.rpc('trace_sales', args) };
+    e.p.catch(() => { if (_trReady === e) _trReady = null; });
+  }, 400);
+}
 async function traceSales(a, b, ch, sku, sub, mode) {
   trOpenShell('ที่มาของตัวเลข');
   const body = document.getElementById('trBody'), m = v => fmt(Math.round(+v || 0));
-  let d; try { d = await Auth.rpc('trace_sales', { p_from: a, p_to: b, p_channel: ch || null, p_sku: sku || null, p_sub: sub || null }); } catch (e) { body.innerHTML = `<div class="tr-warn">โหลดไม่สำเร็จ: ${trEsc(e.message)}</div>`; return; }
+  let d; try { d = await trSalesRpc(trSalesArgs(a, b, ch, sku, sub)); } catch (e) { body.innerHTML = `<div class="tr-warn">โหลดไม่สำเร็จ: ${trEsc(e.message)}</div>`; return; }
   if (mode === 'cancel') {   // ยอดที่ไม่นับ: ยกเลิก / คืน / ตีกลับ
     const C = d.cancel_by || [];
     body.innerHTML = `<div class="tr-card"><div class="tr-card-t">ยกเลิก / คืน / ตีกลับ${ch ? ' · ' + trEsc(ch) : ''}${sub ? ' · ' + trEsc(sub) : ''}</div><div class="tr-card-v">${m(d.cancel && d.cancel.rev)}</div>
@@ -8519,7 +8540,7 @@ async function renderHome() {
       <div class="hm-st-v2">เรียกจาก ${src}</div></div>`; }).join('') || '<div class="hm-none">คลัง 111/53 + 44/1 พอขายทุกตัว</div>';
   const nSt = (b.stock_l1 || []).length + (b.stock_l2 || []).length;
 
-  el.classList.remove('is-loading'); el.dataset.loaded = '1';
+  el.classList.remove('is-loading'); el.dataset.loaded = '1'; trWarm(el);
   // (2026-10-16) วันที่ + ช่วงที่เทียบ อยู่บรรทัดเดียวกับชื่อหน้าด้านบน (ไม่ทำหัวข้อซ้ำในหน้า)
   const ps = document.getElementById('pageSub');
   if (ps && currentPage === 'home') ps.innerHTML = `· ${one ? new Date(B + 'T00:00:00').toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }) + ' · เทียบเฉลี่ยรายวัน ' + dShort(pA) + ' – ' + dShort(pB)

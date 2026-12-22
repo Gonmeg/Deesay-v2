@@ -191,6 +191,7 @@ async function renderMtHub() {
   _mtCtx = { R, from, to };
   mtSet('ttlMtProd', (R ? `สินค้า × เดือน — ${R}` : 'สินค้า × ห้าง') + ' ' + mtTip(`${K === 'qty' ? 'จำนวนชิ้นที่ห้างขายออก' : 'ยอดขายที่ห้างขายออก (รวม VAT)'} แยกสินค้า${R ? ' รายเดือน · ตัวเล็กใต้ตัวเลข = เพิ่ม / ลด เทียบเดือนก่อน' : ' รายห้าง'} · กดตัวเลขเพื่อดูว่ามาจากสาขาไหนบ้าง`));
   document.querySelectorAll('#mtProdSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === K));
+  document.getElementById('tblMtProd').classList.toggle('mt-allret', !R);
   mtSet('theadMtProd', `<tr><th>สินค้า</th><th class="num">รวม</th>${cols.map(c => `<th class="num">${R ? PL_TH_M(c) : `<span class="mt-dot" style="background:${MT_COLORS[c]};"></span>${c}`}</th>`).join('')}</tr>`);
   // ห้างเดียว: ใต้ยอดแต่ละเดือนบอก % เทียบเดือนก่อน (▲ เพิ่ม / ▼ ลด)
   const chg = (cur, prev) => { if (!cur || !prev) return ''; const p = (cur - prev) / Math.abs(prev) * 100;

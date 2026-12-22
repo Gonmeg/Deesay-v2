@@ -840,7 +840,8 @@
     }).join('') || `<tr><td colspan="${nCol}" class="empty">ไม่มีรายการ</td></tr>`;
     const chHead = chs.map((l, i) => `<th class="sl-c${i === 0 ? ' sl-sep' : ''}"><span class="sl-dot" style="background:${CH_COL[l] || 'var(--accent)'};"></span>${esc(LOC_LABEL[l] || l)}</th>`).join('');
     const otHead = other.map((l, i) => `<th class="sl-c${i === 0 ? ' sl-sep' : ''}">${esc(LOC_LABEL[l] || l)}</th>`).join('');
-    const colg = `<colgroup><col style="width:20%;">${`<col style="width:${(80 / (nCol - 1)).toFixed(3)}%;">`.repeat(nCol - 1)}</colgroup>`;   // คอลัมน์ตัวเลขกว้างเท่ากันทุกช่อง
+    const colW = [.88, ...chs.map(() => 1.15), ...other.map(() => .88), 1], colSum = colW.reduce((a, w) => a + w, 0);   // (2026-12-23) คลังช่องทางกว้างกว่า (มีวันพอขายต่อท้าย + หัว "Modern trade") คลังเก็บแคบลง
+    const colg = `<colgroup><col style="width:20%;">${colW.map(w => `<col style="width:${(80 * w / colSum).toFixed(3)}%;">`).join('')}</colgroup>`;
     host.innerHTML = `<table class="sticky-head-table sup-loc" data-no-page data-no-sort>${colg}<thead>
         <tr class="sl-grp"><th rowspan="2" class="sl-prod">Product</th><th rowspan="2" class="sl-c sl-totc">Total</th>
           <th colspan="${chs.length}" class="sl-g sl-g-ch sl-sep">Channel stock · 111/53</th>
