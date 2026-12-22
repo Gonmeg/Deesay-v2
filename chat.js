@@ -185,7 +185,7 @@
       if (changed || !was) { renderThread(full); }
       if (full) { renderForm(); renderTags(); }
       syncComposer(full);
-    } catch (e) { if (!silent) $('msgs').innerHTML = `<div class="empty">เปิดแชทไม่ได้<br>${esc(e.message)}</div>`; }
+    } catch (e) { if (!silent && my >= thDone && S.sel && S.sel.page_id === page && S.sel.psid === psid) $('msgs').innerHTML = `<div class="empty">เปิดแชทไม่ได้<br>${esc(e.message)}</div>`; }
   }
 
   // (2026-12-03) แถบ Note ทั้งหมดของลูกค้าคนนี้ ด้านบนแชท — เห็นทันทีที่เปิดแชท (ล่าสุดก่อน · เกิน 2 อัน = กดดูทั้งหมด)
@@ -409,13 +409,13 @@
   }
   // (2026-12-22) ส่งแบบเข้าคิว: กดส่งแล้วช่องพิมพ์ว่างทันที พิมพ์ / ส่งต่อ / เปลี่ยนแชทได้เลย ไม่ต้องรอข้อความก่อนหน้าส่งเสร็จ
   //   แต่ละแชทมีคิวของตัวเอง ส่งตามลำดับที่กด · ส่งไม่สำเร็จ = ข้อความค้างในแชทพร้อมปุ่ม "ส่งใหม่ / ลบ" (ข้อความที่ต่อคิวอยู่หยุดรอด้วย ลำดับไม่สลับ)
-  S.sendQ = []; const sendRun = {};
+  S.sendQ = []; const sendRun = {}; let jobSeq = 0;
   function sendMsg() {
     if (S.noteMode) return sendNote();
     const tx = $('cmpTx'), text = tx.value.trim(), k = keyOf(), img = S.cmpImg[k], qi = S.qrImgs[k] || [];
     if (!curThread() || S.sending || (!text && !img && !qi.length) || !winOf(S.thread.thread, S.thread.ad).open) return;
     const { page_id, psid, name } = S.thread.thread;
-    S.sendQ.push({ k, page_id, psid, name, text, img, qi: qi.slice(), fail: '' });
+    S.sendQ.push({ id: ++jobSeq, k, page_id, psid, name, text, img, qi: qi.slice(), fail: '' });
     tx.value = ''; S.cmp[k] = ''; delete S.cmpImg[k]; delete S.qrImgs[k];
     $('emoPop').classList.remove('on'); syncComposer(false); drawPending(true); tx.focus();
     runSendQ(k);
@@ -423,19 +423,19 @@
   // ข้อความที่กำลังส่ง (จาง ๆ) / ส่งไม่สำเร็จ ต่อท้ายแชท — วาดใหม่ทุกครั้งที่แชทวาดใหม่
   function drawPending(scroll) {
     const box = $('msgs'), k = keyOf(); box.querySelectorAll('.pend').forEach(x => x.remove());
-    S.sendQ.forEach((j, i) => {
+    S.sendQ.forEach(j => {
       if (j.k !== k) return;
       const add = (cls, html) => { const d = document.createElement('div'); d.className = cls + ' pend'; d.innerHTML = html; box.appendChild(d); }, c = j.fail ? '' : ' sending';
       j.qi.forEach(u => add('b att out' + c, `<img src="${esc(u)}" alt="">`));
       if (j.img) add('b att out' + c, `<img src="${esc(j.img.data)}" alt="">`);
       if (j.text) add('b out' + c, esc(j.text));
-      if (j.fail) add('st r pfail', `<b>ยังไม่ได้ส่ง</b> · <button type="button" class="lnk" data-resend="${i}">ส่งใหม่</button> · <button type="button" class="lnk" data-unsend="${i}">ลบ</button>`);
+      if (j.fail) add('st r pfail', `<b>ยังไม่ได้ส่ง</b> · <button type="button" class="lnk" data-resend="${j.id}">ส่งใหม่</button> · <button type="button" class="lnk" data-unsend="${j.id}">ลบ</button>`);
     });
     if (scroll) box.scrollTop = box.scrollHeight;
   }
   $('msgs').addEventListener('click', e => {
-    const a = e.target.closest('[data-resend]'), d = e.target.closest('[data-unsend]'), j = S.sendQ[a ? a.dataset.resend : d ? d.dataset.unsend : -1]; if (!j) return;
-    if (d) S.sendQ = S.sendQ.filter(x => x !== j); else { j.fail = ''; runSendQ(j.k); }
+    const a = e.target.closest('[data-resend]'), d = e.target.closest('[data-unsend]'), id = Number(a ? a.dataset.resend : d ? d.dataset.unsend : 0), j = S.sendQ.find(x => x.id === id); if (!j) return;
+    if (d) S.sendQ = S.sendQ.filter(x => x !== j); else { S.sendQ.forEach(x => { if (x.k === j.k) x.fail = ''; }); runSendQ(j.k); }   // ส่งใหม่ทั้งหมดของแชทนี้ตามลำดับเดิม
     drawPending(false);
   });
   function runSendQ(k) { return sendRun[k] || (sendRun[k] = sendLoop(k).finally(() => { delete sendRun[k]; })); }
@@ -455,7 +455,7 @@
       } catch (e) {
         S.sendQ.forEach(x => { if (x.k === k) x.fail = e.message || 'ส่งไม่สำเร็จ'; });
         if (here()) drawPending(true);
-        uiAlert(sentImg ? 'ส่งรูปแล้ว แต่ข้อความยังไม่ได้ส่ง' : 'ส่งไม่สำเร็จ', { text: (here() ? '' : `แชทของ ${j.name || 'ลูกค้า ··' + String(psid).slice(-4)}\n`) + e.message, tone: 'bad' });
+        if (!j.quiet) uiAlert(sentImg ? 'ส่งรูปแล้ว แต่ข้อความยังไม่ได้ส่ง' : 'ส่งไม่สำเร็จ', { text: (here() ? '' : `แชทของ ${j.name || 'ลูกค้า ··' + String(psid).slice(-4)}\n`) + e.message, tone: 'bad' });
         if (/รับข้อความไม่ได้/.test(e.message)) refreshInbox(false);   // (2026-12-08) ลูกค้าบล็อกเพจ → ออกจากรอตอบแล้ว
         if (sentImg || /รับข้อความไม่ได้/.test(e.message)) redraw();
       }
@@ -770,8 +770,10 @@
     try {
       const text = sumMsg(f).trim();
       if (!text) return;
-      if (sendRun[k]) await sendRun[k];   // ข้อความที่ต่อคิวอยู่ไปก่อน ลำดับไม่สลับ
-      await fnCall('fb-inbox-send', { page_id, psid, text });
+      if (S.sendQ.some(x => x.k === k && x.fail)) throw new Error('มีข้อความก่อนหน้าที่ยังไม่ได้ส่งในแชทนี้ กด "ส่งใหม่" หรือ "ลบ" ก่อน');
+      const j = { id: ++jobSeq, k, page_id, psid, name: S.thread.thread.name, text, img: null, qi: [], fail: '', quiet: true };   // เข้าคิวเดียวกับข้อความตอบ ลำดับไม่สลับ
+      S.sendQ.push(j); drawPending(true); await runSendQ(k);
+      if (S.sendQ.includes(j)) { const m = j.fail; S.sendQ = S.sendQ.filter(x => x !== j); if (keyOf() === k) drawPending(false); throw new Error(m || 'ส่งไม่สำเร็จ'); }
       f.sumSent = fmtT(new Date()); f.sumEditing = false;
       if (S.sel && S.sel.psid === psid) { S.lastMsgId = null; openThread(page_id, psid, true); }
       loadList(true, true);
@@ -784,7 +786,7 @@
     if (!curThread()) return;
     const f = draft(), ad = S.thread.ad;
     if (f.price == null || !f.priceEdited) f.price = suggest(f).price;
-    f.sys = suggest(f).price;
+    f.sys = suggest(f).price; f.sysQty = qtyOf(f);
     // ที่อยู่ในแชทล่าสุด → กรอกให้เองถ้าฟอร์มยังว่าง
     if (S.found && S.found.length && !f.name && !f.phone && !f.line && !f.zip) { applyAddress(S.found[S.found.length - 1].a, false); return; }
     const c = calc(f);
@@ -980,6 +982,7 @@
     for (const l of f.lines) { const same = l.sku && out.find(x => x.sku === l.sku); if (same) same.qty = Math.min(999, same.qty + l.qty); else out.push(l); }
     f.lines = out;
   }
+  const qtyOf = f => f.lines.reduce((n, l) => n + (Number(l.qty) || 0), 0);
   function afterLines(f, focusSearch) {
     // ชุดที่ถูกเอาของออกจนไม่ครบ = เลิกเป็นชุด (เพิ่มกลับทีหลังคิดราคาเต็ม ต้องกดเลือกชุดใหม่)
     const left = {}; for (const l of f.lines) left[l.parent] = (left[l.parent] || 0) + (Number(l.qty) || 0);
@@ -987,7 +990,7 @@
     const sg = suggest(f).price, d = sg - Number(f.sys || 0);
     f.priceNote = '';
     // แก้ราคาเองไว้แล้ว: เพิ่มของ = บวกราคาเต็มของชิ้นนั้น · เอาของออก = กลับไปใช้ราคาที่ระบบคิด (หักราคาเต็มออกจากราคาที่ลดไว้จะต่ำเกินจริง)
-    if (f.priceEdited && d >= 0) f.price = Number(f.price || 0) + d;
+    if (f.priceEdited && qtyOf(f) >= (f.sysQty || 0)) f.price = Math.max(0, Number(f.price || 0) + d);
     else { if (f.priceEdited && f.lines.length) f.priceNote = `เอาสินค้าออก ระบบคิดราคาใหม่ให้ (เดิม ${num(f.price)}) ตรวจราคาอีกครั้ง`; f.price = sg; f.priceEdited = false; }
     if (!f.lines.length) { f.sets = []; f.price = 0; }
     renderForm(); if (focusSearch) setTimeout(() => $('pQ')?.focus(), 0); }
