@@ -211,7 +211,7 @@ i.gift{font-style:normal;font-size:10.5px;font-weight:600;color:var(--good);back
 .tot .rw span:last-child{font-variant-numeric:tabular-nums;color:var(--text)}
 .tot .wh-in{height:30px;width:100px;text-align:right;font-variant-numeric:tabular-nums}
 .tot .big{height:32px;width:110px;font-size:15px;font-weight:700}
-.tot .hint{font-size:11.5px;color:var(--text3);padding:0 0 4px}
+.tot .hint{font-size:11.5px;color:var(--text2);padding:0 0 4px}
 .tot .hint.ed{color:var(--warn)}
 .tot .sum{border-top:1px solid var(--tot-line);margin-top:4px;padding-top:8px;font-weight:700;color:var(--text);font-size:14px}
 .seg{display:flex;border-radius:6px;overflow:hidden;background:var(--bg3);height:34px}
@@ -272,7 +272,17 @@ body.light-theme .rc-pre{background:#DCE8FD}
 .rc-ta{display:block;width:100%;box-sizing:border-box;white-space:pre-wrap;border:1.5px solid var(--accent);color:var(--text);font-family:inherit;resize:none;overflow:hidden;outline:none;min-height:120px}
 .rc-ta:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
 .rc-cnt{margin-left:auto;font-weight:500;font-size:11.5px;color:var(--text3)}
-.rc-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--row-border)}
+.rc-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 6px;padding-top:10px;border-top:1px solid var(--row-border)}
+/* (2026-12-22) แก้บิลได้ตลอด: รายการบิลของลูกค้า + แถบกำลังแก้บิล */
+.obills{border:1px solid var(--border);border-radius:10px;padding:9px 12px 4px;margin:12px 0 4px}
+.ob-h{font-size:12px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:3px;margin-bottom:2px}.ob-h .lnk{margin-left:auto}
+.ob{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:12.5px;font-variant-numeric:tabular-nums}.ob+.ob{border-top:1px solid var(--row-border)}
+.ob>span{flex:1;min-width:0}.ob b{font-weight:600}.ob small{display:block;font-size:11.5px;color:var(--text3)}
+.ed-bar{display:flex;align-items:center;gap:10px;margin:12px 0 4px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 14%,var(--bg2))}
+.ed-bar>div{flex:1;min-width:0}.ed-bar b{font-size:13px}.ed-bar small{display:block;font-size:11.5px;color:var(--text2);line-height:1.5}.ed-bar small.warn{color:var(--text);font-weight:600;border-left:3px solid var(--warn);padding-left:7px;margin-top:4px}
+.or-t td small.edt{color:var(--text2)}
+.pfail{color:var(--bad)}.pfail .lnk{font-size:12px;text-decoration:underline}
+.hint .no{color:var(--bad)}
 /* หน้า ออเดอร์จากแชท */
 .wh-card{background:var(--bg2);border:1px solid var(--panel-line);border-radius:10px;box-shadow:var(--sh);padding:14px 18px}
 .or-bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
@@ -438,7 +448,7 @@ body.light-theme .qm textarea{background:#fff;border-color:#C9D1DC}
 
       <section class="ch-col" id="ordCard">
         <button type="button" class="unfold" data-unfold="r" title="กางช่องสร้างคำสั่งซื้อ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span>สร้างคำสั่งซื้อ</span></button>
-        <div class="of-h"><b>สร้างคำสั่งซื้อ</b><span class="chip-new" id="custChip" style="display:none"></span><button type="button" class="fold" data-fold="r" title="พับช่องสร้างคำสั่งซื้อ (ให้ช่องแชทกว้างขึ้น)" aria-label="พับช่องสร้างคำสั่งซื้อ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
+        <div class="of-h"><b id="ofT">สร้างคำสั่งซื้อ</b><span class="chip-new" id="custChip" style="display:none"></span><button type="button" class="fold" data-fold="r" title="พับช่องสร้างคำสั่งซื้อ (ให้ช่องแชทกว้างขึ้น)" aria-label="พับช่องสร้างคำสั่งซื้อ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
         <div class="of" id="of"><div class="empty">เลือกแชทก่อน แล้วสร้างคำสั่งซื้อของลูกค้าคนนั้นได้ที่นี่</div></div>
         <div class="of-f" id="ofF" style="display:none">
           <small class="bill" id="ofBill" style="display:none"></small>

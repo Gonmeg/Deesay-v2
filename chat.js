@@ -54,8 +54,16 @@
       if (S.thread) renderForm();
     }).catch(e => setStatus('stInbox', 'โหลดสินค้าไม่ได้: ' + e.message, 'bad'));
     await refreshInbox(true);
-    setInterval(() => { if (S.view === 'inbox' && !document.hidden) refreshInbox(false); }, 30000);
-    setInterval(() => { if (S.view === 'inbox' && S.sel && !document.hidden) openThread(S.sel.page_id, S.sel.psid, true); }, 15000);
+    // (2026-12-22) หน้าแชทมีตัวบอกโหลดในช่องของตัวเองแล้ว → ปิดกล่อง "กำลังโหลดข้อมูล…" กลางจอหลังเปิดหน้าเสร็จ (เดิมขึ้นบังแชทเกือบทุกครั้งที่กด) · เมนูอื่น / ออกจากหน้า ยังขึ้นตามปกติ
+    popFor();
+    addEventListener('beforeunload', e => {
+      if (S.sendQ.length) { e.preventDefault(); e.returnValue = ''; return; }   // ยังมีข้อความที่ส่งไม่เสร็จ = เบราว์เซอร์ถามก่อนปิด
+      window.LOAD_POP = true; setTimeout(popFor, 9000);   // ไม่ได้ออกจริง (เช่น ดาวน์โหลดไฟล์) = กลับเป็นเหมือนเดิม
+    });
+    // รอบอัปเดตเบื้องหลัง: รอบก่อนยังไม่เสร็จ = ข้าม (เน็ตช้าคำขอไม่กองซ้อนกัน)
+    let b1 = false, b2 = false;
+    setInterval(async () => { if (b1 || S.view !== 'inbox' || document.hidden) return; b1 = true; try { await refreshInbox(false); } finally { b1 = false; } }, 30000);
+    setInterval(async () => { if (b2 || S.view !== 'inbox' || !S.sel || document.hidden) return; b2 = true; try { await openThread(S.sel.page_id, S.sel.psid, true); } finally { b2 = false; } }, 15000);
   })();
 
   // ปุ่มสถานะข้างชื่อหน้า: "Updated HH:MM" · มีปัญหา = "1 alert" (ชี้ดูสาเหตุ)
@@ -65,8 +73,9 @@
     document.querySelectorAll('.wh-side a[data-view]').forEach(a => a.onclick = () => setView(a.dataset.view));
     $('lb').onclick = () => $('lb').classList.remove('on');
   }
+  const popFor = () => { window.LOAD_POP = S.view !== 'inbox'; };
   function setView(v) {
-    S.view = v;
+    S.view = v; popFor();
     document.querySelectorAll('.wh-side a[data-view]').forEach(a => a.classList.toggle('on', a.dataset.view === v));
     $('v-inbox').classList.toggle('on', v === 'inbox'); $('v-orders').classList.toggle('on', v === 'orders'); $('v-bcast').classList.toggle('on', v === 'bcast'); document.body.classList.toggle('ch-ord', v !== 'inbox');
     if (v === 'orders') loadOrders(); else if (v === 'bcast') openBcast(); else refreshInbox(false);
@@ -100,6 +109,7 @@
   let sumSeq = 0, listSeq = 0;   // (2026-11-30) ใช้เฉพาะคำตอบของคำขอล่าสุด
   async function refreshInbox(first) {
     const my = ++sumSeq;
+    const lst = first ? null : loadList(true, true);   // (2026-12-22) ตัวเลขด้านบนกับรายการแชทโหลดพร้อมกัน (เดิมรอต่อคิวกัน)
     try {
       const sm = await Auth.rpc('chat_inbox_summary', { p_page: S.page || null });
       S.pages = sm.pages || [];
@@ -112,7 +122,7 @@
       $('kFirst').textContent = sm.median_first_reply_min == null ? '—' : sm.median_first_reply_min + ' นาที';
       $('tWait').textContent = sm.waiting ? sm.waiting : '';
       setStatus('stInbox', 'Updated ' + fmtT(new Date()));
-      await loadList(true, !first);
+      await (lst || loadList(true, false));
     } catch (e) { setStatus('stInbox', 'โหลดไม่ได้: ' + e.message, 'bad'); }
   }
   // ชื่อเพจตามที่ตั้งใน Facebook (เมฆขอ 27 พ.ย.) · ไม่มีชื่อ = ชื่อย่อ
@@ -159,12 +169,15 @@
   // ───── แชท 1 ห้อง ─────
   // (2026-11-30) แชทที่โหลดอยู่ (S.thread) ตรงกับแชทที่เลือก (S.sel) ไหม — ระหว่างสลับแชท ฟอร์ม / ช่องตอบต้องไม่ทำงานกับแชทเก่า
   const curThread = () => !!(S.thread && S.sel && S.thread.thread && S.thread.thread.page_id === S.sel.page_id && S.thread.thread.psid === S.sel.psid);
+  let thSeq = 0, thDone = 0;   // (2026-12-22) คำตอบที่มาช้ากว่าคำขอใหม่กว่า = ทิ้ง (กันข้อความที่เพิ่งส่งหายไปชั่วคราว)
   async function openThread(page, psid, silent) {
+    const my = ++thSeq;
     const same = S.sel && S.sel.page_id === page && S.sel.psid === psid;
     if (!silent) { S.sel = { page_id: page, psid }; renderList(); if (!same) { $('msgs').innerHTML = '<div class="sk"></div><div class="sk"></div>'; $('of').innerHTML = '<div class="sk"></div><div class="sk"></div>'; $('ofF').style.display = 'none'; $('cmpTx').value = S.cmp[page + ':' + psid] || ''; } }
     try {
       const d = await Auth.rpc('chat_thread', { p_page: page, p_psid: psid });
-      if (!S.sel || S.sel.page_id !== page || S.sel.psid !== psid) return;
+      if (!S.sel || S.sel.page_id !== page || S.sel.psid !== psid || my < thDone) return;
+      thDone = my;
       const last = (d.messages.length ? d.messages[d.messages.length - 1].id : '') + ':' + (d.notes || []).map(n => n.id + (n.edited || '')).join(',') + ':' + (d.thread.done ? d.thread.done.at : '');   // Note ใหม่ / แก้ / ลบ · กดไม่ต้องตอบ = วาดใหม่
       const changed = !silent || last !== S.lastMsgId, was = curThread();   // was = แชทที่โหลดไว้ตรงกับที่เลือกอยู่แล้ว (ถ้าครั้งแรกโหลดพลาด รอบเงียบต้องวาดฟอร์มให้)
       S.thread = d; S.lastMsgId = last;
@@ -308,6 +321,7 @@
     const stick = scrollBottom || atBottom;
     box.querySelectorAll('img[data-full]').forEach(im => { im.onclick = () => { $('lb').querySelector('img').src = im.dataset.full; $('lb').classList.add('on'); }; if (stick) im.onload = () => { if (box.scrollHeight - box.scrollTop - box.clientHeight < 400) box.scrollTop = box.scrollHeight; }; });
     box.querySelectorAll('button[data-use]').forEach(b => b.onclick = () => { const f = found.find(x => String(x.id) === b.dataset.use); if (f) { applyAddress(f.a, true); } });
+    if (S.sendQ && S.sendQ.length) drawPending(false);
     if (scrollBottom || atBottom) box.scrollTop = box.scrollHeight;
   }
 
@@ -393,35 +407,59 @@
     } catch (e) { uiAlert('บันทึก Note ไม่สำเร็จ', { text: e.message, tone: 'bad' }); }
     finally { S.sending = false; syncComposer(false); if (keyOf() === k) tx.focus(); }
   }
-  async function sendMsg() {
+  // (2026-12-22) ส่งแบบเข้าคิว: กดส่งแล้วช่องพิมพ์ว่างทันที พิมพ์ / ส่งต่อ / เปลี่ยนแชทได้เลย ไม่ต้องรอข้อความก่อนหน้าส่งเสร็จ
+  //   แต่ละแชทมีคิวของตัวเอง ส่งตามลำดับที่กด · ส่งไม่สำเร็จ = ข้อความค้างในแชทพร้อมปุ่ม "ส่งใหม่ / ลบ" (ข้อความที่ต่อคิวอยู่หยุดรอด้วย ลำดับไม่สลับ)
+  S.sendQ = []; const sendRun = {};
+  function sendMsg() {
     if (S.noteMode) return sendNote();
     const tx = $('cmpTx'), text = tx.value.trim(), k = keyOf(), img = S.cmpImg[k], qi = S.qrImgs[k] || [];
     if (!curThread() || S.sending || (!text && !img && !qi.length) || !winOf(S.thread.thread, S.thread.ad).open) return;
-    const { page_id, psid } = S.thread.thread;
-    S.sending = true; syncComposer(false); $('emoPop').classList.remove('on');
-    const box = $('msgs'), tmps = [];
-    const bubble = (cls, html) => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; box.appendChild(d); tmps.push(d); box.scrollTop = box.scrollHeight; return d; };
-    qi.forEach(u => bubble('b att out sending', `<img src="${esc(u)}" alt="">`));
-    if (img) bubble('b att out sending', `<img src="${esc(img.data)}" alt="">`);
-    if (text) bubble('b out sending', esc(text));
-    let sentImg = false;
-    try {
-      for (let x = 0; x < qi.length; x++) { await fnCall('fb-inbox-send', { page_id, psid, image: qi[x] }); sentImg = true; S.qrImgs[k] = qi.slice(x + 1); }   // รูปจากคีย์ลัด ทีละรูป
-      delete S.qrImgs[k];
-      if (img) { await fnCall('fb-inbox-send', { page_id, psid, image: img.data }); sentImg = true; delete S.cmpImg[k]; }
-      if (text) { await fnCall('fb-inbox-send', { page_id, psid, text }); S.cmp[k] = ''; if (keyOf() === k) tx.value = ''; }
-      S.sending = false; tmps.forEach(t => t.classList.remove('sending'));
-      if (S.sel && S.sel.page_id === page_id && S.sel.psid === psid) {   // วาดแชทใหม่จากฐานข้อมูล (รูปรอข้อความสะท้อนจาก Meta ~1–2 วิ)
-        S.lastMsgId = null; await openThread(page_id, psid, true);
-        if (img || qi.length) setTimeout(() => { if (S.sel && S.sel.psid === psid) { S.lastMsgId = null; openThread(page_id, psid, true); } }, 2500);
+    const { page_id, psid, name } = S.thread.thread;
+    S.sendQ.push({ k, page_id, psid, name, text, img, qi: qi.slice(), fail: '' });
+    tx.value = ''; S.cmp[k] = ''; delete S.cmpImg[k]; delete S.qrImgs[k];
+    $('emoPop').classList.remove('on'); syncComposer(false); drawPending(true); tx.focus();
+    runSendQ(k);
+  }
+  // ข้อความที่กำลังส่ง (จาง ๆ) / ส่งไม่สำเร็จ ต่อท้ายแชท — วาดใหม่ทุกครั้งที่แชทวาดใหม่
+  function drawPending(scroll) {
+    const box = $('msgs'), k = keyOf(); box.querySelectorAll('.pend').forEach(x => x.remove());
+    S.sendQ.forEach((j, i) => {
+      if (j.k !== k) return;
+      const add = (cls, html) => { const d = document.createElement('div'); d.className = cls + ' pend'; d.innerHTML = html; box.appendChild(d); }, c = j.fail ? '' : ' sending';
+      j.qi.forEach(u => add('b att out' + c, `<img src="${esc(u)}" alt="">`));
+      if (j.img) add('b att out' + c, `<img src="${esc(j.img.data)}" alt="">`);
+      if (j.text) add('b out' + c, esc(j.text));
+      if (j.fail) add('st r pfail', `<b>ยังไม่ได้ส่ง</b> · <button type="button" class="lnk" data-resend="${i}">ส่งใหม่</button> · <button type="button" class="lnk" data-unsend="${i}">ลบ</button>`);
+    });
+    if (scroll) box.scrollTop = box.scrollHeight;
+  }
+  $('msgs').addEventListener('click', e => {
+    const a = e.target.closest('[data-resend]'), d = e.target.closest('[data-unsend]'), j = S.sendQ[a ? a.dataset.resend : d ? d.dataset.unsend : -1]; if (!j) return;
+    if (d) S.sendQ = S.sendQ.filter(x => x !== j); else { j.fail = ''; runSendQ(j.k); }
+    drawPending(false);
+  });
+  function runSendQ(k) { return sendRun[k] || (sendRun[k] = sendLoop(k).finally(() => { delete sendRun[k]; })); }
+  async function sendLoop(k) {
+    let j;
+    while ((j = S.sendQ.find(x => x.k === k && !x.fail))) {
+      const { page_id, psid } = j; let sentImg = false;
+      const here = () => S.sel && S.sel.page_id === page_id && S.sel.psid === psid;
+      const redraw = () => { if (here()) { S.lastMsgId = null; return openThread(page_id, psid, true); } };
+      try {
+        while (j.qi.length) { await fnCall('fb-inbox-send', { page_id, psid, image: j.qi[0] }); sentImg = true; j.qi.shift(); }   // รูปจากคีย์ลัด ทีละรูป
+        if (j.img) { await fnCall('fb-inbox-send', { page_id, psid, image: j.img.data }); sentImg = true; j.img = null; }
+        if (j.text) await fnCall('fb-inbox-send', { page_id, psid, text: j.text });
+        S.sendQ = S.sendQ.filter(x => x !== j);
+        redraw(); if (sentImg) setTimeout(redraw, 2500);   // รูปรอข้อความสะท้อนจาก Meta ~1–2 วิ
+        if (!S.sendQ.some(x => x.k === k)) loadList(true, true);
+      } catch (e) {
+        S.sendQ.forEach(x => { if (x.k === k) x.fail = e.message || 'ส่งไม่สำเร็จ'; });
+        if (here()) drawPending(true);
+        uiAlert(sentImg ? 'ส่งรูปแล้ว แต่ข้อความยังไม่ได้ส่ง' : 'ส่งไม่สำเร็จ', { text: (here() ? '' : `แชทของ ${j.name || 'ลูกค้า ··' + String(psid).slice(-4)}\n`) + e.message, tone: 'bad' });
+        if (/รับข้อความไม่ได้/.test(e.message)) refreshInbox(false);   // (2026-12-08) ลูกค้าบล็อกเพจ → ออกจากรอตอบแล้ว
+        if (sentImg || /รับข้อความไม่ได้/.test(e.message)) redraw();
       }
-      loadList(true, true);
-    } catch (e) {
-      tmps.forEach(t => t.remove()); S.sending = false;
-      uiAlert(sentImg ? 'ส่งรูปแล้ว แต่ข้อความยังไม่ได้ส่ง' : 'ส่งไม่สำเร็จ', { text: e.message, tone: 'bad' });
-      if (/รับข้อความไม่ได้/.test(e.message)) { refreshInbox(false); if (S.sel && S.sel.psid === psid) { S.lastMsgId = null; openThread(page_id, psid, true); } }   // (2026-12-08) ลูกค้าบล็อกเพจ → ออกจากรอตอบแล้ว
-      if (sentImg && S.sel && S.sel.psid === psid) { S.lastMsgId = null; openThread(page_id, psid, true); }
-    } finally { S.sending = false; syncComposer(false); if (keyOf() === k) tx.focus(); }
+    }
   }
 
   // ───── แฮชแท็กลูกค้า (เมฆขอ 27 พ.ย.) — ติดที่แชท (เพจ + ลูกค้า) · ค้นหาในรายการแชทด้วย #แท็ก ─────
@@ -534,7 +572,7 @@
   function draft() {
     const k = keyOf();
     if (!S.drafts[k]) {
-      const f = S.drafts[k] = { step: 1, lines: [], price: null, priceEdited: false, disc: 0, ship: 0, pay: PAYS[0], payFrom: '', name: '', phone: '', line: '', sub: '', dist: '', prov: '', zip: '', note: '', autoFilledFrom: null, cust: null, done: null };
+      const f = S.drafts[k] = { step: 1, lines: [], price: null, priceEdited: false, disc: 0, ship: 0, sets: [], pay: PAYS[0], payFrom: '', name: '', phone: '', line: '', sub: '', dist: '', prov: '', zip: '', note: '', autoFilledFrom: null, cust: null, done: null };
       // วิธีชำระเงินจากข้อความลูกค้าล่าสุดที่พูดถึง (เช่น "โอนค่ะ" / "เก็บปลายทาง") · แอดมินเปลี่ยนได้
       const ms = (curThread() && S.thread.messages) || [];
       for (let i = ms.length - 1; i >= 0; i--) {
@@ -550,12 +588,26 @@
     for (const l of lines) by[l.parent] = (by[l.parent] || 0) + (Number(l.qty) || 0);
     return Object.keys(by).sort().map(p => p + 'x' + by[p]).join('+');
   }
-  function suggest(lines) {
-    if (!lines.length) return { price: 0, how: '' };
-    const k = comboKey(lines), c = S.combos[k];
-    if (c) return { price: Number(c.price), how: `ราคาที่ชุดนี้ขายบ่อยสุด (${num(c.orders)} ออเดอร์ใน 30 วัน)`, combo: k };
-    let s = 0; for (const l of lines) { const p = S.prodBy[l.sku] || S.products.find(x => x.parent === l.parent); if (p && !p.gift) s += Number(p.rsp || 0) * (Number(l.qty) || 0); }
-    return { price: s, how: 'ราคาปกติรวม (ชุดนี้ยังไม่เคยขายใน 30 วัน)', combo: k };
+  // (2026-12-22 แอดมินขอผ่านเมฆ) ราคาที่ระบบเติม: ราคาชุดใช้เฉพาะชุดที่แอดมินกดเลือก · ของนอกชุด = ราคาเต็มเสมอ แล้วแอดมินใส่ส่วนลดเอง
+  //   เดิมดูทั้งตะกร้า ถ้าไปตรงกับชุดที่เคยขายก็ได้ราคาลด ไม่ตรงก็ราคาเต็ม → ราคาไม่แน่นอน
+  const parts = combo => combo.split('+').map(x => x.match(/^(.*)x(\d+)$/)).filter(Boolean).map(m => [m[1], Number(m[2])]);
+  function suggest(f) {
+    if (!f.lines.length) return { price: 0, how: '' };
+    const left = {}; for (const l of f.lines) left[l.parent] = (left[l.parent] || 0) + (Number(l.qty) || 0);
+    let setSum = 0, nSet = 0;
+    for (const k of f.sets || []) {   // ชุดที่ถูกลดจำนวน / เอาของออกจนไม่ครบ = ไม่ใช่ชุดแล้ว คิดราคาเต็ม
+      const c = S.combos[k], ps = parts(k); if (!c || !ps.every(([p, q]) => left[p] >= q)) continue;
+      ps.forEach(([p, q]) => { left[p] -= q; }); setSum += Number(c.price); nSet++;
+    }
+    let full = 0, nFull = 0; const noPrice = [];
+    for (const l of [...f.lines].reverse()) {   // ของที่เพิ่มทีหลัง = นอกชุด
+      const n = Math.min(left[l.parent] || 0, Number(l.qty) || 0); if (!n) continue; left[l.parent] -= n;
+      const p = S.prodBy[l.sku] || S.products.find(x => x.parent === l.parent); if (p && p.gift) continue;
+      nFull += n; const rsp = Number(p && p.rsp || 0); if (!rsp) noPrice.push(p ? p.name : l.sku || l.parent); full += rsp * n;
+    }
+    const how = nSet ? `ราคาชุด ${num(setSum)} (รวมค่าส่งแล้ว)${nFull ? ` + นอกชุดราคาเต็ม ${num(full)}` : ''}` : 'ราคาเต็มรวมทุกชิ้น';
+    const hit = !nSet && S.combos[comboKey(f.lines)];   // คีย์เองแล้วตรงกับชุดที่ขายบ่อย → บอกไว้ให้กดใช้ ไม่ลดให้เอง
+    return { price: setSum + full, how, noPrice: [...new Set(noPrice)], hit: hit && Number(hit.price) < setSum + full ? hit : null };
   }
   function addrValid(f) {
     const cands = (S.addr && S.addr.byZip[f.zip]) || [];
@@ -564,6 +616,7 @@
   const phoneOk = p => /^0\d{8,9}$/.test(String(p || '').replace(/\D/g, ''));
   function missing(f) {
     const m = [];
+    if (f.slipBusy) m.push('รอแนบสลิปให้เสร็จ');
     if (!f.lines.length) m.push('สินค้า');
     if (f.lines.some(l => !l.sku)) m.push('เลือกเฉดสินค้า');
     if (f.price == null || f.price < 0) m.push('ราคาสินค้ารวม');
@@ -574,12 +627,52 @@
     return m;
   }
 
+  // ───── (2026-12-22) แก้บิลที่สร้างจากหน้านี้ได้ตลอด ไม่จำกัดเวลา · แก้จากแผงขวาของแชท หรือจากเมนู "ออเดอร์จากแชท" ─────
+  function billsHtml() {
+    const os = (S.thread && S.thread.orders) || []; if (!os.length) return '';
+    const show = S.obAll === keyOf() ? os : os.slice(0, 2);
+    return `<div class="obills"><div class="ob-h">บิลของลูกค้าคนนี้ (${num(os.length)}) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>บิลของลูกค้าคนนี้</b><br>บิลที่สร้างจากหน้านี้ แก้ได้ตลอด ไม่จำกัดเวลา · ระบบเก็บประวัติก่อน / หลังแก้ และชื่อคนแก้ทุกครั้ง<br>ไม่รวมบิลจากโปรแกรมเปิดบิลเดิม (เลขที่ขึ้นต้น OD) ต้องแก้ในโปรแกรมนั้น</span></span>${os.length > 2 && show.length < os.length ? '<button type="button" class="lnk" id="obMore">ดูทั้งหมด</button>' : ''}</div>${show.map(o => `<div class="ob"><span><b>${esc(o.order_no)}</b><small>${esc(fmtWhen(o.at))}</small></span><b>${num(o.total)}</b><button type="button" class="wh-btn sm" data-edit-bill="${esc(o.order_no)}">แก้ไข</button></div>`).join('')}</div>`;
+  }
+  async function editBill(no) {
+    if (!curThread() || S.busy) return;
+    const k = keyOf(); let o;
+    try { o = await Auth.rpc('chat_order_get', { p_no: no }); } catch (e) { return uiAlert('เปิดบิลไม่ได้', { text: e.message, tone: 'bad' }); }
+    if (keyOf() !== k || !curThread()) return;
+    const old = S.drafts[k]; delete S.drafts[k]; const f = draft();
+    Object.assign(f, { edit: o, back: old && !old.done && !old.edit ? old : old && old.back || null, step: 1,
+      lines: (o.items || []).map(x => ({ sku: x.sku, parent: x.parent, qty: Number(x.qty) })), price: Number(o.subtotal), priceEdited: true, disc: Number(o.bill_discount), ship: Number(o.shipping),
+      pay: o.payment_method, payFrom: '', name: o.recipient_name || '', phone: o.phone || '', line: o.address_line || '', sub: o.subdistrict || '', dist: o.district || '', prov: o.province || '', zip: o.zipcode || '', note: o.note || '',
+      slip: o.slip_path ? { path: o.slip_path } : null });
+    { const ck = comboKey(f.lines), c = S.combos[ck]; if (c && Number(c.price) === f.price) f.sets = [ck]; f.priceEdited = suggest(f).price !== f.price; }   // บิลเดิมเป็นราคาชุดอยู่แล้ว = ถือว่าเลือกชุดไว้
+    if (o.slip_path) fnCall('chat-slip', { action: 'view', path: o.slip_path }).then(r => { if (f.slip && f.slip.path === o.slip_path) { f.slip.url = r.url; if (S.drafts[keyOf()] === f && !f.done && f.step === 2) renderForm(); } }).catch(() => {});
+    lookupSoon(f, 0); renderForm(); $('of').scrollTop = 0;
+  }
+  function endEdit(f) { const k = keyOf(); if (f.back) S.drafts[k] = f.back; else delete S.drafts[k]; renderForm(); }
+  async function saveBill(f) {
+    if (!curThread() || f !== S.drafts[keyOf()] || missing(f).length || S.busy) return;
+    const t = S.thread.thread, c = calc(f), o = f.edit;
+    if (!(await uiConfirm('บันทึกการแก้ไขบิล ' + o.order_no, { text: `${c.itemsTx}\nยอดเดิม ${num(o.total)} → ยอดใหม่ ${num(c.total)} (${f.pay})\nส่งถึง ${f.name} ${f.phone} · ${f.line} ${f.sub} ${f.dist} ${f.prov} ${f.zip}`, ok: 'บันทึก', tone: 'pri' }))) return;
+    if (S.busy) return;
+    S.busy = true; $('btnCreate').disabled = true; $('btnCreate').textContent = 'กำลังบันทึก…';
+    try {
+      f.done = await Auth.rpc('chat_order_update', { p_no: o.order_no, p: Object.assign(billBody(f), { edited_at: o.edited_at }) });
+      f.done.edited = true;
+      openThread(t.page_id, t.psid, true);
+    } catch (e) { uiAlert('บันทึกไม่ได้', { text: e.message, tone: 'bad' }); }
+    finally { S.busy = false; if (curThread()) renderForm(); if (f.done) $('of').scrollTop = 0; }
+  }
+  const billBody = f => ({ items: f.lines.map(l => ({ sku: l.sku, qty: l.qty })),
+    subtotal: f.price, bill_discount: f.disc || 0, shipping: f.ship || 0, suggested_price: suggest(f).price,
+    payment_method: f.pay, recipient_name: f.name.trim(), phone: f.phone.replace(/\D/g, ''), address_line: f.line.trim(),
+    subdistrict: f.sub, district: f.dist, province: f.prov, zipcode: f.zip, note: f.note,
+    slip_path: f.pay === PAYS[1] && f.slip ? f.slip.path : null });
+
   // ค่าที่ใช้ซ้ำในฟอร์ม (คำนวณใหม่ทุกครั้งที่ข้อมูลเปลี่ยน ไม่แก้ค่าในฟอร์ม)
   function calc(f) {
     const total = Number(f.price || 0) - Number(f.disc || 0) + Number(f.ship || 0);
     const s1 = f.lines.length && !f.lines.some(l => !l.sku), s3 = !!(f.name.trim() && phoneOk(f.phone) && f.line.trim() && addrValid(f));
     const itemsTx = f.lines.map(l => (S.prodBy[l.sku]?.name || S.parentName[l.parent] || l.parent) + ' ×' + l.qty + (S.prodBy[l.sku]?.gift ? ' (แถม)' : '')).join(' · ');
-    return { total, s1, s3, itemsTx, sg: suggest(f.lines) };
+    return { total, s1, s3, itemsTx, sg: suggest(f) };
   }
   // หัวขั้นตอน (ไม่มีช่องกรอก → เปลี่ยนทั้งก้อนได้โดยไม่ทำให้ช่องที่กำลังพิมพ์หลุด)
   function headHtml(f, n, c) {
@@ -588,11 +681,14 @@
       1: ['ตะกร้า', f.lines.length ? c.itemsTx : 'ค้นหาสินค้าแล้วกดใส่ตะกร้า', f.step !== 1 && f.lines.length ? `<span class="amt">${num(f.price)}</span><span class="ed">แก้</span>` : ''],
       2: ['การชำระเงิน', f.pay + (f.pay === PAYS[0] ? ' · ยอดเก็บ ' + num(c.total) : f.slip ? ' · แนบสลิปแล้ว' : ' · ยังไม่แนบสลิป'), f.step !== 2 ? '<span class="ed">แก้</span>' : ''],
       3: ['ที่อยู่จัดส่ง', c.s3 ? `${f.name} · ${f.sub} ${f.dist} ${f.prov} ${f.zip}` : f.autoFilledFrom ? 'ระบบแยกให้แล้ว ตรวจอีกครั้ง' : 'ชื่อ เบอร์ ที่อยู่ผู้รับ', f.step !== 3 && c.s3 ? '<span class="ed">แก้</span>' : ''],
-      4: ['ตรวจแล้วสร้าง', 'เพจ · พนักงานขาย · Ads ระบบใส่ให้เอง', ''],
+      4: f.edit ? ['ตรวจแล้วบันทึก', 'เลขที่ วันที่สั่ง พนักงานขาย คงเดิม', ''] : ['ตรวจแล้วสร้าง', 'เพจ · พนักงานขาย · Ads ระบบใส่ให้เอง', ''],
     }[n];
     return `<div class="stp-h${f.step === n ? ' open' : done ? ' done' : ''}" data-step="${n}"><i>${n}</i><div><b>${H[0]}</b><small>${esc(H[1])}</small></div>${H[2]}</div>`;
   }
-  const hintHtml = (f, c) => f.lines.length ? (f.priceEdited ? `แก้จากที่ระบบเติม (${num(c.sg.price)}) · <button type="button" class="lnk" id="priceReset">ใช้ราคาระบบ</button>` : esc(c.sg.how)) : '';
+  const hintHtml = (f, c) => !f.lines.length ? '' : (f.priceEdited ? `${f.edit && Number(f.price) === Number(f.edit.subtotal) ? 'ราคาเดิมในบิล' : 'แก้ราคาเอง'} · ระบบคิดได้ ${num(c.sg.price)} (${esc(c.sg.how)}) · <button type="button" class="lnk" id="priceReset">ใช้ราคาระบบ</button>` : esc(c.sg.how))
+    + (c.sg.hit && Number(c.sg.hit.price) !== Number(f.price) ? `<br>ตรงกับชุดที่ขายบ่อย ราคา ${num(c.sg.hit.price)} · <button type="button" class="lnk" id="useSet">ใช้ราคาชุด</button>` : '')
+    + (f.priceNote ? `<br><span class="no">${esc(f.priceNote)}</span>` : '')
+    + (c.sg.noPrice && c.sg.noPrice.length ? `<br><span class="no">ไม่มีราคาเต็มในระบบ ใส่ราคาเอง: ${esc(c.sg.noPrice.join(', '))}</span>` : '');
   const payNoteHtml = (f, c) => (f.pay === PAYS[0] ? `ขนส่งเก็บเงินปลายทาง <b>${num(c.total)}</b> (เท่ากับรวมทั้งสิ้น)` : 'ลูกค้าโอนก่อนส่ง · ตรวจสลิปในแชทก่อนกดสร้าง') + (f.payFrom ? `<br>ระบบเลือกให้จากข้อความลูกค้า "${esc(f.payFrom)}"` : '');
   const phStatHtml = f => f.phone ? (phoneOk(f.phone) ? '<span class="ok">✓ ถูกต้อง</span>' : '<span class="no">ต้องเป็น 9–10 หลัก ขึ้นต้นด้วย 0</span>') : '';
   const custHtml = f => f.cust ? (f.cust.orders ? `ลูกค้าเก่า · เคยสั่ง ${num(f.cust.orders)} ครั้ง (ล่าสุด ${esc(f.cust.last_date || '')})` : 'เบอร์นี้ยังไม่เคยสั่งซื้อ') : phoneOk(f.phone) ? 'กำลังเช็คประวัติลูกค้า…' : '';
@@ -600,7 +696,7 @@
   function s4Html(f, c) {
     const t = S.thread.thread, ad = S.thread.ad;
     return `<div class="kv"><span>เพจ</span><b title="${esc(t.sub_channel || '')}">${esc(pgName(t.page_id) || t.sub_channel || '')}</b></div>
-      <div class="kv"><span>พนักงานขาย</span><b>${esc((S.perm && (S.perm.name || S.perm.email)) || '')}</b></div>
+      <div class="kv"><span>พนักงานขาย</span><b>${esc(f.edit ? f.edit.sales_admin || '' : (S.perm && (S.perm.name || S.perm.email)) || '')}</b></div>
       <div class="kv"><span>ชื่อเฟซลูกค้า</span><b>${esc(t.name || '—')}</b></div>
       <div class="kv"><span>มาจาก Ads</span><b>${ad ? esc((ad.title || ad.ad_id) + (ad.product ? ' · ' + ad.product : '')) : 'ไม่ได้มาจาก Ads'}</b></div>
       <div class="kv"><span>สินค้า</span><b>${esc(f.lines.length ? c.itemsTx : '—')}</b></div>
@@ -631,7 +727,7 @@
   const lineName = l => (S.prodBy[l.sku] && S.prodBy[l.sku].name) || S.parentName[l.parent] || l.sku || l.parent;
   function summaryText(f) {
     const d = f.done, total = Number(f.price || 0) - Number(f.disc || 0) + Number(f.ship || 0), cod = f.pay === PAYS[0];
-    const L = [`📦 สรุปคำสั่งซื้อ ${d.order_no}`, '━━━━━━━━━━━━━━', '🛍️ รายการสินค้า'];
+    const L = [`📦 สรุปคำสั่งซื้อ${d.edited ? ' (แก้ไข)' : ''} ${d.order_no}`, '━━━━━━━━━━━━━━', '🛍️ รายการสินค้า'];
     for (const l of f.lines) L.push(`• ${lineName(l)} × ${l.qty}${S.prodBy[l.sku] && S.prodBy[l.sku].gift ? ' (ของแถม)' : ''}`);
     L.push('', `💰 ราคาสินค้า ${num(f.price)} บาท`);
     if (Number(f.disc) > 0) L.push(`🎟️ ส่วนลด −${num(f.disc)} บาท`);
@@ -645,14 +741,14 @@
     const d = f.done, total = Number(f.price || 0) - Number(f.disc || 0) + Number(f.ship || 0), w = S.thread ? winOf(S.thread.thread, S.thread.ad) : { open: false };
     const row = (k, v) => `<div class="rc-r"><span>${k}</span><b>${v}</b></div>`;
     return `<div class="rc">
-      <div class="rc-h"><span class="rc-ok">✓</span><div><b>สร้างคำสั่งซื้อแล้ว</b><small>บันทึกที่ "ออเดอร์จากแชท" · ยังไม่เข้ายอดขายและ Warehouse</small></div></div>
+      <div class="rc-h"><span class="rc-ok">✓</span><div><b>${d.edited ? 'แก้ไขบิลแล้ว' : 'สร้างคำสั่งซื้อแล้ว'}</b><small>บันทึกที่ "ออเดอร์จากแชท" · ยังไม่เข้ายอดขายและ Warehouse</small></div></div>
       ${row('เลขที่', esc(d.order_no))}
       ${row('ยอดรวม', `<span class="rc-big">${num(total)}</span>`)}
       ${row('ชำระเงิน', esc(f.pay === PAYS[0] ? 'เก็บเงินปลายทาง' : 'โอนเงิน' + (f.slip ? ' · แนบสลิปแล้ว' : ' · ยังไม่แนบสลิป')))}
       ${row('สินค้า', f.lines.map(l => `${esc(lineName(l))} ×${l.qty}`).join('<br>'))}
       ${row('ผู้รับ', `${esc(f.name)}<br><span class="rc-sub">${esc(phoneFmt(f.phone))}</span>`)}
       ${row('ที่อยู่', esc(addrTx(f)))}
-      ${row('พนักงานขาย', esc((S.perm && (S.perm.name || S.perm.email)) || ''))}
+      ${row('พนักงานขาย', esc(f.edit ? f.edit.sales_admin || '' : (S.perm && (S.perm.name || S.perm.email)) || ''))}
     </div>
     <div class="rc-msg">
       <div class="rc-mh">ข้อความสรุปส่งให้ลูกค้า <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ส่งสรุปคำสั่งซื้อ</b><br>ส่งข้อความนี้เข้าแชทลูกค้าในนามเพจ (เหมือนตอบแชทปกติ · ต้องอยู่ในเวลาที่ Meta ให้ตอบ) · กด "แก้ก่อนส่ง" แล้วพิมพ์แก้ในกล่องนี้ได้เลย · แก้แค่ข้อความที่ส่งให้ลูกค้า ข้อมูลในบิลไม่เปลี่ยนตาม</span></span>${f.sumEditing ? `<span class="rc-cnt" id="sumCnt">${sumMsg(f).length} / 2000</span>` : f.sumText != null ? '<span class="rc-cnt">แก้ข้อความแล้ว</span>' : ''}</div>
@@ -661,7 +757,7 @@
       <div class="rc-btns"><button type="button" class="wh-btn${f.sumSent ? '' : ' pri'}" id="sumSend" ${!w.open || f.sumBusy || !sumMsg(f).trim() ? 'disabled' : ''}>${f.sumBusy ? 'กำลังส่ง…' : f.sumSent ? 'ส่งอีกครั้ง' : 'ส่งสรุปให้ลูกค้า'}</button>${f.sumEditing ? '<button type="button" class="wh-btn" id="sumReset">ใช้ข้อความเดิม</button>' : '<button type="button" class="wh-btn" id="sumEdit">แก้ก่อนส่ง</button>'}</div>
       ${!w.open ? '<div class="chk no">เกินเวลาที่ Meta ให้ตอบจากระบบแล้ว — คัดลอกข้อความไปส่งใน Business Suite</div>' : ''}
     </div>
-    <div class="rc-foot"><button type="button" class="lnk" id="goOrders">ดูใน "ออเดอร์จากแชท"</button><button type="button" class="wh-btn" id="newOrd">เปิดบิลใหม่ให้ลูกค้าคนนี้</button></div>`;
+    <div class="rc-foot"><button type="button" class="lnk" id="goOrders">ดูใน "ออเดอร์จากแชท"</button><button type="button" class="wh-btn" id="edAgain">แก้ไขบิลนี้</button><button type="button" class="wh-btn" id="newOrd">เปิดบิลใหม่ให้ลูกค้าคนนี้</button></div>`;
   }
   // (2026-11-27) ข้อความสรุปที่จะส่ง = ข้อความที่แก้ในกล่อง (ถ้าแก้) ไม่งั้นใช้สรุปจากบิล
   const sumMsg = f => f.sumText != null ? f.sumText : summaryText(f);
@@ -674,6 +770,7 @@
     try {
       const text = sumMsg(f).trim();
       if (!text) return;
+      if (sendRun[k]) await sendRun[k];   // ข้อความที่ต่อคิวอยู่ไปก่อน ลำดับไม่สลับ
       await fnCall('fb-inbox-send', { page_id, psid, text });
       f.sumSent = fmtT(new Date()); f.sumEditing = false;
       if (S.sel && S.sel.psid === psid) { S.lastMsgId = null; openThread(page_id, psid, true); }
@@ -686,7 +783,8 @@
     const of = $('of');
     if (!curThread()) return;
     const f = draft(), ad = S.thread.ad;
-    if (f.price == null || !f.priceEdited) f.price = suggest(f.lines).price;
+    if (f.price == null || !f.priceEdited) f.price = suggest(f).price;
+    f.sys = suggest(f).price;
     // ที่อยู่ในแชทล่าสุด → กรอกให้เองถ้าฟอร์มยังว่าง
     if (S.found && S.found.length && !f.name && !f.phone && !f.line && !f.zip) { applyAddress(S.found[S.found.length - 1].a, false); return; }
     const c = calc(f);
@@ -695,10 +793,11 @@
     const comboName = x => x.split('+').map(y => { const m = y.match(/^(.*)x(\d+)$/); return m ? `${S.parentName[m[1]] || m[1]} ${m[2]}` : y; }).join(' + ');
     let h = '';
     // ① ตะกร้า
+    h += f.edit ? `<div class="ed-bar"><div><b>กำลังแก้บิล ${esc(f.edit.order_no)}</b><small>${esc(fmtWhen(f.edit.created_at))} · ${esc(f.edit.sales_admin || '')}${f.edit.edited_at ? ` · แก้ล่าสุด ${esc(fmtWhen(f.edit.edited_at))} โดย ${esc(f.edit.edited_by || '')}` : ''}</small>${f.edit.tracking_no ? '<small class="warn">บิลนี้มีเลขพัสดุแล้ว ถ้าของออกไปแล้วต้องแจ้งคลังด้วย</small>' : ''}</div><button type="button" class="wh-btn sm" id="edCancel">เลิกแก้</button></div>` : billsHtml();
     h += headHtml(f, 1, c);
     h += `<div class="stp-b${f.step === 1 ? ' on' : ''}">
       <div class="srchw"><input class="wh-in srch" id="pQ" placeholder="ค้นหาสินค้า: ชื่อ / รหัส / เฉด" autocomplete="off"><div class="dd-list" id="pList"></div></div>
-      ${combos.length ? `<div class="sug">ชุดที่ขายบ่อย <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ชุดที่ขายบ่อย</b><br>ชุดสินค้าบน Facebook ที่มีสินค้าของ Ads นี้ เรียงตามจำนวนออเดอร์ 30 วันล่าสุด (ไม่รวมตัวแทน / Modern Trade) · กดแล้วใส่ตะกร้าทั้งชุด แก้ต่อได้ เป็นทางลัดเท่านั้น</span></span> · <b>${esc(ad.product || '')}</b> (สินค้าใน Ads นี้)</div>
+      ${combos.length ? `<div class="sug">ชุดที่ขายบ่อย <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ชุดที่ขายบ่อย</b><br>ชุดสินค้าบน Facebook ที่มีสินค้าของ Ads นี้ เรียงตามจำนวนออเดอร์ 30 วันล่าสุด (ไม่รวมตัวแทน / Modern Trade) · กดแล้วใส่ตะกร้าทั้งชุดในราคาชุด · ของที่เพิ่มนอกชุดคิดราคาเต็ม</span></span> · <b>${esc(ad.product || '')}</b> (สินค้าใน Ads นี้)</div>
         <div class="qs">${combos.map(x => `<button type="button" data-combo="${esc(x.combo)}"><span>${esc(comboName(x.combo))}</span><b>${num(x.price)}</b></button>`).join('')}</div>` : ''}
       <div class="bk">${f.lines.length ? f.lines.map((l, i) => {
         const p = S.prodBy[l.sku], kids = S.products.filter(x => x.parent === l.parent && x.status !== 'Discontinued');
@@ -708,7 +807,7 @@
           <button type="button" class="rm" data-rm="${i}" title="เอาออก" aria-label="เอาออก">×</button></div>`;
       }).join('') : '<div class="empty">ยังไม่มีสินค้าในตะกร้า</div>'}</div>
       <div class="tot">
-        <div class="rw"><span>ราคาสินค้ารวม <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ราคาสินค้ารวม (ยอดรวมสินค้า)</b><br>ระบบเติมให้: ถ้าตะกร้าตรงกับชุดที่เคยขาย ใช้ราคาที่ชุดนั้นขายบ่อยที่สุดบน Facebook 30 วันล่าสุด (ยอดต่อออเดอร์ · ไม่รวมตัวแทน / Modern Trade) · ถ้าไม่เคยขาย ใช้ราคาปกติของสินค้ารวมกัน (ของแถม = 0) · แอดมินแก้ได้เสมอ<br>รวมทั้งสิ้น = ราคาสินค้ารวม − ส่วนลดท้ายบิล + ค่าส่ง (สูตรเดียวกับไฟล์ออเดอร์ Facebook)</span></span></span><input class="wh-in big" id="fPrice" inputmode="decimal" value="${f.lines.length ? f.price : ''}"></div>
+        <div class="rw"><span>ราคาสินค้ารวม <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ราคาสินค้ารวม (ยอดรวมสินค้า)</b><br><b>กดปุ่มชุดที่ขายบ่อย</b> = ราคาที่ชุดนั้นขายบ่อยที่สุดบน Facebook 30 วันล่าสุด (ไม่รวมตัวแทน / Modern Trade) เป็นยอดที่ลูกค้าจ่ายจริง <b>รวม</b>ค่าส่ง และหักส่วนลดแล้ว ไม่ต้องใส่ค่าส่งซ้ำ<br><b>สินค้าที่เพิ่มนอกชุด</b> = ราคาเต็มทุกชิ้น (ของแถม = 0) ระบบไม่ลดให้เอง · จะลดให้ลูกค้าใส่ที่ส่วนลดท้ายบิล<br>แอดมินแก้ราคาเองได้เสมอ<br>รวมทั้งสิ้น = ราคาสินค้ารวม − ส่วนลดท้ายบิล + ค่าส่ง (สูตรเดียวกับไฟล์ออเดอร์ Facebook)</span></span></span><input class="wh-in big" id="fPrice" inputmode="decimal" value="${f.lines.length ? f.price : ''}"></div>
         <div class="hint${f.priceEdited ? ' ed' : ''}" id="pHint">${hintHtml(f, c)}</div>
         <div class="rw"><span>ส่วนลดท้ายบิล <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ส่วนลดท้ายบิล</b><br>ส่วนลดทั้งบิล หักจากราคาสินค้ารวม ใส่เป็นจำนวนเงิน</span></span></span><input class="wh-in" id="fDisc" inputmode="decimal" value="${f.disc || 0}"></div>
         <div class="rw"><span>ค่าส่ง</span><input class="wh-in" id="fShip" inputmode="decimal" value="${f.ship || 0}"></div>
@@ -765,10 +864,12 @@
     if (f.cust) { cust.style.display = ''; cust.className = 'chip-new' + (f.cust.orders ? ' old' : ''); cust.textContent = f.cust.orders ? `ลูกค้าเก่า · ${num(f.cust.orders)} ครั้ง` : 'ลูกค้าใหม่'; }
     else { cust.style.display = n ? '' : 'none'; cust.className = 'chip-new old'; cust.textContent = `สร้างจากหน้านี้แล้ว ${n} ครั้ง`; }
     const bills = S.thread.bills || [];
-    $('ofBill').style.display = bills.length && !f.done ? '' : 'none';
+    $('ofBill').style.display = bills.length && !f.done && !f.edit ? '' : 'none';
     $('ofBill').textContent = bills.length ? `แชทนี้เปิดบิลแล้ว ${bills.join(', ')} (สรุปคำสั่งซื้อในแชท) · ตรวจก่อนสร้างซ้ำ` : '';
     const miss = missing(f);
     $('btnCreate').disabled = !!miss.length || S.busy;
+    if (!S.busy) $('btnCreate').textContent = f.edit ? 'บันทึกการแก้ไข' : 'สร้างคำสั่งซื้อ';
+    $('ofT').textContent = f.edit ? 'แก้ไขบิล' : 'สร้างคำสั่งซื้อ';
     $('ofMiss').className = miss.length ? 'no' : ''; $('ofMiss').textContent = miss.length ? 'ยังขาด: ' + miss.join(' · ') : ''; $('ofMiss').title = $('ofMiss').textContent;
   }
   // อัปเดตเฉพาะส่วนที่แสดงผล ไม่สร้างช่องกรอกใหม่ (ช่องที่กำลังพิมพ์ / Tab ไปช่องถัดไป ไม่หลุด)
@@ -787,8 +888,9 @@
   function bindForm(f) {
     const of = $('of');
     if (f.done) {
-      $('newOrd').onclick = () => { delete S.drafts[keyOf()]; renderForm(); };
+      $('newOrd').onclick = () => endEdit(f);   // แก้บิลเสร็จ = กลับไปบิลใหม่ที่กรอกค้างไว้ (ถ้ามี)
       $('goOrders').onclick = () => setView('orders');
+      $('edAgain').onclick = () => editBill(f.done.order_no);
       $('sumSend').onclick = () => sendSummary(f);
       if ($('sumEdit')) $('sumEdit').onclick = () => { f.sumEditing = true; f.sumText = sumMsg(f); renderForm(); const ta = $('sumTa'); ta.focus(); ta.setSelectionRange(0, 0); };
       if ($('sumReset')) $('sumReset').onclick = () => { f.sumEditing = false; f.sumText = null; renderForm(); };
@@ -811,12 +913,13 @@
       const sp0 = e.target.closest('[data-slipmsg]'); if (sp0) { attachSlip(f, { action: 'from_chat', msg_id: Number(sp0.dataset.slipmsg), idx: Number(sp0.dataset.idx) }, sp0.dataset.src); return; }
       if (e.target.closest('#slipView, #slipView2')) { if (f.slip) showImg(f.slip.url || f.slip.src); return; }
       if (e.target.closest('#slipDel')) { f.slip = null; renderForm(); return; }
-      if (e.target.id === 'priceReset') { f.priceEdited = false; f.price = suggest(f.lines).price; renderForm(); return; }
+      if (e.target.id === 'priceReset') { f.priceEdited = false; f.price = suggest(f).price; renderForm(); return; }
+      if (e.target.id === 'useSet') { f.sets = [comboKey(f.lines)]; f.priceEdited = false; f.price = suggest(f).price; renderForm(); return; }
       if (e.target.id === 'pasteTg') { f.pasteOpen = !f.pasteOpen; renderForm(); return; }
       if (e.target.id === 'pasteGo') { const a = parseAddress($('pasteTx').value); if (a.ok) { applyAddress(a, true, 'ที่วางเอง'); } else uiAlert('แยกที่อยู่ไม่ได้', { text: 'ต้องมีเบอร์โทรและรหัสไปรษณีย์ 5 หลักในข้อความ' }); return; }
     };
     const num0 = v => { const n = Number(String(v).replace(/[^\d.]/g, '')); return isFinite(n) ? n : 0; };
-    const pr = $('fPrice'); if (pr) pr.oninput = () => { f.price = num0(pr.value); f.priceEdited = true; syncForm(f); };
+    const pr = $('fPrice'); if (pr) pr.oninput = () => { f.price = num0(pr.value); f.priceEdited = !!f.lines.length; f.priceNote = ''; syncForm(f); };
     const ds = $('fDisc'); if (ds) ds.oninput = () => { f.disc = num0(ds.value); syncForm(f); };
     const sp = $('fShip'); if (sp) sp.oninput = () => { f.ship = num0(sp.value); syncForm(f); };
     of.querySelectorAll('input[data-qi]').forEach(inp => inp.onchange = () => { const l = f.lines[inp.dataset.qi]; l.qty = Math.max(1, Math.min(999, Math.round(num0(inp.value)) || 1)); afterLines(f); });
@@ -839,7 +942,10 @@
       const rd = new FileReader(); rd.onload = () => attachSlip(f, { action: 'upload', data: rd.result }, rd.result); rd.readAsDataURL(file);
     };
     bindSearch(f);
-    $('btnCreate').onclick = () => createOrder(f);
+    $('btnCreate').onclick = () => f.edit ? saveBill(f) : createOrder(f);
+    of.querySelectorAll('[data-edit-bill]').forEach(b => { b.onclick = () => editBill(b.dataset.editBill); });
+    if ($('obMore')) $('obMore').onclick = () => { S.obAll = keyOf(); renderForm(); };
+    if ($('edCancel')) $('edCancel').onclick = () => endEdit(f);
   }
 
   // ───── ค้นหาสินค้า ─────
@@ -874,7 +980,17 @@
     for (const l of f.lines) { const same = l.sku && out.find(x => x.sku === l.sku); if (same) same.qty = Math.min(999, same.qty + l.qty); else out.push(l); }
     f.lines = out;
   }
-  function afterLines(f, focusSearch) { if (!f.priceEdited) f.price = suggest(f.lines).price; renderForm(); if (focusSearch) setTimeout(() => $('pQ')?.focus(), 0); }
+  function afterLines(f, focusSearch) {
+    // ชุดที่ถูกเอาของออกจนไม่ครบ = เลิกเป็นชุด (เพิ่มกลับทีหลังคิดราคาเต็ม ต้องกดเลือกชุดใหม่)
+    const left = {}; for (const l of f.lines) left[l.parent] = (left[l.parent] || 0) + (Number(l.qty) || 0);
+    f.sets = f.sets.filter(k => { const ps = parts(k); if (!ps.every(([p, q]) => left[p] >= q)) return false; ps.forEach(([p, q]) => { left[p] -= q; }); return true; });
+    const sg = suggest(f).price, d = sg - Number(f.sys || 0);
+    f.priceNote = '';
+    // แก้ราคาเองไว้แล้ว: เพิ่มของ = บวกราคาเต็มของชิ้นนั้น · เอาของออก = กลับไปใช้ราคาที่ระบบคิด (หักราคาเต็มออกจากราคาที่ลดไว้จะต่ำเกินจริง)
+    if (f.priceEdited && d >= 0) f.price = Number(f.price || 0) + d;
+    else { if (f.priceEdited && f.lines.length) f.priceNote = `เอาสินค้าออก ระบบคิดราคาใหม่ให้ (เดิม ${num(f.price)}) ตรวจราคาอีกครั้ง`; f.price = sg; f.priceEdited = false; }
+    if (!f.lines.length) { f.sets = []; f.price = 0; }
+    renderForm(); if (focusSearch) setTimeout(() => $('pQ')?.focus(), 0); }
   function addCombo(f, combo) {
     for (const part of combo.split('+')) {
       const m = part.match(/^(.*)x(\d+)$/); if (!m) continue;
@@ -882,7 +998,7 @@
       const only = kids.length === 1 ? kids[0].sku : null;
       f.lines.push({ sku: only, parent: m[1], qty: Number(m[2]) });
     }
-    mergeLines(f); f.priceEdited = false; afterLines(f);
+    f.sets.push(combo); mergeLines(f); afterLines(f);
   }
 
   function applyAddress(a, rerender, from) {
@@ -913,16 +1029,11 @@
     if (!ok) return;
     S.busy = true; $('btnCreate').disabled = true; $('btnCreate').textContent = 'กำลังบันทึก…';
     try {
-      const r = await Auth.rpc('chat_order_create', { p: {
-        page_id: t.page_id, psid: t.psid, items: f.lines.map(l => ({ sku: l.sku, qty: l.qty })),
-        subtotal: f.price, bill_discount: f.disc || 0, shipping: f.ship || 0, suggested_price: f.priceEdited ? suggest(f.lines).price : f.price,
-        payment_method: f.pay, recipient_name: f.name.trim(), phone: f.phone.replace(/\D/g, ''), address_line: f.line.trim(),
-        subdistrict: f.sub, district: f.dist, province: f.prov, zipcode: f.zip, note: f.note,
-        slip_path: f.pay === PAYS[1] && f.slip ? f.slip.path : null } });
+      const r = await Auth.rpc('chat_order_create', { p: Object.assign({ page_id: t.page_id, psid: t.psid }, billBody(f)) });
       f.done = r;
       openThread(t.page_id, t.psid, true);
     } catch (e) { uiAlert('บันทึกไม่ได้', { text: e.message }); }
-    finally { S.busy = false; $('btnCreate').textContent = 'สร้างคำสั่งซื้อ'; renderForm(); if (f.done) $('of').scrollTop = 0; }
+    finally { S.busy = false; renderForm(); if (f.done) $('of').scrollTop = 0; }
   }
 
   // ───── (2026-12-03) คีย์ลัด: พิมพ์ / ในช่องพิมพ์ → เลือกข้อความ + รูปที่ตั้งไว้ ─────
@@ -1153,11 +1264,19 @@
     $('oQ').addEventListener('keydown', e => { if (e.key === 'Enter') { S.oPage = 1; loadOrders(); } });   // (2026-12-03) ค้นหาออเดอร์: Enter = ค้นหา (ทุกวันที่)
     $('oQ').addEventListener('input', () => { $('oGo').classList.add('dirty'); });
     $('oWrap').onclick = async e => {
+      const be = e.target.closest('[data-bedit]'); if (be) return editFromOrders(S.orders.find(o => String(o.id) === be.dataset.bedit));
       const te = e.target.closest('[data-tedit]'); if (te) return editTracking(S.orders.find(o => String(o.id) === te.dataset.tedit));
       const ts = e.target.closest('[data-tsend]'); if (ts) return sendTracking(S.orders.find(o => String(o.id) === ts.dataset.tsend));
       const b = e.target.closest('[data-slip]'); if (!b) return; try { showImg((await fnCall('chat-slip', { action: 'view', path: b.dataset.slip })).url); } catch (x) { uiAlert('เปิดสลิปไม่ได้', { text: x.message, tone: 'bad' }); } };
     $('oPgBtns').onclick = e => { const b = e.target.closest('button[data-p]'); if (b) { S.oPage += Number(b.dataset.p); renderOrders(); window.scrollTo(0, 0); } };
     $('oPgSize').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; S.oSize = Number(b.dataset.v); try { localStorage.setItem('chat_page_size', String(S.oSize)); } catch (e2) {} S.oPage = 1; renderOrders(); };
+  }
+  // แก้บิลจากตาราง → เปิดแชทของลูกค้าคนนั้น แล้วเปิดบิลในแผงขวา
+  async function editFromOrders(o) {
+    if (!o) return;
+    setView('inbox'); $('v-inbox').querySelectorAll('[data-unfold="r"]').forEach(b => { if (b.offsetParent) b.click(); });
+    await openThread(o.page_id, o.psid, false);
+    if (curThread() && S.sel.page_id === o.page_id && S.sel.psid === o.psid) editBill(o.order_no);
   }
   async function loadOrders() {
     setStatus('stOrders', 'กำลังโหลด…', 'ld');
@@ -1179,7 +1298,7 @@
     const items = c => String(c || '').split('+').map(x => { const m = x.match(/^(.*)x(\d+)$/); return m ? `${(S.prodBy[m[1]] || {}).name || m[1]} ×${m[2]}` : x; }).join(' · ');
     const payShort = p => p === PAYS[0] ? 'เก็บปลายทาง' : p === PAYS[1] ? 'โอนเงิน' : p;
     $('oWrap').innerHTML = `<table class="or-t"><thead><tr><th>เลขที่ / เวลา</th><th>เพจ</th><th>ผู้รับ</th><th>สินค้า</th><th>ยอดรวมสินค้า</th><th>ส่วนลดท้ายบิล</th><th>ค่าส่ง</th><th>รวมทั้งสิ้น</th><th>ชำระเงิน</th><th>เลขพัสดุ</th><th>พนักงานขาย</th></tr></thead><tbody>${part.map(o => `<tr>
-      <td class="nw">${esc(o.order_no)}<small>${esc(fmtWhen(o.created_at))}</small>${o.ad_id && o.ad_account ? `<small><a class="amlink" href="${esc(amUrl(o.ad_account, o.ad_id))}" target="_blank" rel="noopener" title="เปิด Ads ที่ลูกค้ากดมา">Ads Manager ↗</a></small>` : ''}</td><td class="nw" title="${esc(o.sub_channel)}">${esc(pgLabel(o.sub_channel))}</td><td class="l nw">${esc(o.recipient_name)}<small>${esc(o.phone)} · ${esc(o.province)}</small></td><td class="l it2" title="${esc(o.sku_promotion_child)}">${esc(items(o.sku_promotion_child))}</td>
+      <td class="nw">${esc(o.order_no)}<small>${esc(fmtWhen(o.created_at))} · <button type="button" class="lnk" data-bedit="${o.id}">แก้ไขบิล</button></small>${o.edited_at ? `<small class="edt">แก้ล่าสุด ${esc(fmtWhen(o.edited_at))}<br>โดย ${esc(o.edited_by || '')}</small>` : ''}${o.ad_id && o.ad_account ? `<small><a class="amlink" href="${esc(amUrl(o.ad_account, o.ad_id))}" target="_blank" rel="noopener" title="เปิด Ads ที่ลูกค้ากดมา">Ads Manager ↗</a></small>` : ''}</td><td class="nw" title="${esc(o.sub_channel)}">${esc(pgLabel(o.sub_channel))}</td><td class="l nw">${esc(o.recipient_name)}<small>${esc(o.phone)} · ${esc(o.province)}</small></td><td class="l it2" title="${esc(o.sku_promotion_child)}">${esc(items(o.sku_promotion_child))}</td>
       <td>${num(o.subtotal)}</td><td>${num(o.bill_discount)}</td><td>${num(o.shipping)}</td><td><b>${num(o.total)}</b></td><td class="nw">${esc(payShort(o.payment_method))}${o.slip_path ? `<small><button type="button" class="lnk" data-slip="${esc(o.slip_path)}">ดูสลิป</button></small>` : ''}</td><td class="trk">${trkCell(o)}</td><td class="nw">${esc(o.sales_admin || '')}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td>รวม</td><td colspan="6" style="text-align:left">${num(rows.length)} คำสั่งซื้อ</td><td>${num(sum)}</td><td colspan="3"></td></tr></tfoot></table>`;
     $('oPagerBox').style.display = '';
