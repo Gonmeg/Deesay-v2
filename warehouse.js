@@ -719,7 +719,7 @@
   const box = () => { let o = $('ldOv2'); if (!o) { o = document.createElement('div'); o.className = 'wh-ov'; o.id = 'ldOv2'; o.innerHTML = '<div class="wh-dlg wh-ld" id="ldDlg2"></div>'; document.body.appendChild(o); } return { o, d: $('ldDlg2') }; };
   function ldPop(title, day, names) {
     const id = ++LDP, st = {}; names.forEach(n => { st[n] = 'wait'; });
-    const past = day !== ymdL(new Date());
+    const past = day !== ymdL(new Date()) && !sumOld(day);
     const draw = () => { if (id !== LDP) return; box().d.innerHTML = `<h2>${esc(title)}</h2><div class="s">${esc(dayLabel(day))}${past ? ' · วันย้อนหลังดึงสดจาก Platform ใช้เวลาประมาณ 20–30 วินาที' : ''}</div>`
       + names.map(n => `<div class="r"><span>${esc(n)}</span>${st[n] === 'wait' ? '<span class="wh-spin"></span>' : st[n] === 'err' ? '<span class="pc2">โหลดไม่ได้</span>' : '<b class="ok">✓</b>'}</div>`).join(''); };
     draw(); box().o.classList.add('on');
@@ -751,20 +751,27 @@
       const cut = a < '2026-11-23' ? 'มีข้อมูลตั้งแต่ 23 พ.ย. 69' : '';
       $('sumEmpty').style.display = cut ? 'block' : 'none'; $('sumEmpty').textContent = cut ? cut + ' · ช่วงก่อนหน้านั้นยังไม่ได้เก็บ' : '';
       $('stSum').textContent = 'Updated ' + fmtT(new Date()); $('stSum').title = '';
-      note('summary', [['ประวัติการพิมพ์ + ไฟล์ Upload', '', fmtT(new Date()), 'ทันทีที่พิมพ์ / Upload']], 'เลือกหลายวัน: นับจากที่ระบบเก็บไว้ ไม่ดึงสดจาก Platform จึงไม่มีสถานะขนส่ง<br>เลือกวันเดียว: ดึงสดเหมือนเดิม');
+      note('summary', [['ประวัติการพิมพ์ + ไฟล์ Upload', '', fmtT(new Date()), 'ทันทีที่พิมพ์ / Upload']], 'เลือกหลายวัน: นับจากที่ระบบเก็บไว้ ไม่ดึงสดจาก Platform จึงไม่มีสถานะขนส่ง<br>เลือกวันเดียว: ดูสถานะขนส่งได้');
     } catch (e) { if (my !== SC.seq) return; SC.pend = null; $('stSum').textContent = '1 alert'; $('stSum').classList.add('bad'); $('sumBody').innerHTML = ''; $('sumFoot').innerHTML = ''; $('sumEmpty').style.display = 'block'; $('sumEmpty').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; }
   }
+  // (2026-12-22) ดูวันเดียวที่ย้อนหลังเกิน 3 วัน = นับจากที่ระบบเก็บไว้ (wh_ship_day) ไม่ดึงสด
+  //   Shopee ให้ค้นย้อนหลังได้แค่ 14 วัน · TikTok ตัดคำสั่งซื้อที่ปิดแล้ว (COMPLETED) ออกจากผลดึงสด วันเก่าจึงเคยขึ้นยอดต่ำกว่าจริง
+  const sumOld = day => Math.round((new Date(todayL() + 'T00:00:00') - new Date(day + 'T00:00:00')) / 864e5) > 3;
+  async function shipStored(day) {
+    const r = await Auth.rpc('wh_ship_day', { p_day: day }), of = ch => { const c = {}; (r.rows || []).filter(x => x.ch === ch).forEach(x => { (c[x.car] ||= { wait_collect: 0, picked: 0, cancelled: 0 })[x.st] += Number(x.n) || 0; }); return c; };
+    return { tt: { carriers: of('TikTok'), at: r.at }, sp: { shops: [566792331, 530338789].map(id => ({ shop: id, carriers: of('Shopee ' + SHOPNAME[id]) })), at: r.at } };
+  }
   async function loadSummary(force) {
-    const day = $('sumDate').value, to = $('sumTo').value || day;
+    const day = $('sumDate').value, to = $('sumTo').value || day, old = sumOld(day);
     if (to !== day) return loadSumRange(day, to, force);
     sumMode(false);
     if (force !== true && (SC.pend === day || (SC.d === day && Date.now() - SC.got < FRESH))) return;   // ผลเดิมยังแสดงอยู่ / กำลังโหลดวันเดียวกันอยู่ (โหลดล่วงหน้า) ไม่ต้องดึงซ้ำ
     const my = SC.seq = (SC.seq || 0) + 1; SC.pend = day;
     $('stSum').textContent = 'กำลังโหลด…'; $('stSum').classList.remove('bad'); const pop = S.view === 'summary' && (force === true || SC.d !== day) ? ldPop('กำลังโหลดสรุปการจัดส่ง', day, ['TikTok', 'Shopee', 'Lazada', 'Facebook', 'Fasai']) : null;
     try {
-      const d0 = Math.floor(new Date(day + 'T00:00:00').getTime() / 1000);
+      const d0 = Math.floor(new Date(day + 'T00:00:00').getTime() / 1000), st = old ? shipStored(day) : null;
       // (2026-11-24) ทุกช่องทาง: TikTok (wh-labels) + Shopee 2 ร้าน (wh-shopee) โหลดพร้อมกัน · Shopee โหลดไม่ได้ = ยังแสดง TikTok แล้วแจ้งที่ปุ่มสถานะ
-      const [j, js, lz, fb, fs] = await Promise.all([track(api({ action: 'summary', day_start: d0, sc: true }), pop, 'TikTok'), track(api({ action: 'summary', day_start: d0 }, 'wh-shopee'), pop, 'Shopee').catch(e => ({ error: e.message })), window.LZ ? track(LZ.day(day), pop, 'Lazada').catch(e => ({ error: e.message })) : Promise.resolve([]), window.FBW ? track(FBW.day(day), pop, 'Facebook').catch(e => ({ error: e.message })) : Promise.resolve([]), window.FSW && FSW.day ? track(FSW.day(day), pop, 'Fasai').catch(e => ({ error: e.message })) : Promise.resolve([])]);   // (2026-12-14) + Fasai (ไฟล์ Upload TikTok / Shopee + เพจ Fasai ในไฟล์ Facebook)   // (2026-12-01 รอบ 3) + Facebook ตามไฟล์ Upload   // (2026-12-01) + Lazada ตามไฟล์ Upload
+      const [j, js, lz, fb, fs] = await Promise.all([track(st ? st.then(x => x.tt) : api({ action: 'summary', day_start: d0, sc: true }), pop, 'TikTok'), track(st ? st.then(x => x.sp) : api({ action: 'summary', day_start: d0 }, 'wh-shopee'), pop, 'Shopee').catch(e => ({ error: e.message })), window.LZ ? track(LZ.day(day), pop, 'Lazada').catch(e => ({ error: e.message })) : Promise.resolve([]), window.FBW ? track(FBW.day(day), pop, 'Facebook').catch(e => ({ error: e.message })) : Promise.resolve([]), window.FSW && FSW.day ? track(FSW.day(day), pop, 'Fasai').catch(e => ({ error: e.message })) : Promise.resolve([])]);   // (2026-12-14) + Fasai (ไฟล์ Upload TikTok / Shopee + เพจ Fasai ในไฟล์ Facebook)   // (2026-12-01 รอบ 3) + Facebook ตามไฟล์ Upload   // (2026-12-01) + Lazada ตามไฟล์ Upload
       if (pop) pop.close(); if (my !== SC.seq) return; SC.pend = null;
       Object.assign(SC, { d: day, j, js, got: Date.now(), rng: false });
       // ยอดตามที่พิมพ์: รวมที่ถูกยกเลิกทีหลัง ให้ตรงกับจำนวนที่น้องพิมพ์จริง — แยก รอเข้ารับ / ขนส่งรับแล้ว / ยกเลิกหลังพิมพ์ · แต่ละช่องทางแยกตามขนส่ง
@@ -780,10 +787,12 @@
       SC.chans.push({ name: 'Fasai', sub: 'ไฟล์ Upload Fasai TikTok / Shopee + เพจ Fasai ในไฟล์ Facebook', carriers: byCar(FSL, () => true), wait: 0 });
       SC.lzTotal = LZL.length; SC.fbTotal = FBL.length; SC.fsTotal = FSL.length; SC.fbSelf = FBA.filter(o => o.st2 === 'สำเร็จ').length;
       const { A, B, X, W, U } = drawSummary();
-      $('sumEmpty').style.display = js.error ? 'block' : 'none'; $('sumEmpty').textContent = js.error ? 'Shopee โหลดไม่ได้: ' + js.error : '';
-      $('sP').textContent = num(A + B + X); $('sPs').textContent = U ? '+ ' + [SC.lzTotal ? `Lazada ${num(SC.lzTotal)}` : '', SC.fbTotal ? `Facebook ${num(SC.fbTotal)}` : '', SC.fsTotal ? `Fasai ${num(SC.fsTotal)}` : ''].filter(Boolean).join(' · ') + ' ออเดอร์ (ตามไฟล์ Upload · ไม่มีสถานะ)' + (SC.fbSelf ? ` · รับเอง / Lalamove ${num(SC.fbSelf)} ไม่อยู่ในตาราง` : '') : ''; $('sA').textContent = num(A); $('sB').textContent = num(B); $('sD').textContent = num(X); $('sC').textContent = num(W);
+      const em = js.error ? 'Shopee โหลดไม่ได้: ' + js.error : day < '2026-11-23' ? 'มีข้อมูลตั้งแต่ 23 พ.ย. 69 · ก่อนหน้านั้นยังไม่ได้เก็บ' : '';
+      $('sumEmpty').style.display = em ? 'block' : 'none'; $('sumEmpty').textContent = em;
+      $('sP').textContent = num(A + B + X); $('sPs').textContent = U ? '+ ' + [SC.lzTotal ? `Lazada ${num(SC.lzTotal)}` : '', SC.fbTotal ? `Facebook ${num(SC.fbTotal)}` : '', SC.fsTotal ? `Fasai ${num(SC.fsTotal)}` : ''].filter(Boolean).join(' · ') + ' ออเดอร์ (ตามไฟล์ Upload · ไม่มีสถานะ)' + (SC.fbSelf ? ` · รับเอง / Lalamove ${num(SC.fbSelf)} ไม่อยู่ในตาราง` : '') : ''; $('sA').textContent = num(A); $('sB').textContent = num(B); $('sD').textContent = num(X); $('sC').textContent = old ? '—' : num(W);
       const se = [js.error ? 'Shopee โหลดไม่ได้: ' + js.error : '', SC.lzErr].filter(Boolean).join(' · '); $('stSum').textContent = se ? '1 alert' : 'Updated ' + fmtT(new Date(j.at || Date.now())); $('stSum').classList.toggle('bad', !!se); $('stSum').title = se;
-      note('summary', [['TikTok', 'tiktok', fmtT(new Date(j.at || Date.now())), 'ทุก 5 นาที'], ['Shopee', 'shopee', js.at ? fmtT(new Date(js.at)) : '—', 'ทุก 5 นาที']], 'วันนี้: คิดไว้ล่วงหน้า 07:00–21:55 · กดจัดส่งจากหน้าพิมพ์แล้วอัปเดตทันที<br>วันอื่น / นอกเวลา: ดึงตอนกดค้นหา');
+      if (old) note('summary', [['ประวัติการพิมพ์ + ไฟล์ Upload', '', fmtT(new Date()), 'ทันทีที่พิมพ์ / Upload']], 'วันที่ย้อนหลังเกิน 3 วัน: นับจากที่ระบบเก็บไว้ ดูได้ตั้งแต่ 23 พ.ย. 69<br>สถานะขนส่ง = สถานะล่าสุดของคำสั่งซื้อ');
+      else note('summary', [['TikTok', 'tiktok', fmtT(new Date(j.at || Date.now())), 'ทุก 5 นาที'], ['Shopee', 'shopee', js.at ? fmtT(new Date(js.at)) : '—', 'ทุก 5 นาที']], 'วันนี้: คิดไว้ล่วงหน้า 07:00–21:55 · กดจัดส่งจากหน้าพิมพ์แล้วอัปเดตทันที<br>วันอื่น / นอกเวลา: ดึงตอนกดค้นหา');
     } catch (e) { if (pop) pop.close(); if (my !== SC.seq) return; SC.pend = null; $('stSum').textContent = '1 alert'; $('stSum').classList.add('bad'); $('sumBody').innerHTML = ''; $('sumFoot').innerHTML = ''; $('sumEmpty').style.display = 'block'; $('sumEmpty').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; }
   }
 
