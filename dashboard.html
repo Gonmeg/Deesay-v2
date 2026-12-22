@@ -9863,10 +9863,12 @@ async function renderTtaDailyReport() {
   const nCol = 1 + G.reduce((a, g) => a + g.sub.length, 0);
   const tbl = document.getElementById('tblTtaDailyRep');
   let cg = tbl.querySelector('colgroup'); if (!cg) { cg = document.createElement('colgroup'); tbl.prepend(cg); }
-  // คอลัมน์ตัวเลขกว้างเท่ากันทุกช่อง (กลุ่มที่มีช่องเดียวกว้างขึ้นให้พอดีชื่อกลุ่ม) · ความกว้างตารางคิดจากผลรวม → แถวหัว / แถวข้อมูล / แถวรวม ตรงกันเสมอ
-  const cw = G.flatMap(g => g.sub.map(() => 'n'));
-  cg.innerHTML = '<col class="d">' + cw.map(c => `<col class="${c}">`).join('');
-  tbl.style.width = '100%'; tbl.style.minWidth = (92 + cw.length * 76) + 'px';   // เต็มการ์ดเสมอ · จอแคบกว่านี้ = เลื่อนซ้ายขวา (คอลัมน์วันที่ติดอยู่)
+  // แถวหัว / แถวข้อมูล / แถวรวม ตรงกันเสมอ
+  // (2026-12-22) แบ่งความกว้างตามขนาดตัวเลข (เดิมเท่ากันทุกช่อง → เลือกทั้งปีที่จอ 1440 ยอดรวม 8 หลักทับช่องข้าง ๆ) · ช่อง % แคบ · ช่องทั้งร้าน / Product GMV Max กว้าง
+  const wOf = { g_all: [66, 66], g_pgm: [60, 60], g_lgm: [50, 58], g_lin: [50, 58], g_laff: [50, 54], g_lpre: [50, 54], g_aw: [52], g_oth: [56] };
+  const ws = G.flatMap(g => g.sub.map((x, i) => x[0] === '% Ads' ? 42 : (wOf[g.k] || [])[i] || 56)), wSum = ws.reduce((a, x) => a + x, 0);
+  cg.innerHTML = '<col class="d">' + ws.map(w => `<col style="width:${(w / wSum * 92).toFixed(3)}%">`).join('');
+  tbl.style.width = '100%'; tbl.style.minWidth = (92 + (nCol - 1) * 76) + 'px';   // เต็มการ์ดเสมอ · จอแคบกว่านี้ = เลื่อนซ้ายขวา (คอลัมน์วันที่ติดอยู่)
   document.getElementById('theadTtaDailyRep').innerHTML =
     `<tr class="tdr-g"><th class="l sp"></th>${G.map(g => `<th colspan="${g.sub.length}" class="gap" style="--gc:${g.c};${['g_pgm', 'g_lgm'].includes(g.k) ? `color:${g.c};` : ['g_lin', 'g_laff', 'g_lpre'].includes(g.k) ? 'color:#8b5cf6;' : ''}">${g.h}${g.tip ? tdrTip(g.tip) : ''}</th>`).join('')}</tr>
      <tr class="tdr-h"><th class="l">วันที่</th>${G.map(g => g.sub.map((s, i) => `<th class="num${i ? '' : ' gap'}">${s[0]}</th>`).join('')).join('')}</tr>`;
