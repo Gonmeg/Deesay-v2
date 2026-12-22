@@ -13,6 +13,7 @@
   const CH_VAR = { TikTok: '--ch-tiktok', Shopee: '--ch-shopee', Facebook: '--ch-facebook', Lazada: '--ch-lazada', 'ตัวแทน': '--ch-dealer', 'Modern Trade': '--ch-mt' };
   const PLAT = ['TikTok', 'Facebook', 'Instagram', 'Lemon8', 'Twitter', 'Youtube'];
   let D = null, KEY = null, seq = 0, sortK = 'rev', sortD = 'desc', view = [], PV = {};
+  const OPEN = new Set();   // (2026-12-22) สินค้าที่กางแถวช่องทางอยู่ (เดิมเปิดแผงด้านขวา · เมฆขอให้กางใต้แถวแทน อ่านง่ายกว่า)
   const NO_ROAS = ['ตัวแทน', 'Modern Trade'];
   const $ = id => document.getElementById(id);
   const num = v => +v || 0;
@@ -63,15 +64,14 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .mk-tbl .sm{display:block;color:var(--text3);font-size:12px;font-weight:400}
 .mk-n{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--text3)}
 .mk-n:hover{text-decoration-color:var(--text)}
-.mk-nm{cursor:pointer}.mk-nm:hover b{color:var(--accent-text)}
+.mk-nm{cursor:pointer;display:inline-flex;align-items:flex-start;gap:6px}.mk-nm:hover b{color:var(--accent-text)}
+.mk-cv{display:inline-block;width:12px;flex:none;color:var(--text3);font-size:11px;line-height:20px;transition:transform .15s}
+.mk-nm.on .mk-cv{transform:rotate(90deg)}
+.mk-tbl tr.mk-cr td{background:var(--bg3);padding-top:7px;padding-bottom:7px;font-size:13px}
+.mk-tbl tr.mk-cr td.pn{padding-left:36px;color:var(--text2)}
+.mk-tbl tr.mk-cr.last td{box-shadow:inset 0 -1px 0 var(--border)}
 .mk-tbl tfoot td{vertical-align:middle}
 .mk-neg{color:var(--bad)}
-.mk-pt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
-.mk-pt th{font-size:12px;color:var(--text3);font-weight:500;text-align:right;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
-.mk-pt th:first-child,.mk-pt td:first-child{text-align:left}
-.mk-pt td{padding:8px;text-align:right;border-bottom:1px solid var(--row-border,var(--border))}
-.mk-pt tfoot td{font-weight:700;border-top:1px solid var(--border);border-bottom:0}
-.mk-pt .sm{display:block;color:var(--text3);font-size:12px;font-weight:400;margin-top:1px}
 .mk-chnote{margin-top:10px;font-size:12.5px;color:var(--text3)}`;
     document.head.appendChild(s);
   }
@@ -103,7 +103,7 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     root.addEventListener('click', e => {
       const th = e.target.closest('th[data-sort]'); if (th && !e.target.closest('.ads-info-wrap')) { const k = th.dataset.sort; if (sortK === k) sortD = sortD === 'desc' ? 'asc' : 'desc'; else { sortK = k; sortD = k === 'name' ? 'asc' : 'desc'; } drawTable(); return; }
       if (e.target.closest('#mkExport')) { exportXlsx(); return; }
-      const n = e.target.closest('[data-mk]'); if (n) { const [sku, k] = n.dataset.mk.split('|'); openPanel(sku, k); }
+      const n = e.target.closest('[data-mk]'); if (n) { const [sku, k] = n.dataset.mk.split('|'); if (k === 'chan') { if (OPEN.has(sku)) OPEN.delete(sku); else OPEN.add(sku); drawTable(); } else openPanel(sku, k); }
     });
   }
 
@@ -156,18 +156,30 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       return `<div class="mk-ch"><div class="l"><span class="mk-dot" style="background:var(${CH_VAR[c] || '--text3'})"></span>${esc(c)}</div>
       <div class="v">${r > 0 ? window.adPctR(r) : '—'}${D.prev_has && pr > 0 && r > 0 ? ' ' + window.adPctChip(100 / r, 100 / pr) : ''}</div><div class="s" title="ยอดขาย ${fmt(Math.round(t[c].rev))} · ค่า Ads ${fmt(Math.round(t[c].ads))}${pr > 0 ? ` · ${prevLbl()} ${xx(pr)}` : ''}">ขาย ${fmt(Math.round(t[c].rev))} · Ads ${fmt(Math.round(t[c].ads))}${D.prev_has && pr > 0 ? ` · ก่อน ${(100 / pr).toFixed(1)}%` : ''}</div></div>`; }).join('') || '<div class="empty">ไม่มีค่า Ads ในช่วงนี้</div>';
   }
+  // แถวช่องทางใต้สินค้า · ค่า KOL ไม่ผูกช่องทาง → แบ่งตามสัดส่วนยอดขาย (2026-12-19 เมฆเลือก)
+  function chanCalc(o) {
+    return (D.channels || []).filter(r => r.sku === o.sku).map(r => { const x = { ch: r.ch, rev: num(r.rev), ads: num(r.ad) + num(r.aa) }; x.kol = o.rev > 0 ? o.kol * Math.max(x.rev, 0) / o.rev : 0; x.cm1 = x.rev - x.ads - x.kol; x.mer = x.ads + x.kol > 0 ? x.rev / (x.ads + x.kol) : 0; return x; }).sort((a, b) => b.rev - a.rev);
+  }
+  function chanRows(o) {
+    const L = chanCalc(o);
+    if (!L.length) return '<tr class="mk-cr last"><td class="pn ui-muted" colspan="6">ไม่มีข้อมูลรายช่องทาง</td></tr>';
+    const v = (a, b) => a >= 0.5 ? `${fmt(Math.round(a))}<span class="sm">${pc(a, b)}</span>` : '<span class="ui-muted">—</span>';
+    return L.map((x, i) => `<tr class="mk-cr${i === L.length - 1 ? ' last' : ''}"><td class="pn"><span class="mk-dot" style="background:var(${CH_VAR[x.ch] || '--text3'});margin-right:7px;"></span>${esc(x.ch)}</td>
+      <td class="num">${fmt(Math.round(x.rev))}<span class="sm">${pc(x.rev, o.rev)} ของสินค้า</span></td><td class="num">${v(x.kol, x.rev)}</td><td class="num">${v(x.ads, x.rev)}</td>
+      <td class="num"><b${x.cm1 < 0 ? ' class="mk-neg"' : ''}>${pc(x.cm1, x.rev)}</b><span class="sm">${fmt(Math.round(x.cm1))}</span></td><td class="num"><b>${xx(x.mer)}</b></td></tr>`).join('');
+  }
   function drawTable() {
     const th = (k, l, c) => `<th class="${c || 'num'}" data-sort="${k}" aria-sort="${sortK === k ? (sortD === 'asc' ? 'ascending' : 'descending') : 'none'}">${l}</th>`;
-    $('mkHead').innerHTML = `<tr>${th('name', 'สินค้า', 'l')}${th('rev', `ยอดขาย ${info('mk-i-hrev', 'ยอดขายถอด VAT 7% (÷ 1.07) เทียบกับค่า KOL / Ads ที่ไม่รวม VAT<br>กดตัวเลข = ดูว่ามาจากช่องทาง / ร้าน / เพจไหน')}`)}${th('kol', `ค่า KOL ${info('mk-i-hkol', 'งบในไฟล์ทีม KOL ตามเดือนที่โพสต์ (งานที่รีวิวหลายสินค้าแบ่งเท่า ๆ กัน)<br>ตัวเลขเล็ก = % ของยอดขาย · กดตัวเลข = แยก Conversion / PR และช่องทางที่ลงงาน')}`)}${th('ads', `ค่า Ads ${info('mk-i-hads', 'Product Ads + Shared Ads ของสินค้านี้<br>ตัวเลขเล็ก = % ของยอดขาย · กดตัวเลข = แยกช่องทาง')}`)}${th('cm1p', `CM1 ${info('mk-i-hcm1', 'ยอดขาย − ค่า KOL − ค่า Ads เป็น % ของยอดขาย<br>ตัวเลขเล็ก = CM1 เป็นบาท · ก่อน = CM1 % ของช่วงก่อนหน้าที่ยาวเท่ากัน')}`)}${th('mer', `MER ${info('mk-i-hmer', 'ยอดขาย ÷ (ค่า KOL + ค่า Ads)<br>ป้าย = เปลี่ยนกี่ % จากช่วงก่อนหน้าที่ยาวเท่ากัน')}`)}</tr>`;
+    $('mkHead').innerHTML = `<tr>${th('name', 'สินค้า', 'l')}${th('rev', `ยอดขาย ${info('mk-i-hrev', 'ยอดขายถอด VAT 7% (÷ 1.07) เทียบกับค่า KOL / Ads ที่ไม่รวม VAT<br>กดตัวเลข = ดูว่ามาจากช่องทาง / ร้าน / เพจไหน<br>กดชื่อสินค้า = กางผลแยกตามช่องทางใต้แถว (ตัวเล็ก = สัดส่วนของยอดขายสินค้านั้น)')}`)}${th('kol', `ค่า KOL ${info('mk-i-hkol', 'งบในไฟล์ทีม KOL ตามเดือนที่โพสต์ (งานที่รีวิวหลายสินค้าแบ่งเท่า ๆ กัน)<br>ตัวเลขเล็ก = % ของยอดขาย · กดตัวเลข = แยก Conversion / PR และช่องทางที่ลงงาน<br>แถวช่องทาง: ค่า KOL ไม่ผูกช่องทางขาย จึงแบ่งตามสัดส่วนยอดขายของสินค้าในแต่ละช่องทาง')}`)}${th('ads', `ค่า Ads ${info('mk-i-hads', 'Product Ads + Shared Ads ของสินค้านี้<br>ตัวเลขเล็ก = % ของยอดขาย · กดตัวเลข = แยกช่องทาง<br>แถวช่องทาง: ตัวเล็ก = % ของยอดขายช่องทางนั้น')}`)}${th('cm1p', `CM1 ${info('mk-i-hcm1', 'ยอดขาย − ค่า KOL − ค่า Ads เป็น % ของยอดขาย<br>ตัวเลขเล็ก = CM1 เป็นบาท · ก่อน = CM1 % ของช่วงก่อนหน้าที่ยาวเท่ากัน')}`)}${th('mer', `MER ${info('mk-i-hmer', 'ยอดขาย ÷ (ค่า KOL + ค่า Ads)<br>ป้าย = เปลี่ยนกี่ % จากช่วงก่อนหน้าที่ยาวเท่ากัน')}`)}</tr>`;
     const R = view.slice().sort((a, b) => { const av = a[sortK], bv = b[sortK]; const c = typeof av === 'string' ? av.localeCompare(bv, 'th') : av - bv; return sortD === 'asc' ? c : -c; });
     $('mkCount').textContent = `${fmt(R.filter(o => o.sku !== 'NOSKU').length)} สินค้า · ${rangeTxt()}`;
     const n = (o, k, v) => v >= 0.5 ? `<span class="mk-n" data-mk="${esc(o.sku)}|${k}">${fmt(Math.round(v))}</span><span class="sm">${pc(v, o.rev)}</span>` : '<span class="ui-muted">—</span>';
     $('mkBody').innerHTML = R.map(o => `<tr>
-      <td class="pn">${o.sku === 'NOSKU' ? `<b>${esc(o.name)}</b><small>แก้สินค้าในไฟล์ทีม KOL แล้วแถวนี้หายเอง</small>` : `<span class="mk-nm" data-mk="${esc(o.sku)}|chan" title="กดเพื่อดูผลแยกตามช่องทาง"><b>${esc(o.name)}</b><small>${esc(o.sku)}</small></span>`}</td>
+      <td class="pn">${o.sku === 'NOSKU' ? `<b>${esc(o.name)}</b><small>แก้สินค้าในไฟล์ทีม KOL แล้วแถวนี้หายเอง</small>` : `<span class="mk-nm${OPEN.has(o.sku) ? ' on' : ''}" data-mk="${esc(o.sku)}|chan" title="กดเพื่อดูผลแยกตามช่องทาง" role="button" aria-expanded="${OPEN.has(o.sku)}"><span class="mk-cv">▶</span><span><b>${esc(o.name)}</b><small>${esc(o.sku)}</small></span></span>`}</td>
       <td class="num">${o.rev ? `<span class="mk-n" data-mk="${esc(o.sku)}|rev">${fmt(Math.round(o.rev))}</span>` : '<span class="ui-muted">—</span>'}</td>
       <td class="num">${n(o, 'kol', o.kol)}</td><td class="num">${n(o, 'ads', o.ads)}</td>
       <td class="num"><b${o.cm1 < 0 ? ' class="mk-neg"' : ''}>${isFinite(o.cm1p) ? o.cm1p.toFixed(1) + '%' : '—'}</b><span class="sm">${fmt(Math.round(o.cm1))}${D.prev_has && isFinite(o.pCm1p) ? ` · ก่อน ${o.pCm1p.toFixed(1)}%` : ''}</span></td>
-      <td class="num"><b>${xx(o.mer)}</b>${D.prev_has && o.pMer > 0 && o.mer > 0 ? ` ${chipP(o.mer, o.pMer)}<span class="sm">ก่อน ${xx(o.pMer)}</span>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="empty">ไม่มีข้อมูลในช่วงนี้</td></tr>';
+      <td class="num"><b>${xx(o.mer)}</b>${D.prev_has && o.pMer > 0 && o.mer > 0 ? ` ${chipP(o.mer, o.pMer)}<span class="sm">ก่อน ${xx(o.pMer)}</span>` : ''}</td></tr>${OPEN.has(o.sku) ? chanRows(o) : ''}`).join('') || '<tr><td colspan="6" class="empty">ไม่มีข้อมูลในช่วงนี้</td></tr>';
     const T = tot(), P = Object.values(PV).reduce((t, p) => { t.rev += p.rev; t.cost += p.cost; return t; }, { rev: 0, cost: 0 }), has = D.prev_has && P.rev > 0;
     const fMer = T.cost > 0 ? T.rev / T.cost : 0, pMer = P.cost > 0 ? P.rev / P.cost : 0, pCm = P.rev > 0 ? (P.rev - P.cost) / P.rev * 100 : NaN;
     $('mkFoot').innerHTML = view.length ? `<tr class="ui-sum"><td>รวม</td><td class="num">${fmt(Math.round(T.rev))}</td><td class="num">${fmt(Math.round(T.kol))}<span class="sm">${pc(T.kol, T.rev)}</span></td>
@@ -194,7 +206,7 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
   const plats = p => { const out = String(p || '').split(',').map(x => x.trim()).map(x => PLAT.find(k => k.toLowerCase() === x.toLowerCase()) || (x ? 'อื่นๆ' : null)).filter(Boolean); return out.length ? [...new Set(out)] : ['ไม่ระบุ']; };
   async function openPanel(sku, k) {
     const o = view.find(x => x.sku === sku); if (!o) return;
-    const title = { rev: 'ยอดขาย', kol: 'ค่า KOL', ads: 'ค่า Ads', chan: 'ผลแยกตามช่องทาง' }[k] || '';
+    const title = { rev: 'ยอดขาย', kol: 'ค่า KOL', ads: 'ค่า Ads' }[k] || '';
     trOpenShell(`ที่มาของตัวเลข · ${title}`);
     const body = () => $('trBody'), put = h => { const b = body(); if (b) b.innerHTML = `<div class="mk-sub" style="margin-bottom:10px;">${esc(o.name)}${sku === 'NOSKU' ? '' : ` · ${esc(sku)}`} · ${esc(rangeTxt())}</div>` + h; };
     const chRows = (D.channels || []).filter(r => r.sku === sku);
@@ -218,14 +230,6 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
             if (c === 'Facebook') { const s = ent.reduce((t, x) => t + x[1], 0); if (Math.abs(v - s) > 1) ent.push(['หักออเดอร์ตีกลับ', v - s]); }
             return { label: c, amount: v, children: bdTop(bdFrom(ent), 8) }; }) }));
         draw(null); draw(await loadSub(sku));
-      } else {   // ชื่อสินค้า: เทียบผลแต่ละช่องทาง · ค่า KOL ไม่ผูกช่องทาง → แบ่งตามสัดส่วนยอดขาย (2026-12-19 เมฆเลือกคงแบบนี้)
-        const L = chRows.map(r => { const x = { ch: r.ch, rev: num(r.rev), ads: num(r.ad) + num(r.aa) }; x.kol = o.rev > 0 ? o.kol * Math.max(x.rev, 0) / o.rev : 0; x.cm1 = x.rev - x.ads - x.kol; x.mer = x.ads + x.kol > 0 ? x.rev / (x.ads + x.kol) : 0; return x; }).sort((a, b) => b.rev - a.rev);
-        const T = L.reduce((t, x) => { ['rev', 'ads', 'kol', 'cm1'].forEach(q => { t[q] += x[q]; }); return t; }, { rev: 0, ads: 0, kol: 0, cm1: 0 });
-        const row = (x, b) => `<td>${b ? '<b>รวม</b>' : `<span class="mk-dot" style="background:var(${CH_VAR[x.ch] || '--text3'});margin-right:7px;"></span>${esc(x.ch)}`}</td><td>${fmt(Math.round(x.rev))}<span class="sm">${pc(x.rev, o.rev)}</span></td>
-          <td>${fmt(Math.round(x.ads))}<span class="sm">${pc(x.ads, x.rev)}</span></td><td>${x.kol >= 0.5 ? `${fmt(Math.round(x.kol))}<span class="sm">${pc(x.kol, x.rev)}</span>` : '—'}</td>
-          <td><b${x.cm1 < 0 ? ' class="mk-neg"' : ''}>${pc(x.cm1, x.rev)}</b><span class="sm">${fmt(Math.round(x.cm1))}</span></td><td><b>${xx(x.ads + x.kol > 0 ? x.rev / (x.ads + x.kol) : 0)}</b></td>`;
-        put(`<table class="mk-pt"><thead><tr><th>ช่องทาง</th><th>ยอดขาย ${info('mk-i-prev', 'ยอดขายถอด VAT 7% ชุดเดียวกับคอลัมน์ยอดขายในตาราง<br><b>ไม่รวม</b> ออเดอร์ยกเลิก / คืนเงิน และของแถม · Facebook หักออเดอร์ตีกลับแล้ว<br>บรรทัดเล็ก = สัดส่วนของยอดขายสินค้านี้ทั้งหมด')}</th><th>ค่า Ads ${info('mk-i-pads', 'Product Ads + Shared Ads ของช่องทางนั้น (ยอดใช้จ่ายจริง)<br>บรรทัดเล็ก = % ของยอดขายช่องทางนั้น')}</th><th>ค่า KOL ${info('mk-i-pkol', 'ค่า KOL ไม่ได้ผูกช่องทางขาย จึงแบ่งตามสัดส่วนยอดขายของสินค้าในแต่ละช่องทาง (ไม่ใช่ตาม Platform ที่ KOL ลงงาน ดูได้ที่แผงค่า KOL)<br>บรรทัดเล็ก = % ของยอดขายช่องทางนั้น')}</th><th>CM1 ${info('mk-i-pcm', 'CM1 = ยอดขาย − ค่า Ads − ค่า KOL<br>ตัวหนา = % ของยอดขายช่องทางนั้น · บรรทัดเล็ก = ยอดเงิน')}</th><th>MER ${info('mk-i-pmer', 'MER = ยอดขาย ÷ (ค่า Ads + ค่า KOL)')}</th></tr></thead>
-          <tbody>${L.map(x => `<tr>${row(x)}</tr>`).join('') || '<tr><td colspan="6" class="ui-muted">ไม่มีข้อมูลรายช่องทาง</td></tr>'}</tbody><tfoot><tr>${row(T, true)}</tr></tfoot></table>`);
       }
     } catch (e) { const b = body(); if (b) b.innerHTML = `<div class="tr-warn">แสดงผลไม่สำเร็จ: ${esc(e.message)}</div>`; }
   }
