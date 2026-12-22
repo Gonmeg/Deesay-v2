@@ -176,6 +176,7 @@ body.light-theme .sa-hero .ui-metric, body.light-theme .sa-strip2 .ui-metric { b
 #fbhub-ovTiles { grid-template-columns:repeat(4, minmax(0, 1fr)); }
 @media (min-width:1800px) { #fbhub-ovTiles { grid-template-columns:repeat(8, minmax(0, 1fr)); } }
 /* (2026-11-18) แถบ 3 การ์ด: % ค่า Ads กับ ROAS รวมเป็นการ์ดเดียว */
+#tta-hero .sa-md, #tta-kpis .sa-md { min-height:20px; }   /* (2026-12-22) เผื่อป้าย ▲▼ / ROAS ที่มาทีหลัง กันกราฟด้านล่างขยับ */
 .sa-hero.sa-hero3 { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; }
 @media (max-width:1366px) { .sa-grid2 { grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr); } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก: กล่องขวาได้ที่มากขึ้น ตารางไม่ล้นกล่อง */
 @media (max-width:1200px) { .sa-grid2 { grid-template-columns:1fr; } .sa-hero, .sa-strip2 { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; } }
@@ -908,7 +909,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.22-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.22-b"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1542,7 +1543,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
         </section>
         <section class="card sa-panel" style="margin-bottom:16px;">
           <div class="sa-ph"><h2>ค่า Ads แยกประเภท เทียบยอดขายจริง <span class="pr-i" data-tip="ค่า Ads ของช่วงที่เลือกแยกตามประเภท · จับคู่กับยอดขายจริงของช่องทางที่ Ads นั้นดัน · แถวรวมเท่ากับค่า Ads รวมและยอดขายจริงในแถบด้านบน">ⓘ</span></h2><span class="ui-cmp-note" id="ttaDrCmpNote"></span></div>
-          <div id="ttaDrSum"><div class="empty">กำลังโหลด...</div></div>
+          <div id="ttaDrSum"><div class="empty" style="min-height:600px;">กำลังโหลด...</div></div><!-- (2026-12-22) จองความสูงใกล้ตารางจริง (~11 แถว) กันการ์ดล่างเด้งตอนข้อมูลมา -->
         </section>
 
       <!-- (2026-11-03) รายงานรายวันแยกส่วน: ค่า Ads แต่ละประเภท คู่กับยอดขายจริงของช่องทางที่ Ads นั้นดัน (ข้อมูลชุดเดียวกับแถบบน: tta_daily_report) -->
@@ -9574,6 +9575,7 @@ async function renderTta() {
   } catch (e) {
     console.error('renderTta fetch failed:', e);
     showError('โหลดข้อมูล TikTok Ads ไม่สำเร็จ: ' + e.message + ' — ลองกดค้นหาใหม่อีกครั้ง');
+    const se = document.getElementById('ttaDrSum'); if (se && !se.querySelector('table')) se.innerHTML = '<div class="empty">โหลดไม่สำเร็จ · กดค้นหาใหม่อีกครั้ง</div>';   // (2026-12-22) ไม่ค้าง "กำลังโหลด"
     return;
   }
   if (window._ttaFailedChunks && window._ttaFailedChunks.length) {
@@ -9780,7 +9782,7 @@ async function renderTtaDailyReport() {
   const from = getDateValue('From'), to = getDateValue('To'), key = from + '|' + to;
   if (_ttaDr.key !== key) {
     try { if (!(await loadTtaDr(from, to))) return; }   // (2026-10-16) ช่วงเปลี่ยนระหว่างโหลด → ทิ้งผลเก่า
-    catch (e) { tb.innerHTML = `<tr><td class="empty">โหลดไม่สำเร็จ: ${e.message || e}</td></tr>`; return; }
+    catch (e) { tb.innerHTML = `<tr><td class="empty">โหลดไม่สำเร็จ: ${e.message || e}</td></tr>`; const se = document.getElementById('ttaDrSum'); if (se) se.innerHTML = `<div class="empty">โหลดไม่สำเร็จ: ${ttcEsc(e.message || String(e))}</div>`; const nt = document.getElementById('ttaDrCmpNote'), ft = document.getElementById('tfootTtaDailyRep'); if (nt) nt.innerHTML = ''; if (ft) ft.innerHTML = ''; return; }   // (2026-12-22) เดิมกล่องแยกประเภทค้าง "กำลังโหลด"
   }
   _ttaCmpX = await loadTtaDrCmp(from, to);   // (2026-12-15) ยอดช่วงเดียวกันของเดือนก่อน (โหลดคู่กับแถบบน ไม่ยิงซ้ำ)
   if (getDateValue('From') + '|' + getDateValue('To') !== key) return;
