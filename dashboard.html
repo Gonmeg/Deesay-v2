@@ -37,7 +37,7 @@ if (window.Chart && Chart.register) Chart.register({ id: 'zoomFix', beforeEvent(
   e.x = (p.clientX - r.left) * sx; e.y = (p.clientY - r.top) * sy;
   if (typeof chart.isPointInArea === 'function') args.inChartArea = chart.isPointInArea(e);
 } });</script>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
   /* (2026-11-02) สีทั้งหมดอยู่ใน ui.css (โหมดมืด :root · โหมดสว่าง body.light-theme) */
@@ -908,7 +908,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.19-b"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.22-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">

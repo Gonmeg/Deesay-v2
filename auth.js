@@ -46,17 +46,22 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
 
 // (2026-12-04) ป๊อปอัป "กำลังโหลดข้อมูล…" ใช้ทุกหน้า (ทุกหน้าโหลด auth.js) — นับคำขอไปฐานข้อมูล (ตาราง / RPC / Edge Function / ไฟล์) ที่ผู้ใช้เป็นคนเริ่ม
 //   = 15 วินาทีแรกหลังเปิดหน้า หรือภายใน 2 วินาทีหลังกด / พิมพ์ / เลือก · งานอัปเดตเบื้องหลัง (ทุก 1–5 นาที) ไม่ขึ้น
-//   ขึ้นเมื่อรอเกิน 0.4 วินาที (โหลดเร็วไม่กระพริบ) · ไม่รับการกด กดอย่างอื่นได้ · รอเกิน 6 วินาที ย่อเป็นกล่องเล็กมุมขวาล่าง · ปิดเฉพาะหน้า: window.LOAD_POP = false
+//   (2026-12-22) เปิดหน้า / กดเมนู = ขึ้นแทบทันที (0.15 วิ) รวมช่วงเช็คสิทธิ์ + โหลดไฟล์โค้ดของหน้า · ออกไปหน้าไฟล์อื่น = ขึ้นเลย (เดิมหน้าค้างนิ่ง 0.4–1.3 วิ ก่อนขึ้น)
+//   การกดอย่างอื่น ขึ้นเมื่อรอเกิน 0.4 วินาที (โหลดเร็วไม่กระพริบ) · ไม่รับการกด กดอย่างอื่นได้ · รอเกิน 6 วินาที ย่อเป็นกล่องเล็กมุมขวาล่าง · ปิดเฉพาะหน้า: window.LOAD_POP = false
 (function () {
   if (window.__loadPop || !window.fetch) return; window.__loadPop = 1;
-  const T0 = Date.now(); let act = 0, n = 0, lastTrack = 0, lastEnd = 0, showT = 0, slowT = 0, hideT = 0, capT = 0, shownAt = 0, hidAt = 0, watchT = 0, sup = 0, el = null;
+  const T0 = Date.now(); let act = 0, n = 0, lastTrack = 0, lastEnd = 0, showT = 0, slowT = 0, hideT = 0, capT = 0, hidAt = 0, navAt = 0, miniAt = 0, watchT = 0, sup = 0, el = null;
   // หน้าที่มีกล่องรอของตัวเองเปิดอยู่ (Warehouse / หน้าจอโหลดครั้งแรกของ dashboard) = ไม่ขึ้นป๊อปอัปซ้อนอีกชั้น
-  const ownLoader = () => !!document.querySelector('#ldOv.on, #ldOv2.on, #loadingOverlay:not(.hidden)');
+  const ownLoader = () => !!document.querySelector('#ldOv.on, #ldOv2.on');
+  const bootOv = () => !!document.querySelector('#loadingOverlay:not(.hidden)');   // หน้าจอโหลดเต็มจอของ dashboard — ปิดแล้วยังโหลดไม่เสร็จ = ป๊อปอัปขึ้นต่อทันที ไม่เว้นช่วงว่าง
+  const MENU = '.nav-item, .sb-gi, .sb-fly button, .wh-side a';   // เมนูซ้ายทุกระบบ
   // นับว่า "ผู้ใช้เริ่ม" เฉพาะการกดจริง (isTrusted) · พิมพ์ในช่องกรอก / แชท ไม่นับ ยกเว้น Enter (กันป๊อปอัปขึ้นตอนพิมพ์แล้วรอบดึงเบื้องหลังมาตรงจังหวะ)
   const typing = t => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-  addEventListener('pointerdown', e => { if (e.isTrusted) act = Date.now(); }, true);
+  const acted = e => { act = Date.now(); if (e.target && e.target.closest && e.target.closest(MENU)) navAt = act; };
+  addEventListener('pointerdown', e => { if (e.isTrusted) acted(e); }, true);
+  addEventListener('click', e => { if (e.isTrusted) acted(e); }, true);   // กดค้างนานแล้วปล่อย = นับจากตอนปล่อย (หน้าเปลี่ยนตอนนั้น)
   addEventListener('change', e => { if (e.isTrusted) act = Date.now(); }, true);
-  addEventListener('keydown', e => { if (e.isTrusted && (e.key === 'Enter' || !typing(e.target))) act = Date.now(); }, true);
+  addEventListener('keydown', e => { if (e.isTrusted && (e.key === 'Enter' || !typing(e.target))) acted(e); }, true);
   const ours = u => { const b = String(window.SUPABASE_URL || ''); return !!b && u.indexOf(b) === 0 && u.indexOf('/auth/v1/') < 0; };
   function box() {
     if (el && el.isConnected) return el;
@@ -76,17 +81,20 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
   }
   const isOn = () => !!(el && el.classList.contains('on'));
   function show() {
-    showT = 0; if (window.LOAD_POP === false || !document.body || n <= 0) return;
+    showT = 0; if (window.LOAD_POP === false || n <= 0) return;
+    if (!document.body) { showT = setTimeout(show, 30); return; }
+    if (bootOv()) { showT = setTimeout(show, 60); return; }   // รอหน้าจอโหลดเต็มจอปิดก่อน
     if (sup || ownLoader()) { sup = 1; return; }   // หน้ามีกล่องรอของตัวเองในรอบโหลดนี้ = ไม่ขึ้นของเราเลยจนโหลดรอบนี้เสร็จ (ไม่ขึ้น 2 แบบต่อกัน)
-    if (Date.now() - hidAt < 1200) { showT = setTimeout(show, 1200 - (Date.now() - hidAt)); return; }   // เพิ่งปิด (ของเราหรือของหน้า) = รออีกนิด ไม่ขึ้นต่อกันทันที
+    if (act <= hidAt && Date.now() - hidAt < 1200) { showT = setTimeout(show, 1200 - (Date.now() - hidAt)); return; }   // เพิ่งปิด (ของเราหรือของหน้า) = รออีกนิด ไม่ขึ้นต่อกันทันที (ผู้ใช้กดใหม่หลังปิด = ขึ้นได้เลย)
     const e = box(); clearTimeout(hideT); e.querySelector('small').textContent = ''; e.querySelector('b').textContent = 'กำลังโหลดข้อมูล…'; e.classList.remove('mini');
     e.classList.toggle('nobg', !!document.querySelector('.ui-dlg-bg, .wh-ov.on'));   // มีกล่องยืนยัน / หน้าจอรอของหน้าเองเปิดอยู่ = ไม่มืดซ้อน 2 ชั้น
-    e.classList.add('on'); shownAt = Date.now();
-    clearInterval(watchT); watchT = setInterval(() => { if (!isOn()) return clearInterval(watchT); if (ownLoader()) { el.classList.remove('on'); hidAt = Date.now(); clearInterval(watchT); sup = 1; } }, 250);
+    e.classList.add('on');
+    clearInterval(watchT); watchT = setInterval(() => { if (!isOn()) return clearInterval(watchT); if (bootOv()) { el.classList.remove('on'); clearInterval(watchT); if (n > 0 && !showT) showT = setTimeout(show, 60); return; }
+      if (ownLoader()) { el.classList.remove('on'); hidAt = Date.now(); clearInterval(watchT); sup = 1; } }, 100);
     timers(e);
   }
   function timers(e) {
-    clearTimeout(slowT); slowT = setTimeout(() => { if (n > 0) { e.classList.add('mini'); e.querySelector('b').textContent = 'ยังโหลดข้อมูลบางส่วนอยู่…'; } }, 6000);
+    clearTimeout(slowT); slowT = setTimeout(() => { if (n > 0) { miniAt = Date.now(); e.classList.add('mini'); e.querySelector('b').textContent = 'ยังโหลดข้อมูลบางส่วนอยู่…'; } }, 6000);
     clearTimeout(capT); capT = setTimeout(() => { if (el) el.classList.remove('on'); }, 60000);   // ค้างเกิน 1 นาที = ซ่อนเอง (งานยาว เช่น พิมพ์ใบปะหน้า หน้านั้นมีตัวบอกของตัวเอง)
   }
   function done() {
@@ -94,18 +102,35 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
     clearTimeout(showT); showT = 0; clearTimeout(slowT); clearTimeout(capT);
     if (isOn()) hideT = setTimeout(() => { if (n <= 0 && el) { el.classList.remove('on'); hidAt = Date.now(); } }, 700);   // (2026-12-04) รอ 0.7 วิ (เดิม 0.2) เผื่อหน้าดึงชุดถัดไปต่อ = ขึ้นครั้งเดียวจนเสร็จ ไม่กระพริบหาย-ขึ้นซ้ำ
   }
+  // เริ่มนับงาน 1 ชิ้น → คืนฟังก์ชันที่เรียกเมื่องานนั้นจบ
+  function begin(wait) {
+    const now = Date.now(); lastTrack = now;
+    if (wait == null) wait = now - navAt < 2000 && navAt > hidAt ? (now - navAt < 250 ? Math.max(0, navAt + 150 - now) : 150) : !hidAt && now - T0 < 15000 && act <= T0 ? 100 : act <= hidAt && now - hidAt < 2500 ? 1200 : 400;   // เพิ่งปิดไปและผู้ใช้ไม่ได้กดใหม่ = ขึ้นใหม่เฉพาะเมื่อรอนานจริง (กันขึ้นซ้ำ ๆ) · เปิดหน้าครั้งแรก = ขึ้นต่อจากช่วงเช็คสิทธิ์เลย
+    if (isOn() && el.classList.contains('mini') && navAt > miniAt) { el.classList.remove('mini'); el.querySelector('b').textContent = 'กำลังโหลดข้อมูล…'; timers(el); }   // งานเก่ายังโหลดค้างเป็นกล่องเล็ก แล้วกดเมนูใหม่ = กลับมาขึ้นกลางจอ
+    if (++n === 1 && isOn()) { clearTimeout(hideT); timers(el); }
+    else if (!isOn() && (n === 1 || wait < 400)) { clearTimeout(showT); showT = setTimeout(show, wait); }
+    let ended = false; return () => { if (ended) return; ended = true; lastEnd = Date.now(); if (--n <= 0) { n = 0; done(); } };
+  }
+  // นับ: 15 วิแรกหลังเปิดหน้า · 2 วิหลังผู้ใช้กด · ต่อจากคำขอที่นับอยู่ (เริ่มภายใน 1 วิ หรือภายใน 1.5 วิหลังชุดก่อนจบ = หน้าดึงทีละชุดต่อกัน)
+  const byUser = now => now - T0 < 15000 || now - act < 2000 || (n > 0 && now - lastTrack < 1000) || now - lastEnd < 1500;
   const f0 = window.fetch;
   window.fetch = function (input) {
     let u = ''; try { u = typeof input === 'string' ? input : (input && input.url) || String(input || ''); } catch (e) { }
-    const now = Date.now();
-    // นับ: 15 วิแรกหลังเปิดหน้า · 2 วิหลังผู้ใช้กด · ต่อจากคำขอที่นับอยู่ (เริ่มภายใน 1 วิ หรือภายใน 0.6 วิหลังชุดก่อนจบ = หน้าดึงทีละชุดต่อกัน)
-    if (!ours(u) || !(now - T0 < 15000 || now - act < 2000 || (n > 0 && now - lastTrack < 1000) || now - lastEnd < 1500)) return f0.apply(this, arguments);
-    lastTrack = now;
-    if (++n === 1) { if (isOn()) { clearTimeout(hideT); timers(el); } else if (!showT) showT = setTimeout(show, now - hidAt < 2500 ? 1200 : 400); }   // เพิ่งปิดไป = ขึ้นใหม่เฉพาะเมื่อรอนานจริง (กันขึ้นซ้ำ ๆ)
-    let ended = false; const end = () => { if (ended) return; ended = true; lastEnd = Date.now(); if (--n <= 0) { n = 0; done(); } };
+    if (!ours(u) || !byUser(Date.now())) return f0.apply(this, arguments);
+    const end = begin();
     let p; try { p = f0.apply(this, arguments); } catch (e) { end(); throw e; }
     p.then(end, end); return p;
   };
+  // (2026-12-22) ไฟล์โค้ดรายหน้า (sales.js, kpi.js …) โหลดตอนกดเมนูครั้งแรก — นับเป็นงานที่รออยู่ด้วย
+  new MutationObserver(ms => { for (const m of ms) for (const s of m.addedNodes) if (s.tagName === 'SCRIPT' && s.src && document.readyState !== 'loading' && byUser(Date.now())) { const end = begin(); s.addEventListener('load', end); s.addEventListener('error', end); } })
+    .observe(document.documentElement, { childList: true, subtree: true });
+  // (2026-12-22) ไปหน้าไฟล์อื่น (Dashboard → อัปโหลด / Warehouse / ตั้งค่า): หน้าเดิมค้างอยู่จนไฟล์ใหม่มาถึง → ขึ้นเลยตั้งแต่กด · กดแล้วไม่ได้ออกจริง (ดาวน์โหลด / กดยกเลิก) หายเองใน 8 วิ · กด Back กลับมาไม่ค้าง
+  let leave = null; const stay = () => { if (leave) { leave(); leave = null; } };
+  addEventListener('beforeunload', () => { if (leave || Date.now() - act > 2000) return; leave = begin(0); setTimeout(stay, 8000); });
+  addEventListener('pageshow', e => { if (e.persisted) { stay(); if (el) el.classList.remove('on'); } });
+  // เปิดหน้า = เริ่มนับตั้งแต่ไฟล์นี้โหลด จนถึง Auth.require (ยกเว้นหน้าล็อกอิน) · หน้าที่ไม่ได้เรียก Auth.require ปล่อยเองใน 8 วิ · Warehouse มีกล่องรอของตัวเองขึ้นต่อ จึงรอ 0.4 วิ (เช็คสิทธิ์เร็ว = ไม่ขึ้น 2 กล่องต่อกัน)
+  if (!/login/.test(location.pathname)) { const b = window.__loadBoot = begin(/warehouse/.test(location.pathname) ? 400 : 50); setTimeout(b, 8000); }
+  window.__loadBegin = begin;   // ใช้ใน Auth.require (ช่วงเช็คสิทธิ์ก่อนเริ่มดึงข้อมูล)
 })();
 
 window.Auth = (function () {
@@ -156,6 +181,10 @@ window.Auth = (function () {
 
   // ด่านหลัก — where = 'dashboard' | 'upload' | 'admin' | 'health' | 'warehouse' | 'chat' | 'hub'
   async function require(where) {
+    const end = window.__loadBegin ? window.__loadBegin(where === 'warehouse' ? 400 : 150) : () => {}; if (window.__loadBoot) window.__loadBoot();   // (2026-12-22) ขึ้น "กำลังโหลดข้อมูล…" ตั้งแต่ช่วงเช็คสิทธิ์ ไม่ปล่อยหน้าว่าง
+    try { return await gate(where, end); } finally { end(); }
+  }
+  async function gate(where, end) {
     await ready;
     const { data } = await client.auth.getSession();
     session = data.session;
@@ -167,10 +196,10 @@ window.Auth = (function () {
       if (wait) await new Promise(r => setTimeout(r, wait));
       try { perm = await rpc('my_permissions'); lastErr = null; break; } catch (e) { lastErr = e; }
     }
-    if (lastErr) { setTimeout(() => location.reload(), 15000); return showBlocked('เชื่อมต่อไม่ได้ชั่วคราว', 'เซิร์ฟเวอร์ตอบช้า จะลองใหม่ให้เองใน 15 วินาที — หรือกด "ลองใหม่" ได้เลย<br><span style="font-size:11px;opacity:.7;">' + lastErr.message + '</span>'); }
+    if (lastErr) { setTimeout(() => location.reload(), 15000); return end(), showBlocked('เชื่อมต่อไม่ได้ชั่วคราว', 'เซิร์ฟเวอร์ตอบช้า จะลองใหม่ให้เองใน 15 วินาที — หรือกด "ลองใหม่" ได้เลย<br><span style="font-size:11px;opacity:.7;">' + lastErr.message + '</span>'); }
     if (!perm.logged_in) return goLogin();
     perm.pages = perm.pages || [];
-    if (!perm.is_active) return showBlocked('บัญชีถูกปิดใช้งาน', 'ติดต่อผู้ดูแลระบบถ้าต้องการใช้งานต่อ');
+    if (!perm.is_active) return end(), showBlocked('บัญชีถูกปิดใช้งาน', 'ติดต่อผู้ดูแลระบบถ้าต้องการใช้งานต่อ');
     const ok = where === 'upload' ? (perm.is_admin || perm.can_upload)
              : where === 'admin'  ? (perm.is_admin || perm.can_admin || perm.can_edit_kpi)   // (2026-10-22) คนแก้ KPI เข้าได้เฉพาะแท็บตั้งเป้ายอดขาย
              : where === 'health' ? perm.is_admin
@@ -194,7 +223,7 @@ window.Auth = (function () {
       if (perm.pages.includes('warehouse')) { location.replace('warehouse.html'); return new Promise(() => {}); }
       if (perm.pages.includes('chat')) { location.replace('chat.html'); return new Promise(() => {}); }   // (2026-11-27) มีแค่สิทธิ์แชท Facebook
     }
-    if (!ok) return showBlocked('รอเปิดสิทธิ์ใช้งาน', where === 'dashboard' || where === 'hub'
+    if (!ok) return end(), showBlocked('รอเปิดสิทธิ์ใช้งาน', where === 'dashboard' || where === 'hub'
       ? 'สมัครเรียบร้อยแล้ว — รอผู้ดูแลระบบเปิดสิทธิ์ให้ แล้วกด "ลองใหม่"'
       : 'บัญชีนี้ยังไม่ได้รับสิทธิ์เข้าหน้านี้ — ติดต่อผู้ดูแลระบบถ้าต้องใช้');
     return perm;
