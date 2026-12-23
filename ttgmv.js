@@ -24,22 +24,25 @@
   const ASKED = new Set();
   let FL = null, FKEY = '', FP = null, FPKEY = '', FERR = '';   // ป้ายรายคลิป (RPC tt_gmv_clip_flags)
   let stF = 'all', openId = null, dMet = 'cpa', dPage = 1;
+  let PR = null, PKEY = '', PP = null, PPKEY = '', PERR = '';   // สินค้าของแต่ละคลิป (RPC tt_gmv_clip_products · แหล่งเดียวกับหน้าเจาะสินค้า)
   const DAY = {}, DAYP = {};   // รายวันของคลิปที่กดดู (RPC tt_gmv_clip_daily)
 
   // ---------- ตัวชี้วัด ----------
   // แถว: sp gmv ord imp clk + ตัวเลือก
+  // ค้นหาด้วยชื่อสินค้า: sp gmv ord = เฉพาะสินค้านั้น · full = ยอดทั้งคลิป (ใช้กับ CTR CVR CPC CPM และผลประเมิน เพราะ TikTok ไม่แยก Clicks / Impression ตามสินค้า)
+  const all = r => r.full || r;
   const M = {
     gmv: { l: 'ยอดขาย', f: n0, v: r => r.gmv },
     cpa: { l: 'CPA', f: n0, hi: 0, v: r => div(r.sp, r.ord), t: 'ค่า Ads ÷ ออเดอร์' },
     roi: { l: 'ROI', f: n2, hi: 1, v: r => div(r.gmv, r.sp), t: 'ยอดขาย ÷ ค่า Ads ตามที่ TikTok รายงาน (GMV Max เรียก ROI ค่าเดียวกับ ROAS)' },
     pct: { l: '% Ads', f: v => pc(v, 1), hi: 0, v: r => div(r.sp, r.gmv), t: 'ค่า Ads ÷ ยอดขาย' },
     ctr: { l: 'CTR', f: v => pc(v, 2), hi: 1, v: r => div(r.clk, r.imp), t: 'Clicks ÷ Impression' },
-    cvr: { l: 'CVR', f: v => pc(v, 2), hi: 1, v: r => div(r.ord, r.clk), t: 'ออเดอร์ ÷ Clicks (TikTok นับออเดอร์จากคนที่ดูแล้วสั่งภายหลังด้วย จึงเกิน 100% ได้)' }
+    cvr: { l: 'CVR', f: v => pc(v, 2), hi: 1, v: r => div(all(r).ord, r.clk), t: 'ออเดอร์ ÷ Clicks (TikTok นับออเดอร์จากคนที่ดูแล้วสั่งภายหลังด้วย จึงเกิน 100% ได้)' }
   };
   const MAIN = ['gmv', 'cpa', 'roi', 'pct', 'ctr', 'cvr'];
   const OPT = {
     ord: ['ออเดอร์', r => n0(r.ord)], imp: ['Impression', r => n0(r.imp)], clk: ['Clicks', r => n0(r.clk)],
-    cpc: ['CPC', r => n2(div(r.sp, r.clk))], cpm: ['CPM', r => n2(r.imp ? r.sp / r.imp * 1000 : null)], aov: ['ยอดขายต่อออเดอร์', r => n0(div(r.gmv, r.ord))],
+    cpc: ['CPC', r => n2(div(all(r).sp, r.clk))], cpm: ['CPM', r => n2(r.imp ? all(r).sp / r.imp * 1000 : null)], aov: ['ยอดขายต่อออเดอร์', r => n0(div(r.gmv, r.ord))],
     likes: ['Likes', r => n0(r.likes)], follows: ['Follows', r => n0(r.follows)], pv: ['เข้าโปรไฟล์', r => n0(r.pv)],
     camp: ['Campaign', r => r.cr ? '—' : esc(r.camp || '—')], when: ['ช่วงที่ยิง', r => r.d0 ? `${dTh(r.d0)} – ${dTh(r.d1)}` : '—']
   };
@@ -58,7 +61,7 @@
     const f = FL.clips[r.id]; if (!f) return null;
     const [mx, own, first, last, streak, ref, now] = f, bad = [], warn = [];
     const learn = first && last && last < addD(first, 7);
-    if (mx && r.sp > 2 * mx && !r.ord) bad.push('ใช้ค่า Ads เกิน 2 เท่าของ Max CPA ยังไม่มีออเดอร์');
+    if (mx && all(r).sp > 2 * mx && !all(r).ord) bad.push('ใช้ค่า Ads เกิน 2 เท่าของ Max CPA ยังไม่มีออเดอร์');
     if (!learn) {
       if (streak >= 5) bad.push(`CPA เกิน Max CPA ${streak} วันติด`); else if (streak >= 3) warn.push(`CPA เกิน Max CPA ${streak} วันติด`);
       if (ref != null && now != null && ref > 0 && now < ref * 0.8) warn.push(`ROI 7 วันลดลง ${Math.round((1 - now / ref) * 100)}% จาก 7 วันก่อนหน้า (${n2(ref)} → ${n2(now)})`);
@@ -79,6 +82,42 @@
     return FP;
   }
 
+  // ---------- สินค้าของคลิป (ค้นหาด้วยชื่อสินค้า) ----------
+  function loadProducts() {
+    const from = getDateValue('From'), to = getDateValue('To'), key = from + '|' + to;
+    if (PKEY === key && PR) return Promise.resolve(PR);
+    if (PPKEY === key && PP) return PP;
+    PPKEY = key; PP = Auth.rpc('tt_gmv_clip_products', { p_from: from, p_to: to }).then(d => {
+      if (!d || typeof d !== 'object' || !d.clips) throw new Error((d && d.message) || 'tt_gmv_clip_products');
+      if (PPKEY === key) { PR = d; PKEY = key; }
+      return PKEY === key ? PR : null;
+    }).finally(() => { if (PPKEY === key) PP = null; });
+    return PP;
+  }
+  const pName = k => (PR && PR.names[k]) || k;
+  const norm = t => String(t || '').toLowerCase().replace(/[\u0e4c\s]/g, '');   // ไม่สนการันต์ / เว้นวรรค (ลิปมาสก์ = ลิปมาส์ก)
+  // คำค้น → รหัสสินค้าที่ตรง (พิมพ์รหัสตรงตัว = เฉพาะรหัสนั้น)
+  function skuHits(text) {
+    const k = norm(text); if (!PR || k.length < 2) return null;
+    const ids = Object.keys(PR.names), ex = ids.filter(x => x.toLowerCase() === k), hit = ex.length ? ex : ids.filter(x => norm(x).includes(k) || norm(PR.names[x]).includes(k));
+    return hit.length ? new Set(hit) : null;
+  }
+  // ยอดของคลิปเฉพาะสินค้าที่ค้นหา · นับเมื่อเป็นสินค้าหลักของคลิป หรือสินค้านั้นมียอดขาย / ค่า Ads ถึง 20 ในช่วงที่เลือก
+  function pxOf(r, S) {
+    const c = S && !r.grp && PR.clips[r.id]; if (!c) return null;
+    const o = { sp: 0, gmv: 0, ord: 0, part: false }; let on = S.has(c[0]);
+    c[3].forEach(([k, sp, gmv, ord]) => { if (!S.has(k)) return; o.sp += +sp; o.gmv += +gmv; o.ord += +ord; if (+gmv > 0 || +sp >= 20) on = true; });
+    o.part = c[1] - o.sp >= 1 || c[2] - o.gmv >= 1;   // คลิปขายสินค้าอื่นด้วย → แสดงยอดทั้งคลิปกำกับ
+    return on ? o : null;
+  }
+  // ชื่อสินค้าใต้ชื่อคลิป: สินค้าหลักก่อน ตามด้วยสินค้าอื่นที่ขายได้
+  function pLine(r) {
+    const c = PR && !r.cr && !r.grp && PR.clips[r.id]; if (!c) return '';
+    const S = skuHits(q), ks = c[3].filter(a => a[0] !== c[0] && +a[2] > 0).sort((a, b) => (S ? S.has(b[0]) - S.has(a[0]) : 0) || b[2] - a[2]).map(a => a[0]); if (c[0]) ks.unshift(c[0]);
+    if (!ks.length) return '';
+    return `<small class="ttg-pn" title="${esc(ks.map(pName).join(', '))}">สินค้า: ${esc(ks.slice(0, 2).map(pName).join(', '))}${ks.length > 2 ? ` +${ks.length - 2}` : ''}</small>`;
+  }
+
   // ---------- ข้อมูล ----------
   const isGrp = c => /^others:/.test(String(c.item_id || ''));
   function clips() {
@@ -93,10 +132,12 @@
     const by = {};
     list.forEach(c => {
       const k = String(c.handle || '').toLowerCase();
-      const o = by[k] = by[k] || { cr: 1, grp: true, id: 'cr:' + k, handle: c.handle, dee: false, n: 0, sp: 0, gmv: 0, ord: 0, imp: 0, clk: 0, likes: 0, follows: 0, pv: 0, top: null, d0: null, d1: null };
+      const o = by[k] = by[k] || { cr: 1, grp: true, id: 'cr:' + k, handle: c.handle, dee: false, n: 0, sp: 0, gmv: 0, ord: 0, imp: 0, clk: 0, likes: 0, follows: 0, pv: 0, top: null, d0: null, d1: null, full: { sp: 0, gmv: 0, ord: 0 } };
       if (c.dee) o.dee = true; if (!c.grp) o.grp = false;
       { const st = stOf(c); if (st) { o.nb = (o.nb || 0) + (st.lv === 'bad'); o.nw = (o.nw || 0) + (st.lv === 'warn'); } }   // Creator ที่มีแต่แถวรวมคลิปย่อย = ไม่ตัดสินสี
       ['n', 'sp', 'gmv', 'ord', 'imp', 'clk', 'likes', 'follows', 'pv'].forEach(f => { o[f] += c[f] || 0; });
+      if (c.part) o.part = true;
+      ['sp', 'gmv', 'ord'].forEach(f => { o.full[f] += all(c)[f]; });
       if (!c.grp && (!o.top || c.sp > o.top.sp)) o.top = c;
       if (c.d0 && (!o.d0 || c.d0 < o.d0)) o.d0 = c.d0; if (c.d1 && (!o.d1 || c.d1 > o.d1)) o.d1 = c.d1;
     });
@@ -124,7 +165,7 @@
       .ttg-hd { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
       .ttg-hd h2 { margin:0; font-size:15px; font-weight:700; display:flex; gap:6px; align-items:center; }
       .ttg-ctl { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-      .ttg-q { height:34px; width:240px; padding:0 12px; border:1px solid var(--border); border-radius:var(--r-sm); background:var(--bg2); color:var(--text); font:inherit; font-size:var(--fs-sm); }
+      .ttg-q { height:34px; width:290px; padding:0 12px; border:1px solid var(--border); border-radius:var(--r-sm); background:var(--bg2); color:var(--text); font:inherit; font-size:var(--fs-sm); }
       .ttg-q:focus { outline:none; border-color:var(--accent); }
       .ttg-seg { display:inline-flex; border:1px solid var(--border); border-radius:var(--r-sm); overflow:hidden; height:34px; }
       .ttg-seg button { border:none; background:var(--bg2); color:var(--text2); font:inherit; font-size:var(--fs-sm); padding:0 14px; cursor:pointer; }
@@ -144,6 +185,9 @@
       .ttg-clip { display:flex; gap:10px; align-items:center; min-width:220px; }
       .ttg-cr b { font-weight:600; } .ttg-cr small { display:block; color:var(--text3); font-size:11.5px; max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .ttg-cr a { color:inherit; text-decoration:none; } .ttg-cr a:hover { text-decoration:underline; }
+      .ttg-psum { display:flex; gap:6px 18px; align-items:center; flex-wrap:wrap; padding:9px 14px; margin-bottom:10px; border-radius:var(--r-sm); background:var(--bg3); font-size:13px; color:var(--text2); }
+      .ttg-psum[hidden] { display:none; } .ttg-psum b { color:var(--text); }
+      .ttg-px { display:block; color:var(--text3); font-size:11px; white-space:nowrap; }
       .ttg-tag { display:inline-block; margin-left:6px; padding:0 6px; border-radius:5px; background:var(--bg3); color:var(--text3); font-size:11px; font-weight:500; vertical-align:1px; }
       .ttg-cov { position:relative; flex:none; width:36px; height:64px; border-radius:6px; background:var(--bg3); display:flex; align-items:center; justify-content:center; color:var(--text3); font-size:11px; }
       .ttg-cov img { width:100%; height:100%; object-fit:cover; border-radius:6px; display:block; }
@@ -175,13 +219,14 @@
     root.innerHTML = `<div class="ttg-hd"><h2>คลิป GMV Max <span id="ttgInfo"></span></h2>
       <div class="ttg-ctl">
         <div class="ttg-seg" role="group" aria-label="มุมมอง"><button type="button" data-v="clip" onclick="ttGmv.setView('clip')">ดูตามคลิป</button><button type="button" data-v="cr" onclick="ttGmv.setView('cr')">ดูตาม Creator</button></div>
-        <input class="ttg-q" id="ttgQ" type="search" placeholder="ค้นหาครีเอเตอร์ / คลิป / Campaign" oninput="ttGmv.search(this.value)">
+        <input class="ttg-q" id="ttgQ" type="search" placeholder="ค้นหาสินค้า / ครีเอเตอร์ / คลิป / Campaign" oninput="ttGmv.search(this.value)">
         <div class="ui-dd ttg-dd" id="ttgStDd"><button class="ui-dd-btn" type="button" onclick="ttGmv.dd('ttgStDd', event)"><small>ผลประเมิน</small> <span id="ttgStLbl">ทั้งหมด</span></button><div class="ui-dd-menu" id="ttgStMenu"></div></div>
         <div class="ui-dd ttg-dd" id="ttgSrcDd"><button class="ui-dd-btn" type="button" onclick="ttGmv.dd('ttgSrcDd', event)"><small>แหล่ง</small> <span id="ttgSrcLbl">ทั้งหมด</span></button><div class="ui-dd-menu" id="ttgSrcMenu"></div></div>
         <div class="ui-dd ttg-dd" id="ttgColsDd"><button class="ui-dd-btn" type="button" onclick="ttGmv.dd('ttgColsDd', event)">⚙ Metrics เพิ่มเติม <small id="ttgColsN"></small></button><div class="ui-dd-menu" id="ttgColsMenu"></div></div>
         <button class="btn btn-ghost" type="button" onclick="ttGmv.exportCsv()">⬇ Export CSV</button>
       </div></div>
       <div class="ttg-note" id="ttgNote">&nbsp;</div>
+      <div class="ttg-psum" id="ttgPsum" hidden></div>
       <div class="table-wrap" id="ttgWrap"><table class="ui-table sa-tbl" data-no-page data-no-sort id="ttgTbl"><tbody>${'<tr><td class="ttg-empty">&nbsp;</td></tr>'.repeat(8)}</tbody></table></div><div id="ttgPager"></div>`;
   }
   function baseBar() {
@@ -208,26 +253,42 @@
     const top = `<b>${u ? '@' + esc(u) : unk ? 'ไม่ทราบชื่อช่อง' : esc(n)}</b>${tag ? `<span class="ttg-tag">${tag}</span>` : ''}`;
     const disp = u && u.toLowerCase() !== n.replace(/\s+/g, '').toLowerCase() ? n : '';
     const sub = r.cr ? [disp, `${n0(r.n)} คลิป`].filter(Boolean).join(' · ') : [disp, r.title].filter(Boolean).join(' · ');
-    return `<div class="ttg-clip">${thumb(r.cr ? (r.top && r.top.id) : (r.grp ? null : r.id))}<div class="ttg-cr">${top}<small title="${esc(sub)}">${esc(sub || '—')}</small></div></div>`;
+    return `<div class="ttg-clip">${thumb(r.cr ? (r.top && r.top.id) : (r.grp ? null : r.id))}<div class="ttg-cr">${top}<small title="${esc(sub)}">${esc(sub || '—')}</small>${pLine(r)}</div></div>`;
   }
   const hay = r => [r.handle, user(r.handle), r.title, r.camp, r.cr ? '' : r.id].filter(Boolean).join(' ').toLowerCase();
 
   function rowsNow() {
     let list = clips();
     if (src) list = list.filter(c => src === 'deesay' ? c.dee : !c.dee);
+    const qq = q.trim().toLowerCase(), S = skuHits(q);
+    if (S) list = list.filter(r => {   // คำค้นตรงกับสินค้า = คลิปที่ขายสินค้านั้นเท่านั้น ยอดเฉพาะสินค้านั้น (ไม่ปนกับยอดทั้งคลิป)
+      const p = pxOf(r, S); if (!p) return false;
+      r.full = { sp: r.sp, gmv: r.gmv, ord: r.ord }; r.part = p.part; r.sp = p.sp; r.gmv = p.gmv; r.ord = p.ord; return true;
+    });
     if (view === 'cr') list = creators(list);
     else list.forEach(r => { r.st = stOf(r); });
     if (view !== 'cr' && stF !== 'all') list = list.filter(r => r.st && r.st.lv === stF);
-    const qq = q.trim().toLowerCase(); if (qq) list = list.filter(r => hay(r).includes(qq));
-    const sv = r => sort.k === 'sp' ? r.sp : M[sort.k] ? M[sort.k].v(r) : sort.k === 'ord' ? r.ord : sort.k === 'mx' ? (r.st ? r.st.mx : null) : sort.k === 'st' ? (view === 'cr' ? (r.nb || 0) * 1000 + (r.nw || 0) : r.st ? ST[r.st.lv][2] : null) : null;
+    if (qq && !S) list = list.filter(r => hay(r).includes(qq));
+    const sv = r => sort.k === 'sp' ? r.sp : M[sort.k] ? (noAd(r) && /^(cpa|pct|roi)$/.test(sort.k) ? null : M[sort.k].v(r)) : sort.k === 'ord' ? r.ord : sort.k === 'mx' ? (r.st ? r.st.mx : null) : sort.k === 'st' ? (view === 'cr' ? (r.nb || 0) * 1000 + (r.nw || 0) : r.st ? ST[r.st.lv][2] : null) : null;
     return list.sort((a, b) => sort.d * ((sv(a) ?? -Infinity) - (sv(b) ?? -Infinity)) || b.sp - a.sp);
   }
   const judged = r => !r.grp && r.imp >= MIN_IMP;
+  const pxSub = (r, k) => r.part && all(r)[k] - r[k] >= 1 ? `<small class="ttg-px">ทั้งคลิป ${n0(r.full[k])}</small>` : '';
+  const noAd = r => !!r.part && r.sp < 0.5;   // สินค้าที่ค้นหาขายได้จากคลิปนี้ แต่ TikTok ไม่ได้ใช้ค่า Ads กับสินค้านั้น = ไม่คิด CPA / ROI / % Ads
   function cellM(k, r, B) {
     const m = M[k], v = m.v(r); let txt = m.f(v);
+    if (noAd(r) && (k === 'cpa' || k === 'pct' || k === 'roi')) return '<td>—</td>';
+    if (k === 'gmv') return `<td>${txt}${pxSub(r, 'gmv')}</td>`;
     if (k === 'cpa' && !r.ord) txt = '—';
     if (m.hi == null || !B || !judged(r) || (k === 'cpa' && !r.ord)) return `<td>${txt}</td>`;
     const b = m.v(B); return `<td>${GB(txt, v, b, judge(v, b, m.hi))}</td>`;
+  }
+  // แถบสรุปเมื่อคำค้นตรงกับสินค้า: ยอดทุกคลิปของสินค้า = ตัวเลขเดียวกับหน้าเจาะสินค้า
+  function psum() {
+    const el = $('ttgPsum'); if (!el) return;
+    const S = skuHits(q); el.hidden = !S; if (!S) return;
+    const ks = [...S].sort((a, b) => PR.totals[b][0] - PR.totals[a][0]), T = ks.reduce((a, k) => a.map((v, i) => v + +PR.totals[k][i]), [0, 0, 0]);
+    el.innerHTML = `<span>สินค้า <b title="${esc(ks.map(pName).join(', '))}">${esc(ks.slice(0, 3).map(pName).join(', '))}${ks.length > 3 ? ` +${ks.length - 3}` : ''}</b> ${tip('ยอดเฉพาะสินค้าที่ค้นหา รวมทุกคลิปในช่วงที่เลือก (ไม่ขึ้นกับตัวกรอง แหล่ง / ผลประเมิน) เท่ากับยอดรายคลิปในหน้าเจาะสินค้า · รวม คลิปย่อยที่ไม่ได้แยกแถวในตารางนี้ · ไม่รวม ค่า Ads ที่ TikTok ไม่ระบุคลิป (การ์ดสินค้า / LIVE) และสินค้าอื่นที่คลิปเดียวกันขายได้ · ค่า Ads / ยอดขาย / ออเดอร์ / CPA / ROI / % Ads ในตาราง = เฉพาะสินค้านี้ · CTR / CVR / ผลประเมิน / รายวัน = ทั้งคลิป เพราะ TikTok ไม่แยก Clicks ตามสินค้า')}</span><span>ค่า Ads <b>${n0(T[0])}</b></span><span>ยอดขาย <b>${n0(T[1])}</b></span><span>ออเดอร์ <b>${n0(T[2])}</b></span>`;
   }
   function render() {
     const root = $('ttgRoot'); if (!root) return;
@@ -245,7 +306,8 @@
     const B = BASE;
     $('ttgInfo').innerHTML = tip(`คลิปที่ยิง Product GMV Max ในช่วงที่เลือก · ยอดขาย / ออเดอร์ = ที่ TikTok นับให้ Ads รวมยกเลิก / คืน · คลิปที่ค่า Ads ต่ำกว่าเกณฑ์รวมเป็นแถว "รวมคลิปย่อย" ต่อ Creator · เขียว / แดง = ดีกว่า / แย่กว่า baseline (ตัดสินเฉพาะแถวที่ Impression ถึง ${n0(MIN_IMP)})`);
     const ferr = FERR && FERR === [getDateValue('From'), getDateValue('To'), baseDays].join('|');
-    $('ttgNote').textContent = (B ? `เทียบ baseline ${dTh(B.from)} – ${dTh(B.to)}` : 'กำลังโหลด baseline…') + (ferr ? ' · โหลดผลประเมินไม่สำเร็จ · กดค้นหาใหม่อีกครั้ง' : '');
+    $('ttgNote').textContent = (B ? `เทียบ baseline ${dTh(B.from)} – ${dTh(B.to)}` : 'กำลังโหลด baseline…') + (ferr ? ' · โหลดผลประเมินไม่สำเร็จ · กดค้นหาใหม่อีกครั้ง' : '') + (PERR && PERR === getDateValue('From') + '|' + getDateValue('To') ? ' · ค้นหาด้วยชื่อสินค้าไม่ได้ชั่วคราว · กดค้นหาใหม่อีกครั้ง' : '');
+    psum();
     const list = rowsNow(), ps = pgSize(), pages = Math.max(1, Math.ceil(list.length / ps)); if (page > pages) page = pages;
     const rows = list.slice((page - 1) * ps, page * ps);
     const arrow = k => sort.k === k ? (sort.d < 0 ? ' ▾' : ' ▴') : '';
@@ -263,9 +325,9 @@
       return `<td class="l ttg-st"><span class="ttg-v ${ST[S.lv][1]}">${ST[S.lv][0]}</span>${sub ? `<small>${esc(sub)}</small>` : ''}</td>`;
     };
     const canOpen = r => CL && !r.grp;
-    const tr = r => `<tr class="${canOpen(r) ? 'ttg-row' : ''}${openId === r.id ? ' is-open' : ''}" data-id="${esc(r.id)}"${canOpen(r) ? ' title="กดเพื่อดูรายวันของคลิปนี้"' : ''}><td class="l">${who(r)}</td><td>${n0(r.sp)}</td>${MAIN.map(k => cellM(k, r, B) + (k === 'cpa' && CL ? mxCell(r) : '')).join('')}${opt.map(k => `<td>${OPT[k][1](r)}</td>`).join('')}${stCell(r)}</tr>` +
+    const tr = r => `<tr class="${canOpen(r) ? 'ttg-row' : ''}${openId === r.id ? ' is-open' : ''}" data-id="${esc(r.id)}"${canOpen(r) ? ' title="กดเพื่อดูรายวันของคลิปนี้"' : ''}><td class="l">${who(r)}</td><td>${n0(r.sp)}${pxSub(r, 'sp')}</td>${MAIN.map(k => cellM(k, r, B) + (k === 'cpa' && CL ? mxCell(r) : '')).join('')}${opt.map(k => `<td>${OPT[k][1](r)}</td>`).join('')}${stCell(r)}</tr>` +
       (openId === r.id && canOpen(r) ? `<tr class="ttg-exp"><td colspan="${ncol}"><div class="ttg-exp-in" id="ttgExp"><div class="ttg-empty" style="height:420px">กำลังโหลด…</div></div></td></tr>` : '');
-    const T = list.reduce((s, r) => { ['sp', 'gmv', 'ord', 'imp', 'clk', 'likes', 'follows', 'pv', 'n'].forEach(f => { s[f] += r[f] || 0; }); return s; }, { cr: 1, sp: 0, gmv: 0, ord: 0, imp: 0, clk: 0, likes: 0, follows: 0, pv: 0, n: 0 });
+    const T = list.reduce((s, r) => { ['sp', 'gmv', 'ord', 'imp', 'clk', 'likes', 'follows', 'pv', 'n'].forEach(f => { s[f] += r[f] || 0; }); ['sp', 'gmv', 'ord'].forEach(f => { s.full[f] += all(r)[f] || 0; }); return s; }, { cr: 1, full: { sp: 0, gmv: 0, ord: 0 }, sp: 0, gmv: 0, ord: 0, imp: 0, clk: 0, likes: 0, follows: 0, pv: 0, n: 0 });
     const foot = `<tr class="ui-sum"><td class="l">รวม ${n0(list.length)} ${view === 'cr' ? 'Creator' : 'แถว'}</td><td>${n0(T.sp)}</td>${MAIN.map(k => `<td>${k === 'cpa' && !T.ord ? '—' : M[k].f(M[k].v(T))}</td>${k === 'cpa' && CL ? '<td></td>' : ''}`).join('')}${opt.map(k => `<td>${k === 'camp' || k === 'when' ? '' : OPT[k][1](T)}</td>`).join('')}<td></td></tr>`;
     $('ttgTbl').innerHTML = head + `<tbody>${rows.map(tr).join('')}</tbody><tfoot>${foot}</tfoot>`;
     $('ttgTbl').querySelectorAll('th[data-k]').forEach(th => th.onclick = () => { const k = th.dataset.k; sort = { k, d: sort.k === k ? -sort.d : -1 }; render(); });
@@ -284,7 +346,10 @@
     baseBar(); page = Math.max(1, page);
     const key = getDateValue('From') + '|' + baseDays; if (BKEY !== key) BASE = null;   // ช่วงเปลี่ยน = ยังไม่ลงสีจนกว่า baseline ใหม่มา
     { const fk = [getDateValue('From'), getDateValue('To'), baseDays].join('|'); if (FKEY !== fk) FL = null; }
+    if (PKEY !== getDateValue('From') + '|' + getDateValue('To')) PR = null;
     render();
+    { const pk = getDateValue('From') + '|' + getDateValue('To');   // โหลดไม่ได้ = ค้นหาจากชื่อคลิป / ช่อง / Campaign แบบเดิมได้
+      loadProducts().then(p => { if (PERR === pk) PERR = ''; if (p) render(); }).catch(e => { console.warn('tt_gmv_clip_products', e.message || e); if (PPKEY === pk) { PERR = pk; render(); } }); }
     { const fk = [getDateValue('From'), getDateValue('To'), baseDays].join('|');
       loadFlags().then(f => { if (FERR === fk) FERR = ''; if (f) render(); }).catch(() => { if (FPKEY === fk) { FERR = fk; render(); } }); }
     try { const b = await loadBase(); if (b) render(); }
@@ -334,10 +399,10 @@
   }
 
   function exportCsv() {
-    const list = rowsNow(), B = BASE;
-    const hd = [view === 'cr' ? 'Creator' : 'ครีเอเตอร์', ...(view === 'cr' ? ['จำนวนคลิป'] : ['รหัสคลิป', 'คลิป', 'Campaign']), 'ค่า Ads', 'ยอดขาย', 'ออเดอร์', 'CPA', 'ROI', '% Ads', 'CTR', 'CVR', 'Impression', 'Clicks', ...(view === 'cr' ? [] : ['Max CPA', 'ผลประเมิน', 'เหตุผล'])];
-    const out = [hd].concat(list.map(r => { const u = user(r.handle); return [u ? '@' + u : r.handle, ...(view === 'cr' ? [r.n] : [r.grp ? '' : r.id, r.title || '', r.camp || '']), Math.round(r.sp), Math.round(r.gmv), r.ord, r.ord ? Math.round(r.sp / r.ord) : '', M.roi.f(M.roi.v(r)).replace(/,/g, ''), M.pct.f(M.pct.v(r)), M.ctr.f(M.ctr.v(r)), M.cvr.f(M.cvr.v(r)), r.imp, r.clk, ...(view === 'cr' ? [] : r.st ? [Math.round(r.st.mx), ST[r.st.lv][0], r.st.why.join(' · ')] : ['', '', ''])]; }));
-    if (B) out.push([], ['baseline ' + B.from + ' ถึง ' + B.to, '', '', '', '', '', '', M.roi.f(M.roi.v(B)), M.pct.f(M.pct.v(B)), M.ctr.f(M.ctr.v(B)), M.cvr.f(M.cvr.v(B))]);
+    const list = rowsNow(), B = BASE, S = skuHits(q), sn = S ? ` (เฉพาะ ${[...S].map(pName).join(', ')})` : '';
+    const hd = [view === 'cr' ? 'Creator' : 'ครีเอเตอร์', ...(view === 'cr' ? ['จำนวนคลิป'] : ['รหัสคลิป', 'คลิป', 'สินค้าหลัก', 'Campaign']), 'ค่า Ads' + sn, 'ยอดขาย' + sn, 'ออเดอร์' + sn, 'CPA', 'ROI', '% Ads', 'CTR', 'CVR', 'Impression', 'Clicks', ...(view === 'cr' ? [] : ['Max CPA', 'ผลประเมิน', 'เหตุผล']), ...(S ? ['ค่า Ads ทั้งคลิป', 'ยอดขายทั้งคลิป', 'ออเดอร์ทั้งคลิป'] : [])];
+    const out = [hd].concat(list.map(r => { const u = user(r.handle); return [u ? '@' + u : r.handle, ...(view === 'cr' ? [r.n] : [r.grp ? '' : r.id, r.title || '', PR && PR.clips[r.id] && PR.clips[r.id][0] ? pName(PR.clips[r.id][0]) : '', r.camp || '']), Math.round(r.sp), Math.round(r.gmv), Math.round(r.ord), r.ord && !noAd(r) ? Math.round(r.sp / r.ord) : '', noAd(r) ? '—' : M.roi.f(M.roi.v(r)).replace(/,/g, ''), noAd(r) ? '—' : M.pct.f(M.pct.v(r)), M.ctr.f(M.ctr.v(r)), M.cvr.f(M.cvr.v(r)), r.imp, r.clk, ...(view === 'cr' ? [] : r.st ? [Math.round(r.st.mx), ST[r.st.lv][0], r.st.why.join(' · ')] : ['', '', '']), ...(S ? ['sp', 'gmv', 'ord'].map(f => Math.round(all(r)[f])) : [])]; }));
+    if (B) out.push([], ['baseline ' + B.from + ' ถึง ' + B.to, ...Array(hd.indexOf('ROI') - 1).fill(''), M.roi.f(M.roi.v(B)), M.pct.f(M.pct.v(B)), M.ctr.f(M.ctr.v(B)), M.cvr.f(M.cvr.v(B))]);
     downloadCSV(out, `tiktok_gmv_max_${view === 'cr' ? 'creator' : 'clip'}_${getDateValue('From')}_${getDateValue('To')}.csv`);
   }
 
