@@ -1,6 +1,6 @@
 // whmove.js (2026-12-22) — หน้า Warehouse: รับเข้า / โอนคลัง (แทนการกรอกในชีทตัดสต็อก)
-// 3 แท็บ (2026-12-23): โอนระหว่างช่องทาง · รับของเข้า-ออกคลัง (ลงเป็นรายการ กดเข้า / ออกทีละบรรทัด แต่ละบรรทัดบอกจาก / ไปที่เอง) · ตัดสต็อก · วางจาก Excel ได้
-// kind 'mt' = ตัดสต็อกออกจากคลังที่ไม่มีออเดอร์ (2026-12-23 เดิมเป็นขายออก Modern Trade · MT และตัวแทนมีในไฟล์ Facebook อยู่แล้ว ไม่ต้องกรอก)
+// 2 แท็บ (2026-12-23): โอนระหว่างช่องทาง · รับของเข้า-ออกคลัง (ลงเป็นรายการ กดเข้า / ออกทีละบรรทัด แต่ละบรรทัดบอกจาก / ไปที่เอง) · วางจาก Excel ได้
+// kind 'mt' = ตัดสต็อกออกจากคลังที่ไม่มีออเดอร์: แท็บคลัง กดออก แล้วเลือกไปที่ = ตัดสต็อก (MT และตัวแทนมีในไฟล์ Facebook อยู่แล้ว ไม่ต้องกรอก)
 // เก็บที่ตาราง wh_move ผ่าน RPC wh_move_save / wh_move_day / wh_move_edit (สิทธิ์ wh_can_use) · แก้ / ยกเลิกเก็บแถวเดิมไว้
 // ช่วงทดลอง: ชีทยังเป็นตัวจริง ยอดที่ลงที่นี่ยังไม่เข้า inventory_movements (กันนับซ้ำ) · "มีอยู่ที่ต้นทาง" = ยอดตามชีทรอบล่าสุด
 (function () {
@@ -13,11 +13,11 @@
   const thd = s => { const [y, m, d] = s.split('-').map(Number); return `${d} ${TH_M[m - 1]} ${String(y + 543).slice(2)}`; };
   const info = (t, b) => `<span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>${t}</b><br>${b}</span></span>`;
   const CH = ['Online', 'TikTok', 'Marketplace', 'Dealer', 'Modern trade'], WH = ['01 - 111/53', '03 - พระราม2', '02 - 44/1'], LOC = [...WH, ...CH];
-  const QTY = 'จำนวน', IN = 'รับเข้า', FAC = 'โรงงาน';
+  const QTY = 'จำนวน', IN = 'รับเข้า', FAC = 'โรงงาน', CUT = 'ตัดสต็อก';
   // ประเภทที่แสดง: รายการที่ผ่านคลัง = เข้า / ออกคลัง · ช่องทางถึงช่องทาง = โอน
   const grp = x => x.kind === 'mt' ? 'mt' : x.kind === 'receive' || WH.includes(x.src) || WH.includes(x.dst) ? 'receive' : 'transfer';
   const kindOf = x => x.kind === 'mt' ? 'ตัดสต็อก' : grp(x) === 'transfer' ? 'โอน' : x.kind === 'receive' || !WH.includes(x.src) ? 'รับเข้าคลัง' : 'ออกจากคลัง';
-  const TABS = { transfer: { src: 'โอนจาก', def: 'Online', list: CH }, receive: { src: 'คลัง', def: WH[0], list: WH }, mt: { src: 'ตัดจาก', def: WH[1], list: LOC } }, NOTE_PH = { transfer: 'เช่น เลขที่ใบโอน', receive: 'เช่น เลขที่ใบรับของ / ใบเบิก', mt: 'ใส่หรือไม่ใส่ก็ได้' };
+  const TABS = { transfer: { src: 'โอนจาก', def: 'Online', list: CH }, receive: { src: 'คลัง', def: WH[0], list: WH } }, NOTE_PH = { transfer: 'เช่น เลขที่ใบโอน', receive: 'เช่น เลขที่ใบรับของ / ใบเบิก' };
   let KEY = 'wh_move_draft', PKEY = 'wh_move_pending';   // + รหัสผู้ใช้ (เครื่องที่ใช้ร่วมกันไม่เห็นร่างของกัน)
   const blank = () => ({ sku: '', dir: 'in', wh: WH[0], loc: '', q: {} }), fresh = k => ({ src: TABS[k].def, note: '', rows: [blank()] });   // เฉพาะแท็บคลัง: wh = คลังที่ของเข้า / ออก · loc = อีกฝั่ง (มาจากไหน / ไปที่ไหน)
   const C = { tab: 'transfer', d: {}, day: null, saved: [], pos: {}, names: {}, skus: [], flt: '', page: 1, size: 10, seq: 0, busy: false, pend: null, edit: null, got: 0 };
@@ -44,10 +44,11 @@
   // รายการจากหน้าแบบเดิม (ก่อน 2026-12-23 บ่าย) ที่ผ่านคลัง = แปลงเป็นบรรทัดในแท็บคลัง
   const oldLine = (sku, src, dst, n) => ({ sku, ...(WH.includes(src) ? { dir: 'out', wh: src, loc: dst } : { dir: 'in', wh: dst, loc: src || FAC }), q: { [QTY]: String(n) } });
   const toList = (o, L, note) => { if (!L.length) return; if (!o.receive) o.receive = { src: WH[0], note: '', rows: [] }; o.receive.rows = [...o.receive.rows.filter(r => r.sku || qn(r)), ...L]; if (note && !String(o.receive.note || '').includes(note)) o.receive.note = [o.receive.note, note].filter(Boolean).join(' · '); };
-  const oldPend = p => p && (p.args.p_kind === 'receive' || (p.args.p_kind === 'transfer' && (p.args.p_rows || []).some(r => WH.includes(p.args.p_src) || WH.includes(r.dst))));
+  const oldPend = p => p && (['receive', 'mt'].includes(p.args.p_kind) || (p.args.p_kind === 'transfer' && (p.args.p_rows || []).some(r => WH.includes(p.args.p_src) || WH.includes(r.dst))));
   function oldDraft(o) {
     const rowsOf = x => (x && Array.isArray(x.rows) ? x.rows : []).filter(r => r && r.q), T = o.transfer, V = o.receive;
     if (V && !rowsOf(V).some(r => r.dir)) { delete o.receive; toList(o, rowsOf(V).flatMap(r => WH.filter(l => Number(r.q[l])).map(l => oldLine(r.sku, null, l, r.q[l]))), V.note); }
+    if (o.mt) { toList(o, rowsOf(o.mt).filter(r => WH.includes(o.mt.src) && Number(r.q[QTY])).map(r => oldLine(r.sku, o.mt.src, CUT, r.q[QTY])), o.mt.note); delete o.mt; }   // แท็บตัดสต็อกเดิม (ถึง 2026-12-23)
     if (T) {
       const w = WH.includes(T.src), cs = w ? LOC : WH; toList(o, rowsOf(T).flatMap(r => cs.filter(l => l !== T.src && Number(r.q[l])).map(l => oldLine(r.sku, T.src, l, r.q[l]))), T.note);
       if (w) delete o.transfer; else rowsOf(T).forEach(r => WH.forEach(l => { delete r.q[l]; }));
@@ -55,14 +56,13 @@
   }
   // ชุดค้างส่งจากหน้าแบบเดิมที่เซิร์ฟเวอร์ปฏิเสธ = คืนเป็นร่างให้แก้
   function oldBack(a) {
-    const src = a.p_kind === 'receive' ? null : a.p_src, W = r => WH.includes(src) || WH.includes(r.dst); toList(C.d, a.p_rows.filter(W).map(r => oldLine(r.sku, src, r.dst, r.qty)), a.p_note);
-    const D = C.d.transfer, X = a.p_rows.filter(r => !W(r)); if (!X.length) return; if (!D.rows.some(r => r.sku)) { D.src = src; D.rows = []; }
+    const src = a.p_kind === 'receive' ? null : a.p_src, W = r => WH.includes(src) || WH.includes(r.dst); toList(C.d, a.p_rows.filter(W).map(r => oldLine(r.sku, src, a.p_kind === 'mt' ? CUT : r.dst, r.qty)), a.p_note);
+    const D = C.d.transfer, X = a.p_kind === 'mt' ? [] : a.p_rows.filter(r => !W(r)); if (!X.length) return; if (!D.rows.some(r => r.sku)) { D.src = src; D.rows = []; }
     X.forEach(r => { let y = D.rows.find(z => z.sku === r.sku); if (!y) D.rows.push(y = { ...blank(), sku: r.sku }); y.q[r.dst] = String(r.qty); });
   }
-  const locs = (dir, wh) => [...(dir === 'out' ? [] : [FAC]), ...WH.filter(l => l !== wh), ...CH];   // ต้นทาง / ปลายทางที่เลือกได้ในแท็บคลัง
+  const locs = (dir, wh) => [...(dir === 'out' ? [] : [FAC]), ...WH.filter(l => l !== wh), ...CH, ...(dir === 'out' ? [CUT] : [])];   // ต้นทาง / ปลายทางที่เลือกได้ในแท็บคลัง
   function restore() {
     let o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* */ }
-    if (o.mt && !(o.mt.rows || []).some(r => r && r.sku)) delete o.mt;   // ร่างว่างที่ยังจำต้นทางเดิม (Modern trade)
     if (oldPend(C.pend)) delete o[C.pend.args.p_kind];   // ร่างนี้คือชุดที่ค้างส่งอยู่ ไม่ย้ายมาซ้ำ (เนื้อหาอยู่ใน C.pend แล้ว)
     oldDraft(o);
     Object.keys(TABS).forEach(k => { const x = o[k]; C.d[k] = x && Array.isArray(x.rows) && x.rows.length && TABS[k].list.includes(x.src) ? { src: x.src, note: String(x.note || ''), rows: x.rows.map(r => ({ sku: String((r && r.sku) || ''), dir: r && r.dir === 'out' ? 'out' : 'in', wh: r && WH.includes(r.wh) ? r.wh : WH[0], loc: r && locs(r.dir, WH.includes(r.wh) ? r.wh : WH[0]).includes(r.loc) ? r.loc : '', q: { ...((r && r.q) || {}) } })) } : fresh(k); });
@@ -72,7 +72,7 @@
   const ddFill = (el, list, val, fn) => { el.innerHTML = `<button type="button" class="ui-dd-btn"><span>${esc(val)}</span></button><div class="ui-dd-menu">${list.map(l => `<button type="button" class="ui-dd-item" data-v="${esc(l)}" aria-selected="${l === val}">${esc(l)}</button>`).join('')}</div>`; el._pick = v => { if (v !== val) fn(v); }; };
   function srcDd() {
     $('mvtSrcF').style.display = isWh() ? 'none' : ''; if (isWh()) return;
-    const t = TABS[C.tab]; $('mvtSrcL').innerHTML = esc(t.src) + (C.tab === 'mt' ? ' ' + iOut : '');
+    const t = TABS[C.tab]; $('mvtSrcL').innerHTML = esc(t.src);
     ddFill($('mvtSrc'), t.list, cur().src, v => {
       const lost = cur().rows.reduce((a, r) => a + (Number(r.q[v]) || 0), 0);
       cur().rows.forEach(r => { delete r.q[v]; }); cur().src = v; touch(); draw(); if (lost) toast(`ล้างช่อง ${v} แล้ว (${num(lost)} ชิ้น) เพราะเป็นต้นทาง`);
@@ -81,14 +81,11 @@
   function head() {
     const k = C.tab, G = groups(), f = firsts();
     if (k === 'receive') return `<tr><th>#</th><th>เข้า / ออก</th><th class="l">สินค้า</th><th class="l">จาก ${iFrom}</th><th class="l">ไปที่</th><th>จำนวน (ชิ้น)</th><th>มีอยู่ในคลัง ${iHave}</th><th>เหลือในคลัง ${iLeftW}</th><th></th></tr>`;
-    if (k === 'mt') return `<tr><th>#</th><th class="l">สินค้า</th><th>มีอยู่ที่ต้นทาง ${iHave}</th><th class="gs">จำนวน (ชิ้น)</th><th class="gs">เหลือที่ต้นทาง ${iLeft}</th><th></th></tr>`;
     return `<tr><th rowspan="2">#</th><th class="l" rowspan="2">สินค้า</th><th rowspan="2">มีอยู่ที่ต้นทาง ${iHave}</th>${G.map(g => `<th colspan="${g[1].length}" class="wh-gh gs">${g[0]}</th>`).join('')}<th rowspan="2"></th></tr><tr>${cols().map(c => `<th${f.has(c) ? ' class="gs"' : ''}>${esc(c)}</th>`).join('')}</tr>`;
   }
   const iHave = info('มีอยู่', 'ยอดคงเหลือของคลัง / ช่องทางที่เลือก ตามชีทตัดสต็อกรอบล่าสุดที่ระบบดึงมา<br><b>ไม่รวม</b> รายการที่ลงในหน้านี้ (ช่วงทดลองยังใช้ชีทเป็นตัวจริง)');
-  const iOut = info('ตัดสต็อก', 'ตัดของออกจากคลังโดยไม่มีออเดอร์ในระบบ เช่น ของที่ออกจากพระราม2 โดยตรง<br><b>ไม่ต้องลง</b> TikTok, Shopee, Lazada, Facebook, ตัวแทน และ Modern Trade เพราะระบบนับจากออเดอร์และไฟล์ที่อัปโหลดแล้ว');
-  const iFrom = info('จาก / ไปที่', '<b>เข้า</b> = ของเข้าคลัง เลือกว่ามาจากไหน (โรงงาน คลังอื่น หรือช่องทางที่คืนของ)<br><b>ออก</b> = ของออกจากคลัง เลือกว่าไปที่ไหน (ช่องทาง หรือคลังอื่น)<br>ฝั่งคลังใส่ 111/53 ให้ก่อน เปลี่ยนได้<br>ของย้ายระหว่างคลัง ลงบรรทัดเดียว ระบบคิดให้ทั้ง 2 คลัง');
+  const iFrom = info('จาก / ไปที่', '<b>เข้า</b> = ของเข้าคลัง เลือกว่ามาจากไหน (โรงงาน คลังอื่น หรือช่องทางที่คืนของ)<br><b>ออก</b> = ของออกจากคลัง เลือกว่าไปที่ไหน (ช่องทาง หรือคลังอื่น)<br>ฝั่งคลังใส่ 111/53 ให้ก่อน เปลี่ยนได้<br>ของย้ายระหว่างคลัง ลงบรรทัดเดียว ระบบคิดให้ทั้ง 2 คลัง<br><b>ตัดสต็อก</b> = ของออกโดยไม่มีออเดอร์ในระบบ เช่น ของที่ออกจากพระราม2 โดยตรง ไม่ต้องลงของที่ขายทาง TikTok, Shopee, Lazada, Facebook, ตัวแทน และ Modern Trade เพราะระบบนับให้แล้ว');
   const iLeftW = info('เหลือในคลัง', 'ยอดของคลังในบรรทัดนั้น = มีอยู่ + เข้า − ออก ของสินค้าเดียวกันในรายการนี้ นับถึงบรรทัดนั้น (นับของเข้าก่อน)<br>สีแดง = ออกมากกว่ายอดในระบบ ช่วงทดลองยังบันทึกได้ ระบบจะถามยืนยันก่อน');
-  const iLeft = info('เหลือที่ต้นทาง', 'มีอยู่ที่ต้นทาง − จำนวนที่กรอกในบรรทัดนี้<br>สีแดง = มากกว่ายอดในระบบ ช่วงทดลองยังบันทึกได้ ระบบจะถามยืนยันก่อน (ถ้าลงในชีทไปแล้ว ยอดต้นทางจะถูกหักไปก่อน)');
   function draw() {
     [...$('mvtTabs').children].forEach(b => b.classList.toggle('on', b.dataset.v === C.tab));
     srcDd(); $('mvtNote').value = cur().note; $('mvtNote').placeholder = NOTE_PH[C.tab]; $('mvtDay').textContent = C.day ? `ลงรายการวันที่ ${thd(C.day)}` : '';
@@ -100,7 +97,7 @@
       const it = (L, v, h) => L.length ? `<div class="ui-dd-h">${h}</div>` + L.map(l => `<button type="button" class="ui-dd-item" data-v="${esc(l)}" aria-selected="${l === v}">${esc(l)}</button>`).join('') : '';
       const dd = (cls, v, ph, lb, menu) => `<td class="l"><div class="ui-dd wh-sel mvt-loc ${cls}"><button type="button" class="ui-dd-btn${v ? '' : ' ph'}" aria-label="${lb}"><span>${esc(v || ph)}</span></button><div class="ui-dd-menu">${menu}</div></div></td>`;
       $('mvtBody').innerHTML = cur().rows.map((r, i) => { const L = locs(r.dir, r.wh), inn = r.dir === 'in', n = `บรรทัด ${i + 1}`;
-        const a = dd('loc', r.loc, inn ? 'เลือกว่ามาจากไหน' : 'เลือกว่าไปที่ไหน', (inn ? 'จาก ' : 'ไปที่ ') + n, it(L.filter(l => l === FAC || WH.includes(l)), r.loc, inn ? 'โรงงาน / คลัง' : 'คลัง') + it(L.filter(l => CH.includes(l)), r.loc, 'ช่องทาง')), w = dd('own', r.wh, '', (inn ? 'ไปที่ ' : 'จาก ') + n, it(WH, r.wh, 'คลัง'));
+        const a = dd('loc', r.loc, inn ? 'เลือกว่ามาจากไหน' : 'เลือกว่าไปที่ไหน', (inn ? 'จาก ' : 'ไปที่ ') + n, it(L.filter(l => l === FAC || WH.includes(l)), r.loc, inn ? 'โรงงาน / คลัง' : 'คลัง') + it(L.filter(l => CH.includes(l)), r.loc, 'ช่องทาง') + it(L.filter(l => l === CUT), r.loc, 'ไม่มีออเดอร์')), w = dd('own', r.wh, '', (inn ? 'ไปที่ ' : 'จาก ') + n, it(WH, r.wh, 'คลัง'));
         return `<tr data-i="${i}"><td class="no">${i + 1}</td><td><span class="wh-seg mvt-io" role="group" aria-label="เข้า / ออก บรรทัด ${i + 1}"><button type="button" data-io="in" class="${inn ? 'on' : ''}" aria-pressed="${inn}">เข้า</button><button type="button" data-io="out" class="${inn ? '' : 'on'}" aria-pressed="${!inn}">ออก</button></span></td><td class="l">${skuIn(r, i)}</td>`
           + (inn ? a + w : w + a)
           + `<td><input class="wh-in q" inputmode="numeric" data-c="${QTY}" value="${r.q[QTY] ? num(r.q[QTY]) : ''}" placeholder="0" autocomplete="off" aria-label="จำนวน บรรทัด ${i + 1}"></td><td class="hv"></td><td class="lf"></td><td>${xBtn(i)}</td></tr>`; }).join('');
@@ -111,7 +108,7 @@
     $('mvtBody').innerHTML = cur().rows.map((r, i) => `<tr data-i="${i}"><td class="no">${i + 1}</td><td class="l">${skuIn(r, i)}</td>`
       + '<td class="hv"></td>'
       + cs.map(c => `<td${f.has(c) ? ' class="gs"' : ''}><input class="wh-in q" inputmode="numeric" data-c="${esc(c)}" value="${r.q[c] ? num(r.q[c]) : ''}" placeholder="0" autocomplete="off" aria-label="${esc(c)} บรรทัด ${i + 1}"></td>`).join('')
-      + (k === 'transfer' ? '' : '<td class="lf gs"></td>') + `<td>${xBtn(i)}</td></tr>`).join('');
+      + `<td>${xBtn(i)}</td></tr>`).join('');
     calc();
   }
   function calc() {   // เติมตัวเลขที่คิดจากที่กรอก โดยไม่วาดช่องกรอกใหม่ (เคอร์เซอร์ไม่หลุด)
@@ -125,7 +122,7 @@
     });
     const R = cur().rows.filter(r => r.sku && rowSum(r) > 0), tc = c => R.reduce((a, r) => a + (Number(r.q[c]) || 0), 0), f = firsts(), hv = R.reduce((a, r) => a + have(r), 0);
     const io = d => num(R.reduce((a, r) => a + (r.dir === d ? qn(r) : 0), 0));
-    $('mvtFoot').innerHTML = k === 'receive' ? `<tr><td></td><td class="l" colspan="4">รวม ${num(R.length)} รายการ</td><td colspan="3" class="l io">เข้า ${io('in')} ชิ้น<span></span>ออก ${io('out')} ชิ้น</td><td></td></tr>` : `<tr><td></td><td class="l">รวม ${num(R.length)} สินค้า</td><td>${num(hv)}</td>${cs.map(c => `<td${f.has(c) ? ' class="gs"' : ''}>${tc(c) ? num(tc(c)) : '—'}</td>`).join('')}${k === 'transfer' ? '' : `<td class="gs">${num(R.reduce((a, r) => a + left(r), 0))}</td>`}<td></td></tr>`;
+    $('mvtFoot').innerHTML = k === 'receive' ? `<tr><td></td><td class="l" colspan="4">รวม ${num(R.length)} รายการ</td><td colspan="3" class="l io">เข้า ${io('in')} ชิ้น<span></span>ออก ${io('out')} ชิ้น</td><td></td></tr>` : `<tr><td></td><td class="l">รวม ${num(R.length)} สินค้า</td><td>${num(hv)}</td>${cs.map(c => `<td${f.has(c) ? ' class="gs"' : ''}>${tc(c) ? num(tc(c)) : '—'}</td>`).join('')}<td></td></tr>`;
     const lock = C.busy || !!C.pend;   // ระหว่างส่ง / ยังไม่รู้ผลของชุดก่อน = ล็อกทั้งกล่อง (กันลงซ้ำ / พิมพ์หาย)
     $('mvtSave').textContent = C.busy ? 'กำลังบันทึก…' : C.pend ? 'ส่งชุดเดิมอีกครั้ง' : R.length ? `บันทึก ${num(R.length)} ${unit()}` : 'บันทึก'; $('mvtSave').disabled = C.busy || (!C.pend && (!R.length || !C.day));
     $('mvtCard').querySelectorAll('input, .mvt-bar button, #mvtTabs button, #mvtAdd, #mvtClr, #mvtBody button').forEach(e => { e.disabled = lock; });
@@ -149,12 +146,12 @@
 
   // ───── วางจาก Excel ─────
   const norm = s => String(s || '').toLowerCase().replace(/[\s./_-]/g, '');
-  const ALIAS = { เข้า: IN, รับเข้า: IN, รับเข้าชิ้น: IN, lazada: 'Marketplace', shopee24hr: 'Marketplace', shopeemall: 'Marketplace', รับเข้าจากโรงงาน: FAC, จากโรงงาน: FAC, โรงงาน: FAC, mt: 'Modern trade', moderntrade: 'Modern trade', shopee: 'Marketplace', shopeelazada: 'Marketplace', ตัวแทน: 'Dealer', ออนไลน์: 'Online', '01': WH[0], '03': WH[1], '02': WH[2], พระราม2: WH[1], '11153': WH[0], '441': WH[2], จำนวน: QTY, จำนวนชิ้น: QTY, qty: QTY };
+  const ALIAS = { ตัดสต็อก: CUT, ตัดสต๊อก: CUT, ตัดสต๊อค: CUT, ตัดสต็อค: CUT, เข้า: IN, รับเข้า: IN, รับเข้าชิ้น: IN, lazada: 'Marketplace', shopee24hr: 'Marketplace', shopeemall: 'Marketplace', รับเข้าจากโรงงาน: FAC, จากโรงงาน: FAC, โรงงาน: FAC, mt: 'Modern trade', moderntrade: 'Modern trade', shopee: 'Marketplace', shopeelazada: 'Marketplace', ตัวแทน: 'Dealer', ออนไลน์: 'Online', '01': WH[0], '03': WH[1], '02': WH[2], พระราม2: WH[1], '11153': WH[0], '441': WH[2], จำนวน: QTY, จำนวนชิ้น: QTY, qty: QTY };
   const colOf = t => LOC.find(l => norm(l) === norm(t)) || ALIAS[norm(t)] || null;
   const qtyOf = v => { const w = String(v).trim().replace(/\.0+$/, ''), n = w.replace(/,/g, ''); return /^(\d+|\d{1,3}(,\d{3})+)$/.test(w) && /^\d{1,7}$/.test(n) && Number(n) <= 1000000 ? Number(n) : null; };
   const isTot = t => /^(รวม|total|มีอยู่|คงเหลือ|เหลือ|ชื่อ|สินค้า|name|product|หมายเหตุ|note|#|no\.?$|ลำดับ)/i.test(String(t).trim());   // คอลัมน์ที่ไม่ใช่ปลายทาง ข้ามได้
   function parsePaste(text) {
-    const L = text.replace(/\r/g, '').split('\n').map(l => l.split('\t').map(c => c.trim())).filter(a => a.some(Boolean)), cs = isWh() ? [FAC, IN, ...WH.filter(l => l !== (cur().rows.at(-1) || blank()).wh), ...CH] : cols(), out = {}, err = [];
+    const L = text.replace(/\r/g, '').split('\n').map(l => l.split('\t').map(c => c.trim())).filter(a => a.some(Boolean)), cs = isWh() ? [FAC, IN, ...WH.filter(l => l !== (cur().rows.at(-1) || blank()).wh), ...CH, CUT] : cols(), out = {}, err = [];
     if (!L.length) return { out, err: ['ยังไม่มีข้อมูล'], n: 0 };
     let map = null, body = L; const isHead = !L[0].some(c => known(c.toUpperCase())) && (L[0].some(c => /^(sku|สินค้า|รหัส)/i.test(c)) || !L[0].some(c => /^\d+$/.test(c))) && L[0].some(c => colOf(c) || /^(sku|สินค้า|รหัส)/i.test(c));   // แถวที่มี SKU = ข้อมูล ไม่ใช่หัวตาราง
     let sk = 0;
@@ -177,7 +174,7 @@
   function parseList(text) {
     const L = text.replace(/\r/g, '').split('\n').map(l => l.split('\t').map(c => c.trim())).filter(a => a.some(Boolean)), last = cur().rows.at(-1) || blank();
     if (!L.length) return { rows: [], err: ['ยังไม่มีข้อมูล'], n: 0, map: [] };
-    const h = L[0], hd = !h.some(c => known(c.toUpperCase())) && (h.some(c => /^(sku|รหัส|child)/i.test(c)) || !h.some(c => qtyOf(c) != null)), place = t => { const l = /^\d+$/.test(t) ? null : colOf(t); return l === FAC || LOC.includes(l) ? l : null; };
+    const h = L[0], hd = !h.some(c => known(c.toUpperCase())) && (h.some(c => /^(sku|รหัส|child)/i.test(c)) || !h.some(c => qtyOf(c) != null)), place = t => { const l = /^\d+$/.test(t) ? null : colOf(t); return l === FAC || l === CUT || LOC.includes(l) ? l : null; };
     const role = hd ? h.map(c => (ROLE.find(([, x]) => x.test(c)) || [])[0] || (colOf(c) === QTY ? 'qty' : colOf(c) === IN ? 'in' : '')) : [];
     if (hd && h.some((c, i) => !role[i] && place(c)) && !['from', 'to', 'place'].some(x => role.includes(x))) {
       const P = parsePaste(text), mk = (sku, dir, loc, n) => ({ sku, dir, wh: last.wh, loc, n }); P.rows = Object.entries(P.out).flatMap(([sku, q]) => Object.entries(q).map(([c, n]) => c === FAC || c === IN ? mk(sku, 'in', c === FAC ? FAC : '', n) : mk(sku, 'out', c, n))); return P;
@@ -203,11 +200,11 @@
       N.forEach(([n, nd]) => {
         let x = nd || dir, f = A, t = B; const one = P.length === 1 && !A && !B ? P[0] : '';
         if (one && WH.includes(one)) return bad(`มี ${one} ช่องเดียว ต้องบอกทั้งจากและไปที่`);
-        if (!x) x = f && t ? (WH.includes(f) ? 'out' : 'in') : f ? (WH.includes(f) ? 'out' : 'in') : t ? (WH.includes(t) ? 'in' : 'out') : one === FAC ? 'in' : last.dir;
+        if (!x) x = f && t ? (WH.includes(f) ? 'out' : 'in') : f ? (WH.includes(f) ? 'out' : 'in') : t ? (WH.includes(t) ? 'in' : 'out') : one === FAC ? 'in' : one === CUT ? 'out' : last.dir;
         if (one) { if (x === 'in') f = one; else t = one; }
         const wh = (x === 'in' ? t : f) || last.wh; let loc = (x === 'in' ? f : t) || ''; if (!f && !t && x === last.dir) loc = last.loc;
         if (!WH.includes(wh)) return bad(`"${x === 'in' ? 'เข้า' : 'ออก'}" แต่ ${wh} ไม่ใช่คลัง`);
-        if (loc && !locs(x, wh).includes(loc)) return bad(loc === FAC ? 'ของออกไปโรงงานไม่ได้' : `ต้นทางกับปลายทางเป็น ${loc} เหมือนกัน`);
+        if (loc && !locs(x, wh).includes(loc)) return bad(loc === FAC ? 'ของออกไปโรงงานไม่ได้' : loc === CUT ? 'ตัดสต็อกต้องเป็นรายการออก' : `ต้นทางกับปลายทางเป็น ${loc} เหมือนกัน`);
         rows.push({ sku, dir: x, wh, loc, n });
       });
     });
@@ -257,7 +254,7 @@
       if (seen.has(key(r))) { toast(`${r.sku}${k === 'receive' ? ` จาก ${from(r)} ไป ${to(r)}` : ''} มีมากกว่า 1 บรรทัด รวมเป็นบรรทัดเดียวก่อน`); focusCell(D.rows.indexOf(r), 'sku'); return; } seen.add(key(r));
       if (!rowSum(r)) { toast(`${r.sku} ยังไม่ได้กรอกจำนวน`); focusCell(D.rows.indexOf(r), cs[0]); return; }
     }
-    const rows = R.flatMap(r => cs.filter(c => Number(r.q[c]) > 0).map(c => ({ sku: r.sku, ...(k !== 'receive' ? { dst: k === 'mt' ? null : c } : { src: from(r) === FAC ? null : from(r), dst: to(r) }), qty: Number(r.q[c]) }))); if (!rows.length) return;
+    const rows = R.flatMap(r => cs.filter(c => Number(r.q[c]) > 0).map(c => ({ sku: r.sku, ...(k !== 'receive' ? { dst: c } : { src: from(r) === FAC ? null : from(r), ...(to(r) === CUT ? { dst: null, cut: true } : { dst: to(r) }) }), qty: Number(r.q[c]) }))); if (!rows.length) return;
     const neg = k === 'receive' ? [] : R.filter(over), q = [];
     if (day !== ymd(new Date())) q.push(`ลงย้อนหลังเป็นวันที่ ${thd(day)}`);
     if (neg.length) q.push(`${neg.slice(0, 5).map(r => r.sku).join(', ')}${neg.length > 5 ? ` และอีก ${num(neg.length - 5)} ตัว` : ''} มากกว่ายอดที่ ${D.src} ในระบบ`);
@@ -329,7 +326,7 @@
       if (a === 'ok') { const v = $('mvtEd').value.replace(/,/g, '').trim(); if (!/^\d{1,7}$/.test(v) || !Number(v)) { toast('กรอกจำนวนชิ้น'); return; } if (Number(v) === r.qty) { C.edit = null; drawSaved(); return; } b.disabled = true; edit(id, Number(v)); }
       if (a === 'rm' && r && await uiConfirm('ยกเลิกรายการ', { text: `${kindOf(r)} · ${r.sku} × ${num(r.qty)}`, ok: 'ยกเลิกรายการ', cancel: 'ปิด', tone: 'bad' })) edit(id, null); };
     $('mvtList').addEventListener('keydown', e => { if (e.target.id !== 'mvtEd') return; if (e.key === 'Enter') { e.preventDefault(); $('mvtList').querySelector('[data-a="ok"]').click(); } if (e.key === 'Escape') { C.edit = null; drawSaved(); } });
-    if (C.pend) C.tab = C.pend.args.p_kind === 'wh' ? 'receive' : C.pend.args.p_kind; draw(); drawSaved(); if (C.pend) send();   // ชุดที่ยังไม่รู้ผลจากครั้งก่อน ส่งซ้ำให้เอง
+    if (C.pend) C.tab = C.pend.args.p_kind === 'transfer' ? 'transfer' : 'receive'; draw(); drawSaved(); if (C.pend) send();   // ชุดที่ยังไม่รู้ผลจากครั้งก่อน ส่งซ้ำให้เอง
   }
   let ready = false;
   window.WHMOVE = { async show() { if (!ready) { ready = true; let u = ''; try { u = (await Auth.client.auth.getSession()).data.session.user.id || ''; } catch (e) { /* */ } KEY += '_' + u; PKEY += '_' + u; init(); } if (Date.now() - C.got > 5 * 60000) load(C.day || $('mvtDate').value); } };
