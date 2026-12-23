@@ -203,7 +203,7 @@
       // (2026-12-15) ใช้กับป้ายเทียบเดือนก่อนบนการ์ดด้วย → โหลดทุกช่วง (เส้นประในกราฟยังวาดเฉพาะช่วงไม่เกิน 31 วัน ตาม prevPairs)
       { const pr = getPrevPeriodRange(from, to);
         if (pr.from && pr.from >= SALES_DATA_START) Promise.all([window.sigCachedRpc ? sigCachedRpc('fb_ads_page', { p_from: pr.from, p_to: pr.to }, 'fb_ads_page_check') : supaRpc('fb_ads_page', { p_from: pr.from, p_to: pr.to }), ensureSalesDone()])
-          .then(([x]) => { if (seq !== _seq) return; _prevData = x; _prevRange = pr; render(); }).catch(e => console.warn('fbads prev', e.message)); }
+          .then(([x]) => { if (seq !== _seq) return; _prevData = x; _prevRange = pr; render(true); }).catch(e => console.warn('fbads prev', e.message)); }
       // ตัวกรอง
       const accSel = document.getElementById('fbaFilterAccount'), objSel = document.getElementById('fbaFilterObjective');   // อยู่แถบตัวกรองด้านบน (dashboard.html)
       const keep = (sel, values) => { if (!sel) return; const cur = sel.value; sel.innerHTML = sel.options[0].outerHTML + values.map(v => `<option value="${ttcEscAttr(v.value)}">${ttcEsc(v.label)}</option>`).join(''); if ([...sel.options].some(o => o.value === cur)) sel.value = cur; else { sel.value = ''; } };
@@ -266,7 +266,8 @@
       rows.forEach(r => { const d = String(r.d).slice(0, 10); if (d < f || d > t) return; Object.keys(o).forEach(k => { o[k] += +r[k] || 0; }); }); return o; };
     return { C: sum(dailyRows(), from, ct), P: sum(dailyRows(_prevData), pr.from, pr.to), R: { cf: from, ct, cut: ct < to, pf: pr.from, pt: pr.to } };
   }
-  function render() {
+  // prevOnly = ข้อมูลเดือนก่อนมาถึงทีหลัง → เติมแค่ป้ายเทียบ + เส้นประในกราฟ ไม่วาดตารางใหม่ (2026-12-23 เดิมวาดทั้งหน้า ตัวเลขที่กำลังจะกดหายไปชั่วขณะ)
+  function render(prevOnly) {
     const d = _data; if (!d) return;
     const filtered = _filterAccount || _filterObjective;
     // KPI: ถ้ากรอง ใช้ผลรวมจากแคมเปญที่กรอง · ไม่กรอง ใช้ daily (มี revenue)
@@ -312,7 +313,8 @@
     if (window.UI && UI.fit) UI.fit();
 
     const sc = document.getElementById('fba-scope'); if (sc) sc.innerHTML = `กำลังดู: <b>${_filterAccount ? fbaEsc(_filterAccount) : 'ทุกเพจ'}</b> · <b>${_filterObjective ? fbaEsc(_filterObjective) : 'ทุก Objective'}</b>`;
-    renderMoneyChart(); renderTrafficChart(); renderDailyTable(); renderPr();
+    renderMoneyChart(); renderTrafficChart(); if (prevOnly) return;
+    renderDailyTable(); renderPr();
     // (2026-11-02) ตาราง Objective / ตามเพจ / Campaign ตัดออกจากหน้าแล้ว (ช่อง Objective / เพจที่แถบบนบอกค่า Ads ของแต่ละตัวอยู่แล้ว)
     renderTypeProduct(); renderAds();
   }

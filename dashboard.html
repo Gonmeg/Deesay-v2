@@ -910,7 +910,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.23-b"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.23-c"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1785,7 +1785,8 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
           @media (max-width:1300px) { .cp-oc { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; } }
         </style>
         <div id="cpSrcNote" style="display:none;margin-bottom:14px;padding:10px 14px;border-radius:10px;border:1px solid rgba(96,165,250,0.35);background:rgba(96,165,250,0.08);font-size:12px;line-height:1.6;color:var(--text2);"></div>
-        <section id="cp-kpis" class="ui-metrics sa-hero" aria-label="ตัวเลขหลัก"></section>
+        <!-- (2026-12-23) โครงตอนโหลดสูงเท่าของจริง กันกราฟ / ตารางถูกดันลง -->
+        <section id="cp-kpis" class="ui-metrics sa-hero" aria-label="ตัวเลขหลัก"><div class="ui-metric is-static"><span class="ui-metric-l">ยอดขายรวม</span><span class="ui-metric-v"><span class="skeleton" style="display:inline-block;width:70%;height:22px;border-radius:4px;"></span></span><span class="sa-md"><span>&nbsp;</span></span></div><div class="ui-metric is-static"><span class="ui-metric-l">% ต้นทุนต่อยอดขายคลิป</span><span class="ui-metric-v"><span class="skeleton" style="display:inline-block;width:70%;height:22px;border-radius:4px;"></span></span><span class="sa-md"><span>&nbsp;</span></span></div><div class="ui-metric is-static"><span class="ui-metric-l">ต้นทุนรวม</span><span class="ui-metric-v"><span class="skeleton" style="display:inline-block;width:70%;height:22px;border-radius:4px;"></span></span><span class="sa-md"><span>&nbsp;</span></span></div><div class="ui-metric is-static"><span class="ui-metric-l">ยอดยกเลิก / คืน</span><span class="ui-metric-v"><span class="skeleton" style="display:inline-block;width:70%;height:22px;border-radius:4px;"></span></span><span class="sa-md"><span>&nbsp;</span></span></div></section>
         <section class="card sa-panel" style="margin-bottom:16px;">
           <div class="sa-ph"><h2 id="cp-trend-title">ยอดขาย vs ต้นทุน รายวัน</h2>
             <div class="cp-lg"><span id="cpCmp"></span><span><i style="background:#2a78d6;"></i>ยอดขาย (ออเดอร์จริง)</span><span><i style="background:#ef4444;"></i>ค่า Ads</span><span><i style="background:#a78bfa;"></i>ค่าจ้าง KOL (วันโพสต์)</span><span class="pr-i" data-tip="ช่วงไม่เกิน 1 เดือน = รายวัน · ยาวกว่านั้น = รายเดือน (เดือนที่ยังไม่จบเป็นเส้นประ นับถึงวันสุดท้ายของตัวกรอง)&#10;ยอดขายและต้นทุนใช้แกนเงินเดียวกัน · เส้นต้นทุนยิ่งต่ำกว่าเส้นยอดขายมาก ยิ่งคุ้ม&#10;ค่าจ้าง KOL นับตามวันโพสต์ (ไฟล์ทีม KOL) · ค่า Ads ตามวันที่ใช้เงิน&#10;เส้นประ = ยอดขาย / ค่า Ads ช่วงวันเดียวกันของเดือนก่อน (เฉพาะกราฟรายวัน)&#10;ชี้เมาส์เพื่อดูต้นทุนรวม % ของยอดขาย และงาน KOL ที่โพสต์">ⓘ</span></div></div>
@@ -1795,7 +1796,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
           <section class="card sa-panel" id="cpCrCard" style="margin-bottom:16px;">
             <div class="sa-ph"><h2>Creator ทั้งหมด <span id="cpCrCount" class="sa-note"></span> <span class="pr-i" data-tip="ยอดขาย TikTok ต่อ Creator ตามช่วงวันที่ด้านบน (ออเดอร์จริง หักยกเลิก / คืนแล้ว) · รวมบัญชีร้านด้วย · เลือกช่อง ทั้งหมด แถวรวมจะเท่าการ์ดยอดขายรวม&#10;กดช่องทางด้านล่างเพื่อกรองตาราง · กดชื่อเพื่อดูรายละเอียดของคนนั้น&#10;ตัวกรอง ทุกคน / KOL / Affiliate ด้านบนใช้กับตารางนี้ด้วย">ⓘ</span></h2>
               <div class="cp-seg" id="cpCrSortSeg"><button class="on" data-s="rev" onclick="cpCrSetSort('rev')">ยอดขายสูงสุด</button><button data-s="trend" onclick="cpCrSetSort('trend')">มาแรง 7 วัน</button></div></div>
-            <div id="cpOcTiles" class="ui-metrics cp-oc" role="tablist" aria-label="กรองตามช่องทาง"></div>
+            <div id="cpOcTiles" class="ui-metrics cp-oc" role="tablist" aria-label="กรองตามช่องทาง"><div class="ui-metric is-static"><span class="ui-metric-l">&nbsp;</span><span class="ui-metric-v"><span class="skeleton" style="display:inline-block;width:70%;height:22px;border-radius:4px;"></span></span><span class="sa-md"><span>&nbsp;</span></span></div><div class="ui-metric is-static"><span class="ui-metric-l">&nbsp;</span><span class="ui-metric-v"><span class="skeleton" style="display:inline-block;width:70%;height:22px;border-radius:4px;"></span></span><span class="sa-md"><span>&nbsp;</span></span></div><div class="ui-metric is-static"><span class="ui-metric-l">&nbsp;</span><span class="ui-metric-v"><span class="skeleton" style="display:inline-block;width:70%;height:22px;border-radius:4px;"></span></span><span class="sa-md"><span>&nbsp;</span></span></div><div class="ui-metric is-static"><span class="ui-metric-l">&nbsp;</span><span class="ui-metric-v"><span class="skeleton" style="display:inline-block;width:70%;height:22px;border-radius:4px;"></span></span><span class="sa-md"><span>&nbsp;</span></span></div><div class="ui-metric is-static"><span class="ui-metric-l">&nbsp;</span><span class="ui-metric-v"><span class="skeleton" style="display:inline-block;width:70%;height:22px;border-radius:4px;"></span></span><span class="sa-md"><span>&nbsp;</span></span></div></div>
             <div class="table-wrap" style="overflow-x:auto;">
               <table id="tblCpCreators" class="ui-table sa-tbl" data-no-sort data-no-page>
                 <thead id="theadCpCreators"></thead>
@@ -3074,7 +3075,7 @@ function kpTab(t) {
   if (a) a.style.display = _kpTab === 'main' ? '' : 'none'; if (b) b.style.display = _kpTab === 'tt' ? '' : 'none';
   const mg = document.getElementById('kpMonthGroup'); if (mg && currentPage === 'kpi') mg.style.display = _kpTab === 'main' ? 'flex' : 'none';
   const cg = document.getElementById('filterChannel')?.closest('.filter-group'); if (cg && currentPage === 'kpi') cg.style.visibility = _kpTab === 'main' ? '' : 'hidden';   // แท็บเป้ายอดขายเลือกช่องทางในหน้าเอง
-  if (_kpTab === 'tt') loadTtKpi(); else loadKpiPage(false);
+  if (_kpTab === 'tt') { document.querySelectorAll('.topbar .kp-hold').forEach(x => x.remove()); loadTtKpi(); } else loadKpiPage(false);
 }
 function loadTtKpi() {
   if (window.renderKpiSales) { window.renderKpiSales(); return; }
@@ -3084,8 +3085,19 @@ function loadTtKpi() {
   s.onerror = () => { window._ttkLoading = false; const b = document.getElementById('kpPaneTt'); if (b) b.innerHTML = '<div class="error-banner" style="display:block;">โหลด kpisales.js ไม่สำเร็จ — เช็คว่า push ไฟล์ขึ้น GitHub แล้ว</div>'; };
   document.body.appendChild(s);
 }
+// (2026-12-23) จองที่ในแถบบน (สถานะเดือน · ปุ่มติดตามผล / ตั้งเป้า · ชื่อเดือน) ก่อนข้อมูลมา — เดิมแถบบนเพิ่มจาก 1 เป็น 2 บรรทัดตอนข้อมูลมาถึง ดันทั้งหน้าลง
+function kpTopHold() {
+  const n = new Date(), y = new Date(n.getFullYear(), n.getMonth(), n.getDate() - 1), dim = new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate();
+  const ps = document.getElementById('pageSub');
+  if (ps && !ps.innerHTML) ps.innerHTML = `<span class="kp-hold" style="visibility:hidden;" aria-hidden="true">· ผ่านไป ${n.getDate() - 1} / ${dim} วัน · ยอดถึง ${y.getDate()} ${MONTHS_TH[y.getMonth()]} ⓘ</span>`;
+  const pm = (window.Auth && Auth.perm) || {}, slot = document.getElementById('kpModeSlot');
+  if (slot && !slot.innerHTML && (pm.is_admin || pm.can_edit_kpi)) slot.innerHTML = '<div class="ui-presets kp-hold" style="visibility:hidden;" aria-hidden="true"><button type="button" tabindex="-1">📊 ติดตามผล</button><button type="button" tabindex="-1">✏️ ตั้งเป้า</button></div>';
+  const lab = document.getElementById('kpMonthLabel');
+  if (lab && lab.textContent === 'เลือกเดือน') lab.textContent = 'เดือนนี้ · ' + n.toLocaleDateString('th-TH', { month: 'long' }) + ' ' + (n.getFullYear() + 543);
+}
 function loadKpiPage(reload) {
-  if (_kpTab === 'tt') { kpTab('tt'); return; }
+  if (_kpTab === 'tt') { document.querySelectorAll('.topbar .kp-hold').forEach(x => x.remove()); kpTab('tt'); return; }
+  kpTopHold();
   if (window.renderKpiPage) { window.renderKpiPage(reload); return; }
   if (window._kpiLoading) return;
   window._kpiLoading = true;
@@ -4343,7 +4355,7 @@ async function renderCreatorPerf() {
     ensureCpTta(from, to).catch(() => {});
     await Promise.all([ensureCreatorTypes(), ensureCreatorData(from, to, () => { if (currentPage === 'creatorperf' && seq === renderCreatorPerf._seq) renderCreatorPerf(); })]);
     if (cpSelectedCreator) detail = await ensureCreatorDetail(from, to, cpSelectedCreator);
-  } catch (e) { showError('โหลดข้อมูล creator ไม่สำเร็จ: ' + e.message); return; }
+  } catch (e) { document.querySelectorAll('#cp-kpis .skeleton, #cpOcTiles .skeleton').forEach(x => { x.outerHTML = '—'; }); showError('โหลดข้อมูล creator ไม่สำเร็จ: ' + e.message); return; }
   if (seq !== renderCreatorPerf._seq || currentPage !== 'creatorperf') return;
 
   const d = cpSelectedCreator ? cpCreator.summary.filter(r => r.creator_handle === cpSelectedCreator) : cpCreator.summary.filter(r => cpTypeOk(r.creator_handle));
