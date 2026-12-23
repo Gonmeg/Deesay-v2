@@ -55,9 +55,6 @@
       #page-skuanalysis .skd-stats > div { flex:1 1 0; min-width:110px; padding:9px 14px; } #page-skuanalysis .skd-stats > div + div { border-left:1px solid var(--border); }
       #page-skuanalysis .skd-stats span { display:block; font-size:11px; color:var(--text3); } #page-skuanalysis .skd-stats b { display:block; font-size:15px; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums; }
       #page-skuanalysis .skd-stats.sm { margin:0; border:0; } #page-skuanalysis .skd-stats.sm > div { padding:0 14px; min-width:0; } #page-skuanalysis .skd-stats.sm b { font-size:13.5px; }
-      #page-skuanalysis .skd-stats.s5 { flex-wrap:nowrap; } #page-skuanalysis .skd-stats.s5 > div { min-width:0; padding:9px 10px; }
-      #page-skuanalysis #tblSkdFb .skd-br { display:none; }
-      @media (max-width:1700px) { #page-skuanalysis #tblSkdFb .skd-br { display:inline; } #page-skuanalysis #tblSkdFb .ui-adp { display:inline-flex; flex-direction:column; align-items:center; gap:0; } #page-skuanalysis #tblSkdFb .ui-adp > * { margin-left:0 !important; } }
       #page-skuanalysis .skd-ad { font-size:12px; font-weight:600; color:var(--text); text-decoration:none; display:inline-block; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; }
       #page-skuanalysis .skd-ad[href]:hover { color:var(--accent); } #page-skuanalysis .skd-sub2 { font-size:10.5px; color:var(--text3); margin-top:1px; }
       #page-skuanalysis .skd-hd-r { margin-left:auto; } #page-skuanalysis .skd-hd-r .skd-stats.sm { flex-wrap:nowrap; } #page-skuanalysis .skd-hd-r .skd-stats.sm > div { flex:none; white-space:nowrap; }
@@ -295,16 +292,14 @@
   function fbAdsCard(d) {
     // (2026-11-10) ไม่มีรูปในแถว — ชี้ชื่อ Ads แล้วรูปขึ้น · คอลัมน์ ทักแชท · ค่า Ads · ยอดขาย (Meta นับ) · ROAS (Meta นับ) ตามกฎรายการ Ads Facebook · คำอธิบาย / กระทบยอดอยู่ใน ⓘ
     const a = d.fb_ads || [], T = d.fb_total || {};
-    // (2026-12-23) CVR = ซื้อ (Meta นับ) ÷ ทักแชท — สูตรเดียวกับ "% ของคนทัก" ในการ์ด ซื้อ (Meta นับ) หน้า Facebook Ads
-    const cvr = (buy, chat) => +chat > 0 ? pct(+buy || 0, chat) : dash;
     const rows = a.map(x => { const url = x.post_id ? `https://www.facebook.com/${x.post_id}` : '';
       const nm = `<a class="skd-ad" ${url ? `href="${escA(url)}" target="_blank" rel="noopener"` : ''} ${x.thumbnail_url ? `data-zoom="${escA(x.thumbnail_url)}"` : ''} title="${escA(x.campaign || '')}">${esc(x.name || x.ad_id)}</a>`;
       return `<tr><td>${nm}<div class="skd-sub2">${esc(x.bucket || '')} · ${thShort(x.first_date)}${x.last_date !== x.first_date ? ' – ' + thShort(x.last_date) : ''}</div></td>
-        <td class="num"><b>${money(x.spend)}</b></td><td class="num">${n0(x.msg_started)}</td><td class="num">${cvr(x.purchases, x.msg_started)}</td><td class="num">${m0(x.purchase_value)}</td><td class="num">${+x.spend && +x.purchase_value ? adp(x.purchase_value, x.spend) : dash}</td></tr>`; }).join('');
+        <td class="num"><b>${money(x.spend)}</b></td><td class="num">${n0(x.msg_started)}</td><td class="num">${m0(x.purchase_value)}</td><td class="num">${+x.spend && +x.purchase_value ? adp(x.purchase_value, x.spend) : dash}</td></tr>`; }).join('');
     const topSum = a.reduce((t, x) => t + (+x.spend || 0), 0), restN = (+T.ads || 0) - a.length, restV = (+T.spend || 0) - topSum;
-    const head = +T.spend ? `<div class="skd-stats s5">${stat('ค่า Ads', money(T.spend))}${stat('ทักแชท', n0(T.chats))}${stat('CVR', cvr(T.purchases, T.chats))}${stat('ยอดขาย (Meta นับ)', m0(T.pvalue))}${stat('% ค่า Ads (Meta นับ)', +T.pvalue ? adp(T.pvalue, T.spend) : '—')}</div>` : '';
-    const tip = tipI('skd-i-fb', `${+T.spend ? `ค่า Ads ${money(T.spend)} = ${a.length} Ads ในตาราง ${money(topSum)}${restN > 0 && restV >= 0.5 ? ` + Ads อื่นอีก ${n0(restN)} ตัว ${money(restV)}` : ''}<br>` : ''}ตาราง = 15 อันดับตามค่า Ads · จับสินค้าจากชื่อ Campaign (ตั้งกฎเพิ่มได้ใน Admin)<br>ยอดขาย / ROAS = ตัวเลขที่ Meta นับ (ยอดขายจริงในระบบดูที่ตารางช่องทาง)<br><b>CVR (Conversion rate)</b> = จำนวนซื้อที่ Meta นับ ÷ จำนวนทักแชท${+T.chats ? ` (${fmt(Math.round(+T.purchases || 0))} ÷ ${fmt(Math.round(+T.chats))})` : ''}<br>ชี้ชื่อ Ads เพื่อดูรูป · กดเพื่อเปิดโพสต์`);
-    return card('Facebook Ads ที่ยิงสินค้านี้ ' + tip, head + `<div class="table-wrap"><table id="tblSkdFb"><thead><tr><th>Ads</th><th class="num">ค่า Ads</th><th class="num">ทักแชท</th><th class="num" data-tip="CVR (Conversion rate) = จำนวนซื้อที่ Meta นับ ÷ จำนวนทักแชท จาก Ads นั้น · รวมเฉพาะการซื้อที่ Meta จับได้ ไม่รวมออเดอร์ที่ Meta ไม่เห็น · คนซื้อบางคนไม่ได้เริ่มแชทใหม่ จึงเกิน 100% ได้เมื่อคนทักน้อย">CVR ⓘ</th><th class="num">ยอดขาย <br class="skd-br">(Meta นับ)</th><th class="num">% ค่า Ads <br class="skd-br">(Meta นับ)</th></tr></thead><tbody>${rows || '<tr><td colspan="6" class="empty">ไม่พบ Ads ที่ชื่อ Campaign ผูกกับสินค้านี้</td></tr>'}</tbody></table></div>`);
+    const head = +T.spend ? `<div class="skd-stats">${stat('ค่า Ads', money(T.spend))}${stat('ทักแชท', n0(T.chats))}${stat('ยอดขาย (Meta นับ)', m0(T.pvalue))}${stat('% ค่า Ads (Meta นับ)', +T.pvalue ? adp(T.pvalue, T.spend) : '—')}</div>` : '';
+    const tip = tipI('skd-i-fb', `${+T.spend ? `ค่า Ads ${money(T.spend)} = ${a.length} Ads ในตาราง ${money(topSum)}${restN > 0 && restV >= 0.5 ? ` + Ads อื่นอีก ${n0(restN)} ตัว ${money(restV)}` : ''}<br>` : ''}ตาราง = 15 อันดับตามค่า Ads · จับสินค้าจากชื่อ Campaign (ตั้งกฎเพิ่มได้ใน Admin)<br>ยอดขาย / ROAS = ตัวเลขที่ Meta นับ (ยอดขายจริงในระบบดูที่ตารางช่องทาง)<br>ชี้ชื่อ Ads เพื่อดูรูป · กดเพื่อเปิดโพสต์`);
+    return card('Facebook Ads ที่ยิงสินค้านี้ ' + tip, head + `<div class="table-wrap"><table id="tblSkdFb"><thead><tr><th>Ads</th><th class="num">ค่า Ads</th><th class="num">ทักแชท</th><th class="num">ยอดขาย (Meta นับ)</th><th class="num">% ค่า Ads (Meta นับ)</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="empty">ไม่พบ Ads ที่ชื่อ Campaign ผูกกับสินค้านี้</td></tr>'}</tbody></table></div>`);
   }
 
   function ttCard(d) {
