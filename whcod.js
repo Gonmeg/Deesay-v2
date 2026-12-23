@@ -39,12 +39,21 @@
   }
   const SHIP = { pickup_date: 'วันที่รับงาน', acct: 'รหัส', tracking: 'tracking', order_no: 'order no.', parcel_type: 'parcel type', recipient: 'ผู้รับ', cod_amount: 'cod amount', freight: 'ค่าขนส่ง', remote: 'ห่างไกล', insurance: 'ประกัน', box_shield: 'box shield', ontime: 'ontime', happy_return: 'happy return', fuel: 'ค่าน้ำมัน', cod_fee: 'cod fee', vat_cod: 'vat cod', oversize: 'oversize', return_fee: 'ค่าตีกลับ', ppod_fee: 'ppod fee', total: 'total', remark: 'remark 1' };
   const CODF = { acct: 'id ผู้ส่ง', tracking: 'เลขพัสดุ', order_no: 'order no.', pickup_date: 'pick up time', dest_date: 'destination date', transfer_date: 'วันที่โอน cod', cod: 'cod' };
-  const NUMK = new Set(['cod_amount', 'freight', 'remote', 'insurance', 'box_shield', 'ontime', 'happy_return', 'fuel', 'cod_fee', 'vat_cod', 'oversize', 'return_fee', 'ppod_fee', 'total', 'cod']);
-  const DATEK = new Set(['pickup_date', 'dest_date', 'transfer_date']);
+  // ไฟล์ฟ้าใส (ส่งผ่านระบบรวมขนส่ง ไม่มีรหัสบัญชี Flash ในไฟล์) · Export Shipping (ค่าส่งรายพัสดุ) + COD Export (ยอดเก็บเงินปลายทางที่ยืนยันแล้ว) → เก็บเป็นรหัส "ฟ้าใส"
+  const SHIP_FS = { carrier: 'ขนส่ง', tracking: 'หมายเลขพัสดุ', order_no: 'หมายเลขคำสั่งซื้อ', recipient: 'ผู้รับ', status: 'สถานะการจัดส่ง', cod_amount: 'ยอดเงิน cod', cod_fee: 'ค่าธรรมเนียม cod', remote: 'ค่าธรรมเนียมพื้นที่ห่างไกล', tourist: 'ค่าธรรมเนียมพื้นที่ท่องเที่ยว', insurance: 'ค่าประกันสินค้า', freight: 'ค่าจัดส่งจริง', return_fee: 'ราคาตีกลับ', total: 'ค่าจัดส่งจริงทั้งหมด', pickup_date: 'วันที่จัดส่ง', created: 'วันที่สร้างหมายเลขพัสดุ', remark: 'สินค้า' };
+  const COD_FS = { carrier: 'ขนส่ง', transfer_date: 'วันที่ยืนยัน', pickup_date: 'วันที่สร้าง', tracking: 'หมายเลขพัสดุ', cod: 'ยอดเก็บเงินปลายทาง' };
+  const fsAcct = c => /flash/i.test(c || '') || !c ? 'ฟ้าใส' : 'ฟ้าใส · ' + c;
+  const postFsShip = o => { o.acct = fsAcct(o.carrier); o.remote = (o.remote || 0) + (o.tourist || 0); if (!o.pickup_date) o.pickup_date = o.created;
+    o.parcel_type = /return|ตีกลับ|ส่งคืน/i.test(o.status || '') ? 'ตีกลับ' : 'Pick Up'; ['carrier', 'tourist', 'created', 'status'].forEach(k => delete o[k]); };
+  const postFsCod = o => { o.acct = fsAcct(o.carrier); delete o.carrier; };
+  const NUMK = new Set(['tourist', 'cod_amount', 'freight', 'remote', 'insurance', 'box_shield', 'ontime', 'happy_return', 'fuel', 'cod_fee', 'vat_cod', 'oversize', 'return_fee', 'ppod_fee', 'total', 'cod']);
+  const DATEK = new Set(['pickup_date', 'dest_date', 'transfer_date', 'created']);
+  const FMTS = [['ship', SHIP, ['tracking', 'cod amount', 'ค่าขนส่ง', 'total']], ['cod', CODF, ['เลขพัสดุ', 'วันที่โอน cod', 'cod']],
+    ['ship', SHIP_FS, ['หมายเลขพัสดุ', 'ยอดเงิน cod', 'ค่าจัดส่งจริงทั้งหมด'], postFsShip], ['cod', COD_FS, ['หมายเลขพัสดุ', 'ยอดเก็บเงินปลายทาง', 'วันที่ยืนยัน'], postFsCod]];
   function parseBook(wb) {
     for (const name of wb.SheetNames) {
       const aoa = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '', raw: true });
-      for (const [kind, map, need] of [['ship', SHIP, ['tracking', 'cod amount', 'ค่าขนส่ง', 'total']], ['cod', CODF, ['เลขพัสดุ', 'วันที่โอน cod', 'cod']]]) {
+      for (const [kind, map, need, post] of FMTS) {
         const hi = findHead(aoa, need); if (hi < 0) continue;
         const h = aoa[hi].map(norm), idx = {}; Object.entries(map).forEach(([k, lab]) => { const j = h.indexOf(lab); if (j >= 0) idx[k] = j; });
         if (kind === 'ship' && idx.pickup_date == null) continue;
@@ -52,6 +61,7 @@
         aoa.slice(hi + 1).forEach(r => {
           const o = {}; Object.entries(idx).forEach(([k, j]) => { const v = r[j]; o[k] = NUMK.has(k) ? numv(v) : DATEK.has(k) ? toDate(v) : String(v ?? '').trim(); });
           if (!o.tracking || !/^[A-Z0-9-]{8,}$/i.test(o.tracking)) return;
+          if (post) post(o);
           if (kind === 'ship' && !o.pickup_date) return;
           rows.push(o);
         });
@@ -66,7 +76,7 @@
       for (const f of files) {
         st.textContent = `กำลังอ่าน ${f.name}…`;
         let p; try { p = parseBook(XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true })); } catch (e) { p = null; }
-        if (!p) { bad = true; msgs.push(`${f.name}: ไม่ใช่ไฟล์ค่าส่ง (shipping) หรือไฟล์ยอด COD (cod-report) ของ Flash`); continue; }
+        if (!p) { bad = true; msgs.push(`${f.name}: ไม่ใช่ไฟล์ Flash ที่ระบบรู้จัก (shipping / cod-report ของ Deesay หรือ Export Shipping / COD Export ของฟ้าใส)`); continue; }
         st.textContent = `กำลังบันทึก ${f.name} (${n0(p.rows.length)} รายการ)…`;
         let r = null, done = 0;
         try { for (let i = 0; i < p.rows.length; i += 2000) { r = await Auth.rpc('flash_put', { p_kind: p.kind, p_rows: p.rows.slice(i, i + 2000), p_file: f.name, p_batch: r ? r.batch : null }); done = Math.min(p.rows.length, i + 2000); } }   // ไฟล์ใหญ่ส่งทีละ 2,000 แถว รวมเป็นไฟล์เดียวในประวัติ
@@ -85,7 +95,7 @@
     r.cod = !r.ret && Number(r.cod_amount) > 0; r.age = ageOf(r.pickup_date);
     if (r.ret) r.st = 'rp';                                           // พัสดุตีกลับ (ขากลับ)
     else if (r.got != null) r.st = Math.abs(Number(r.got) - Number(r.cod_amount)) > 0.009 ? 'diff' : 'ok';
-    else if (r.ret_tracking || r.stock_tab) r.st = 'ret';            // ขาไปที่ Flash ส่งคืน หรือรับคืนเข้าสต็อกแล้ว (ชีทตีกลับ) = ไม่ต้องตามเงิน
+    else if (r.ret_tracking || r.stock_tab || r.parcel_type === 'ตีกลับ') r.st = 'ret';            // ขาไปที่ Flash ส่งคืน หรือรับคืนเข้าสต็อกแล้ว (ชีทตีกลับ) = ไม่ต้องตามเงิน
     else if (!r.cod) r.st = 'nocod';
     else r.st = r.age > LATE ? 'late' : 'wait';
     r.follow = r.st === 'late' || r.st === 'diff' || (r.st === 'ret' && !r.stock_tab);   // Flash ส่งคืนแล้วแต่ร้านยังไม่ได้รับของ (ไม่อยู่ในชีทตีกลับ) = ยังต้องตาม
