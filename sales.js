@@ -451,6 +451,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     }
 
     $(o, 'ovTiles').innerHTML = tilesHtml(I, { vals, deltas }); $(o, 'ovTiles').classList.remove('ov-sk');
+    if (window.trWarm) setTimeout(() => window.trWarm(root), 0);
     const th = $(o, 'ovCmpTh'); if (th) th.title = R.tip || '';
     const tbody = $(o, 'ovTbody');
     if (o.hub) {
