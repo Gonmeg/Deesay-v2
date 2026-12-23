@@ -17,7 +17,7 @@
   const CH_VAR = { TikTok: '--ch-tiktok', Facebook: '--ch-facebook', Shopee: '--ch-shopee', Lazada: '--ch-lazada', 'Modern Trade': '--ch-mt', 'ตัวแทน': '--ch-dealer' };
   const CH_COL = new Proxy({}, { get: (_, c) => CH_VAR[c] ? (getComputedStyle(document.body).getPropertyValue(CH_VAR[c]).trim() || undefined) : undefined });
   const CH_ORDER = ['TikTok', 'Facebook', 'Shopee', 'Lazada', 'Modern Trade', 'ตัวแทน'];
-  let _prods = null, _data = null, _seq = 0, _top = [], _mode = 'rev';
+  let _prods = null, _data = null, _seq = 0, _pseq = 0, _top = [], _mode = 'rev';
   const BULK = ['ตัวแทน', 'Modern Trade'];   // สั่งเป็นก้อน — ไม่คิดราคาเฉลี่ย / AOV (กฎเดียวกับทุกหน้า)
   const _open = new Set();
   const esc = s => ttcEsc(s == null ? '' : String(s)), escA = s => ttcEscAttr(s == null ? '' : String(s));
@@ -154,10 +154,16 @@
     const sel = document.getElementById('filterSkd');
     if (sel && sel.value) window._skdSku = sel.value;   // ค่าที่เลือกในแถบด้านบน (กดค้นหา)
     const from = getDateValue('From'), to = getDateValue('To');
+    // (2026-12-23) เลือกสินค้าไว้แล้ว = ดึงข้อมูลสินค้าเลย ไม่ต้องรอรายการขายดีของตัวเลือกด้านบนก่อน
+    const picked = !!window._skdSku, pseq = ++_pseq, sel0 = sel ? sel.value : ''; _seq++;   // _seq++ = ทิ้งข้อมูลของรอบก่อนที่ยังมาไม่ถึง
+    if (picked) render();
     const [, top] = await Promise.all([loadProducts().catch(() => []), supaRpc('sku_top', { p_from: from, p_to: to, p_channel: null, p_sub: null }, true).catch(() => [])]);
+    if (pseq !== _pseq) return;   // กดค้นหาใหม่ไปแล้ว = ใช้ของรอบใหม่
     _top = (Array.isArray(top) ? top : []).filter(r => r.parent_sku).sort((a, b) => (+b.revenue || 0) - (+a.revenue || 0)).slice(0, 8);
     // (v20260930e) ไม่เลือกสินค้าให้เอง — เปิดหน้ามาว่าง รอเลือกที่ช่อง "สินค้า" ด้านบน (ยกเว้นกดมาจากสินค้าในหน้าอื่น)
-    fillSelect(); render();
+    const selNow = sel ? sel.value : '';
+    fillSelect(); if (sel && selNow !== sel0) sel.value = selNow;   // เลือกสินค้าอื่นไว้ระหว่างรอ = ไม่เด้งกลับ
+    if (!picked) render();
   };
   // โหลดแบบเดียวกับหน้าอื่น: การ์ด skeleton ก่อนข้อมูลมา
   function skeleton() {
@@ -172,13 +178,14 @@
     if (!sku) { body.innerHTML = '<div class="card"><div class="empty">เลือกสินค้าที่ช่อง "สินค้า" ด้านบน แล้วกดค้นหา</div></div>'; return; }
     const from = getDateValue('From'), to = getDateValue('To'), seq = ++_seq;
     skeleton();
+    ensureSupplyLib().then(() => window.supplyStatusOf([])).catch(() => {});   // (2026-12-23) โหลดสถานะสต็อกไปพร้อมกัน (เดิมเริ่มหลังข้อมูลสินค้ามาแล้ว) · พลาด = ลองใหม่ด้านล่าง
     let d;
     // ช่วงก่อนหน้าที่ยาวเท่ากัน (ไว้ทำป้ายเทียบบนการ์ด) — โหลดพร้อมกัน ตัวเลขสรุปอย่างเดียว
     const pr = prevRange(from, to);
     const pP = supaRpc('sku_deep_totals', { p_sku: sku, p_from: pr.from, p_to: pr.to }).catch(() => null);
     try { d = await supaRpc('sku_deep', { p_sku: sku, p_from: from, p_to: to }); }
-    catch (e) { body.innerHTML = `<div class="card"><div style="color:var(--red);font-size:12px;">โหลดไม่สำเร็จ: ${esc(e.message)}</div></div>`; return; }
-    _prev = await pP; if (_prev) _prev.label = pr.label;
+    catch (e) { if (seq !== _seq || currentPage !== 'skuanalysis') return; body.innerHTML = `<div class="card"><div style="color:var(--red);font-size:12px;">โหลดไม่สำเร็จ: ${esc(e.message)}</div></div>`; return; }
+    const prev = await pP; if (prev) prev.label = pr.label;
     if (seq !== _seq || currentPage !== 'skuanalysis') return;
     if (!d || d.message) { body.innerHTML = `<div class="card"><div style="color:var(--red);font-size:12px;">โหลดไม่สำเร็จ: ${esc(d && d.message)}</div></div>`; return; }
     // (2026-12-03) สถานะ / พอขาย ใช้สูตรเดียวกับหน้า Supply Chain (supply.js) — ไม่ใช้ค่าจาก mv_replenishment ตรง ๆ
@@ -186,7 +193,7 @@
     try { await ensureSupplyLib(); sup = await window.supplyStatusOf((d.children || []).map(k => k.sku)); } catch (e) { console.warn('supplyStatusOf', e.message); }
     if (seq !== _seq || currentPage !== 'skuanalysis') return;
     (d.children || []).forEach(k => { k.sup = sup ? sup[String(k.sku).toUpperCase()] || null : undefined; });
-    _data = d; draw();
+    _prev = prev; _data = d; draw();
   }
 
   function draw() {

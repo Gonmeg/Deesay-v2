@@ -54,6 +54,8 @@
     msg_started:     { label: 'ทักแชท', default: true, fmt: r => fmt(r.msg_started), val: r => +r.msg_started },
     cost_per_msg:    { label: 'บาท/การทัก', default: true, fmt: r => per(r.spend, r.msg_started), val: r => +r.msg_started ? r.spend / r.msg_started : 0 },
     purchases:       { label: 'ซื้อ (Meta นับ)', default: true, fmt: r => fmt(r.purchases), val: r => +r.purchases },
+    // (2026-12-23) CVR ใช้เฉพาะตาราง Ads / โพสต์ที่ยิง · สูตรเดียวกับ "% ของคนทัก" ในการ์ด ซื้อ (Meta นับ) · คนทัก 0 = "—"
+    cvr:             { label: 'CVR', default: false, tip: 'CVR (Conversion rate) = จำนวนซื้อที่ Meta นับ ÷ จำนวนทักแชท · รวมทุก Ads ที่ใช้โพสต์เดียวกัน · ไม่รวมออเดอร์ที่ Meta จับไม่ได้ · คนทักน้อยตัวเลขจะแกว่ง และเกิน 100% ได้ เพราะบางคนซื้อโดยไม่ได้เริ่มแชทใหม่', fmt: r => +r.msg_started ? (r.purchases / r.msg_started * 100).toFixed(1) + '%' : '—', val: r => +r.msg_started ? r.purchases / r.msg_started : 0 },
     purchase_value:  { label: 'มูลค่าซื้อ (Meta นับ)', default: false, fmt: r => money(+r.purchase_value), val: r => +r.purchase_value },
     cpa:             { label: 'บาท/การซื้อ (Meta)', default: false, fmt: r => per(r.spend, r.purchases), val: r => +r.purchases ? r.spend / r.purchases : 0 },
     roas_meta:       { label: '% ค่า Ads (Meta นับ)', default: false, fmt: r => +r.spend && +r.purchase_value ? window.adPctR(r.purchase_value / r.spend) : '—', val: r => +r.spend ? r.purchase_value / r.spend : 0 },
@@ -90,8 +92,9 @@
       const meta = {}; ORDER.forEach(k => { meta[k] = { label: M[k].label, default: M[k].default }; });
       METRIC_CONFIGS.fbaCamp = { order: [...ORDER], meta };
       // (2026-09-28) ตาราง "แอด / โพสต์ที่ยิง" ค่าเริ่มต้นของทุกคน: ค่าแอด · ทักแชท · บาท/การทัก · ซื้อ · มูลค่าซื้อ · บาท/การซื้อ · ROAS (Meta นับ)
-      const ADS_DEF = ['spend','msg_started','cost_per_msg','purchases','purchase_value','cpa','roas_meta'];
-      const adsMeta = {}; ORDER.forEach(k => { adsMeta[k] = { label: M[k].label, default: ADS_DEF.includes(k) }; });
+      const ADS_DEF = ['spend','msg_started','cost_per_msg','purchases','cvr','purchase_value','cpa','roas_meta'];
+      const ADS_ALL = [...new Set([...ADS_DEF, ...ORDER])];   // ORDER + cvr
+      const adsMeta = {}; ADS_ALL.forEach(k => { adsMeta[k] = { label: M[k].label, default: ADS_DEF.includes(k) }; });
       METRIC_CONFIGS.fbaAds = { order: ADS_DEF.concat(ORDER.filter(k => !ADS_DEF.includes(k) && k !== 'days'), ['days']), meta: adsMeta };
       const dmeta = { revenue: { label: R.revenue.label, default: true }, spend_conv: { label: R.spend_conv.label, default: true }, roas: { label: R.roas.label, default: true }, acos: { label: R.acos.label, default: true } };
       ORDER.filter(k => k !== 'spend' && k !== 'days' && k !== 'period').forEach(k => { dmeta[k] = { label: M[k].label, default: ['impressions','reach','cpm','link_clicks','ctr','msg_started','cost_per_msg'].includes(k) }; });   // (2026-09-28) ค่าเริ่มต้นตามที่เมฆกำหนด
@@ -101,7 +104,8 @@
       const prMeta = {}; prOrder.forEach(k => { prMeta[k] = { label: M[k].label, default: ['spend','impressions','reach','cpm','post_engagement','er','link_clicks','msg_started'].includes(k) }; });
       METRIC_CONFIGS.fbaPr = { order: prOrder, meta: prMeta };
       metricState.fbaPr = { order: [...prOrder], active: {} }; prOrder.forEach(k => { metricState.fbaPr.active[k] = !!prMeta[k].default; });
-      ['fbaCamp', 'fbaAds'].forEach(pg => { metricState[pg] = { order: [...METRIC_CONFIGS[pg].order], active: {} }; ORDER.forEach(k => { metricState[pg].active[k] = !!METRIC_CONFIGS[pg].meta[k].default; }); });
+      ['fbaCamp', 'fbaAds'].forEach(pg => { metricState[pg] = { order: [...METRIC_CONFIGS[pg].order], active: {} }; METRIC_CONFIGS[pg].order.forEach(k => { metricState[pg].active[k] = !!METRIC_CONFIGS[pg].meta[k].default; }); });
+      placeCvr(); if (typeof UIPrefs !== 'undefined' && UIPrefs.ready && UIPrefs.ready.then) UIPrefs.ready.then(placeCvr);
       if (typeof window.applyMetricPrefs === 'function') window.applyMetricPrefs(['fbaCamp', 'fbaAds', 'fbaDaily', 'fbaPr']);   // ใช้คอลัมน์ที่ผู้ใช้บันทึกไว้
       const _rr = window.rerenderPage;
       window.rerenderPage = p => { if (p === 'fbaCamp') renderCampaigns(); else if (p === 'fbaAds') renderAds(); else if (p === 'fbaDaily') renderDailyTable(); else if (p === 'fbaPr') renderPr(); else if (typeof _rr === 'function') _rr(p); };
@@ -649,8 +653,20 @@
     return [...g.values()].map(o => { o._nCamp = o._camps.length; o.parent_skus = o._skus.size ? [...o._skus] : null; delete o._skus; return o; });
   }
 
+  // (2026-12-23) คอลัมน์ / preset ที่ผู้ใช้บันทึกไว้ก่อนมี CVR: เติม CVR ถัดจาก ซื้อ (Meta นับ) ให้ครั้งเดียว (ถ้าผู้ใช้ปิดหรือย้ายเองทีหลัง ใช้ตามนั้น)
+  function placeCvr() {
+    if (typeof UIPrefs === 'undefined' || typeof metricState === 'undefined' || !metricState.fbaAds) return;
+    const put = o => { const x = o.filter(k => k !== 'cvr'); x.splice(x.indexOf('purchases') + 1, 0, 'cvr'); return x; };
+    const fix = v => { if (!v || !Array.isArray(v.order) || v.order.includes('cvr')) return false; v.order = put(v.order); v.active = { ...v.active, cvr: true }; return true; };
+    const key = 'metrics:fbaAds', st = metricState.fbaAds, usr = UIPrefs.user[key];
+    const fu = fix(usr), fd = fix(UIPrefs.defaults[key]);
+    if (st._prefApplied && (usr ? fu : fd)) st.order = put(st.order);   // ใช้ค่าที่บันทึกไว้ไปก่อนแล้ว → ย้ายตำแหน่งในตารางด้วย
+    Object.values(UIPrefs.user['presets:fbaAds'] || {}).forEach(fix);
+  }
+
   function renderAds() {
     fillProductFilter();
+    placeCvr();
     const ks = cols('fbaAds');
     if (!M[_adsSortKey]) _adsSortKey = 'spend';
     const q = (document.getElementById('fbaAdsSearch')?.value || '').toLowerCase().trim();
@@ -664,7 +680,7 @@
     const kf = document.getElementById('fbaAdsKol')?.value || '';
     if (kf) rows = rows.filter(a => kf === 'review' ? needsReview(a) : kf === 'kol' ? !!(a.kol_name || !a.own_page) : !(a.kol_name || !a.own_page));
     rows = sortRows(rows, _adsSortKey, _adsSortDir);
-    document.getElementById('theadFbaAds').innerHTML = `<tr><th>โพสต์</th><th>KOL</th><th>Ads</th><th>ชิ้นงาน</th><th>สินค้า</th>${ks.map(k => `<th class="sortable-th" data-k="${k}">${M[k].label} <span class="sort-ind"></span></th>`).join('')}</tr>`;
+    document.getElementById('theadFbaAds').innerHTML = `<tr><th>โพสต์</th><th>KOL</th><th>Ads</th><th>ชิ้นงาน</th><th>สินค้า</th>${ks.map(k => `<th class="sortable-th" data-k="${k}"${M[k].tip ? ` data-tip="${ttcEscAttr(M[k].tip)}"` : ''}>${M[k].label}${M[k].tip ? ' ⓘ' : ''} <span class="sort-ind"></span></th>`).join('')}</tr>`;
     bindSort('tblFbaAds', k => { if (_adsSortKey === k) _adsSortDir = _adsSortDir === 'desc' ? 'asc' : 'desc'; else { _adsSortKey = k; _adsSortDir = 'desc'; } renderAds(); });
     sortInd('tblFbaAds', _adsSortKey, _adsSortDir);
     document.getElementById('fba-ads-count').textContent = `(${fmt(rows.length)})`;
