@@ -44,26 +44,28 @@
   // รายการจากหน้าแบบเดิม (ก่อน 2026-12-23 บ่าย) ที่ผ่านคลัง = แปลงเป็นบรรทัดในแท็บคลัง
   const oldLine = (sku, src, dst, n) => ({ sku, ...(WH.includes(src) ? { dir: 'out', wh: src, loc: dst } : { dir: 'in', wh: dst, loc: src || FAC }), q: { [QTY]: String(n) } });
   const toList = (o, L, note) => { if (!L.length) return; if (!o.receive) o.receive = { src: WH[0], note: '', rows: [] }; o.receive.rows = [...o.receive.rows.filter(r => r.sku || qn(r)), ...L]; if (note && !String(o.receive.note || '').includes(note)) o.receive.note = [o.receive.note, note].filter(Boolean).join(' · '); };
-  const oldPend = p => p && (['receive', 'mt'].includes(p.args.p_kind) || (p.args.p_kind === 'transfer' && (p.args.p_rows || []).some(r => WH.includes(p.args.p_src) || WH.includes(r.dst))));
+  // ตัดสต็อกจากช่องทาง (แท็บเดิมเลือกได้) ไม่มีในหน้านี้แล้ว = บอกว่ามีอะไรบ้าง ไม่หายเงียบ
+  const noCut = (src, L) => { if (L.length) C.warn = `ร่างตัดสต็อกจาก ${src} ไม่ได้ย้ายมา: ${L.slice(0, 5).map(([s, n]) => `${s} × ${num(n)}`).join(', ')}${L.length > 5 ? ` และอีก ${num(L.length - 5)} ตัว` : ''}`; };
   function oldDraft(o) {
     const rowsOf = x => (x && Array.isArray(x.rows) ? x.rows : []).filter(r => r && r.q), T = o.transfer, V = o.receive;
     if (V && !rowsOf(V).some(r => r.dir)) { delete o.receive; toList(o, rowsOf(V).flatMap(r => WH.filter(l => Number(r.q[l])).map(l => oldLine(r.sku, null, l, r.q[l]))), V.note); }
-    if (o.mt) { toList(o, rowsOf(o.mt).filter(r => WH.includes(o.mt.src) && Number(r.q[QTY])).map(r => oldLine(r.sku, o.mt.src, CUT, r.q[QTY])), o.mt.note); delete o.mt; }   // แท็บตัดสต็อกเดิม (ถึง 2026-12-23)
+    if (o.mt) { const M = rowsOf(o.mt).filter(r => r.sku && Number(r.q[QTY])); if (!WH.includes(o.mt.src)) noCut(o.mt.src, M.map(r => [r.sku, r.q[QTY]])); toList(o, rowsOf(o.mt).filter(r => WH.includes(o.mt.src) && Number(r.q[QTY])).map(r => oldLine(r.sku, o.mt.src, CUT, r.q[QTY])), o.mt.note); delete o.mt; }   // แท็บตัดสต็อกเดิม (ถึง 2026-12-23)
     if (T) {
       const w = WH.includes(T.src), cs = w ? LOC : WH; toList(o, rowsOf(T).flatMap(r => cs.filter(l => l !== T.src && Number(r.q[l])).map(l => oldLine(r.sku, T.src, l, r.q[l]))), T.note);
       if (w) delete o.transfer; else rowsOf(T).forEach(r => WH.forEach(l => { delete r.q[l]; }));
     }
   }
-  // ชุดค้างส่งจากหน้าแบบเดิมที่เซิร์ฟเวอร์ปฏิเสธ = คืนเป็นร่างให้แก้
-  function oldBack(a) {
-    const src = a.p_kind === 'receive' ? null : a.p_src, W = r => WH.includes(src) || WH.includes(r.dst); toList(C.d, a.p_rows.filter(W).map(r => oldLine(r.sku, src, a.p_kind === 'mt' ? CUT : r.dst, r.qty)), a.p_note);
-    const D = C.d.transfer, X = a.p_kind === 'mt' ? [] : a.p_rows.filter(r => !W(r)); if (!X.length) return; if (!D.rows.some(r => r.sku)) { D.src = src; D.rows = []; }
+  // ชุดค้างส่งจากการเปิดหน้าครั้งก่อนที่เซิร์ฟเวอร์ปฏิเสธ = คืนเป็นร่างให้แก้
+  function giveBack(a) {
+    const src = a.p_kind === 'receive' ? null : a.p_src, L = a.p_rows.map(r => a.p_kind === 'wh' ? { ...r, dst: r.cut ? CUT : r.dst } : { ...r, src, dst: a.p_kind === 'mt' ? CUT : r.dst }), W = r => WH.includes(r.src) || WH.includes(r.dst);
+    toList(C.d, L.filter(W).map(r => oldLine(r.sku, r.src, r.dst, r.qty)), a.p_note); if (a.p_kind === 'mt') return noCut(src, L.filter(r => !W(r)).map(r => [r.sku, r.qty]));
+    const D = C.d.transfer, X = L.filter(r => !W(r)); if (!X.length) return; if (!D.rows.some(r => r.sku)) { D.src = src; D.rows = []; D.note = String(a.p_note || ''); }
     X.forEach(r => { let y = D.rows.find(z => z.sku === r.sku); if (!y) D.rows.push(y = { ...blank(), sku: r.sku }); y.q[r.dst] = String(r.qty); });
   }
   const locs = (dir, wh) => [...(dir === 'out' ? [] : [FAC]), ...WH.filter(l => l !== wh), ...CH, ...(dir === 'out' ? [CUT] : [])];   // ต้นทาง / ปลายทางที่เลือกได้ในแท็บคลัง
   function restore() {
     let o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* */ }
-    if (oldPend(C.pend)) delete o[C.pend.args.p_kind];   // ร่างนี้คือชุดที่ค้างส่งอยู่ ไม่ย้ายมาซ้ำ (เนื้อหาอยู่ใน C.pend แล้ว)
+    if (C.pend && !C.pend.back) { setPend({ ...C.pend, back: true }); delete o[C.pend.args.p_kind === 'wh' ? 'receive' : C.pend.args.p_kind]; }   // ร่างนี้คือชุดที่ค้างส่งอยู่ (เนื้อหาอยู่ใน C.pend) ไม่ย้ายมาซ้ำ และร่างอื่นที่ย้ายมาไม่โดนล้างตอนส่งสำเร็จ
     oldDraft(o);
     Object.keys(TABS).forEach(k => { const x = o[k]; C.d[k] = x && Array.isArray(x.rows) && x.rows.length && TABS[k].list.includes(x.src) ? { src: x.src, note: String(x.note || ''), rows: x.rows.map(r => ({ sku: String((r && r.sku) || ''), dir: r && r.dir === 'out' ? 'out' : 'in', wh: r && WH.includes(r.wh) ? r.wh : WH[0], loc: r && locs(r.dir, WH.includes(r.wh) ? r.wh : WH[0]).includes(r.loc) ? r.loc : '', q: { ...((r && r.q) || {}) } })) } : fresh(k); });
   }
@@ -239,8 +241,8 @@
     C.busy = false;
     if (err && !/^[0-9A-Z]{5}$/.test(err.code || '')) { calc(); toast('ยังไม่รู้ว่าบันทึกสำเร็จหรือไม่ กดส่งชุดเดิมอีกครั้ง (ไม่ลงซ้ำ)'); return; }
     setPend(null);
-    const old = oldPend(p); if (err && old) { oldBack(p.args); touch(); draw(); }
-    if (err) { calc(); toast('บันทึกไม่สำเร็จ: ' + err.message); return; }
+    C.warn = ''; const old = p.back; if (err && old) { giveBack(p.args); touch(); draw(); }
+    if (err) { calc(); toast('บันทึกไม่สำเร็จ: ' + err.message + (C.warn ? ' · ' + C.warn : '')); return; }
     const k = p.args.p_kind === 'wh' ? 'receive' : p.args.p_kind; if (!old) C.d[k] = fresh(k); if (!old && TABS[k].list.includes(p.args.p_src)) C.d[k].src = p.args.p_src; touch();
     toast(j && j.dup ? 'ชุดนี้บันทึกไว้แล้ว ไม่ลงซ้ำ' : `บันทึกแล้ว ${num(p.n)} ${p.args.p_kind === 'wh' ? 'รายการ' : 'สินค้า'}`); C.page = 1; draw(); await load(C.day || p.args.p_day);
   }
@@ -295,9 +297,9 @@
 
   function init() {
     try { C.pend = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { C.pend = null; } if (C.pend && !(C.pend.args && C.pend.args.p_batch && Array.isArray(C.pend.args.p_rows))) setPend(null);
-    restore(); if (oldPend(C.pend)) touch(); const t = ymd(new Date()); $('mvtDate').value = t; $('mvtDate').max = t; $('mvtDate').min = '2026-12-01';
+    restore(); if (C.pend || C.warn) touch(); if (C.warn) toast(C.warn); const t = ymd(new Date()); $('mvtDate').value = t; $('mvtDate').max = t; $('mvtDate').min = '2026-12-01';
     $('mvtDate').addEventListener('change', () => $('mvtBtn').classList.add('dirty')); $('mvtBtn').onclick = () => { if ($('mvtDate').value) load($('mvtDate').value); };
-    $('mvtTabs').onclick = e => { const b = e.target.closest('button[data-v]'); if (b && !C.busy) { C.tab = b.dataset.v; pop(null); draw(); } };
+    $('mvtTabs').onclick = e => { const b = e.target.closest('button[data-v]'); if (b && !C.busy && TABS[b.dataset.v]) { C.tab = b.dataset.v; pop(null); draw(); } };
     $('mvtNote').oninput = e => { cur().note = e.target.value; touch(); };
     $('mvtAdd').onclick = addRow; $('mvtPaste').onclick = () => { if (C.day) pasteDlg(); else toast('รอโหลดรายชื่อสินค้าก่อน'); }; $('mvtSave').onclick = save;
     $('mvtClr').onclick = async () => { if (cur().rows.some(r => r.sku || rowSum(r)) && !(await uiConfirm('ล้างที่กรอกไว้', { text: 'ล้างทุกบรรทัดในแท็บนี้ที่ยังไม่ได้บันทึก', ok: 'ล้าง', tone: 'bad' }))) return; const { src } = cur(); C.d[C.tab] = { ...fresh(C.tab), src }; touch(); draw(); };
