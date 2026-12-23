@@ -105,6 +105,7 @@
       METRIC_CONFIGS.fbaPr = { order: prOrder, meta: prMeta };
       metricState.fbaPr = { order: [...prOrder], active: {} }; prOrder.forEach(k => { metricState.fbaPr.active[k] = !!prMeta[k].default; });
       ['fbaCamp', 'fbaAds'].forEach(pg => { metricState[pg] = { order: [...METRIC_CONFIGS[pg].order], active: {} }; METRIC_CONFIGS[pg].order.forEach(k => { metricState[pg].active[k] = !!METRIC_CONFIGS[pg].meta[k].default; }); });
+      placeCvr(); if (typeof UIPrefs !== 'undefined' && UIPrefs.ready && UIPrefs.ready.then) UIPrefs.ready.then(placeCvr);
       if (typeof window.applyMetricPrefs === 'function') window.applyMetricPrefs(['fbaCamp', 'fbaAds', 'fbaDaily', 'fbaPr']);   // ใช้คอลัมน์ที่ผู้ใช้บันทึกไว้
       const _rr = window.rerenderPage;
       window.rerenderPage = p => { if (p === 'fbaCamp') renderCampaigns(); else if (p === 'fbaAds') renderAds(); else if (p === 'fbaDaily') renderDailyTable(); else if (p === 'fbaPr') renderPr(); else if (typeof _rr === 'function') _rr(p); };
@@ -652,14 +653,15 @@
     return [...g.values()].map(o => { o._nCamp = o._camps.length; o.parent_skus = o._skus.size ? [...o._skus] : null; delete o._skus; return o; });
   }
 
-  // (2026-12-23) คนที่บันทึกลำดับคอลัมน์ไว้ก่อนมี CVR: ระบบกลางจะต่อคอลัมน์ใหม่ไว้ท้ายสุด → ย้ายมาอยู่ถัดจาก ซื้อ (Meta นับ) ครั้งเดียว (ถ้าผู้ใช้จัดลำดับเองทีหลัง ใช้ตามนั้น)
+  // (2026-12-23) คอลัมน์ / preset ที่ผู้ใช้บันทึกไว้ก่อนมี CVR: เติม CVR ถัดจาก ซื้อ (Meta นับ) ให้ครั้งเดียว (ถ้าผู้ใช้ปิดหรือย้ายเองทีหลัง ใช้ตามนั้น)
   function placeCvr() {
-    const st = typeof metricState !== 'undefined' && metricState.fbaAds, key = 'metrics:fbaAds';
-    if (!st || typeof UIPrefs === 'undefined') return;
-    const saved = UIPrefs.user[key] || UIPrefs.defaults[key];
-    if (!saved || !Array.isArray(saved.order) || saved.order.includes('cvr') || st._cvrFor === saved) return;
-    st._cvrFor = saved;
-    const o = st.order.filter(k => k !== 'cvr'); o.splice(o.indexOf('purchases') + 1, 0, 'cvr'); st.order = o;
+    if (typeof UIPrefs === 'undefined' || typeof metricState === 'undefined' || !metricState.fbaAds) return;
+    const put = o => { const x = o.filter(k => k !== 'cvr'); x.splice(x.indexOf('purchases') + 1, 0, 'cvr'); return x; };
+    const fix = v => { if (!v || !Array.isArray(v.order) || v.order.includes('cvr')) return false; v.order = put(v.order); v.active = { ...v.active, cvr: true }; return true; };
+    const key = 'metrics:fbaAds', st = metricState.fbaAds, usr = UIPrefs.user[key];
+    const fu = fix(usr), fd = fix(UIPrefs.defaults[key]);
+    if (st._prefApplied && (usr ? fu : fd)) st.order = put(st.order);   // ใช้ค่าที่บันทึกไว้ไปก่อนแล้ว → ย้ายตำแหน่งในตารางด้วย
+    Object.values(UIPrefs.user['presets:fbaAds'] || {}).forEach(fix);
   }
 
   function renderAds() {
