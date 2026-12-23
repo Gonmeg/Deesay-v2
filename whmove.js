@@ -1,5 +1,5 @@
 // whmove.js (2026-12-22) — หน้า Warehouse: รับเข้า / โอนคลัง (แทนการกรอกในชีทตัดสต็อก)
-// 3 แท็บ: โอนระหว่างคลัง · รับเข้าจากโรงงาน · ตัดสต็อก · สินค้า 1 ตัว = 1 บรรทัด ปลายทางเป็นคอลัมน์ · วางจาก Excel ได้
+// 3 แท็บ (2026-12-23): โอนระหว่างช่องทาง · รับของเข้า-ออกคลัง (เลือกคลัง แล้วกรอกเข้า / ออกในบรรทัดเดียว) · ตัดสต็อก · สินค้า 1 ตัว = 1 บรรทัด ปลายทางเป็นคอลัมน์ · วางจาก Excel ได้
 // kind 'mt' = ตัดสต็อกออกจากคลังที่ไม่มีออเดอร์ (2026-12-23 เดิมเป็นขายออก Modern Trade · MT และตัวแทนมีในไฟล์ Facebook อยู่แล้ว ไม่ต้องกรอก)
 // เก็บที่ตาราง wh_move ผ่าน RPC wh_move_save / wh_move_day / wh_move_edit (สิทธิ์ wh_can_use) · แก้ / ยกเลิกเก็บแถวเดิมไว้
 // ช่วงทดลอง: ชีทยังเป็นตัวจริง ยอดที่ลงที่นี่ยังไม่เข้า inventory_movements (กันนับซ้ำ) · "มีอยู่ที่ต้นทาง" = ยอดตามชีทรอบล่าสุด
@@ -13,15 +13,20 @@
   const thd = s => { const [y, m, d] = s.split('-').map(Number); return `${d} ${TH_M[m - 1]} ${String(y + 543).slice(2)}`; };
   const info = (t, b) => `<span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>${t}</b><br>${b}</span></span>`;
   const CH = ['Online', 'TikTok', 'Marketplace', 'Dealer', 'Modern trade'], WH = ['01 - 111/53', '03 - พระราม2', '02 - 44/1'], LOC = [...WH, ...CH];
-  const KIND = { transfer: 'โอน', receive: 'รับเข้า', mt: 'ตัดสต็อก' }, QTY = 'จำนวน';
-  const TABS = { transfer: { src: 'โอนจาก', def: '01 - 111/53' }, receive: {}, mt: { src: 'ตัดจาก', def: '03 - พระราม2' } }, NOTE_PH = { transfer: 'เช่น เลขที่ใบโอน', receive: 'เช่น เลขที่ใบรับของ', mt: 'ใส่หรือไม่ใส่ก็ได้' };
+  const QTY = 'จำนวน', IN = 'รับเข้า', FAC = 'โรงงาน';
+  // ประเภทที่แสดง: รายการที่ผ่านคลัง = เข้า / ออกคลัง · ช่องทางถึงช่องทาง = โอน
+  const grp = x => x.kind === 'mt' ? 'mt' : x.kind === 'receive' || WH.includes(x.src) || WH.includes(x.dst) ? 'receive' : 'transfer';
+  const kindOf = x => x.kind === 'mt' ? 'ตัดสต็อก' : grp(x) === 'transfer' ? 'โอน' : x.kind === 'receive' || !WH.includes(x.src) ? 'รับเข้าคลัง' : 'ออกจากคลัง';
+  const TABS = { transfer: { src: 'โอนจาก', def: 'Online', list: CH }, receive: { src: 'คลัง', def: WH[0], list: WH }, mt: { src: 'ตัดจาก', def: WH[1], list: LOC } }, NOTE_PH = { transfer: 'เช่น เลขที่ใบโอน', receive: 'เช่น เลขที่ใบรับของ / ใบเบิก', mt: 'ใส่หรือไม่ใส่ก็ได้' };
   let KEY = 'wh_move_draft', PKEY = 'wh_move_pending';   // + รหัสผู้ใช้ (เครื่องที่ใช้ร่วมกันไม่เห็นร่างของกัน)
-  const blank = () => ({ sku: '', q: {} }), fresh = k => ({ src: TABS[k].def || null, note: '', rows: [blank()] });
+  const blank = () => ({ sku: '', q: {} }), fresh = k => ({ src: TABS[k].def, from: FAC, note: '', rows: [blank()] });
   const C = { tab: 'transfer', d: {}, day: null, saved: [], pos: {}, names: {}, skus: [], flt: '', page: 1, size: 10, seq: 0, busy: false, pend: null, edit: null, got: 0 };
   const cur = () => C.d[C.tab];
-  const cols = () => C.tab === 'mt' ? [QTY] : C.tab === 'receive' ? WH : [...CH, ...WH].filter(l => l !== cur().src);
+  const groups = () => { const s = cur().src; return C.tab === 'mt' ? [['', [QTY]]] : C.tab === 'receive' ? [['รับเข้า (ชิ้น)', [IN]], ['ออกไปช่องทาง (ชิ้น)', CH], ['ออกไปคลัง (ชิ้น)', WH.filter(l => l !== s)]] : [['โอนไปช่องทาง (ชิ้น)', CH.filter(l => l !== s)]]; };
+  const cols = () => groups().flatMap(g => g[1]), firsts = () => new Set(groups().map(g => g[1][0]));
   const have = sku => (C.pos[sku] || {})[cur().src] || 0;
   const rowSum = r => cols().reduce((a, c) => a + (Number(r.q[c]) || 0), 0);
+  const outSum = r => rowSum(r) - (C.tab === 'receive' ? Number(r.q[IN]) || 0 : 0), left = r => have(r.sku) + rowSum(r) - 2 * outSum(r), over = r => outSum(r) > 0 && left(r) < 0;   // เหลือ = มีอยู่ + เข้า − ออก
   const known = sku => Object.prototype.hasOwnProperty.call(C.names, sku);
   const toast = msg => { const t = $('whToast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 3200); };
   // ร่างที่ยังไม่บันทึก เก็บในเครื่องนี้ (รีเฟรช / ปิดหน้าแล้วไม่หาย)
@@ -29,50 +34,52 @@
   function restore() {
     let o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* */ }
     if (o.mt && !(o.mt.rows || []).some(r => r && r.sku)) delete o.mt;   // ร่างว่างที่ยังจำต้นทางเดิม (Modern trade)
-    Object.keys(TABS).forEach(k => { const x = o[k]; C.d[k] = x && Array.isArray(x.rows) && x.rows.length ? { src: TABS[k].def ? (LOC.includes(x.src) ? x.src : TABS[k].def) : null, note: String(x.note || ''), rows: x.rows.map(r => ({ sku: String((r && r.sku) || ''), q: { ...((r && r.q) || {}) } })) } : fresh(k); });
+    Object.keys(TABS).forEach(k => { const x = o[k]; C.d[k] = x && Array.isArray(x.rows) && x.rows.length && TABS[k].list.includes(x.src) ? { src: x.src, from: CH.includes(x.from) ? x.from : FAC, note: String(x.note || ''), rows: x.rows.map(r => ({ sku: String((r && r.sku) || ''), q: { ...((r && r.q) || {}) } })) } : fresh(k); });
   }
 
   // ───── ตารางกรอก ─────
+  const ddFill = (el, list, val, fn) => { el.innerHTML = `<button type="button" class="ui-dd-btn"><span>${esc(val)}</span></button><div class="ui-dd-menu">${list.map(l => `<button type="button" class="ui-dd-item" data-v="${esc(l)}" aria-selected="${l === val}">${esc(l)}</button>`).join('')}</div>`; el._pick = v => { if (v !== val) fn(v); }; };
   function srcDd() {
-    const t = TABS[C.tab], el = $('mvtSrc'); $('mvtSrcF').style.display = t.src ? '' : 'none'; if (!t.src) return;
-    $('mvtSrcL').innerHTML = esc(t.src) + (C.tab === 'mt' ? ' ' + iOut : '');
-    el.innerHTML = `<button type="button" class="ui-dd-btn"><span>${esc(cur().src)}</span></button><div class="ui-dd-menu">${LOC.map(l => `<button type="button" class="ui-dd-item" data-v="${esc(l)}" aria-selected="${l === cur().src}">${esc(l)}</button>`).join('')}</div>`;
-    el._pick = v => {
-      if (v === cur().src) return; const lost = cur().rows.reduce((a, r) => a + (Number(r.q[v]) || 0), 0);
+    const t = TABS[C.tab]; $('mvtSrcL').innerHTML = esc(t.src) + (C.tab === 'mt' ? ' ' + iOut : '');
+    ddFill($('mvtSrc'), t.list, cur().src, v => {
+      const lost = cur().rows.reduce((a, r) => a + (Number(r.q[v]) || 0), 0);
       cur().rows.forEach(r => { delete r.q[v]; }); cur().src = v; touch(); draw(); if (lost) toast(`ล้างช่อง ${v} แล้ว (${num(lost)} ชิ้น) เพราะเป็นต้นทาง`);
-    };
+    });
+    $('mvtFromF').style.display = C.tab === 'receive' ? '' : 'none'; $('mvtFromL').innerHTML = 'รับเข้าจาก ' + iFrom;
+    if (C.tab === 'receive') ddFill($('mvtFrom'), [FAC, ...CH], cur().from, v => { cur().from = v; touch(); draw(); });
   }
   function head() {
-    const k = C.tab, cs = cols(), nCh = cs.filter(c => CH.includes(c)).length, gs = i => i === 0 || i === nCh ? ' class="gs"' : '';
+    const k = C.tab, G = groups(), f = firsts(), nm = c => c === IN ? 'จาก' + (cur().from === FAC ? '' : ' ') + cur().from : c;
     if (k === 'mt') return `<tr><th>#</th><th class="l">สินค้า</th><th>มีอยู่ที่ต้นทาง ${iHave}</th><th class="gs">จำนวน (ชิ้น)</th><th class="gs">เหลือที่ต้นทาง ${iLeft}</th><th></th></tr>`;
-    if (k === 'receive') return `<tr><th rowspan="2">#</th><th class="l" rowspan="2">สินค้า</th><th colspan="${cs.length}" class="wh-gh gs">รับเข้าที่คลัง (ชิ้น)</th><th rowspan="2" class="gs">รวมรับเข้า</th><th rowspan="2"></th></tr><tr>${cs.map((c, i) => `<th${i ? '' : ' class="gs"'}>${esc(c)}</th>`).join('')}</tr>`;
-    return `<tr><th rowspan="2">#</th><th class="l" rowspan="2">สินค้า</th><th rowspan="2">มีอยู่ที่ต้นทาง ${iHave}</th><th colspan="${nCh}" class="wh-gh gs">โอนไปช่องทาง (ชิ้น)</th><th colspan="${cs.length - nCh}" class="wh-gh gs">โอนไปคลัง (ชิ้น)</th><th rowspan="2" class="gs">รวมโอน</th><th rowspan="2">เหลือที่ต้นทาง ${iLeft}</th><th rowspan="2"></th></tr><tr>${cs.map((c, i) => `<th${gs(i)}>${esc(c)}</th>`).join('')}</tr>`;
+    return `<tr><th rowspan="2">#</th><th class="l" rowspan="2">สินค้า</th><th rowspan="2">${k === 'receive' ? 'มีอยู่ในคลัง' : 'มีอยู่ที่ต้นทาง'} ${iHave}</th>${G.map(g => `<th colspan="${g[1].length}" class="wh-gh gs">${g[0]}</th>`).join('')}${k === 'receive' ? `<th rowspan="2" class="gs">เหลือในคลัง ${iLeftW}</th>` : ''}<th rowspan="2"></th></tr><tr>${cols().map(c => `<th${f.has(c) ? ' class="gs"' : ''}>${esc(nm(c))}</th>`).join('')}</tr>`;
   }
-  const iHave = info('มีอยู่ที่ต้นทาง', 'ยอดคงเหลือของคลังต้นทาง ตามชีทตัดสต็อกรอบล่าสุดที่ระบบดึงมา<br><b>ไม่รวม</b> รายการที่ลงในหน้านี้ (ช่วงทดลองยังใช้ชีทเป็นตัวจริง)');
+  const iHave = info('มีอยู่', 'ยอดคงเหลือของคลัง / ช่องทางที่เลือก ตามชีทตัดสต็อกรอบล่าสุดที่ระบบดึงมา<br><b>ไม่รวม</b> รายการที่ลงในหน้านี้ (ช่วงทดลองยังใช้ชีทเป็นตัวจริง)');
   const iOut = info('ตัดสต็อก', 'ตัดของออกจากคลังโดยไม่มีออเดอร์ในระบบ เช่น ของที่ออกจากพระราม2 โดยตรง<br><b>ไม่ต้องลง</b> TikTok, Shopee, Lazada, Facebook, ตัวแทน และ Modern Trade เพราะระบบนับจากออเดอร์และไฟล์ที่อัปโหลดแล้ว');
+  const iFrom = info('รับเข้าจาก', 'ปกติเลือกโรงงาน<br>ช่องทางคืนของกลับเข้าคลัง ให้เลือกช่องทางนั้น<br>ของที่ย้ายมาจากอีกคลัง ให้เลือกคลังต้นทาง แล้วกรอกที่ช่องออกไปคลัง ไม่ต้องกรอกรับเข้าซ้ำ');
+  const iLeftW = info('เหลือในคลัง', 'มีอยู่ในคลัง + รับเข้า − ออกทั้งหมดในบรรทัดนี้<br>สีแดง = ออกมากกว่ายอดในระบบ ช่วงทดลองยังบันทึกได้ ระบบจะถามยืนยันก่อน');
   const iLeft = info('เหลือที่ต้นทาง', 'มีอยู่ที่ต้นทาง − จำนวนที่กรอกในบรรทัดนี้<br>สีแดง = มากกว่ายอดในระบบ ช่วงทดลองยังบันทึกได้ ระบบจะถามยืนยันก่อน (ถ้าลงในชีทไปแล้ว ยอดต้นทางจะถูกหักไปก่อน)');
   function draw() {
     [...$('mvtTabs').children].forEach(b => b.classList.toggle('on', b.dataset.v === C.tab));
     srcDd(); $('mvtNote').value = cur().note; $('mvtNote').placeholder = NOTE_PH[C.tab]; $('mvtDay').textContent = C.day ? `ลงรายการวันที่ ${thd(C.day)}` : '';
     $('mvtHead').innerHTML = head();
-    const k = C.tab, cs = cols(), nCh = cs.filter(c => CH.includes(c)).length;
+    const k = C.tab, cs = cols(), f = firsts();
     $('mvtBody').innerHTML = cur().rows.map((r, i) => `<tr data-i="${i}"><td class="no">${i + 1}</td><td class="l"><input class="wh-in mvt-sku" data-c="sku" value="${esc(r.sku)}" placeholder="พิมพ์ SKU หรือชื่อ" autocomplete="off" aria-label="สินค้า บรรทัด ${i + 1}"><span class="wh-sub nm"></span></td>`
-      + (k === 'receive' ? '' : '<td class="hv"></td>')
-      + cs.map((c, j) => `<td${j === 0 || (k === 'transfer' && j === nCh) ? ' class="gs"' : ''}><input class="wh-in q" inputmode="numeric" data-c="${esc(c)}" value="${r.q[c] ? num(r.q[c]) : ''}" placeholder="0" autocomplete="off" aria-label="${esc(c)} บรรทัด ${i + 1}"></td>`).join('')
-      + (k === 'mt' ? '' : '<td class="gs tot"></td>') + (k === 'receive' ? '' : `<td class="lf${k === 'mt' ? ' gs' : ''}"></td>`) + `<td><button type="button" class="x" data-x="${i}" title="ลบบรรทัด" aria-label="ลบบรรทัด ${i + 1}">✕</button></td></tr>`).join('');
+      + '<td class="hv"></td>'
+      + cs.map(c => `<td${f.has(c) ? ' class="gs"' : ''}><input class="wh-in q" inputmode="numeric" data-c="${esc(c)}" value="${r.q[c] ? num(r.q[c]) : ''}" placeholder="0" autocomplete="off" aria-label="${esc(c)} บรรทัด ${i + 1}"></td>`).join('')
+      + (k === 'transfer' ? '' : '<td class="lf gs"></td>') + `<td><button type="button" class="x" data-x="${i}" title="ลบบรรทัด" aria-label="ลบบรรทัด ${i + 1}">✕</button></td></tr>`).join('');
     calc();
   }
   function calc() {   // เติมตัวเลขที่คิดจากที่กรอก โดยไม่วาดช่องกรอกใหม่ (เคอร์เซอร์ไม่หลุด)
     const k = C.tab, cs = cols(), dup = {}; cur().rows.forEach(r => { if (r.sku) dup[r.sku] = (dup[r.sku] || 0) + 1; });
     [...$('mvtBody').children].forEach((tr, i) => {
-      const r = cur().rows[i], s = rowSum(r), ok = known(r.sku), h = have(r.sku), nm = tr.querySelector('.nm');
+      const r = cur().rows[i], ok = known(r.sku), h = have(r.sku), ov = ok && over(r), nm = tr.querySelector('.nm');
       nm.textContent = !r.sku ? '' : !C.day || (popIn && !ok && tr.contains(popIn)) ? '' : !ok ? 'ไม่พบสินค้านี้' : dup[r.sku] > 1 ? 'สินค้าซ้ำกัน รวมเป็นบรรทัดเดียว' : C.names[r.sku] || '—';
       nm.classList.toggle('err', !!r.sku && !!C.day && (!ok || dup[r.sku] > 1));
-      if (k !== 'receive') { tr.querySelector('.hv').textContent = ok ? num(h) : '—'; const lf = tr.querySelector('.lf'); lf.innerHTML = !ok ? '—' : h - s < 0 && s > 0 ? `${num(h - s)}<span class="ov">เกินยอด ${num(s - h)}</span>` : num(h - s); lf.classList.toggle('neg', ok && h - s < 0 && s > 0); }
-      const t = tr.querySelector('.tot'); if (t) t.innerHTML = s ? `<b>${num(s)}</b>` : '—';
+      const hv = tr.querySelector('.hv'), lf = tr.querySelector('.lf'), warn = ov ? `<span class="ov">เกินยอด ${num(-left(r))}</span>` : '';
+      hv.innerHTML = !ok ? '—' : num(h) + (lf ? '' : warn); (lf || hv).classList.toggle('neg', ov); if (lf) lf.innerHTML = !ok ? '—' : num(left(r)) + warn;
     });
-    const R = cur().rows.filter(r => r.sku && rowSum(r) > 0), all = R.reduce((a, r) => a + rowSum(r), 0), tc = c => R.reduce((a, r) => a + (Number(r.q[c]) || 0), 0), nCh = cs.filter(c => CH.includes(c)).length, hv = R.reduce((a, r) => a + have(r.sku), 0);
-    $('mvtFoot').innerHTML = `<tr><td></td><td class="l">รวม ${num(R.length)} สินค้า</td>${k === 'receive' ? '' : `<td>${num(hv)}</td>`}${cs.map((c, j) => `<td${j === 0 || (k === 'transfer' && j === nCh) ? ' class="gs"' : ''}>${tc(c) ? num(tc(c)) : '—'}</td>`).join('')}${k === 'mt' ? '' : `<td class="gs">${num(all)}</td>`}${k === 'receive' ? '' : `<td${k === 'mt' ? ' class="gs"' : ''}>${num(hv - all)}</td>`}<td></td></tr>`;
+    const R = cur().rows.filter(r => r.sku && rowSum(r) > 0), tc = c => R.reduce((a, r) => a + (Number(r.q[c]) || 0), 0), f = firsts(), hv = R.reduce((a, r) => a + have(r.sku), 0);
+    $('mvtFoot').innerHTML = `<tr><td></td><td class="l">รวม ${num(R.length)} สินค้า</td><td>${num(hv)}</td>${cs.map(c => `<td${f.has(c) ? ' class="gs"' : ''}>${tc(c) ? num(tc(c)) : '—'}</td>`).join('')}${k === 'transfer' ? '' : `<td class="gs">${num(R.reduce((a, r) => a + left(r), 0))}</td>`}<td></td></tr>`;
     const lock = C.busy || !!C.pend;   // ระหว่างส่ง / ยังไม่รู้ผลของชุดก่อน = ล็อกทั้งกล่อง (กันลงซ้ำ / พิมพ์หาย)
     $('mvtSave').textContent = C.busy ? 'กำลังบันทึก…' : C.pend ? 'ส่งชุดเดิมอีกครั้ง' : R.length ? `บันทึก ${num(R.length)} สินค้า` : 'บันทึก'; $('mvtSave').disabled = C.busy || (!C.pend && (!R.length || !C.day));
     $('mvtCard').querySelectorAll('input, .mvt-bar button, #mvtTabs button, #mvtAdd, #mvtClr, .x').forEach(e => { e.disabled = lock; });
@@ -93,7 +100,7 @@
 
   // ───── วางจาก Excel ─────
   const norm = s => String(s || '').toLowerCase().replace(/[\s./_-]/g, '');
-  const ALIAS = { mt: 'Modern trade', moderntrade: 'Modern trade', shopee: 'Marketplace', shopeelazada: 'Marketplace', ตัวแทน: 'Dealer', ออนไลน์: 'Online', '01': WH[0], '03': WH[1], '02': WH[2], พระราม2: WH[1], '11153': WH[0], '441': WH[2], จำนวน: QTY, จำนวนชิ้น: QTY, qty: QTY };
+  const ALIAS = { รับเข้า: IN, รับเข้าจากโรงงาน: IN, จากโรงงาน: IN, รับเข้าชิ้น: IN, mt: 'Modern trade', moderntrade: 'Modern trade', shopee: 'Marketplace', shopeelazada: 'Marketplace', ตัวแทน: 'Dealer', ออนไลน์: 'Online', '01': WH[0], '03': WH[1], '02': WH[2], พระราม2: WH[1], '11153': WH[0], '441': WH[2], จำนวน: QTY, จำนวนชิ้น: QTY, qty: QTY };
   const colOf = t => LOC.find(l => norm(l) === norm(t)) || ALIAS[norm(t)] || null;
   const qtyOf = v => { const w = String(v).trim().replace(/\.0+$/, ''), n = w.replace(/,/g, ''); return /^(\d+|\d{1,3}(,\d{3})+)$/.test(w) && /^\d{1,7}$/.test(n) && Number(n) <= 1000000 ? Number(n) : null; };
   const isTot = t => /^(รวม|total|มีอยู่|คงเหลือ|เหลือ|ชื่อ|สินค้า|name|product|หมายเหตุ|note|#|no\.?$|ลำดับ)/i.test(String(t).trim());   // คอลัมน์ที่ไม่ใช่ปลายทาง ข้ามได้
@@ -144,7 +151,7 @@
     if (err && !/^[0-9A-Z]{5}$/.test(err.code || '')) { calc(); toast('ยังไม่รู้ว่าบันทึกสำเร็จหรือไม่ กดส่งชุดเดิมอีกครั้ง (ไม่ลงซ้ำ)'); return; }
     setPend(null);
     if (err) { calc(); toast('บันทึกไม่สำเร็จ: ' + err.message); return; }
-    const k = p.args.p_kind; C.d[k] = fresh(k); if (p.args.p_src) C.d[k].src = p.args.p_src; touch();
+    const k = p.args.p_kind === 'wh' ? 'receive' : p.args.p_kind; C.d[k] = { ...fresh(k), from: C.d[k].from }; if (TABS[k].list.includes(p.args.p_src)) C.d[k].src = p.args.p_src; touch();
     toast(j && j.dup ? 'ชุดนี้บันทึกไว้แล้ว ไม่ลงซ้ำ' : `บันทึกแล้ว ${num(p.n)} สินค้า`); C.page = 1; draw(); await load(C.day || p.args.p_day);
   }
   async function save() {
@@ -156,11 +163,11 @@
       if (seen.has(r.sku)) { toast(`${r.sku} มีมากกว่า 1 บรรทัด รวมเป็นบรรทัดเดียวก่อน`); focusCell(D.rows.indexOf(r), 'sku'); return; } seen.add(r.sku);
       if (!rowSum(r)) { toast(`${r.sku} ยังไม่ได้กรอกจำนวน`); focusCell(D.rows.indexOf(r), cs[0]); return; }
     }
-    const rows = R.flatMap(r => cs.filter(c => Number(r.q[c]) > 0).map(c => ({ sku: r.sku, dst: k === 'mt' ? null : c, qty: Number(r.q[c]) }))); if (!rows.length) return;
-    const neg = k === 'receive' ? [] : R.filter(r => have(r.sku) - rowSum(r) < 0), q = [];
+    const rows = R.flatMap(r => cs.filter(c => Number(r.q[c]) > 0).map(c => ({ sku: r.sku, ...(k !== 'receive' ? { dst: k === 'mt' ? null : c } : c === IN ? { src: D.from === FAC ? null : D.from, dst: D.src } : { src: D.src, dst: c }), qty: Number(r.q[c]) }))); if (!rows.length) return;
+    const neg = R.filter(over), q = [];
     if (day !== ymd(new Date())) q.push(`ลงย้อนหลังเป็นวันที่ ${thd(day)}`);
     if (neg.length) q.push(`${neg.slice(0, 5).map(r => r.sku).join(', ')}${neg.length > 5 ? ` และอีก ${num(neg.length - 5)} ตัว` : ''} มากกว่ายอดที่ ${D.src} ในระบบ`);
-    const args = { p_batch: crypto.randomUUID(), p_day: day, p_kind: k, p_src: D.src, p_note: D.note, p_rows: rows };
+    const args = { p_batch: crypto.randomUUID(), p_day: day, p_kind: k === 'receive' ? 'wh' : k, p_src: D.src, p_note: D.note, p_rows: rows };
     C.busy = true; calc(); let ok = true; try { if (q.length) ok = await uiConfirm('ยืนยันบันทึก', { text: q.join(' · '), ok: 'บันทึก' }); } finally { C.busy = false; }
     if (!ok) { calc(); return; }
     setPend({ args, n: R.length }); await send();
@@ -168,11 +175,11 @@
 
   // ───── บันทึกแล้ว ─────
   function drawSaved() {
-    const L = C.saved.filter(r => !C.flt || r.kind === C.flt), pages = Math.max(1, Math.ceil(L.length / C.size)); C.page = Math.min(Math.max(1, C.page), pages);
+    const L = C.saved.filter(r => !C.flt || grp(r) === C.flt), pages = Math.max(1, Math.ceil(L.length / C.size)); C.page = Math.min(Math.max(1, C.page), pages);
     [...$('mvtFlt').children].forEach(b => b.classList.toggle('on', b.dataset.v === C.flt)); [...$('mvtPgSize').children].forEach(b => b.classList.toggle('on', Number(b.dataset.v) === C.size));
     $('mvtSavedT').textContent = C.day === ymd(new Date()) ? 'บันทึกแล้ววันนี้' : C.day ? `บันทึกแล้ว ${thd(C.day)}` : 'บันทึกแล้ว'; $('mvtSavedN').textContent = C.day ? `${num(L.length)} รายการ · ${num(L.reduce((a, r) => a + r.qty, 0))} ชิ้น` : '';
     $('mvtList').innerHTML = L.slice((C.page - 1) * C.size, C.page * C.size).map(r => { const ed = C.edit === r.id;
-      return `<tr><td>${hm(new Date(r.at))}</td><td><span class="wh-pill">${KIND[r.kind]}</span></td><td class="l"><b>${esc(r.sku)}</b> <span class="wh-sub">${esc(C.names[r.sku] || '')}</span></td><td class="l">${esc(r.src || 'โรงงาน')}</td><td class="l">${esc(r.dst || '—')}</td><td>${ed ? `<input class="wh-in q" id="mvtEd" inputmode="numeric" value="${r.qty}" style="width:90px;margin:auto" aria-label="จำนวนใหม่">` : `<b>${num(r.qty)}</b>`}</td><td class="l">${esc(r.note || '')}</td><td>${esc(String(r.by || '—').split('@')[0])}</td><td style="white-space:nowrap">${ed ? `<button type="button" class="wh-link" data-a="ok" data-id="${r.id}">บันทึก</button> &nbsp; <button type="button" class="wh-link" data-a="no">ปิด</button>` : `<button type="button" class="wh-link" data-a="ed" data-id="${r.id}">แก้ไข</button> &nbsp; <button type="button" class="wh-link" data-a="rm" data-id="${r.id}">ยกเลิก</button>`}</td></tr>`; }).join('')
+      return `<tr><td>${hm(new Date(r.at))}</td><td><span class="wh-pill">${kindOf(r)}</span></td><td class="l"><b>${esc(r.sku)}</b> <span class="wh-sub">${esc(C.names[r.sku] || '')}</span></td><td class="l">${esc(r.src || FAC)}</td><td class="l">${esc(r.dst || '—')}</td><td>${ed ? `<input class="wh-in q" id="mvtEd" inputmode="numeric" value="${r.qty}" style="width:90px;margin:auto" aria-label="จำนวนใหม่">` : `<b>${num(r.qty)}</b>`}</td><td class="l">${esc(r.note || '')}</td><td>${esc(String(r.by || '—').split('@')[0])}</td><td style="white-space:nowrap">${ed ? `<button type="button" class="wh-link" data-a="ok" data-id="${r.id}">บันทึก</button> &nbsp; <button type="button" class="wh-link" data-a="no">ปิด</button>` : `<button type="button" class="wh-link" data-a="ed" data-id="${r.id}">แก้ไข</button> &nbsp; <button type="button" class="wh-link" data-a="rm" data-id="${r.id}">ยกเลิก</button>`}</td></tr>`; }).join('')
       || `<tr><td colspan="9" class="wh-sub" style="padding:18px">${C.day ? 'ยังไม่มีรายการของวันนี้' : 'กำลังโหลด…'}</td></tr>`;
     $('mvtPgInfo').textContent = L.length ? `${num((C.page - 1) * C.size + 1)}–${num(Math.min(L.length, C.page * C.size))} จาก ${num(L.length)}` : '';
     $('mvtPgBtns').innerHTML = pages > 1 ? `<button class="wh-btn sm" data-p="-1" ${C.page <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${C.page} / ${pages}</span><button class="wh-btn sm" data-p="1" ${C.page >= pages ? 'disabled' : ''}>ถัดไป ›</button>` : '';
@@ -199,7 +206,7 @@
     $('mvtTabs').onclick = e => { const b = e.target.closest('button[data-v]'); if (b && !C.busy) { C.tab = b.dataset.v; pop(null); draw(); } };
     $('mvtNote').oninput = e => { cur().note = e.target.value; touch(); };
     $('mvtAdd').onclick = addRow; $('mvtPaste').onclick = () => { if (C.day) pasteDlg(); else toast('รอโหลดรายชื่อสินค้าก่อน'); }; $('mvtSave').onclick = save;
-    $('mvtClr').onclick = async () => { if (cur().rows.some(r => r.sku || rowSum(r)) && !(await uiConfirm('ล้างที่กรอกไว้', { text: 'ล้างทุกบรรทัดในแท็บนี้ที่ยังไม่ได้บันทึก', ok: 'ล้าง', tone: 'bad' }))) return; const s = cur().src; C.d[C.tab] = fresh(C.tab); C.d[C.tab].src = s; touch(); draw(); };
+    $('mvtClr').onclick = async () => { if (cur().rows.some(r => r.sku || rowSum(r)) && !(await uiConfirm('ล้างที่กรอกไว้', { text: 'ล้างทุกบรรทัดในแท็บนี้ที่ยังไม่ได้บันทึก', ok: 'ล้าง', tone: 'bad' }))) return; const { src, from } = cur(); C.d[C.tab] = { ...fresh(C.tab), src, from }; touch(); draw(); };
     const B = $('mvtBody');
     B.addEventListener('input', e => { const i = e.target, tr = i.closest('tr'); if (!tr || C.busy) return; const r = cur().rows[Number(tr.dataset.i)];
       if (i.dataset.c === 'sku') { r.sku = i.value.trim().toUpperCase(); pop(i); } else { const v = i.value.split('.')[0].replace(/\D/g, '').slice(0, 7); if (v !== i.value) i.value = v; if (Number(v)) r.q[i.dataset.c] = v; else delete r.q[i.dataset.c]; } touch(); calc(); });
@@ -222,10 +229,10 @@
     $('mvtList').onclick = async e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a, id = Number(b.dataset.id), r = C.saved.find(x => x.id === id);
       if (a === 'no') { C.edit = null; drawSaved(); } if (a === 'ed') { C.edit = id; drawSaved(); $('mvtEd').focus(); $('mvtEd').select(); }
       if (a === 'ok') { const v = $('mvtEd').value.replace(/,/g, '').trim(); if (!/^\d{1,7}$/.test(v) || !Number(v)) { toast('กรอกจำนวนชิ้น'); return; } if (Number(v) === r.qty) { C.edit = null; drawSaved(); return; } b.disabled = true; edit(id, Number(v)); }
-      if (a === 'rm' && r && await uiConfirm('ยกเลิกรายการ', { text: `${KIND[r.kind]} · ${r.sku} × ${num(r.qty)}`, ok: 'ยกเลิกรายการ', cancel: 'ปิด', tone: 'bad' })) edit(id, null); };
+      if (a === 'rm' && r && await uiConfirm('ยกเลิกรายการ', { text: `${kindOf(r)} · ${r.sku} × ${num(r.qty)}`, ok: 'ยกเลิกรายการ', cancel: 'ปิด', tone: 'bad' })) edit(id, null); };
     $('mvtList').addEventListener('keydown', e => { if (e.target.id !== 'mvtEd') return; if (e.key === 'Enter') { e.preventDefault(); $('mvtList').querySelector('[data-a="ok"]').click(); } if (e.key === 'Escape') { C.edit = null; drawSaved(); } });
     try { C.pend = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { C.pend = null; } if (C.pend && !(C.pend.args && C.pend.args.p_batch)) setPend(null);
-    if (C.pend) C.tab = C.pend.args.p_kind; draw(); drawSaved(); if (C.pend) send();   // ชุดที่ยังไม่รู้ผลจากครั้งก่อน ส่งซ้ำให้เอง
+    if (C.pend) C.tab = C.pend.args.p_kind === 'wh' ? 'receive' : C.pend.args.p_kind; draw(); drawSaved(); if (C.pend) send();   // ชุดที่ยังไม่รู้ผลจากครั้งก่อน ส่งซ้ำให้เอง
   }
   let ready = false;
   window.WHMOVE = { async show() { if (!ready) { ready = true; let u = ''; try { u = (await Auth.client.auth.getSession()).data.session.user.id || ''; } catch (e) { /* */ } KEY += '_' + u; PKEY += '_' + u; init(); } if (Date.now() - C.got > 5 * 60000) load(C.day || $('mvtDate').value); } };
