@@ -81,7 +81,8 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .sr .ui-metric-v{font-size:clamp(22px,2vw,30px)}
 .sr .ui-metric-d{display:flex;align-items:center;gap:4px 8px;flex-wrap:nowrap;margin-top:6px;font-size:12.5px;color:var(--text3);white-space:nowrap;overflow:hidden}
 .sr-sk .ui-metric-v{color:var(--text3);opacity:.5}
-.sr-note{margin:-6px 2px 0;font-size:12.5px;color:var(--text3)}
+.sr-note{margin:-6px 2px 0;font-size:12.5px;line-height:1.5;color:var(--text3)}
+@media (max-width:1700px){.sr-note{min-height:3em}}   /* (2026-12-23) จอเล็กข้อความยาว 2 บรรทัดเมื่อข้อมูลหลายช่องทางถึงคนละวัน → จองไว้ก่อน กล่องด้านล่างไม่เลื่อนตอนข้อมูลมา */
 .sr-card{background:var(--bg2);border:1px solid var(--panel-line,var(--border));border-radius:var(--r-md,12px);padding:16px 18px;box-shadow:var(--sh,none);min-width:0}
 .sr-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
 .sr-head h2{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
