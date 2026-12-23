@@ -31,10 +31,28 @@
   const toast = msg => { const t = $('whToast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 3200); };
   // ร่างที่ยังไม่บันทึก เก็บในเครื่องนี้ (รีเฟรช / ปิดหน้าแล้วไม่หาย)
   const touch = () => { try { localStorage.setItem(KEY, JSON.stringify(C.d)); } catch (e) { /* */ } };
+  // ร่างจากหน้าแบบเดิม (ก่อน 2026-12-23 บ่าย): โอนออกจากคลัง / รับเข้าคลังเดียว ย้ายมาแท็บคลัง · คืนจำนวนชิ้นที่ย้ายไม่ได้
+  function oldDraft(o) {
+    const rowsOf = x => (x && Array.isArray(x.rows) ? x.rows : []).filter(r => r && r.q), sum = (x, L) => rowsOf(x).reduce((a, r) => a + L.reduce((b, c) => b + (Number(r.q[c]) || 0), 0), 0);
+    const T = o.transfer, V = o.receive; let lost = 0;
+    if (V && !WH.includes(V.src)) {
+      const w = WH.filter(l => sum(V, [l]));
+      if (w.length === 1) o.receive = { src: w[0], note: V.note, rows: rowsOf(V).map(r => ({ sku: r.sku, q: { [IN]: r.q[w[0]] } })) }; else { lost += sum(V, WH); delete o.receive; }
+    }
+    if (T && WH.includes(T.src)) {
+      if (!o.receive) o.receive = { src: T.src, note: T.note, rows: rowsOf(T).map(r => ({ sku: r.sku, q: { ...r.q } })) };
+      else if (o.receive.src === T.src) rowsOf(T).forEach(r => { const y = r.sku && o.receive.rows.find(z => z.sku === r.sku); if (y) y.q = { ...r.q, ...y.q }; else o.receive.rows.push({ sku: r.sku, q: { ...r.q } }); });
+      else lost += sum(T, LOC);
+      delete o.transfer;
+    } else if (T) { lost += sum(T, WH); rowsOf(T).forEach(r => WH.forEach(l => { delete r.q[l]; })); }
+    return lost;
+  }
   function restore() {
     let o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* */ }
     if (o.mt && !(o.mt.rows || []).some(r => r && r.sku)) delete o.mt;   // ร่างว่างที่ยังจำต้นทางเดิม (Modern trade)
+    const lost = oldDraft(o);
     Object.keys(TABS).forEach(k => { const x = o[k]; C.d[k] = x && Array.isArray(x.rows) && x.rows.length && TABS[k].list.includes(x.src) ? { src: x.src, from: CH.includes(x.from) ? x.from : FAC, note: String(x.note || ''), rows: x.rows.map(r => ({ sku: String((r && r.sku) || ''), q: { ...((r && r.q) || {}) } })) } : fresh(k); });
+    if (lost) { touch(); toast(`ร่างเดิม ${num(lost)} ชิ้นย้ายมาหน้าแบบใหม่ไม่ได้ กรุณากรอกใหม่ที่แท็บรับของเข้า-ออกคลัง`); }
   }
 
   // ───── ตารางกรอก ─────
@@ -46,7 +64,7 @@
       cur().rows.forEach(r => { delete r.q[v]; }); cur().src = v; touch(); draw(); if (lost) toast(`ล้างช่อง ${v} แล้ว (${num(lost)} ชิ้น) เพราะเป็นต้นทาง`);
     });
     $('mvtFromF').style.display = C.tab === 'receive' ? '' : 'none'; $('mvtFromL').innerHTML = 'รับเข้าจาก ' + iFrom;
-    if (C.tab === 'receive') ddFill($('mvtFrom'), [FAC, ...CH], cur().from, v => { cur().from = v; touch(); draw(); });
+    if (C.tab === 'receive') ddFill($('mvtFrom'), [FAC, ...CH], cur().from, v => { cur().from = v; touch(); draw(); const n = cur().rows.reduce((a, r) => a + (Number(r.q[IN]) || 0), 0); if (n) toast(`ช่องรับเข้าที่กรอกไว้ ${num(n)} ชิ้น นับเป็นรับจาก ${v} ทั้งหมด`); });
   }
   function head() {
     const k = C.tab, G = groups(), f = firsts(), nm = c => c === IN ? 'จาก' + (cur().from === FAC ? '' : ' ') + cur().from : c;
@@ -112,6 +130,7 @@
     if (isHead) {
       const h = L[0]; sk = Math.max(0, h.findIndex(c => /^(sku|รหัส|child)/i.test(c))); map = h.map((c, i) => i === sk ? null : colOf(c)); body = L.slice(1);
       h.forEach((c, i) => { if (i !== sk && map[i] && !cs.includes(map[i])) { err.push(`คอลัมน์ "${c}" ใช้กับแท็บ / ต้นทางนี้ไม่ได้`); map[i] = null; } else if (i !== sk && !map[i] && !isTot(c) && body.some(a => a[i] && qtyOf(a[i]))) err.push(c ? `ไม่รู้จักคอลัมน์ "${c}" แต่มีจำนวนอยู่` : `คอลัมน์ที่ ${i + 1} ไม่มีชื่อ แต่มีจำนวนอยู่`); });
+      if (cur().from !== FAC && h.some((c, i) => map[i] === IN && c.includes(FAC))) err.push(`หัวตารางบอกว่ารับจากโรงงาน แต่เลือก "รับเข้าจาก" เป็น ${cur().from}`);
       if (!map.some(Boolean)) err.push('ไม่พบคอลัมน์ปลายทางในหัวตาราง');
     } else map = [null, ...cs];
     body.forEach((a, i) => {
@@ -151,7 +170,7 @@
     if (err && !/^[0-9A-Z]{5}$/.test(err.code || '')) { calc(); toast('ยังไม่รู้ว่าบันทึกสำเร็จหรือไม่ กดส่งชุดเดิมอีกครั้ง (ไม่ลงซ้ำ)'); return; }
     setPend(null);
     if (err) { calc(); toast('บันทึกไม่สำเร็จ: ' + err.message); return; }
-    const k = p.args.p_kind === 'wh' ? 'receive' : p.args.p_kind; C.d[k] = { ...fresh(k), from: C.d[k].from }; if (TABS[k].list.includes(p.args.p_src)) C.d[k].src = p.args.p_src; touch();
+    const k = p.args.p_kind === 'wh' ? 'receive' : p.args.p_kind; C.d[k] = fresh(k); if (TABS[k].list.includes(p.args.p_src)) C.d[k].src = p.args.p_src; touch();
     toast(j && j.dup ? 'ชุดนี้บันทึกไว้แล้ว ไม่ลงซ้ำ' : `บันทึกแล้ว ${num(p.n)} สินค้า`); C.page = 1; draw(); await load(C.day || p.args.p_day);
   }
   async function save() {
@@ -167,6 +186,8 @@
     const neg = R.filter(over), q = [];
     if (day !== ymd(new Date())) q.push(`ลงย้อนหลังเป็นวันที่ ${thd(day)}`);
     if (neg.length) q.push(`${neg.slice(0, 5).map(r => r.sku).join(', ')}${neg.length > 5 ? ` และอีก ${num(neg.length - 5)} ตัว` : ''} มากกว่ายอดที่ ${D.src} ในระบบ`);
+    const back = k === 'receive' && D.from !== FAC ? R.filter(r => (Number(r.q[IN]) || 0) > ((C.pos[r.sku] || {})[D.from] || 0)) : [];
+    if (back.length) q.push(`${back.slice(0, 5).map(r => r.sku).join(', ')}${back.length > 5 ? ` และอีก ${num(back.length - 5)} ตัว` : ''} รับคืนมากกว่ายอดที่ ${D.from} ในระบบ`);
     const args = { p_batch: crypto.randomUUID(), p_day: day, p_kind: k === 'receive' ? 'wh' : k, p_src: D.src, p_note: D.note, p_rows: rows };
     C.busy = true; calc(); let ok = true; try { if (q.length) ok = await uiConfirm('ยืนยันบันทึก', { text: q.join(' · '), ok: 'บันทึก' }); } finally { C.busy = false; }
     if (!ok) { calc(); return; }
@@ -206,7 +227,7 @@
     $('mvtTabs').onclick = e => { const b = e.target.closest('button[data-v]'); if (b && !C.busy) { C.tab = b.dataset.v; pop(null); draw(); } };
     $('mvtNote').oninput = e => { cur().note = e.target.value; touch(); };
     $('mvtAdd').onclick = addRow; $('mvtPaste').onclick = () => { if (C.day) pasteDlg(); else toast('รอโหลดรายชื่อสินค้าก่อน'); }; $('mvtSave').onclick = save;
-    $('mvtClr').onclick = async () => { if (cur().rows.some(r => r.sku || rowSum(r)) && !(await uiConfirm('ล้างที่กรอกไว้', { text: 'ล้างทุกบรรทัดในแท็บนี้ที่ยังไม่ได้บันทึก', ok: 'ล้าง', tone: 'bad' }))) return; const { src, from } = cur(); C.d[C.tab] = { ...fresh(C.tab), src, from }; touch(); draw(); };
+    $('mvtClr').onclick = async () => { if (cur().rows.some(r => r.sku || rowSum(r)) && !(await uiConfirm('ล้างที่กรอกไว้', { text: 'ล้างทุกบรรทัดในแท็บนี้ที่ยังไม่ได้บันทึก', ok: 'ล้าง', tone: 'bad' }))) return; const { src } = cur(); C.d[C.tab] = { ...fresh(C.tab), src }; touch(); draw(); };
     const B = $('mvtBody');
     B.addEventListener('input', e => { const i = e.target, tr = i.closest('tr'); if (!tr || C.busy) return; const r = cur().rows[Number(tr.dataset.i)];
       if (i.dataset.c === 'sku') { r.sku = i.value.trim().toUpperCase(); pop(i); } else { const v = i.value.split('.')[0].replace(/\D/g, '').slice(0, 7); if (v !== i.value) i.value = v; if (Number(v)) r.q[i.dataset.c] = v; else delete r.q[i.dataset.c]; } touch(); calc(); });
