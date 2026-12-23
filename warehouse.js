@@ -717,13 +717,14 @@
   let LDP = 0;
   // กล่องแยกจาก #ldOv ของหน้าออเดอร์วันนี้ (ตัวนั้นปิดเองเมื่อรายการออเดอร์โหลดเสร็จ → เคยปิดกล่องนี้ไปด้วย)
   const box = () => { let o = $('ldOv2'); if (!o) { o = document.createElement('div'); o.className = 'wh-ov'; o.id = 'ldOv2'; o.innerHTML = '<div class="wh-dlg wh-ld" id="ldDlg2"></div>'; document.body.appendChild(o); } return { o, d: $('ldDlg2') }; };
-  function ldPop(title, day, names) {
-    const id = ++LDP, st = {}; names.forEach(n => { st[n] = 'wait'; });
+  // (2026-12-23) on = false: โหลดล่วงหน้าเบื้องหลัง ยังไม่เปิดกล่อง · กดเข้าเมนูระหว่างโหลด = show() เปิดกล่องต่อจากที่โหลดไปแล้ว (เดิมเห็นหน้าว่าง ไม่บอกว่ากำลังโหลด)
+  function ldPop(title, day, names, on = true) {
+    let id = 0, end = false; const st = {}; names.forEach(n => { st[n] = 'wait'; });
     const past = day !== ymdL(new Date()) && !sumOld(day);
-    const draw = () => { if (id !== LDP) return; box().d.innerHTML = `<h2>${esc(title)}</h2><div class="s">${esc(dayLabel(day))}${past ? ' · วันย้อนหลังดึงสดจาก Platform ใช้เวลาประมาณ 20–30 วินาที' : ''}</div>`
+    const draw = () => { if (!id || id !== LDP) return; box().d.innerHTML = `<h2>${esc(title)}</h2><div class="s">${esc(dayLabel(day))}${past ? ' · วันย้อนหลังดึงสดจาก Platform ใช้เวลาประมาณ 20–30 วินาที' : ''}</div>`
       + names.map(n => `<div class="r"><span>${esc(n)}</span>${st[n] === 'wait' ? '<span class="wh-spin"></span>' : st[n] === 'err' ? '<span class="pc2">โหลดไม่ได้</span>' : '<b class="ok">✓</b>'}</div>`).join(''); };
-    draw(); box().o.classList.add('on');
-    return { mark: (n, ok) => { st[n] = ok ? 'ok' : 'err'; draw(); }, close: () => { if (id === LDP) box().o.classList.remove('on'); } };
+    const show = () => { if (end) return; id = ++LDP; draw(); box().o.classList.add('on'); }; if (on) show();
+    return { show, mark: (n, ok) => { st[n] = ok ? 'ok' : 'err'; draw(); }, close: () => { end = true; if (id && id === LDP) box().o.classList.remove('on'); } };
   }
   const track = (p, pop, n) => p.then(v => { pop && pop.mark(n, !(v && v.error)); return v; }, e => { pop && pop.mark(n, false); throw e; });
   // (2026-12-19) เลือกหลายวัน = นับจากที่ระบบเก็บไว้ (wh_ship_range: ประวัติการพิมพ์ TikTok / Shopee + ไฟล์ Upload) · ไม่มีสถานะขนส่ง
@@ -732,7 +733,7 @@
   async function loadSumRange(a, b, force) {
     const key = a + '|' + b;
     if (force !== true && (SC.pend === key || (SC.d === key && Date.now() - SC.got < FRESH))) { sumMode(true); return; }
-    const my = SC.seq = (SC.seq || 0) + 1; SC.pend = key; sumMode(true);
+    const my = SC.seq = (SC.seq || 0) + 1; SC.pend = key; SC.ld = null; sumMode(true);
     $('stSum').textContent = 'กำลังโหลด…'; $('stSum').classList.remove('bad');
     try {
       const j = await Auth.rpc('wh_ship_range', { p_from: a, p_to: b }); if (my !== SC.seq) return; SC.pend = null;
@@ -767,7 +768,7 @@
     sumMode(false);
     if (force !== true && (SC.pend === day || (SC.d === day && Date.now() - SC.got < FRESH))) return;   // ผลเดิมยังแสดงอยู่ / กำลังโหลดวันเดียวกันอยู่ (โหลดล่วงหน้า) ไม่ต้องดึงซ้ำ
     const my = SC.seq = (SC.seq || 0) + 1; SC.pend = day;
-    $('stSum').textContent = 'กำลังโหลด…'; $('stSum').classList.remove('bad'); const pop = S.view === 'summary' && (force === true || SC.d !== day) ? ldPop('กำลังโหลดสรุปการจัดส่ง', day, ['TikTok', 'Shopee', 'Lazada', 'Facebook', 'Fasai']) : null;
+    $('stSum').textContent = 'กำลังโหลด…'; $('stSum').classList.remove('bad'); const pop = SC.ld = force === true || SC.d !== day ? ldPop('กำลังโหลดสรุปการจัดส่ง', day, ['TikTok', 'Shopee', 'Lazada', 'Facebook', 'Fasai'], S.view === 'summary') : null;
     try {
       const d0 = Math.floor(new Date(day + 'T00:00:00').getTime() / 1000), st = old ? shipStored(day) : null;
       // (2026-11-24) ทุกช่องทาง: TikTok (wh-labels) + Shopee 2 ร้าน (wh-shopee) โหลดพร้อมกัน · Shopee โหลดไม่ได้ = ยังแสดง TikTok แล้วแจ้งที่ปุ่มสถานะ
@@ -1033,7 +1034,7 @@
     const day = $('stkDate').value; if (!day) return;
     if (force !== true && (STK.pend === day || (STK.d === day && Date.now() - STK.got < FRESH))) return;
     if (force === true) STK.plist = null;   // (2026-12-02) กดค้นหา = อ่านแบรนด์ / สินค้าใหม่
-    const my = ++STK.seq; STK.pend = day; $('stStk').textContent = 'กำลังโหลด…'; $('stStk').classList.remove('bad'); const pop = S.view === 'stock' && (force === true || STK.d !== day) ? ldPop('กำลังโหลดสต็อกวันนี้', day, Math.round((new Date(todayL() + 'T00:00:00') - new Date(day + 'T00:00:00')) / 864e5) > 3 ? ['สต๊อกจริง'] : ['TikTok', 'Shopee', 'Lazada', 'Facebook', 'สต๊อกจริง']) : null;   // กดค้นหาซ้ำระหว่างโหลด = ใช้ผลของครั้งล่าสุด
+    const my = ++STK.seq; STK.pend = day; $('stStk').textContent = 'กำลังโหลด…'; $('stStk').classList.remove('bad'); const pop = STK.ld = force === true || STK.d !== day ? ldPop('กำลังโหลดสต็อกวันนี้', day, Math.round((new Date(todayL() + 'T00:00:00') - new Date(day + 'T00:00:00')) / 864e5) > 3 ? ['สต๊อกจริง'] : ['TikTok', 'Shopee', 'Lazada', 'Facebook', 'สต๊อกจริง'], S.view === 'stock') : null;   // กดค้นหาซ้ำระหว่างโหลด = ใช้ผลของครั้งล่าสุด
     try {
       const d0 = Math.floor(new Date(day + 'T00:00:00').getTime() / 1000), old = Math.round((new Date(todayL() + 'T00:00:00') - new Date(day + 'T00:00:00')) / 864e5) > 3;
       // (2026-11-30) TikTok + Shopee 2 ร้าน (ชุดเดียวกับหน้าสรุปการจัดส่ง) · Shopee โหลดไม่ได้ = ยังแสดง TikTok แล้วแจ้งที่ปุ่มสถานะ
@@ -1154,7 +1155,8 @@
     S.view = v;
     document.querySelectorAll('.wh-side a[data-view]').forEach(a => a.classList.toggle('on', a.dataset.view === v));
     document.querySelectorAll('.wh-page').forEach(p => p.classList.toggle('on', p.id === 'v-' + v));
-    if (v === 'summary') loadSummary(); if (v === 'history') loadHistory(); if (v === 'stock') loadStock(); if (v === 'upload' && window.LZ) LZ.show(); if (v === 'upload' && window.FBW) FBW.show(); if (v === 'upload' && window.FSW) FSW.show(); if (v === 'cod' && window.WHCOD) WHCOD.show(); if (v === 'move' && window.WHMOVE) WHMOVE.show();   // สรุป: ใช้ผลเดิมถ้ายังไม่เกิน 5 นาที · ประวัติ: อ่านจากตารางเรา เร็วอยู่แล้ว
+    if ($('ldOv2')) $('ldOv2').classList.remove('on');   // กล่องของเมนูก่อนหน้า
+    if (v === 'summary') { loadSummary(); if (SC.ld) SC.ld.show(); } if (v === 'history') loadHistory(); if (v === 'stock') { loadStock(); if (STK.ld) STK.ld.show(); } if (v === 'upload' && window.LZ) LZ.show(); if (v === 'upload' && window.FBW) FBW.show(); if (v === 'upload' && window.FSW) FSW.show(); if (v === 'cod' && window.WHCOD) WHCOD.show(); if (v === 'move' && window.WHMOVE) WHMOVE.show();   // สรุป: ใช้ผลเดิมถ้ายังไม่เกิน 5 นาที · ประวัติ: อ่านจากตารางเรา เร็วอยู่แล้ว
   }
   function bind() {
     document.querySelectorAll('.wh-side a[data-view]').forEach(a => a.onclick = () => setView(a.dataset.view));
