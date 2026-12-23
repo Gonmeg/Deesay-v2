@@ -9,7 +9,7 @@
 :root {
   --bg: #121820; --bg2: #19212C; --bg3: #202A37;   /* (2026-11-02) หน้าตาใหม่แบบ C: เทาอมน้ำเงิน มีชั้นชัด */
   --border: #28323F; --row-border: rgba(255,255,255,.06);
-  --text: #E9EEF4; --text2: #9BA7B6; --text3: #6B7789;
+  --text: #E9EEF4; --text2: #B2BDCB; --text3: #8F9BAC;   /* (2026-12-24) ข้อความรองสว่างขึ้น อ่านชัด (≥ 5:1) — เดิม #9BA7B6 / #6B7789 (3.2:1) */
   --accent: #D4B072; --accent2: #E6C88E; --accent-ink: #1B1408; --accent-text: #D9B678;
   --accent-soft: rgba(212,176,114,.14);
   --green: #45D09A; --red: #FF7A6E; --blue: #60A5FA; --purple: #A78BFA; --orange: #FB923C; --pink: #F472B6; --cyan: #22D3EE;
@@ -43,7 +43,7 @@
 body.light-theme, .ui-light {
   --bg: #ECEFF4; --bg2: #FFFFFF; --bg3: #EDF0F4;   /* (2026-11-10) ชั้นรอง (bg3) เข้มขึ้น — เดิม #F2F4F7 แทบเท่ากล่องขาว ทำให้กล่อง / ช่องกรอกกลืนพื้นในโหมดสว่าง */
   --border: #D8DEE6; --row-border: #E8ECF1;   /* (2026-11-10) เส้นเข้มขึ้น (เดิม #E1E5EB จางจนมองไม่เห็นขอบกล่อง) */
-  --text: #18222F; --text2: #5A6576; --text3: #8D97A6;
+  --text: #18222F; --text2: #465162; --text3: #5F6B7C;   /* (2026-12-24) ข้อความรองเข้มขึ้น อ่านชัด (≥ 4.5:1) — เดิม #5A6576 / #8D97A6 (2.6–3.0:1) */
   --accent: #B8893A; --accent2: #A57A30; --accent-ink: #1B1408; --accent-text: #8A6320;
   --accent-soft: rgba(184,137,58,.15);
   --green: #07603A; --red: #A8201A; --blue: #2563EB;   /* (2026-12-15) เขียว / แดงเข้มขึ้น อ่านชัดบนพื้นขาว (≥ 6:1) — เดิม #0E7A45 / #CC2F36 */
@@ -440,3 +440,7 @@ button { font-family: inherit; }
   .hm-md, .sa-md { flex-wrap: wrap; row-gap: 3px; white-space: normal; }
   .hm-md > *, .sa-md > * { white-space: nowrap; }
 }
+
+/* (2026-12-24) ปุ่มสลับมุมมองหน้าตาเดียวทั้งเว็บ: ตัวที่เลือก = พื้นกล่อง + ขอบ (แบบ .ui-presets) · สีทองเก็บไว้ให้ปุ่มหลักอย่างเดียว */
+body :is(.toggle-btn.active, .pl-seg button.on, .pp-seg button[aria-pressed="true"], .pr-seg button[aria-pressed="true"], #page-supply .yoy-seg button.on, .bi .seg.pl-unit button.on) {
+  background: var(--bg2) !important; color: var(--text) !important; font-weight: 600 !important; box-shadow: inset 0 0 0 1px var(--border); border-radius: 6px; }

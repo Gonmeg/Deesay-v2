@@ -612,7 +612,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
   .hm-metrics .ui-metric:hover { background:color-mix(in srgb, var(--bg3) 55%, transparent); }
   .hm-metrics .ui-metric-v { font-size:clamp(22px, 2vw, 30px); }
   .hm-metrics .ui-metric-l .ads-info-wrap { margin-left:2px; }
-  .hm-md { display:flex; align-items:center; gap:8px; margin-top:6px; font-size:12.5px; color:var(--text3); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; }
+  .hm-md { display:flex; flex-direction:column; align-items:flex-start; gap:4px; margin-top:6px; font-size:12.5px; color:var(--text3); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; }
   /* ตารางในหน้าแรก */
   .hm-tbl th, .hm-tbl td { padding:8px 10px; } .hm-tbl th.l, .hm-tbl td.l { text-align:left; } .hm-tbl td.w { white-space:normal; }
   .hm-tbl td small { display:block; margin-top:1px; color:var(--text3); font-size:12px; font-weight:400; }
@@ -623,6 +623,9 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
   .hm-ch-name.is-link { cursor:pointer; } .hm-ch-name.is-link:hover { text-decoration:underline; }
   .hm-bar { display:inline-block; width:52px; height:6px; border-radius:3px; background:var(--bg3); vertical-align:middle; margin-right:8px; overflow:hidden; } .hm-bar b { display:block; height:100%; border-radius:3px; }
   @media (max-width:1500px) { .hm-bar { display:none; } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก: ซ่อนแถบสัดส่วน (เหลือ %) ตารางพอดีกล่อง */
+  @media (max-width:1500px) { .hm-tbl.hm-chtbl th, .hm-tbl.hm-chtbl td { padding-left:5px; padding-right:5px; } .hm-chtbl .ui-badge { display:table; margin:3px 0 0 16px; padding:1px 7px; } }   /* (2026-12-24) โน้ตบุ๊ก: คอลัมน์ ออเดอร์ เคยหลุดกล่อง */
+  .hm-two { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; } .hm-two.in { gap:28px; align-items:start; }
+  @media (max-width:1000px) { .hm-two { grid-template-columns:1fr; } }
   .hm-roas { font-weight:700; font-variant-numeric:tabular-nums; }
   .hm-roas.good { color:var(--good); } .hm-roas.mid { color:var(--warn); } .hm-roas.bad { color:var(--bad); }
   .hm-rank { width:22px; color:var(--text3); }
@@ -913,7 +916,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.23-d"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.24-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -8581,7 +8584,7 @@ async function renderHome() {
     <div class="hm-grid2">
       <section class="hm-panel">
         <div class="hm-panel-h"><h2>ยอดขายแยกช่องทาง ${info('hm-i-ch', 'ยอดของช่วงวันที่เลือก แถวรวมเท่ากับตัวเลขหลักด้านบนเสมอ<br><b>สัดส่วน</b> ยอดขายของช่องทาง ÷ ยอดขายรวม<br><b>' + (one ? 'ปกติวันละ' : 'ช่วงก่อน') + '</b> ' + (one ? 'ยอดเฉลี่ยต่อวันของ 7 วันก่อน' : 'ยอดของช่วงวันเดียวกันของเดือนก่อน') + ' · แถวรวมนับเฉพาะออนไลน์' + '<br><b>Pending upload</b> ยังไม่ได้อัปไฟล์ยอดของวันนั้น · <b>Partial</b> อัปแล้วแต่ไฟล์ยังไม่ครอบทั้งวัน — ทั้งสองแบบไม่นับในการเทียบและ ROAS<br><b>Facebook PR / KOL</b> ค่า Ads ที่ไม่ได้ขายของโดยตรง แสดงค่าใช้จ่ายแต่ไม่นับใน ROAS<br><b>ROAS</b> ไม่นับยอดตัวแทนและ Modern Trade')}</h2>${link('channel', 'ดูภาพรวมทุกช่องทาง')}</div>
-        <div class="table-wrap"><table class="ui-table hm-tbl" data-no-sort data-no-page>
+        <div class="table-wrap"><table class="ui-table hm-tbl hm-chtbl" data-no-sort data-no-page>
           <thead><tr><th class="l">ช่องทาง</th><th class="l">สัดส่วน</th><th class="num">ยอดขาย</th><th class="num">${one ? 'ปกติวันละ' : 'ช่วงก่อน'}</th><th class="num">เทียบ</th><th class="num">ค่า Ads</th><th class="num">% ค่า Ads</th><th class="num">ออเดอร์</th></tr></thead>
           <tbody>${chRows}</tbody>
           <tfoot><tr><td class="l">รวม</td><td class="l">100%</td><td class="num">${money(cur.rev)}</td><td class="num">${money(prv.rev)}${Math.round(cur.rev) !== Math.round(curC.rev) ? `<small style="display:block;font-weight:400;" class="ui-muted">${cmpLbl} ${money(curC.rev)}</small>` : ''}</td><td class="num">${chip(pct(curC.rev, prv.rev))}</td><td class="num">${money(cur.ads)}</td><td class="num">${roasTxt(cur.roas)}</td><td class="num">${fmt(cur.ord)}</td></tr></tfoot>
@@ -8596,15 +8599,18 @@ async function renderHome() {
       </section>
     </div>
     <div class="hm-gap"></div>
-    <div class="hm-grid3">
       <section class="hm-panel"><div class="hm-panel-h"><h2>สินค้า${dayTag} ${info('hm-i-top', `<b>ยอดขาย</b> ของ ${dShort(B)} · ป้ายสีเทียบกับยอดปกติ<br><b>ปกติวันละ</b> = ยอดขายเฉลี่ยต่อวันของ 7 วันก่อนหน้า (${dShort(homeAdd(B, -7))} – ${dShort(homeAdd(B, -1))}) คือยอดรวม 7 วัน ÷ 7<br>ช่องทางที่ยอดของวันนั้นยังเข้าไม่ครบ ไม่นับทั้งยอดวันนั้นและค่าเฉลี่ย`)}</h2>${link('skuanalysis', 'ดูทั้งหมด')}</div>
-        <table class="ui-table hm-tbl" data-no-sort data-no-page><thead><tr><th class="l" colspan="2">สินค้า</th><th class="num">ชิ้น</th><th class="num">ยอดขาย</th><th class="num">เทียบปกติ</th></tr></thead><tbody>
+        <div class="hm-two in"><table class="ui-table hm-tbl" data-no-sort data-no-page><thead><tr><th class="l" colspan="2">สินค้า</th><th class="num">ชิ้น</th><th class="num">ยอดขาย</th><th class="num">เทียบปกติ</th></tr></thead><tbody>
           <tr class="ui-grp"><td colspan="5">ขายดี</td></tr>
           ${(b.top_products || []).map((x, i) => `<tr><td class="l hm-rank">${i + 1}</td><td class="l w">${esc(x.product_name || x.parent_sku)}</td><td class="num">${fmt(Math.round(+x.qty_d || 0))}</td>
             <td class="num"><span class="pl-trace" data-tsales="|${B}|${B}|${esc(x.parent_sku)}" data-tip="ปกติวันละ ${money(x.avg7)}">${money(x.rev_d)}</span></td><td class="num">${chip(pct(+x.rev_d, +x.avg7))}</td></tr>`).join('') || '<tr><td colspan="5" class="l ui-muted">ยังไม่มียอด</td></tr>'}
+        </tbody></table>
+        <table class="ui-table hm-tbl" data-no-sort data-no-page><thead><tr><th class="l" colspan="2">สินค้า</th><th class="num">ชิ้น</th><th class="num">ยอดขาย</th><th class="num">เทียบปกติ</th></tr></thead><tbody>
           <tr class="ui-grp"><td colspan="5">ยอดเปลี่ยนแรง</td></tr>
           ${(b.movers || []).map(x => `<tr><td class="l hm-rank"></td><td class="l w">${esc(x.product_name || x.parent_sku)}</td><td class="num">${x.qty_d != null ? fmt(Math.round(+x.qty_d || 0)) : ''}</td><td class="num"><span class="pl-trace" data-tsales="|${B}|${B}|${esc(x.parent_sku)}" data-tip="ปกติวันละ ${money(x.avg7)}">${money(x.rev_d)}</span></td><td class="num">${chip(+x.chg * 100)}</td></tr>`).join('') || '<tr><td colspan="5" class="l ui-muted">—</td></tr>'}
-        </tbody></table></section>
+        </tbody></table></div></section>
+    <div class="hm-gap"></div>
+    <div class="hm-two">
       <section class="hm-panel"><div class="hm-panel-h"><h2>${dot('Facebook')}Ads Facebook ${info('hm-i-fb', fbInfo)}${dayTag}</h2>${link('fbads', 'ดูทั้งหมด')}</div>
         ${b.fb_msg && b.fb_msg.msg_d != null ? `<div class="hm-msg">คนทักทั้งหมด <b>${fmt(+b.fb_msg.msg_d)}</b> ${chip(pct(+b.fb_msg.msg_d, +b.fb_msg.msg_avg7))}<span>ปกติ ${fmt(Math.round(+b.fb_msg.msg_avg7 || 0))}</span></div>` : ''}${adTable(b.fb_best, b.fb_worst, false)}</section>
       <section class="hm-panel"><div class="hm-panel-h"><h2>${dot('TikTok')}Ads TikTok ${info('hm-i-tt', ttInfo)}${dayTag}</h2>${link('ttads', 'ดูทั้งหมด')}</div>${adTable(b.tt_best, b.tt_worst, true)}</section>
