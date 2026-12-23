@@ -1,6 +1,6 @@
 // whmove.js (2026-12-22) — หน้า Warehouse: รับเข้า / โอนคลัง (แทนการกรอกในชีทตัดสต็อก)
-// 3 แท็บ: โอนระหว่างคลัง · รับเข้าจากโรงงาน · ออกไม่มีออเดอร์ · สินค้า 1 ตัว = 1 บรรทัด ปลายทางเป็นคอลัมน์ · วางจาก Excel ได้
-// kind 'mt' = ของออกที่ไม่มีออเดอร์ (2026-12-23 เดิมเป็นขายออก Modern Trade · MT และตัวแทนมีในไฟล์ Facebook อยู่แล้ว ไม่ต้องกรอก)
+// 3 แท็บ: โอนระหว่างคลัง · รับเข้าจากโรงงาน · ตัดสต็อก · สินค้า 1 ตัว = 1 บรรทัด ปลายทางเป็นคอลัมน์ · วางจาก Excel ได้
+// kind 'mt' = ตัดสต็อกออกจากคลังที่ไม่มีออเดอร์ (2026-12-23 เดิมเป็นขายออก Modern Trade · MT และตัวแทนมีในไฟล์ Facebook อยู่แล้ว ไม่ต้องกรอก)
 // เก็บที่ตาราง wh_move ผ่าน RPC wh_move_save / wh_move_day / wh_move_edit (สิทธิ์ wh_can_use) · แก้ / ยกเลิกเก็บแถวเดิมไว้
 // ช่วงทดลอง: ชีทยังเป็นตัวจริง ยอดที่ลงที่นี่ยังไม่เข้า inventory_movements (กันนับซ้ำ) · "มีอยู่ที่ต้นทาง" = ยอดตามชีทรอบล่าสุด
 (function () {
@@ -13,8 +13,8 @@
   const thd = s => { const [y, m, d] = s.split('-').map(Number); return `${d} ${TH_M[m - 1]} ${String(y + 543).slice(2)}`; };
   const info = (t, b) => `<span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>${t}</b><br>${b}</span></span>`;
   const CH = ['Online', 'TikTok', 'Marketplace', 'Dealer', 'Modern trade'], WH = ['01 - 111/53', '03 - พระราม2', '02 - 44/1'], LOC = [...WH, ...CH];
-  const KIND = { transfer: 'โอน', receive: 'รับเข้า', mt: 'ออกไม่มีออเดอร์' }, QTY = 'จำนวน';
-  const TABS = { transfer: { src: 'โอนจาก', def: '01 - 111/53' }, receive: {}, mt: { src: 'ตัดจาก', def: '03 - พระราม2' } }, NOTE_PH = { transfer: 'เช่น เลขที่ใบโอน', receive: 'เช่น เลขที่ใบรับของ', mt: 'ส่งไปไหน / ใช้ทำอะไร' };
+  const KIND = { transfer: 'โอน', receive: 'รับเข้า', mt: 'ตัดสต็อก' }, QTY = 'จำนวน';
+  const TABS = { transfer: { src: 'โอนจาก', def: '01 - 111/53' }, receive: {}, mt: { src: 'ตัดจาก', def: '03 - พระราม2' } }, NOTE_PH = { transfer: 'เช่น เลขที่ใบโอน', receive: 'เช่น เลขที่ใบรับของ', mt: 'ใส่หรือไม่ใส่ก็ได้' };
   let KEY = 'wh_move_draft', PKEY = 'wh_move_pending';   // + รหัสผู้ใช้ (เครื่องที่ใช้ร่วมกันไม่เห็นร่างของกัน)
   const blank = () => ({ sku: '', q: {} }), fresh = k => ({ src: TABS[k].def || null, note: '', rows: [blank()] });
   const C = { tab: 'transfer', d: {}, day: null, saved: [], pos: {}, names: {}, skus: [], flt: '', page: 1, size: 10, seq: 0, busy: false, pend: null, edit: null, got: 0 };
@@ -49,7 +49,7 @@
     return `<tr><th rowspan="2">#</th><th class="l" rowspan="2">สินค้า</th><th rowspan="2">มีอยู่ที่ต้นทาง ${iHave}</th><th colspan="${nCh}" class="wh-gh gs">โอนไปช่องทาง (ชิ้น)</th><th colspan="${cs.length - nCh}" class="wh-gh gs">โอนไปคลัง (ชิ้น)</th><th rowspan="2" class="gs">รวมโอน</th><th rowspan="2">เหลือที่ต้นทาง ${iLeft}</th><th rowspan="2"></th></tr><tr>${cs.map((c, i) => `<th${gs(i)}>${esc(c)}</th>`).join('')}</tr>`;
   }
   const iHave = info('มีอยู่ที่ต้นทาง', 'ยอดคงเหลือของคลังต้นทาง ตามชีทตัดสต็อกรอบล่าสุดที่ระบบดึงมา<br><b>ไม่รวม</b> รายการที่ลงในหน้านี้ (ช่วงทดลองยังใช้ชีทเป็นตัวจริง)');
-  const iOut = info('ออกไม่มีออเดอร์', 'ของที่ออกจากคลังโดยไม่มีออเดอร์ในระบบ<br><b>ไม่ต้องลง</b> TikTok, Shopee, Lazada, Facebook, ตัวแทน และ Modern Trade เพราะระบบนับจากออเดอร์และไฟล์ที่อัปโหลดแล้ว');
+  const iOut = info('ตัดสต็อก', 'ตัดของออกจากคลังโดยไม่มีออเดอร์ในระบบ เช่น ของที่ออกจากพระราม2 โดยตรง<br><b>ไม่ต้องลง</b> TikTok, Shopee, Lazada, Facebook, ตัวแทน และ Modern Trade เพราะระบบนับจากออเดอร์และไฟล์ที่อัปโหลดแล้ว');
   const iLeft = info('เหลือที่ต้นทาง', 'มีอยู่ที่ต้นทาง − จำนวนที่กรอกในบรรทัดนี้<br>สีแดง = มากกว่ายอดในระบบ ช่วงทดลองยังบันทึกได้ ระบบจะถามยืนยันก่อน (ถ้าลงในชีทไปแล้ว ยอดต้นทางจะถูกหักไปก่อน)');
   function draw() {
     [...$('mvtTabs').children].forEach(b => b.classList.toggle('on', b.dataset.v === C.tab));
@@ -156,7 +156,6 @@
       if (seen.has(r.sku)) { toast(`${r.sku} มีมากกว่า 1 บรรทัด รวมเป็นบรรทัดเดียวก่อน`); focusCell(D.rows.indexOf(r), 'sku'); return; } seen.add(r.sku);
       if (!rowSum(r)) { toast(`${r.sku} ยังไม่ได้กรอกจำนวน`); focusCell(D.rows.indexOf(r), cs[0]); return; }
     }
-    if (k === 'mt' && !D.note.trim()) { toast('กรอกหมายเหตุก่อนว่าของออกไปไหน'); $('mvtNote').focus(); return; }
     const rows = R.flatMap(r => cs.filter(c => Number(r.q[c]) > 0).map(c => ({ sku: r.sku, dst: k === 'mt' ? null : c, qty: Number(r.q[c]) }))); if (!rows.length) return;
     const neg = k === 'receive' ? [] : R.filter(r => have(r.sku) - rowSum(r) < 0), q = [];
     if (day !== ymd(new Date())) q.push(`ลงย้อนหลังเป็นวันที่ ${thd(day)}`);
