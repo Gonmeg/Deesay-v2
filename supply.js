@@ -34,7 +34,7 @@
   const STATUS = ORDER;
   const ABC_TXT = { A: 'ยอดขายหลัก (80%)', B: 'ยอดขายรอง (15%)', C: 'ยอดขายน้อย (5%)' };
   const XYZ_TXT = { X: 'ขายสม่ำเสมอ', Y: 'แกว่งปานกลาง', Z: 'แกว่งมาก' };
-  const pill = (color, text) => `<span style="display:inline-block;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:99px;background:color-mix(in srgb, ${color} 16%, transparent);border:1px solid color-mix(in srgb, ${color} 35%, transparent);color:${color};white-space:nowrap;">${text}</span>`;
+  const pill = (color, text) => `<span style="display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:color-mix(in srgb, ${color} 16%, transparent);border:1px solid color-mix(in srgb, ${color} 35%, transparent);color:${color};white-space:nowrap;">${text}</span>`;
 
   // ---------- กล่องอธิบายศัพท์ (ⓘ) ----------
   // วางไว้ที่หัวข้อการ์ดเท่านั้น ไม่วางในหัวตาราง เพราะกรอบเลื่อนของตารางจะบังกล่องจนอ่านไม่ได้
@@ -46,7 +46,7 @@
     if (typeof fbeInfoIcon === 'function') return fbeInfoIcon(id, html);   // (2026-11-10) ⓘ แบบเดียวกับทั้งเว็บ (ชี้แล้วขึ้น)
     return `<span style="position:relative;display:inline-block;vertical-align:middle;">`
       + `<span onclick="window._supInfo('${id}')" style="cursor:pointer;color:var(--text3);font-size:13px;font-weight:400;font-family:'Sarabun',sans-serif;padding:0 4px;">&#9432;</span>`
-      + `<div id="${id}" class="sup-info" style="display:none;position:absolute;top:24px;${align === 'right' ? 'right:0;' : 'left:0;'}background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:12.5px;line-height:1.8;width:380px;max-width:min(380px,82vw);z-index:200;box-shadow:0 6px 22px rgba(0,0,0,.45);color:var(--text2);font-weight:400;text-align:left;white-space:normal;font-family:'Sarabun',sans-serif;text-transform:none;letter-spacing:normal;">${html}</div></span>`;
+      + `<div id="${id}" class="sup-info" style="display:none;position:absolute;top:24px;${align === 'right' ? 'right:0;' : 'left:0;'}background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.8;width:380px;max-width:min(380px,82vw);z-index:200;box-shadow:0 6px 22px rgba(0,0,0,.45);color:var(--text2);font-weight:400;text-align:left;white-space:normal;font-family:'Sarabun',sans-serif;text-transform:none;letter-spacing:normal;">${html}</div></span>`;
   }
   const T = (a, b) => `<div style="margin-bottom:9px;"><b style="color:var(--text);">${a}</b><br>${b}</div>`;
   // (2026-09-29) เขียนใหม่ให้สั้นและตรงกับตารางปัจจุบัน (ของเดิมยังพูดถึง เผื่อ / เส้นตาย / แนะสั่ง / ROP ซึ่งไม่ได้ใช้แล้ว)
@@ -55,8 +55,8 @@
       + `<span style="color:var(--red);">แดง</span> = น้อยกว่า LT + ${REVIEW_DAYS} วัน (ถ้ารอประชุมรอบหน้าค่อยสั่ง ของใหม่มาไม่ทัน)<br>`
       + '<span style="color:var(--green);">เขียว</span> = ปกติ · <span style="color:#60a5fa;">ฟ้า</span> = เกิน 180 วัน (Overstock)')
     + T('LT · Order by', '<b>LT</b> (Lead time) = สั่งผลิตแล้วกี่วันของถึง ตั้งในหน้า สินค้า & ราคา<br><b>Order by</b> = วันที่ของหมด − LT = วันสุดท้ายที่สั่งแล้วของยังมาทัน (วันที่ของหมดนับ PO ตามวันที่ของถึงจริง)')
-    + T(`Status · ประชุมทุก ${REVIEW_DAYS} วัน`, '🔴 <b>Order now</b> = Order by มาถึงก่อนประชุมรอบหน้า → เปิด PO รอบนี้<br>⚫ <b>Stockout risk</b> = ของหมดก่อน PO ล็อตถัดไปจะถึง<br>'
-      + '🟡 <b>Next review</b> = ถึงคิวประชุมรอบหน้า<br>✅ <b>Planned</b> = กรอก Forecast แล้ว · Until = ขายได้ถึงวันไหน<br>🟢 <b>OK</b> = ยังไม่ต้องทำอะไร<br>'
+    + T(`Status · ประชุมทุก ${REVIEW_DAYS} วัน`, '<i class="sup-dot" style="--c:var(--red)"></i> <b>Order now</b> = Order by มาถึงก่อนประชุมรอบหน้า → เปิด PO รอบนี้<br><i class="sup-dot" style="--c:#a855f7"></i> <b>Stockout risk</b> = ของหมดก่อน PO ล็อตถัดไปจะถึง<br>'
+      + '<i class="sup-dot" style="--c:#d4a017"></i> <b>Next review</b> = ถึงคิวประชุมรอบหน้า<br><i class="sup-dot" style="--c:var(--green)"></i> <b>Planned</b> = กรอก Forecast แล้ว · Until = ขายได้ถึงวันไหน<br><i class="sup-dot" style="--c:var(--text3)"></i> <b>OK</b> = ยังไม่ต้องทำอะไร<br>'
       + '<b>No reorder</b> = การวางแผน "ดูเฉย ๆ" ในหน้า สินค้า & ราคา · <b>No sales</b> = 90 วันขายไม่ได้เลย')
     + T('Avg/day', 'ขายต่อวัน (จากยอดขาย)<br>วันปกติ: เฉลี่ย 7 วัน 50% · 30 วัน 30% · 90 วัน 20%<br>+ ออเดอร์ก้อนใหญ่ (ตัวแทน / ห้าง) เฉลี่ย 90 วัน นับครึ่งเดียว<br>ไม่นับวันก่อนเริ่มขาย และวันที่ของหมด<br>ตัวอักษรท้ายชื่อสินค้า เช่น AX = ABC-XYZ (ดู &#9432; ที่การ์ด ABC × XYZ)');
   const ABC_INFO = ''
@@ -155,13 +155,13 @@
     const sumQ = arr => arr.reduce((s2, r) => s2 + stockAll(r), 0);
     // [key, icon, ชื่อ, จำนวน, สี, คำอธิบายใต้การ์ด]
     const STATS = [
-      ['order_now', '🔴', 'Order now', sc.order_now || 0, 'var(--red)', `ต้องเปิด PO ในประชุมรอบนี้ (${REVIEW_DAYS} วัน)`],
-      ['risk', '⚫', 'Stockout risk', sc.risk || 0, 'var(--text)', 'ของหมดก่อนล็อตที่กำลังผลิตจะเข้า'],
-      ['next_review', '🟡', 'Next review', sc.next_review || 0, '#d4a017', 'ถึงคิวตัดสินใจประชุมรอบหน้า'],
-      ['planned', '✅', 'Planned', sc.planned || 0, 'var(--green)', 'กรอก Forecast ไว้แล้ว'],
-      ['ok', '🟢', 'OK', sc.ok || 0, 'var(--text)', 'ยังไม่ต้องทำอะไร'],
+      ['order_now', '<i class="sup-dot" style="--c:var(--red)"></i>', 'Order now', sc.order_now || 0, 'var(--red)', `ต้องเปิด PO ในประชุมรอบนี้ (${REVIEW_DAYS} วัน)`],
+      ['risk', '<i class="sup-dot" style="--c:#a855f7"></i>', 'Stockout risk', sc.risk || 0, 'var(--text)', 'ของหมดก่อนล็อตที่กำลังผลิตจะเข้า'],
+      ['next_review', '<i class="sup-dot" style="--c:#d4a017"></i>', 'Next review', sc.next_review || 0, '#d4a017', 'ถึงคิวตัดสินใจประชุมรอบหน้า'],
+      ['planned', '<i class="sup-dot" style="--c:var(--green)"></i>', 'Planned', sc.planned || 0, 'var(--green)', 'กรอก Forecast ไว้แล้ว'],
+      ['ok', '<i class="sup-dot" style="--c:var(--text3)"></i>', 'OK', sc.ok || 0, 'var(--text)', 'ยังไม่ต้องทำอะไร'],
       ['noreorder', '', 'No reorder', sc.watch || 0, 'var(--text2)', `ไม่สั่งผลิตอีก · ${fmtN(sumQ(vis.filter(r => statusKey(r) === 'watch')))} ชิ้น`],
-      ['stuck', '🔵', 'Overstock', stuck.length, '#60a5fa', `พอขายเกิน 180 วัน · ${fmtN(sumQ(stuck))} ชิ้น`],
+      ['stuck', '<i class="sup-dot" style="--c:#60a5fa"></i>', 'Overstock', stuck.length, '#60a5fa', `พอขายเกิน 180 วัน · ${fmtN(sumQ(stuck))} ชิ้น`],
       ['nosale', '', 'No sales', noSale.length, 'var(--text2)', `90 วันขายไม่ได้เลย · ${fmtN(sumQ(noSale))} ชิ้น`],
     ];
     const kpis = STATS.map(([f, ic, l, n, c, sub]) => [(ic ? ic + ' ' : '') + l,
@@ -173,7 +173,7 @@
     const ddHtml = `<div class="sup-dd" id="supStatusDD">
         <button type="button" class="sup-dd-btn">${cur ? ddIcon(cur[1]) + `<span>${cur[2]}</span>` : '<span>All status</span>'}<b class="sup-dd-n">${fmtN(cur ? cur[3] : vis.length)}</b><span class="sup-dd-caret">▾</span></button>
         <div class="sup-dd-menu">
-          <div class="sup-dd-it${filt.status ? '' : ' on'}" data-f=""><span class="ic">☰</span><span>All status</span><b>${fmtN(vis.length)}</b></div>
+          <div class="sup-dd-it${filt.status ? '' : ' on'}" data-f=""><span class="ic"><i class="ui-ic ic-rows"></i></span><span>All status</span><b>${fmtN(vis.length)}</b></div>
           <div class="sup-dd-sep"></div><div class="sup-dd-grp">Status</div>
           ${STATS.slice(0, 6).map(ddItem).join('')}
           <div class="sup-dd-sep"></div><div class="sup-dd-grp">Stock</div>
@@ -186,15 +186,15 @@
 
       <div class="sup-top">
         <div class="sup-kpis" id="supKpis">
-          ${kpis.map(([l, v, s, f]) => `<div class="card sup-kpi${f && filt.status === f ? ' on' : ''}" data-f="${f}" style="cursor:${f ? 'pointer' : 'default'};"><div class="card-title">${l}</div><div class="kpi-value" style="font-size:19px;">${v}</div><div class="kpi-sub" style="display:block;">${s}</div></div>`).join('')}
+          ${kpis.map(([l, v, s, f]) => `<div class="card sup-kpi${f && filt.status === f ? ' on' : ''}" data-f="${f}" style="cursor:${f ? 'pointer' : 'default'};"><div class="card-title">${l}</div><div class="kpi-value" style="font-size:20px;">${v}</div><div class="kpi-sub" style="display:block;">${s}</div></div>`).join('')}
         </div>
         <div class="card sup-abc">
-          <div class="section-header"><div class="section-title">ABC × XYZ ${infoIcon('supAbc', ABC_INFO, 'right')}</div><span style="font-size:10.5px;color:var(--text3);">กดช่องเพื่อกรอง</span></div>
+          <div class="section-header"><div class="section-title">ABC × XYZ ${infoIcon('supAbc', ABC_INFO, 'right')}</div><span style="font-size:11px;color:var(--text3);">กดช่องเพื่อกรอง</span></div>
           <div class="sup-abc-grid" style="display:grid;grid-template-columns:92px repeat(3,1fr);gap:7px;font-size:12px;margin-top:2px;">
-            <div></div>${['X', 'Y', 'Z'].map(x => `<div style="font-size:10px;color:var(--text3);text-align:center;line-height:1.4;">${x}<br>${XYZ_TXT[x]}</div>`).join('')}
-            ${['A', 'B', 'C'].map(a => `<div style="font-size:10px;color:var(--text3);line-height:1.4;align-self:center;">${a}<br>${ABC_TXT[a]}</div>` + ['X', 'Y', 'Z'].map(x => { const c = cellOf(a, x); const on = filt.abc === a && filt.xyz === x; return `<div class="sup-cell" data-a="${a}" data-x="${x}" style="background:var(--bg3);border:1px solid ${on ? 'var(--accent)' : 'var(--border)'};border-radius:9px;padding:8px 8px;text-align:center;cursor:pointer;transition:border-color .15s;"><b style="display:block;font-size:19px;line-height:1.15;">${fmtN(c.n)}</b><span style="font-size:10px;color:var(--text3);">SKU</span></div>`; }).join('')).join('')}
+            <div></div>${['X', 'Y', 'Z'].map(x => `<div style="font-size:11px;color:var(--text3);text-align:center;line-height:1.4;">${x}<br>${XYZ_TXT[x]}</div>`).join('')}
+            ${['A', 'B', 'C'].map(a => `<div style="font-size:11px;color:var(--text3);line-height:1.4;align-self:center;">${a}<br>${ABC_TXT[a]}</div>` + ['X', 'Y', 'Z'].map(x => { const c = cellOf(a, x); const on = filt.abc === a && filt.xyz === x; return `<div class="sup-cell" data-a="${a}" data-x="${x}" style="background:var(--bg3);border:1px solid ${on ? 'var(--accent)' : 'var(--border)'};border-radius:9px;padding:8px 8px;text-align:center;cursor:pointer;transition:border-color .15s;"><b style="display:block;font-size:20px;line-height:1.15;">${fmtN(c.n)}</b><span style="font-size:11px;color:var(--text3);">SKU</span></div>`; }).join('')).join('')}
           </div>
-          <div style="font-size:10.5px;color:var(--text3);margin-top:8px;line-height:1.6;">AX ควรมีของตลอด · AZ ต้องเผื่อมากที่สุด · CZ อย่าตุน — กด &#9432; ข้างหัวข้อเพื่อดูคำอธิบายเต็ม</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:8px;line-height:1.6;">AX ควรมีของตลอด · AZ ต้องเผื่อมากที่สุด · CZ อย่าตุน — กด &#9432; ข้างหัวข้อเพื่อดูคำอธิบายเต็ม</div>
         </div>
       </div>
 
@@ -202,23 +202,23 @@
         <div class="section-header">
           <div class="section-title">สต็อกสินค้า ${infoIcon('supGloss', glossary())}</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input type="text" class="ls-input" id="supQ" placeholder="🔎 Parent SKU / SKU / ชื่อสินค้า" value="${esc(filt.q)}" style="width:210px;padding:6px 10px;font-size:12px;">
+            <input type="text" class="ls-input" id="supQ" placeholder="Parent SKU / SKU / ชื่อสินค้า" value="${esc(filt.q)}" style="width:210px;padding:6px 10px;font-size:12px;">
             ${ddHtml}
-            <button class="btn btn-ghost" id="supGroupToggle" style="${collapseAll ? 'background:var(--accent);color:#0a0a0f;border-color:var(--accent);' : ''}" title="ย่อแถวสี/เบอร์ เหลือแถวสรุปของ Parent (กดที่แถวสรุปเพื่อขยายทีละกลุ่ม)">▤ ย่อเหลือ Parent</button>
-            <button class="btn btn-ghost" id="supHiddenToggle" style="${showHidden ? 'background:var(--accent);color:#0a0a0f;border-color:var(--accent);' : ''}" title="สินค้าที่ตั้งเป็น ซ่อน ในหน้า Admin">👁 ที่ซ่อนไว้${d.hidden_count ? ' (' + fmtN(d.hidden_count) + ')' : ''}</button>
+            <button class="btn btn-ghost" id="supGroupToggle" style="${collapseAll ? 'background:var(--accent);color:#0a0a0f;border-color:var(--accent);' : ''}" title="ย่อแถวสี/เบอร์ เหลือแถวสรุปของ Parent (กดที่แถวสรุปเพื่อขยายทีละกลุ่ม)"><i class="ui-ic ic-rows"></i> ย่อเหลือ Parent</button>
+            <button class="btn btn-ghost" id="supHiddenToggle" style="${showHidden ? 'background:var(--accent);color:#0a0a0f;border-color:var(--accent);' : ''}" title="สินค้าที่ตั้งเป็น ซ่อน ในหน้า Admin"><i class="ui-ic ic-eye"></i> ที่ซ่อนไว้${d.hidden_count ? ' (' + fmtN(d.hidden_count) + ')' : ''}</button>
             <button class="btn btn-ghost" id="supClear">✕ ล้าง</button>
-            <button class="btn btn-ghost" id="supExport">⬇ Export CSV</button>
+            <button class="btn btn-ghost" id="supExport"><i class="ui-ic ic-dl"></i> Export CSV</button>
           </div>
         </div>
         <div class="table-wrap" id="supTbl"></div><!-- (2026-12-03) ไม่ทำกล่องเลื่อน · หัวตารางล็อกตอนเลื่อนทั้งหน้า (ui.js) -->
-        <div id="supFoot" style="font-size:10.5px;color:var(--text3);margin-top:10px;"></div>
+        <div id="supFoot" style="font-size:11px;color:var(--text3);margin-top:10px;"></div>
       </div>
 
       <div class="card" id="supLocCard">
         <div class="section-header">
           <div class="section-title">สต็อกแยกคลัง ${infoIcon('supLocInfo', T('ใช้ทำอะไร', 'ให้เจ้าของแต่ละช่องทางดูว่าคลังย่อยของตัวเองเหลือเท่าไร และพอขายอีกกี่วัน จะได้โยกของระหว่างคลังได้ถูก') + T('ตัวเลข · ป้ายเล็ก', 'ตัวเลข = ของในคลังย่อยนั้น · สีหัวคอลัมน์ = สีประจำช่องทาง<br>ป้ายเล็ก = พอขายอีกกี่วัน = ของ ÷ ของที่ขายออกจากคลังนั้นต่อวัน (เฉลี่ย 30 วันล่าสุด จาก log ทีมแพ็ค)<br><span style="color:var(--red);">ป้ายแดง</span> = ไม่ถึง 14 วัน · ช่องที่เป็นขีด = ไม่มีของ') + T('Storage · Factory Hold', 'Storage = คลังเก็บของ ไม่ได้ขายออกโดยตรง ใช้เป็นแหล่งเรียกของมาเติม<br>Factory Hold = ผลิตเสร็จแล้ว ฝากไว้ที่โรงงาน'))}</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input type="text" class="ls-input" id="supLocQ" placeholder="🔎 Parent SKU / SKU / ชื่อสินค้า" value="${esc(locQ)}" style="width:210px;padding:6px 10px;font-size:12px;">
+            <input type="text" class="ls-input" id="supLocQ" placeholder="Parent SKU / SKU / ชื่อสินค้า" value="${esc(locQ)}" style="width:210px;padding:6px 10px;font-size:12px;">
             <button class="btn btn-ghost" id="supLocLow" style="${locOnlyLow ? 'background:var(--accent);color:#0a0a0f;border-color:var(--accent);' : ''}">เฉพาะคลังย่อยที่พอขายไม่ถึง 14 วัน</button>
           </div>
         </div>
@@ -229,11 +229,11 @@
         <div class="section-header">
           <div class="section-title">ยอดขายรายเดือน (YOY / MoM) ${infoIcon('supYoyInfo', yoyInfo())}</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-            <input type="text" class="ls-input" id="supYoyQ" placeholder="🔎 Parent SKU / SKU / ชื่อสินค้า" value="${esc(yoyQ)}" style="width:210px;padding:6px 10px;font-size:12px;">
+            <input type="text" class="ls-input" id="supYoyQ" placeholder="Parent SKU / SKU / ชื่อสินค้า" value="${esc(yoyQ)}" style="width:210px;padding:6px 10px;font-size:12px;">
             <div class="yoy-seg" id="supYoyCmp"></div>
             <div class="sup-dd" id="supYoyDD"></div>
-            <button class="btn btn-ghost" id="supYoyPar" style="${yoyPar ? 'background:var(--accent);color:#0a0a0f;border-color:var(--accent);' : ''}" title="ย่อแถวสี/เบอร์ เหลือแถวสรุปของ Parent (กดที่แถวสรุปเพื่อขยายทีละกลุ่ม)">▤ ย่อเหลือ Parent</button>
-            <button type="button" class="btn btn-ghost" id="supYoyExp" style="white-space:nowrap;padding:6px 12px;font-size:12px;">⬇ Export Excel</button>
+            <button class="btn btn-ghost" id="supYoyPar" style="${yoyPar ? 'background:var(--accent);color:#0a0a0f;border-color:var(--accent);' : ''}" title="ย่อแถวสี/เบอร์ เหลือแถวสรุปของ Parent (กดที่แถวสรุปเพื่อขยายทีละกลุ่ม)"><i class="ui-ic ic-rows"></i> ย่อเหลือ Parent</button>
+            <button type="button" class="btn btn-ghost" id="supYoyExp" style="white-space:nowrap;padding:6px 12px;font-size:12px;"><i class="ui-ic ic-dl"></i> Export Excel</button>
           </div>
         </div>
         <div class="yoy-bar" id="supYoyBar"></div>
@@ -250,16 +250,16 @@
         #page-supply .sup-kpi { min-width:0; padding:14px 16px; border-radius:10px; display:flex; flex-direction:column; justify-content:space-between; gap:6px; }
         #page-supply .sup-kpi .card-title { margin-bottom:3px; font-size:11px; }
         #page-supply .sup-kpi .kpi-value { font-size:24px !important; line-height:1.1; }
-        #page-supply .sup-kpi .kpi-sub { font-size:10px; color:var(--text3); margin-top:4px; line-height:1.35; }
+        #page-supply .sup-kpi .kpi-sub { font-size:11px; color:var(--text3); margin-top:4px; line-height:1.35; }
         #page-supply .sup-abc { align-self:stretch; display:flex; flex-direction:column; }
         #page-supply .sup-abc .sup-abc-grid { flex:1; align-content:center; }
 
         #page-supply table { width:100%; border-collapse:collapse; }
-        #page-supply th { font-family:'Sarabun',sans-serif; text-transform:none; letter-spacing:0; font-size:11.5px; font-weight:600;
+        #page-supply th { font-family:'Sarabun',sans-serif; text-transform:none; letter-spacing:0; font-size:12px; font-weight:600;
           color:var(--text2); padding:11px 14px; white-space:nowrap; text-align:right; position:sticky; top:0; background:var(--bg2); z-index:3; border-bottom:1px solid var(--border2); }
         #page-supply th:nth-child(1), #page-supply th:nth-child(2) { text-align:left; }
         #page-supply th[data-k="abc"], #page-supply th[data-k="status"] { text-align:center; }
-        #page-supply td { padding:12px 14px; font-size:12.5px; text-align:right; vertical-align:middle;
+        #page-supply td { padding:12px 14px; font-size:12px; text-align:right; vertical-align:middle;
           font-variant-numeric:tabular-nums; white-space:nowrap; border-top:1px solid var(--border); }
         #page-supply td:first-child, #page-supply th:first-child { padding-left:16px; }
         #page-supply td:last-child, #page-supply th:last-child { padding-right:16px; }
@@ -273,40 +273,41 @@
         #page-supply td.t-left { text-align:left; }
         #page-supply td.t-center { text-align:center; }
         #page-supply tbody tr:hover td { background:var(--bg3); }
-        #page-supply .sup-parent { font-family:'Sarabun',sans-serif; font-size:11.5px; font-weight:700; color:var(--accent); }
-        #page-supply .sup-skucode { font-family:'Sarabun',sans-serif; font-size:11.5px; font-weight:600; }
-        #page-supply .sup-sub { font-size:10px; color:var(--text3); line-height:1.45; margin-top:3px; font-variant-numeric:normal; }
-        #page-supply .sup-chip { display:inline-block; font-family:'Sarabun',sans-serif; font-size:10.5px; font-weight:600;
+        #page-supply .sup-parent { font-family:'Sarabun',sans-serif; font-size:12px; font-weight:700; color:var(--accent); }
+        #page-supply .sup-skucode { font-family:'Sarabun',sans-serif; font-size:12px; font-weight:600; }
+        #page-supply .sup-sub { font-size:11px; color:var(--text3); line-height:1.45; margin-top:3px; font-variant-numeric:normal; }
+        #page-supply .sup-chip { display:inline-block; font-family:'Sarabun',sans-serif; font-size:11px; font-weight:600;
           padding:3px 8px; border-radius:6px; background:var(--bg3); border:1px solid var(--border); color:var(--text2); }
         #page-supply .sup-bar { height:3px; border-radius:2px; background:var(--bg3); margin:5px 0 0 auto; width:60px; overflow:hidden; }
         #page-supply .sup-bar i { display:block; height:100%; border-radius:2px; }
         #page-supply .sup-dash { color:var(--text3); }
-        #page-supply .sup-lt { font-size:12.5px; } #page-supply .sup-lt.def { color:var(--text3); }
+        #page-supply .sup-lt { font-size:13px; } #page-supply .sup-lt.def { color:var(--text3); }
         #page-supply tr.sup-group td { background:color-mix(in srgb, var(--accent) 7%, var(--bg2)); border-top:2px solid var(--border2); font-weight:600; cursor:pointer; }
         #page-supply tr.sup-group:hover td { background:color-mix(in srgb, var(--accent) 13%, var(--bg2)); }
-        #page-supply tr.sup-group .sup-parent { font-size:12.5px; }
+        #page-supply tr.sup-group .sup-parent { font-size:13px; }
         #page-supply tr.sup-group .sup-sub { font-weight:400; }
-        #page-supply .sup-caret { display:inline-block; width:12px; color:var(--accent); font-size:10px; margin-right:4px; }
-        #page-supply .sup-group-pill { display:inline-block; font-size:10px; font-weight:700; padding:2px 8px; border-radius:99px; background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent); }
+        #page-supply .sup-caret { display:inline-block; width:12px; color:var(--accent); font-size:11px; margin-right:4px; }
+        #page-supply .sup-group-pill { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:99px; background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--accent); }
         /* (2026-09-29) ตัวกรองสถานะ = dropdown อันเดียว */
         #page-supply .sup-dd { position:relative; }
         #page-supply .sup-dd-btn { display:inline-flex; align-items:center; gap:8px; min-width:200px; padding:6px 10px 6px 12px; font-family:inherit; font-size:12px; color:var(--text);
           background:var(--bg2); border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:border-color .15s; }
         #page-supply .sup-dd-btn:hover, #page-supply .sup-dd.open .sup-dd-btn { border-color:var(--accent); }
         #page-supply .sup-dd-btn .sup-dd-n { margin-left:auto; font-size:11px; font-weight:700; padding:1px 8px; border-radius:99px; background:var(--bg3); color:var(--text2); }
-        #page-supply .sup-dd-caret { color:var(--text3); font-size:10px; transition:transform .15s; }
+        #page-supply .sup-dd-caret { color:var(--text3); font-size:11px; transition:transform .15s; }
         #page-supply .sup-dd.open .sup-dd-caret { transform:rotate(180deg); }
         #page-supply .sup-dd-menu { display:none; position:absolute; left:0; top:calc(100% + 6px); width:250px; padding:6px; background:var(--bg2);
           border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 32px rgba(0,0,0,.35); z-index:50; }
         #page-supply .sup-dd.open .sup-dd-menu { display:block; }
-        #page-supply .sup-dd-grp { font-size:10.5px; font-weight:600; color:var(--text3); padding:6px 10px 3px; }
+        #page-supply .sup-dd-grp { font-size:11px; font-weight:600; color:var(--text3); padding:6px 10px 3px; }
         #page-supply .sup-dd-sep { height:1px; background:var(--border); margin:5px 4px; }
-        #page-supply .sup-dd-it { display:flex; align-items:center; gap:9px; padding:7px 10px; border-radius:8px; font-size:12.5px; color:var(--text); cursor:pointer; }
+        #page-supply .sup-dd-it { display:flex; align-items:center; gap:9px; padding:7px 10px; border-radius:8px; font-size:13px; color:var(--text); cursor:pointer; }
         #page-supply .sup-dd-it:hover { background:var(--bg3); }
         #page-supply .sup-dd-it.on { background:color-mix(in srgb, var(--accent) 14%, transparent); color:var(--accent); font-weight:600; }
-        #page-supply .sup-dd-it b { margin-left:auto; font-size:11.5px; font-weight:600; color:var(--text2); font-variant-numeric:tabular-nums; }
+        #page-supply .sup-dd-it b { margin-left:auto; font-size:12px; font-weight:600; color:var(--text2); font-variant-numeric:tabular-nums; }
         #page-supply .sup-dd-it.zero { opacity:.55; }
         #page-supply .sup-dd .ic { width:16px; text-align:center; font-size:12px; flex:0 0 16px; }
+        #page-supply .sup-dot, .ui-tip .sup-dot, .ads-info-popover .sup-dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--c); vertical-align:0; }
         #page-supply .sup-dd .ic .dot { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--text3); vertical-align:1px; }
         #page-supply table.sup-main { table-layout:fixed; min-width:1140px; }
         #page-supply table.sup-main th:first-child { text-align:left; }
@@ -315,13 +316,13 @@
         #page-supply table.sup-main .sup-bar { margin:5px auto 0; }
         #page-supply tr.sup-child td:first-child { padding-left:40px; position:relative; }
         #page-supply tr.sup-child td:first-child::before { content:''; position:absolute; left:24px; top:0; bottom:0; border-left:2px solid color-mix(in srgb, var(--accent) 35%, transparent); }
-        #page-supply .sup-st { font-size:12.5px; font-weight:600; white-space:nowrap; }
+        #page-supply .sup-st { font-size:13px; font-weight:600; white-space:nowrap; }
         #page-supply .sup-pname { font-size:12px; font-weight:600; color:var(--text); font-family:'Sarabun',sans-serif; }
         #page-supply tr.sup-noplan td { color:var(--text3); }
         #page-supply tr.sup-noplan td b { color:var(--text2) !important; }
         /* (2026-09-29) ตารางสต็อกแยกคลัง: หัว 2 ชั้น · ตัวเลขอยู่กลางคอลัมน์ · เส้นคั่นระหว่างกลุ่ม */
         #page-supply table.sup-loc { table-layout:fixed; min-width:1120px; --sl-line:color-mix(in srgb, var(--text3) 45%, transparent); }
-        #page-supply table.sup-loc th { padding:8px 10px; font-size:11.5px; color:var(--text2); }
+        #page-supply table.sup-loc th { padding:8px 10px; font-size:12px; color:var(--text2); }
         #page-supply table.sup-loc th.sl-prod { width:20%; text-align:left; vertical-align:bottom; }
         #page-supply table.sup-loc th.sl-c, #page-supply table.sup-loc td.sl-c { text-align:center; }
         #page-supply table.sup-loc tr.sl-grp th { height:34px; }
@@ -343,7 +344,7 @@
         #page-supply table.sup-loc td.sl-totc { background:color-mix(in srgb, var(--accent) 6%, transparent); }
         #page-supply table.sup-loc tr.sl-par td { font-weight:600; }
         #page-supply .sl-empty { color:var(--text3); opacity:.45; }
-        #page-supply .sl-d { display:inline-block; margin-top:4px; font-size:10.5px; line-height:1.6; padding:0 7px; border-radius:99px; background:var(--bg3); color:var(--text2); white-space:nowrap; }
+        #page-supply .sl-d { display:inline-block; margin-top:4px; font-size:11px; line-height:1.6; padding:0 7px; border-radius:99px; background:var(--bg3); color:var(--text2); white-space:nowrap; }
         #page-supply .sl-d.red { background:color-mix(in srgb, var(--red) 15%, transparent); color:var(--red); font-weight:700; }
         #page-supply table.sup-loc tr.sl-par td { background:var(--row-sum); padding:7px 16px; border-top:1px solid var(--sl-line); }
         @media (max-width:1200px){ #page-supply .sup-top { grid-template-columns:1fr; } #page-supply .sup-kpis { grid-template-columns:repeat(4,1fr); } }
@@ -460,7 +461,7 @@
     const pos = allPo.filter(x => !x.nodate).map(x => ({ d: toD(x.eta), q: x.q, po: x })).sort((a, b) => a.d - b.d);
     const nodateQty = allPo.filter(x => x.nodate).reduce((t, x) => t + x.q, 0);
     const out = { pl, pos, poQty: pos.reduce((s, x) => s + x.q, 0) + nodateQty, nodateQty, needBy: null, oldEnd: null, withPoEnd: null, orderBy: null, newEnd: null, gapDays: 0 };
-    if (avg <= 0) { out.meet = ['🟢', 'OK', 'var(--text3)']; return out; }
+    if (avg <= 0) { out.meet = ['<i class="sup-dot" style="--c:var(--text3)"></i>', 'OK', 'var(--text3)']; return out; }
     out.oldEnd = new Date(today.getTime() + Math.floor(stock / avg) * DAY);
     const base0 = runOut(stock, avg, today, pos);           // สต็อก + WIP ที่มีวันเสร็จจริง
     out.needBy = nodateQty > 0 ? base0.end : null;          // WIP ที่ไม่มีวันจริง ต้องได้ของก่อนวันนี้
@@ -479,11 +480,11 @@
       }
     }
     const meetNext = new Date(today.getTime() + REVIEW_DAYS * DAY);
-    if (out.gapDays > 0) out.meet = ['⚫', 'Stockout risk ~' + out.gapDays + ' d', 'var(--text)'];
-    else if (fc && fc.left > 0) out.meet = ['✅', 'Planned', 'var(--green)'];
-    else if (out.orderBy < meetNext) out.meet = ['🔴', 'Order now', 'var(--red)'];
-    else if (out.orderBy < new Date(meetNext.getTime() + REVIEW_DAYS * DAY)) out.meet = ['🟡', 'Next review', 'var(--orange)'];
-    else out.meet = ['🟢', 'OK', 'var(--text3)'];
+    if (out.gapDays > 0) out.meet = ['<i class="sup-dot" style="--c:#a855f7"></i>', 'Stockout risk ~' + out.gapDays + ' d', 'var(--text)'];
+    else if (fc && fc.left > 0) out.meet = ['<i class="sup-dot" style="--c:var(--green)"></i>', 'Planned', 'var(--green)'];
+    else if (out.orderBy < meetNext) out.meet = ['<i class="sup-dot" style="--c:var(--red)"></i>', 'Order now', 'var(--red)'];
+    else if (out.orderBy < new Date(meetNext.getTime() + REVIEW_DAYS * DAY)) out.meet = ['<i class="sup-dot" style="--c:#d4a017"></i>', 'Next review', 'var(--orange)'];
+    else out.meet = ['<i class="sup-dot" style="--c:var(--text3)"></i>', 'OK', 'var(--text3)'];
     return out;
   }
   function planCells(r) {
@@ -502,7 +503,7 @@
       </td>
       <td class="t-center">
         <div class="sup-meet" style="color:${c.meet[2]};">${c.meet[0]} ${c.meet[1]}</div>
-        ${c.newEnd ? `<div class="sup-sub" style="font-size:11.5px;">Until <b style="color:var(--accent2);">${dTH(iso(c.newEnd))}</b></div>`
+        ${c.newEnd ? `<div class="sup-sub" style="font-size:12px;">Until <b style="color:var(--accent2);">${dTH(iso(c.newEnd))}</b></div>`
           : (c.poQty && c.withPoEnd ? `<div class="sup-sub" style="font-size:11px;">With WIP: until ${dTH(iso(c.withPoEnd))}</div>` : '')}
       </td>`;
   }
@@ -522,10 +523,10 @@
       .sup-plan-date { width:132px; padding:5px 8px; font-size:12px; text-align:center; color:var(--text2); }
       .sup-meet { font-size:12px; font-weight:600; white-space:nowrap; }
       td.sup-plan .sup-sub { margin-top:3px; }
-      .sup-noplan-pill { display:inline-block; vertical-align:1px; margin-left:6px; font-size:9.5px; font-weight:700; letter-spacing:.4px;
+      .sup-noplan-pill { display:inline-block; vertical-align:1px; margin-left:6px; font-size:11px; font-weight:700; letter-spacing:.4px;
         padding:2px 7px; border-radius:4px; background:#475569; color:#fff; white-space:nowrap; }
       body:not(.light-theme) .sup-noplan-pill { background:#cbd5e1; color:#0f172a; }
-      .sup-calloff { display:inline-block; font-size:9.5px; font-weight:700; letter-spacing:.3px; padding:1px 6px; border-radius:4px;
+      .sup-calloff { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.3px; padding:1px 6px; border-radius:4px;
         color:#b45309; background:rgba(245,158,11,.14); border:1px solid rgba(245,158,11,.35); white-space:nowrap; }
       /* หัวตารางค้างไว้ด้านบนเวลาเลื่อน (แบบ Google Sheets / Excel) */
       #supTbl thead th { position:sticky; top:0; z-index:3; background:var(--bg2); box-shadow:0 1px 0 var(--border); }
@@ -541,8 +542,8 @@
       #page-supply .sup-kpi .kpi-value { font-size:24px !important; } #page-supply .sup-kunit { font-size:12px; font-weight:500; color:var(--text3); margin-left:5px; }
       #page-supply .sup-kpi .kpi-sub { font-size:11px !important; }
       #page-supply table.sup-main td { padding-top:10px; padding-bottom:10px; vertical-align:middle; }
-      #page-supply .sup-code { font-family:'Sarabun',sans-serif; font-size:12.5px; font-weight:700; color:var(--text); }
-      #page-supply .sup-abct { display:inline-block; margin-left:6px; font-size:10px; font-weight:600; padding:0 5px; border-radius:4px; background:var(--bg3); color:var(--text3); vertical-align:1px; }
+      #page-supply .sup-code { font-family:'Sarabun',sans-serif; font-size:13px; font-weight:700; color:var(--text); }
+      #page-supply .sup-abct { display:inline-block; margin-left:6px; font-size:11px; font-weight:600; padding:0 5px; border-radius:4px; background:var(--bg3); color:var(--text3); vertical-align:1px; }
       #page-supply .sup-nm { font-size:12px; color:var(--text2); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       #page-supply .sup-sub { font-size:11px !important; }
       #page-supply tr.sup-group td { background:var(--bg3) !important; border-top:1px solid var(--border) !important; }
@@ -556,12 +557,12 @@
       #page-supply .sup-run i.z { background:color-mix(in srgb, var(--red) 22%, transparent); }
       #page-supply .sup-run i.f { border-radius:3px; }
       #page-supply .sup-run i.w { background:repeating-linear-gradient(45deg, color-mix(in srgb, var(--green) 55%, transparent) 0 3px, transparent 3px 6px); }
-      #page-supply .sup-run i.more { left:auto; right:2px; font-style:normal; font-size:9px; line-height:6px; color:#fff; }
-      #page-supply .sup-pill { display:inline-block; font-size:11.5px; font-weight:600; padding:3px 10px; border-radius:99px; white-space:nowrap; color:var(--c); background:color-mix(in srgb, var(--c) 14%, transparent); }
+      #page-supply .sup-run i.more { left:auto; right:2px; font-style:normal; font-size:11px; line-height:6px; color:#fff; }
+      #page-supply .sup-pill { display:inline-block; font-size:12px; font-weight:600; padding:3px 10px; border-radius:99px; white-space:nowrap; color:var(--c); background:color-mix(in srgb, var(--c) 14%, transparent); }
       #page-supply .sup-pill.mute { background:transparent; padding-left:0; padding-right:0; font-weight:500; }
       #page-supply table.sup-loc td { padding-top:8px; padding-bottom:8px; }
       #page-supply .sl-pn { display:flex; align-items:baseline; gap:8px; min-width:0; } #page-supply .sl-nm { font-size:12px; color:var(--text2); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-      #page-supply .sup-loc .sl-q { display:inline; font-weight:600; } #page-supply .sl-dd { margin-left:6px; font-size:10.5px; color:var(--text3); }
+      #page-supply .sup-loc .sl-q { display:inline; font-weight:600; } #page-supply .sl-dd { margin-left:6px; font-size:11px; color:var(--text3); }
       #page-supply .sup-loc td.sl-low { background:color-mix(in srgb, var(--red) 12%, transparent); } #page-supply .sup-loc td.sl-low .sl-q, #page-supply .sup-loc td.sl-low .sl-dd { color:var(--red); }
       #page-supply .sup-loc tr.sl-par td { background:var(--bg3) !important; }
       #page-supply .sup-loc .sl-d { display:none; }
@@ -573,7 +574,7 @@
       #page-supply .yoy-pill:hover { border-color:var(--accent); }
       #page-supply .yoy-pill.on { border-color:var(--accent); color:var(--accent); background:color-mix(in srgb, var(--accent) 12%, transparent); font-weight:600; }
       #page-supply .yoy-pill.k-up b { color:var(--good); background:color-mix(in srgb, var(--good) 14%, transparent); } #page-supply .yoy-pill.k-dn b { color:var(--bad); background:color-mix(in srgb, var(--bad) 14%, transparent); }
-      #page-supply .yoy-scale { display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--text3); flex-wrap:wrap; }
+      #page-supply .yoy-scale { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text3); flex-wrap:wrap; }
       #page-supply .yoy-scale i { display:inline-block; width:18px; height:12px; border-radius:3px; } #page-supply .yoy-scale .sep { width:1px; height:12px; background:var(--border); margin:0 4px; }
       #page-supply .sup-yoy .hm.u1, #page-supply .yoy-scale i.u1 { background:color-mix(in srgb, var(--good) 13%, transparent); }
       #page-supply .sup-yoy .hm.u2, #page-supply .yoy-scale i.u2 { background:color-mix(in srgb, var(--good) 26%, transparent); }
@@ -588,9 +589,9 @@
       #page-supply .yoy-src { flex-basis:100%; font-size:11px; color:var(--text3); margin-top:-2px; }
       #page-supply #supYoyBody { overflow:visible; }   /* (2026-11-25) แสดงเต็ม ไม่มีกล่องเลื่อน · หัวตารางค้างใต้แถบบน (แบบมูลค่าสินค้าคงคลัง) */
       #page-supply table.sup-yoy thead th { position:sticky; z-index:3; background:var(--bg2); } #page-supply table.sup-yoy thead tr.h1 th { top:var(--yoy-top, 0px); } #page-supply table.sup-yoy thead tr.h2 th { top:calc(var(--yoy-top, 0px) + var(--yoyh1, 24px)); }
-      #page-supply table.sup-yoy { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; font-size:12.5px; font-variant-numeric:tabular-nums; }
+      #page-supply table.sup-yoy { width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0; font-size:12px; font-variant-numeric:tabular-nums; }
       #page-supply table.sup-yoy col.c-nm { width:18%; } #page-supply table.sup-yoy col.c-s { width:6.5%; } #page-supply table.sup-yoy col.c-p { width:5.5%; } #page-supply table.sup-yoy col.c-m { width:5.29%; }
-      #page-supply table.sup-yoy th { font-size:11.5px; font-weight:600; color:var(--text2); padding:7px 3px; border-bottom:1px solid var(--border); text-align:center; white-space:nowrap; }
+      #page-supply table.sup-yoy th { font-size:12px; font-weight:600; color:var(--text2); padding:7px 3px; border-bottom:1px solid var(--border); text-align:center; white-space:nowrap; }
       #page-supply table.sup-yoy tr.h1 th { font-size:11px; font-weight:600; color:var(--text3); padding:2px 3px 5px; border-bottom:2px solid var(--border); }
       #page-supply table.sup-yoy tr.h1 th:first-child { border-bottom:0; } #page-supply table.sup-yoy tr.h1 th span { font-weight:400; }
       #page-supply table.sup-yoy th.srt { cursor:pointer; user-select:none; } #page-supply table.sup-yoy th.srt:hover { color:var(--accent); } #page-supply table.sup-yoy th.srt.on { color:var(--text); }
@@ -642,7 +643,7 @@
   // ===== ⓘ คำอธิบายหัวคอลัมน์ (กดดู · ใช้กล่องแบบเดียวกับทั้งเว็บ) =====
   const COL_TIPS = {
     parent_sku: 'รหัสสินค้า · แถวหัวกลุ่ม = รหัสหลัก (Lead time และสต็อกรวมทุกสี/เบอร์) · ตัวอักษรท้ายชื่อ เช่น AX = ABC-XYZ',
-    plan_end: '<b>🔴 Order now</b> = ต้องตัดสินใจเปิด PO ในประชุมรอบนี้<br><b>⚫ Stockout risk</b> = ของหมดก่อน PO ล็อตถัดไปจะถึง (ขาดกี่วัน)<br><b>🟡 Next review</b> = ถึงคิวตัดสินใจประชุมรอบหน้า<br><b>✅ Planned</b> = กรอก Forecast แล้ว · Until = ขายได้ถึงวันไหน<br><b>🟢 OK</b> = ยังไม่ต้องทำอะไร<br><b>No reorder</b> = การวางแผนตั้งเป็น "ดูเฉย ๆ" (หน้า สินค้า & ราคา)',
+    plan_end: '<b><i class="sup-dot" style="--c:var(--red)"></i> Order now</b> = ต้องตัดสินใจเปิด PO ในประชุมรอบนี้<br><b><i class="sup-dot" style="--c:#a855f7"></i> Stockout risk</b> = ของหมดก่อน PO ล็อตถัดไปจะถึง (ขาดกี่วัน)<br><b><i class="sup-dot" style="--c:#d4a017"></i> Next review</b> = ถึงคิวตัดสินใจประชุมรอบหน้า<br><b><i class="sup-dot" style="--c:var(--green)"></i> Planned</b> = กรอก Forecast แล้ว · Until = ขายได้ถึงวันไหน<br><b><i class="sup-dot" style="--c:var(--text3)"></i> OK</b> = ยังไม่ต้องทำอะไร<br><b>No reorder</b> = การวางแผนตั้งเป็น "ดูเฉย ๆ" (หน้า สินค้า & ราคา)',
     cover_days: () => `ของที่มีตอนนี้ (คลังทุกที่ + Hold โรงงาน) พอขายได้อีกกี่วัน · ยังไม่นับของที่กำลังผลิต<br>Out = วันที่คาดว่าของจะหมด<br><span style="color:var(--red);">แดง</span> = น้อยกว่า LT + ${REVIEW_DAYS} วัน · <span style="color:var(--green);">เขียว</span> = ปกติ · <span style="color:#60a5fa;">ฟ้า</span> = เกิน 180 วัน`,
     on_hand: 'ของที่มีจริงตอนนี้ = คลังทุกที่ + Hold ที่โรงงาน (ผลิตเสร็จแล้ว เรียกเข้าได้ใน 2–3 วัน)',
     on_order: 'ของที่กำลังผลิต (เปิด PO แล้ว)<br>ETA = วันผลิตเสร็จที่จัดซื้อลงไว้<br>No ETA yet = จัดซื้อยังไม่ลงวันเสร็จในไฟล์ PO<br>Need by = ต้องได้ของก่อนวันนี้ถึงจะไม่ขาด<br>Call-off = ยอดคงเหลือ PO รอเรียกผลิต',
@@ -666,11 +667,11 @@
   const covTxt = n => n == null ? '—' : n <= 60 ? fmtN(n) + ' d' : n <= 365 ? Math.max(3, Math.round(n / 30.4)) + ' mo' : (n >= 730 ? Math.round(n / 365) : Math.round(n / 36.5) / 10).toLocaleString('en-US') + ' yr';
   // ชื่อสถานะชุดเดียวกับการ์ดด้านบน (Order now / Stockout risk / Next review / Planned) และปุ่มกรอง
   const SPILL = {
-    risk:        ['#a855f7',       '⚫ Stockout risk'],
-    order_now:   ['var(--red)',    '🔴 Order now'],
-    next_review: ['#d4a017',       '🟡 Next review'],
-    planned:     ['var(--green)',  '✅ Planned'],
-    ok:          ['var(--text2)',  '🟢 OK'],
+    risk:        ['#a855f7',       'Stockout risk'],
+    order_now:   ['var(--red)',    'Order now'],
+    next_review: ['#d4a017',       'Next review'],
+    planned:     ['var(--green)',  'Planned'],
+    ok:          ['var(--text2)',  'OK'],
     watch:       ['var(--text3)',  'No reorder'],
     nosale:      ['var(--text3)',  'No sales'],
   };
@@ -919,7 +920,7 @@
     seg.querySelectorAll('button').forEach(b => b.onclick = () => { if (yoyCmp === b.dataset.c) return; yoyCmp = b.dataset.c; yoyKind = ''; yoyPage = 1; if (['t', 'u', 'p'].includes(yoySort.k)) yoySort = { k: 'n', dir: 1 }; seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawYoy(); });
     document.getElementById('supYoyQ').oninput = e => { yoyQ = e.target.value; yoyPage = 1; drawYoy(); };
     const pb = document.getElementById('supYoyPar');
-    pb.onclick = () => { yoyPar = !yoyPar; yoyTog = new Set(); pb.style.cssText = yoyPar ? 'background:var(--accent);color:#0a0a0f;border-color:var(--accent);' : ''; drawYoy(); };
+    pb.onclick = () => { yoyPar = !yoyPar; yoyTog = new Set(); pb.style.cssText = yoyPar ? 'background:var(--bg2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border);' : ''; pb.setAttribute('aria-pressed', yoyPar); drawYoy(); };
     drawYoy();
   }
 

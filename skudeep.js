@@ -53,12 +53,12 @@
       #page-skuanalysis .skd-ks { display:flex !important; align-items:center; gap:6px; flex-wrap:wrap; min-height:20px; }
       #page-skuanalysis .skd-stats { display:flex; flex-wrap:wrap; margin:2px 0 14px; border:1px solid var(--border); border-radius:10px; }
       #page-skuanalysis .skd-stats > div { flex:1 1 0; min-width:110px; padding:9px 14px; } #page-skuanalysis .skd-stats > div + div { border-left:1px solid var(--border); }
-      #page-skuanalysis .skd-stats span { display:block; font-size:11px; color:var(--text3); } #page-skuanalysis .skd-stats b { display:block; font-size:15px; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums; }
-      #page-skuanalysis .skd-stats.sm { margin:0; border:0; } #page-skuanalysis .skd-stats.sm > div { padding:0 14px; min-width:0; } #page-skuanalysis .skd-stats.sm b { font-size:13.5px; }
+      #page-skuanalysis .skd-stats span { display:block; font-size:11px; color:var(--text3); } #page-skuanalysis .skd-stats b { display:block; font-size:16px; font-weight:700; margin-top:2px; font-variant-numeric:tabular-nums; }
+      #page-skuanalysis .skd-stats.sm { margin:0; border:0; } #page-skuanalysis .skd-stats.sm > div { padding:0 14px; min-width:0; } #page-skuanalysis .skd-stats.sm b { font-size:14px; }
       #page-skuanalysis .skd-ad { font-size:12px; font-weight:600; color:var(--text); text-decoration:none; display:inline-block; max-width:260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; }
-      #page-skuanalysis .skd-ad[href]:hover { color:var(--accent); } #page-skuanalysis .skd-sub2 { font-size:10.5px; color:var(--text3); margin-top:1px; }
+      #page-skuanalysis .skd-ad[href]:hover { color:var(--accent); } #page-skuanalysis .skd-sub2 { font-size:11px; color:var(--text3); margin-top:1px; }
       #page-skuanalysis .skd-hd-r { margin-left:auto; } #page-skuanalysis .skd-hd-r .skd-stats.sm { flex-wrap:nowrap; } #page-skuanalysis .skd-hd-r .skd-stats.sm > div { flex:none; white-space:nowrap; }
-      #page-skuanalysis .skd-stats i { display:block; font-size:10.5px; color:var(--text3); font-style:normal; margin-top:1px; }
+      #page-skuanalysis .skd-stats i { display:block; font-size:11px; color:var(--text3); font-style:normal; margin-top:1px; }
       #page-skuanalysis .skd-kpis .card { margin:0; }
       #page-skuanalysis .skd-card { margin-bottom:20px; min-width:0; }
       #page-skuanalysis .skd-2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:20px; }
@@ -67,22 +67,22 @@
       #page-skuanalysis .skd-badge.g { background:rgba(34,197,94,.14); color:var(--green); }
       #page-skuanalysis .skd-badge.r { background:rgba(239,68,68,.14); color:var(--red); }
       #page-skuanalysis .skd-badge.o { background:rgba(245,158,11,.16); color:var(--orange); }
-      #page-skuanalysis .skd-note { font-size:10.5px; color:var(--text3); margin-top:8px; }
+      #page-skuanalysis .skd-note { font-size:11px; color:var(--text3); margin-top:8px; }
       #page-skuanalysis .skd-eq { align-items:stretch; } #page-skuanalysis .skd-eq > .skd-card { display:flex; flex-direction:column; } #page-skuanalysis .skd-eq > .skd-card > .table-wrap { flex:1; } #page-skuanalysis .skd-eq > .skd-card > .skd-note:last-child { margin-top:auto; padding-top:8px; }
-      #page-skuanalysis .skd-thumb.noimg::after { content:attr(data-ini); font-size:15px; font-weight:700; color:var(--text2); }
+      #page-skuanalysis .skd-thumb.noimg::after { content:attr(data-ini); font-size:16px; font-weight:700; color:var(--text2); }
       #page-skuanalysis .skd-eq table tbody tr { height:54px; }
       #page-skuanalysis .skd-ptabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; } #page-skuanalysis .skd-ptabs button i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px; } #page-skuanalysis .skd-ptabs button span { font-size:11px; opacity:.8; margin-left:2px; }
-      #page-skuanalysis table.skd-pt { width:100%; border-collapse:collapse; font-size:12.5px; } #page-skuanalysis table.skd-pt th { font-size:11px; font-weight:600; color:var(--text3); text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); } #page-skuanalysis table.skd-pt th.num, #page-skuanalysis table.skd-pt td.num { text-align:right; }
+      #page-skuanalysis table.skd-pt { width:100%; border-collapse:collapse; font-size:12px; } #page-skuanalysis table.skd-pt th { font-size:11px; font-weight:600; color:var(--text3); text-align:left; padding:6px 8px; border-bottom:1px solid var(--border); } #page-skuanalysis table.skd-pt th.num, #page-skuanalysis table.skd-pt td.num { text-align:right; }
       #page-skuanalysis table.skd-pt td { padding:8px; border-bottom:1px solid var(--border); vertical-align:middle; height:44px; box-sizing:border-box; } #page-skuanalysis table.skd-pt .rk { width:28px; color:var(--text3); }
-      #page-skuanalysis table.skd-pt .p { font-family:'Sarabun', sans-serif; font-size:11.5px; } #page-skuanalysis table.skd-pt .b { height:3px; border-radius:2px; background:var(--bg3); margin-top:4px; overflow:hidden; max-width:220px; } #page-skuanalysis table.skd-pt .b i { display:block; height:100%; background:var(--text3); }
-      #page-skuanalysis .skd-pt-pg { display:flex; align-items:center; justify-content:flex-end; gap:8px; padding-top:8px; font-size:11.5px; color:var(--text3); } #page-skuanalysis .skd-pt-pg button { font:inherit; border:1px solid var(--border); background:var(--bg2); color:var(--text2); border-radius:6px; width:28px; height:26px; cursor:pointer; } #page-skuanalysis .skd-pt-pg button:disabled { opacity:.4; cursor:default; } #page-skuanalysis .skd-pt-pg select { font:inherit; border:1px solid var(--border); background:var(--bg2); color:var(--text); border-radius:6px; height:26px; margin-left:4px; }
+      #page-skuanalysis table.skd-pt .p { font-family:'Sarabun', sans-serif; font-size:12px; } #page-skuanalysis table.skd-pt .b { height:3px; border-radius:2px; background:var(--bg3); margin-top:4px; overflow:hidden; max-width:220px; } #page-skuanalysis table.skd-pt .b i { display:block; height:100%; background:var(--text3); }
+      #page-skuanalysis .skd-pt-pg { display:flex; align-items:center; justify-content:flex-end; gap:8px; padding-top:8px; font-size:12px; color:var(--text3); } #page-skuanalysis .skd-pt-pg button { font:inherit; border:1px solid var(--border); background:var(--bg2); color:var(--text2); border-radius:6px; width:28px; height:26px; cursor:pointer; } #page-skuanalysis .skd-pt-pg button:disabled { opacity:.4; cursor:default; } #page-skuanalysis .skd-pt-pg select { font:inherit; border:1px solid var(--border); background:var(--bg2); color:var(--text); border-radius:6px; height:26px; margin-left:4px; }
       #page-skuanalysis .skd-recon { font-size:12px; color:var(--text2); background:var(--bg3); border-radius:8px; padding:8px 12px; margin-top:10px; line-height:1.6; }
       #page-skuanalysis .skd-lanes { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; }
       #page-skuanalysis .skd-lane { border:1px solid var(--border); border-radius:10px; padding:10px 12px; min-width:0; }
       #page-skuanalysis .skd-lane-h { display:flex; align-items:center; gap:7px; font-size:13px; font-weight:700; margin-bottom:6px; } #page-skuanalysis .skd-lane-h i { width:9px; height:9px; border-radius:50%; } #page-skuanalysis .skd-lane-h span { margin-left:auto; font-size:12px; font-weight:600; color:var(--text2); }
-      #page-skuanalysis .skd-pr { display:grid; grid-template-columns:18px minmax(0,1fr) auto; gap:1px 8px; align-items:center; padding:7px 0; border-top:1px solid var(--border); font-size:12.5px; min-height:52px; box-sizing:border-box; }
-      #page-skuanalysis .skd-pr .n { color:var(--text3); font-size:11px; } #page-skuanalysis .skd-pr .p { font-family:'Sarabun', sans-serif; font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #page-skuanalysis .skd-pr .v { text-align:right; font-weight:700; }
-      #page-skuanalysis .skd-pr .m { grid-column:2; font-size:10.5px; color:var(--text3); } #page-skuanalysis .skd-pr .s { text-align:right; font-size:11px; color:var(--text2); }
+      #page-skuanalysis .skd-pr { display:grid; grid-template-columns:18px minmax(0,1fr) auto; gap:1px 8px; align-items:center; padding:7px 0; border-top:1px solid var(--border); font-size:13px; min-height:52px; box-sizing:border-box; }
+      #page-skuanalysis .skd-pr .n { color:var(--text3); font-size:11px; } #page-skuanalysis .skd-pr .p { font-family:'Sarabun', sans-serif; font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #page-skuanalysis .skd-pr .v { text-align:right; font-weight:700; }
+      #page-skuanalysis .skd-pr .m { grid-column:2; font-size:11px; color:var(--text3); } #page-skuanalysis .skd-pr .s { text-align:right; font-size:11px; color:var(--text2); }
       #page-skuanalysis .skd-pr .b { grid-column:2 / 4; height:4px; border-radius:2px; background:var(--bg3); overflow:hidden; } #page-skuanalysis .skd-pr .b i { display:block; height:100%; background:var(--text3); }
       #page-skuanalysis .skd-pr-empty { border-top-color:transparent; }
       #page-skuanalysis .skd-pr-pg { display:flex; align-items:center; justify-content:flex-end; gap:8px; font-size:11px; color:var(--text3); padding-top:6px; } #page-skuanalysis .skd-pr-pg button { font:inherit; border:1px solid var(--border); background:var(--bg2); color:var(--text2); border-radius:6px; width:26px; height:24px; cursor:pointer; } #page-skuanalysis .skd-pr-pg button:disabled { opacity:.4; cursor:default; }
@@ -93,22 +93,22 @@
       #page-skuanalysis tr.skd-sub td:first-child { padding-left:34px; }
       #page-skuanalysis .skd-pick { position:relative; flex:1; min-width:240px; max-width:420px; }
       #page-skuanalysis .skd-list { position:absolute; top:100%; left:0; right:0; margin-top:4px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; max-height:320px; overflow-y:auto; z-index:60; box-shadow:0 12px 32px rgba(0,0,0,.25); }
-      #page-skuanalysis .skd-list div { padding:7px 12px; font-size:12.5px; cursor:pointer; }
+      #page-skuanalysis .skd-list div { padding:7px 12px; font-size:13px; cursor:pointer; }
       #page-skuanalysis .skd-list div:hover { background:var(--bg3); }
       #page-skuanalysis .skd-chip { font-family:inherit; font-size:12px; padding:5px 11px; border-radius:99px; border:1px solid var(--border); background:var(--bg2); color:var(--text2); cursor:pointer; }
       #page-skuanalysis .skd-chip.on { border-color:var(--accent); color:var(--accent); font-weight:600; }
-      #page-skuanalysis .skd-pl { display:grid; grid-template-columns:150px 1fr 120px 60px; gap:10px; align-items:center; font-size:12.5px; padding:6px 0; border-bottom:1px solid var(--border); }
+      #page-skuanalysis .skd-pl { display:grid; grid-template-columns:150px 1fr 120px 60px; gap:10px; align-items:center; font-size:13px; padding:6px 0; border-bottom:1px solid var(--border); }
       #page-skuanalysis .skd-pl .bar { height:8px; border-radius:4px; background:var(--bg3); overflow:hidden; }
       #page-skuanalysis .skd-pl .bar div { height:100%; border-radius:4px; }
       #page-skuanalysis .skd-minis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin-bottom:12px; }
       #page-skuanalysis .skd-mini, #page-skuanalysis .skd-tile { background:var(--bg3); border-radius:8px; padding:9px 12px; }
       #page-skuanalysis .skd-mini .l, #page-skuanalysis .skd-tile .l { font-size:11px; color:var(--text3); }
-      #page-skuanalysis .skd-mini .v { font-size:15px; font-weight:700; margin-top:2px; }
+      #page-skuanalysis .skd-mini .v { font-size:16px; font-weight:700; margin-top:2px; }
       #page-skuanalysis .skd-cust { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.3fr); gap:28px; align-items:start; }
       #page-skuanalysis .skd-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-      #page-skuanalysis .skd-tile .v { font-size:22px; font-weight:700; margin-top:4px; }
-      #page-skuanalysis .skd-tile .s { font-size:10.5px; color:var(--text3); margin-top:2px; }
-      #page-skuanalysis .skd-prov { display:grid; grid-template-columns:150px 1fr 70px; gap:10px; align-items:center; font-size:12.5px; padding:5px 0; }
+      #page-skuanalysis .skd-tile .v { font-size:20px; font-weight:700; margin-top:4px; }
+      #page-skuanalysis .skd-tile .s { font-size:11px; color:var(--text3); margin-top:2px; }
+      #page-skuanalysis .skd-prov { display:grid; grid-template-columns:150px 1fr 70px; gap:10px; align-items:center; font-size:13px; padding:5px 0; }
       #page-skuanalysis .skd-prov .b { height:8px; border-radius:4px; background:var(--bg3); overflow:hidden; }
       #page-skuanalysis .skd-prov .b div { height:100%; border-radius:4px; background:#1877f2; }
       #page-skuanalysis .skd-prov .c { text-align:right; font-weight:600; }
@@ -229,7 +229,7 @@
     if (window.pageNote) window.pageNote('skuanalysis', 'partial', partial && ads ? 'warn' : null, `ค่า Ads นับทั้งเดือน ${mLbl}`, '');   // (2026-10-18) ย้ายไปปุ่มสถานะข้อมูล
     const warn = '';
     body.innerHTML = `
-      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 14px;"><div style="font-size:18px;font-weight:700;">${esc(d.name || nameOf(d.sku))}</div>
+      <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 14px;"><div style="font-size:20px;font-weight:700;">${esc(d.name || nameOf(d.sku))}</div>
         <span style="font-family:'Sarabun',sans-serif;font-size:12px;color:var(--text3);margin-left:4px;">${esc(d.sku)}</span>${badges}</div>${warn}
       <div class="skd-kpis">
         ${kpi('ยอดขาย ' + info, money(rev), chipP(rev, P.rev), P.rev ? `${P.label} ${money(P.rev)}` : `ถอด VAT ${money(rev / VAT_DIV)}`)}
@@ -288,7 +288,7 @@
     const rows = Object.entries(by).sort((a, b) => b[1].rev - a[1].rev);
     tb.innerHTML = rows.map(([c, o]) => {
       const a = adsBy[c] || 0, open = _open.has(c);
-      const main = `<tr class="skd-ch" onclick="skdToggle('${escA(c)}')"><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${CH_COL[c] || '#94a3b8'};margin-right:7px;"></span><b>${esc(c)}</b> <span style="color:var(--text3);font-size:10px;">${open ? '▾' : '▸'}</span></td>
+      const main = `<tr class="skd-ch" onclick="skdToggle('${escA(c)}')"><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${CH_COL[c] || '#94a3b8'};margin-right:7px;"></span><b>${esc(c)}</b> <span style="color:var(--text3);font-size:11px;">${open ? '▾' : '▸'}</span></td>
         <td class="num"><b>${money(o.rev)}</b></td><td class="num">${pct(o.rev, tot)}</td><td class="num">${n0(o.qty)}</td><td class="num">${c === 'Modern Trade' ? dash : n0(o.ord)}</td>
         <td class="num">${o.qty && !BULK.includes(c) ? money(o.rev / o.qty) : dash}</td><td class="num">${m0(a)}</td><td class="num">${a && !BULK.includes(c) ? adp(o.rev, a) : dash}</td></tr>`;
       const sub = open ? o.subs.sort((x, y) => (+y.rev || 0) - (+x.rev || 0)).map(s => `<tr class="skd-sub"><td>${esc(subName(c, s.sub))}</td><td class="num">${money(s.rev)}</td><td class="num">${pct(+s.rev, o.rev)}</td><td class="num">${n0(s.qty)}</td><td class="num">${c === 'Modern Trade' ? dash : n0(s.ord)}</td><td class="num">${+s.qty && !BULK.includes(c) ? money(s.rev / s.qty) : dash}</td><td></td><td></td></tr>`).join('') : '';
@@ -328,17 +328,17 @@
     // (2026-10-01) สถานะเบิกจ่ายจากฟอร์มเบิกเงิน (ดูอย่างเดียว ไม่บวกเข้าค่าจ้าง) · บัญชีลงแล้ว = มีเดือนที่เกิดค่าใช้จ่าย บันทึกบัญชี
     const pay = x => { const s = x.pay_status || 'none', ms = String(x.acct_months || '').split(',').filter(Boolean).map(m => PL_TH_M(m)).join(', ');
       const t = { none: ['ยังไม่กรอกเบิก', 'var(--orange)'], claimed: ['กรอกเบิกแล้ว · รอบัญชี', 'var(--text3)'], partial: ['บัญชีลงบางงวด' + (ms ? ' ' + ms : ''), 'var(--text3)'], acct: ['บัญชีลง ' + ms, 'var(--green)'] }[s] || ['', ''];
-      return t[0] && +x.amount ? `<div style="font-size:10px;font-weight:400;color:${t[1]};white-space:nowrap;">${esc(t[0])}</div>` : ''; };
+      return t[0] && +x.amount ? `<div style="font-size:11px;font-weight:400;color:${t[1]};white-space:nowrap;">${esc(t[0])}</div>` : ''; };
     const disp = x => { try { return typeof kjDisplay === 'function' ? kjDisplay(x) : (x.kol_name || '—'); } catch (e) { return x.kol_name || '—'; } };
     const icon = x => { try { return typeof kjIcons === 'function' ? kjIcons(x.platform || x.plat) : ''; } catch (e) { return ''; } };
     const typeChip = t => { const c = /^conv/i.test(t || '') ? ['rgba(34,197,94,.14)', 'var(--green)', 'Conversion'] : /^pr/i.test(t || '') ? ['rgba(167,139,250,.16)', '#a78bfa', 'PR'] : ['var(--bg3)', 'var(--text3)', t || '—'];
-      return `<span style="font-size:10px;font-weight:600;padding:1px 7px;border-radius:99px;background:${c[0]};color:${c[1]};">${esc(c[2])}</span>`; };
+      return `<span style="font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;background:${c[0]};color:${c[1]};">${esc(c[2])}</span>`; };
     const rows = k.map(x => { const ch = disp(x), real = x.kol_name && x.kol_name !== ch ? x.kol_name : '';
       const name = x.channel_link ? `<a href="${escA(x.channel_link)}" target="_blank" rel="noopener" title="เปิดหน้าช่อง" style="font-weight:600;color:var(--text);">${esc(ch)}</a>` : `<b>${esc(ch)}</b>`;
       const post = x.post_link ? `<a href="${escA(x.post_link)}" target="_blank" rel="noopener" title="เปิดโพสต์งานนี้" style="display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;background:var(--bg3);color:var(--accent);font-size:11px;text-decoration:none;margin-left:4px;">↗</a>` : '';
-      return `<tr><td style="white-space:nowrap;">${x.post_date ? esc(new Date(x.post_date).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })) : '—'}${x.in_range === false ? '<div style="font-size:10px;color:var(--orange);">โพสต์ก่อนช่วงนี้</div>' : ''}</td>
+      return `<tr><td style="white-space:nowrap;">${x.post_date ? esc(new Date(x.post_date).toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' })) : '—'}${x.in_range === false ? '<div style="font-size:11px;color:var(--orange);">โพสต์ก่อนช่วงนี้</div>' : ''}</td>
         <td><div style="display:flex;align-items:center;gap:2px;min-width:0;">${icon(x)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px;">${name}</span>${post}</div>
-          <div style="display:flex;align-items:center;gap:6px;margin-top:3px;">${typeChip(x.kol_type)}${real ? `<span style="font-size:10.5px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px;">${esc(real)}</span>` : ''}</div></td>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:3px;">${typeChip(x.kol_type)}${real ? `<span style="font-size:11px;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px;">${esc(real)}</span>` : ''}</div></td>
         <td class="num"><b>${money(x.amount)}</b>${pay(x)}</td><td class="num">${m0(x.ads_spend)}</td><td class="num">${m0((+x.sales || 0) / VAT_DIV)}</td></tr>`; }).join('');
     return card('งาน KOL ของสินค้านี้ ' + tipI('skd-i-kol', 'ตรงกับหน้า KOL · ค่าจ้าง = งานที่โพสต์ในช่วง · Ads / ยอดขาย = ที่เกิดในช่วง<br>ใต้ค่าจ้าง = สถานะเบิกจ่าย · กดชื่อเปิดช่อง · ↗ เปิดโพสต์'), `<div class="table-wrap"><table id="tblSkdKol"><thead><tr><th>วันโพสต์</th><th>ช่อง / KOL</th><th class="num">ค่าจ้าง</th><th class="num">ค่า Ads</th><th class="num">ยอดขาย (ถอด VAT)</th></tr></thead><tbody>${rows || '<tr><td colspan="5" class="empty">ไม่มีงาน KOL ในช่วงนี้</td></tr>'}</tbody></table></div>`);
   }
@@ -377,10 +377,10 @@
     const daily = d.daily || [], R = daily.reduce((t, r) => t + (+r.rev || 0), 0), Q = daily.reduce((t, r) => t + (+r.qty || 0), 0);
     const k0 = d.children || [], sr = k0.reduce((t, r) => t + (+r.rev || 0), 0), sq = k0.reduce((t, r) => t + (+r.qty || 0), 0);
     const k = k0.map(r => ({ ...r, rev: sr > 0 ? (+r.rev || 0) / sr * R : 0, qty: sq > 0 ? (+r.qty || 0) / sq * Q : 0 }));
-    const rows = k.map(x => `<tr><td><span style="font-family:'Sarabun',sans-serif;font-weight:600;">${esc(x.sku)}</span><div style="font-size:10.5px;color:var(--text3);">${esc(x.name || '')}</div></td>
+    const rows = k.map(x => `<tr><td><span style="font-family:'Sarabun',sans-serif;font-weight:600;">${esc(x.sku)}</span><div style="font-size:11px;color:var(--text3);">${esc(x.name || '')}</div></td>
       <td class="num">${n0(x.qty)}</td><td class="num">${m0(x.rev)}</td><td class="num"><b>${n0(x.on_hand)}</b></td><td class="num">${(x.sup ? x.sup.avg : +x.avg_day) ? (x.sup ? x.sup.avg : +x.avg_day).toFixed(1) : dash}</td>
       <td class="num">${x.sup && x.sup.cover != null ? fmt(x.sup.cover) + ' วัน' : dash}</td>
-      <td class="num">${x.next_eta ? `${thShort(x.next_eta)}<div style="font-size:10.5px;color:var(--text3);">${n0(x.next_eta_qty)} ชิ้น</div>` : dash}</td>
+      <td class="num">${x.next_eta ? `${thShort(x.next_eta)}<div style="font-size:11px;color:var(--text3);">${n0(x.next_eta_qty)} ชิ้น</div>` : dash}</td>
       <td>${x.sup ? `<span style="color:${x.sup.key === 'watch' || x.sup.key === 'nosale' ? 'var(--text2)' : x.sup.color};font-weight:600;">${esc(x.sup.label)}</span>` : (x.sup === null ? 'ไม่อยู่ใน Supply Chain' : 'โหลดสถานะไม่สำเร็จ')}</td></tr>`).join('');
     const sumOH = k.reduce((t, r) => t + (+r.on_hand || 0), 0), avgD = k.reduce((t, r) => t + (+r.avg_day || 0), 0), onOrd = k.reduce((t, r) => t + (+r.on_order || 0), 0),
       supOk = k.length && k.every(r => r.sup !== undefined), sStk = k.reduce((t, r) => t + (r.sup ? r.sup.stock : 0), 0), sAvg = k.reduce((t, r) => t + (r.sup ? r.sup.avg : 0), 0), cov = supOk && sAvg > 0 ? Math.floor(sStk / sAvg) : null;
@@ -407,7 +407,7 @@
     const bars = prov.map(x => `<div class="skd-prov"><div class="n">${esc(x.province)}</div><div class="b"><div style="width:${(+x.n || 0) / mx * 100}%;"></div></div><div class="c">${fmt(x.n)} คน</div></div>`).join('');
     return card('ลูกค้า Facebook ที่ซื้อสินค้านี้ ' + tipI('skd-i-cust', 'นับจากออเดอร์ Facebook ในระบบ (ไม่รวมยกเลิก / ตีกลับ)<br>ซื้อซ้ำ = คนเดียวกันซื้อสินค้านี้ 2 ออเดอร์ขึ้นไปในช่วงที่เลือก'), `<div class="skd-cust">
       <div class="skd-stats" style="margin:0;align-self:start;">${tile('ลูกค้า', fmt(b), 'เบอร์โทรไม่ซ้ำ')}${tile('ออเดอร์', fmt(+c.orders || 0), `เฉลี่ย ${(((+c.orders || 0) / b) || 0).toFixed(2)} ออเดอร์ / คน`)}${tile('ซื้อซ้ำในช่วงนี้', fmt(r), `${pct(r, b)} ของลูกค้า`)}</div>
-      <div><div style="font-size:11.5px;color:var(--text3);margin-bottom:8px;">จังหวัดที่มีลูกค้ามากสุด</div>${bars}</div></div>
+      <div><div style="font-size:12px;color:var(--text3);margin-bottom:8px;">จังหวัดที่มีลูกค้ามากสุด</div>${bars}</div></div>
 `);
   }
 

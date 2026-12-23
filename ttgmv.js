@@ -163,7 +163,7 @@
     const s = document.createElement('style'); s.id = 'ttgCss';
     s.textContent = `
       .ttg-hd { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
-      .ttg-hd h2 { margin:0; font-size:15px; font-weight:700; display:flex; gap:6px; align-items:center; }
+      .ttg-hd h2 { margin:0; font-size:16px; font-weight:700; display:flex; gap:6px; align-items:center; }
       .ttg-ctl { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
       .ttg-q { height:34px; width:290px; padding:0 12px; border:1px solid var(--border); border-radius:var(--r-sm); background:var(--bg2); color:var(--text); font:inherit; font-size:var(--fs-sm); }
       .ttg-q:focus { outline:none; border-color:var(--accent); }
@@ -183,7 +183,7 @@
       #ttgTbl > thead th { position:sticky; top:var(--ttk-top, 0px); z-index:6; background:var(--bg2); box-shadow:0 1px 0 var(--border); }
       #ttgTbl > tbody > tr.ttg-row:hover > td { background:var(--bg3); } .ttg-dt tbody tr:hover td { background:var(--bg3); }
       .ttg-clip { display:flex; gap:10px; align-items:center; min-width:220px; }
-      .ttg-cr b { font-weight:600; } .ttg-cr small { display:block; color:var(--text3); font-size:11.5px; max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .ttg-cr b { font-weight:600; } .ttg-cr small { display:block; color:var(--text3); font-size:12px; max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .ttg-cr a { color:inherit; text-decoration:none; } .ttg-cr a:hover { text-decoration:underline; }
       .ttg-psum { display:flex; gap:6px 18px; align-items:center; flex-wrap:wrap; padding:9px 14px; margin-bottom:10px; border-radius:var(--r-sm); background:var(--bg3); font-size:13px; color:var(--text2); }
       .ttg-psum[hidden] { display:none; } .ttg-psum b { color:var(--text); }
@@ -198,17 +198,17 @@
       .ttg-v { display:inline-block; padding:1px 8px; border-radius:6px; font-size:12px; font-weight:700; white-space:nowrap; }
       .ttg-v.dn { background:var(--dn-bg); color:var(--bad); } .ttg-v.wn { background:var(--bg3); color:var(--warn, #d9a33a); }
       .ttg-v.n { background:var(--bg3); color:var(--text2); } .ttg-v.ln { background:transparent; color:var(--text3); box-shadow:inset 0 0 0 1px var(--border); }
-      .ttg-st { width:210px; max-width:210px; white-space:normal !important; } .ttg-st small { display:block; margin-top:3px; color:var(--text2); font-size:11.5px; line-height:1.45; }
+      .ttg-st { width:210px; max-width:210px; white-space:normal !important; } .ttg-st small { display:block; margin-top:3px; color:var(--text2); font-size:12px; line-height:1.45; }
       .ttg-mx small { display:block; color:var(--text3); font-size:11px; }
       #ttgTbl > tbody > tr.ttg-row { cursor:pointer; } #ttgTbl > tbody > tr.ttg-row.is-open > td { background:var(--accent-soft); }
       #ttgTbl > tbody > tr.ttg-exp > td { background:var(--accent-soft); padding:4px 14px 16px; text-align:left !important; }
       .ttg-exp-in { background:var(--bg2); border-radius:var(--r-md, 10px); padding:12px 14px; cursor:default; }
-      .ttg-exp-hd { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:700; font-size:13.5px; margin-bottom:8px; }
+      .ttg-exp-hd { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-weight:700; font-size:14px; margin-bottom:8px; }
       .ttg-exp-hd small { font-weight:400; color:var(--text2); font-size:12px; }
       .ttg-mets { display:flex; gap:6px; flex-wrap:wrap; }
-      .ttg-mets button { height:28px; padding:0 10px; border:1px solid var(--border); border-radius:14px; background:var(--bg2); color:var(--text2); font:inherit; font-size:12.5px; cursor:pointer; }
+      .ttg-mets button { height:28px; padding:0 10px; border:1px solid var(--border); border-radius:14px; background:var(--bg2); color:var(--text2); font:inherit; font-size:13px; cursor:pointer; }
       .ttg-mets button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-text, var(--accent)); border-color:var(--accent); font-weight:600; }
-      .ttg-dt { width:100%; margin-top:12px; } .ttg-dt th, .ttg-dt td { text-align:center !important; padding:7px 8px !important; font-size:12.5px; }
+      .ttg-dt { width:100%; margin-top:12px; } .ttg-dt th, .ttg-dt td { text-align:center !important; padding:7px 8px !important; font-size:12px; }
       .ttg-dt td.l, .ttg-dt th.l { text-align:left !important; } .ttg-dt td.l small { margin-left:6px; color:var(--text3); font-size:11px; }
       .ttg-note2 { font-size:12px; color:var(--text3); margin-top:6px; }
 
@@ -222,8 +222,8 @@
         <input class="ttg-q" id="ttgQ" type="search" placeholder="ค้นหาสินค้า / ครีเอเตอร์ / คลิป / Campaign" oninput="ttGmv.search(this.value)">
         <div class="ui-dd ttg-dd" id="ttgStDd"><button class="ui-dd-btn" type="button" onclick="ttGmv.dd('ttgStDd', event)"><small>ผลประเมิน</small> <span id="ttgStLbl">ทั้งหมด</span></button><div class="ui-dd-menu" id="ttgStMenu"></div></div>
         <div class="ui-dd ttg-dd" id="ttgSrcDd"><button class="ui-dd-btn" type="button" onclick="ttGmv.dd('ttgSrcDd', event)"><small>แหล่ง</small> <span id="ttgSrcLbl">ทั้งหมด</span></button><div class="ui-dd-menu" id="ttgSrcMenu"></div></div>
-        <div class="ui-dd ttg-dd" id="ttgColsDd"><button class="ui-dd-btn" type="button" onclick="ttGmv.dd('ttgColsDd', event)">⚙ Metrics เพิ่มเติม <small id="ttgColsN"></small></button><div class="ui-dd-menu" id="ttgColsMenu"></div></div>
-        <button class="btn btn-ghost" type="button" onclick="ttGmv.exportCsv()">⬇ Export CSV</button>
+        <div class="ui-dd ttg-dd" id="ttgColsDd"><button class="ui-dd-btn" type="button" onclick="ttGmv.dd('ttgColsDd', event)"><i class="ui-ic ic-gear"></i> Metrics เพิ่มเติม <small id="ttgColsN"></small></button><div class="ui-dd-menu" id="ttgColsMenu"></div></div>
+        <button class="btn btn-ghost" type="button" onclick="ttGmv.exportCsv()"><i class="ui-ic ic-dl"></i> Export CSV</button>
       </div></div>
       <div class="ttg-note" id="ttgNote">&nbsp;</div>
       <div class="ttg-psum" id="ttgPsum" hidden></div>

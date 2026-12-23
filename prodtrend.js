@@ -21,31 +21,31 @@
     const st = document.createElement('style'); st.id = 'ptSt'; st.textContent = `
       #ptDrawer{position:fixed;inset:0;z-index:900;display:flex;justify-content:flex-end;background:rgba(10,14,20,.28)}
       #ptDrawer .pt{width:540px;max-width:94vw;height:100%;overflow:auto;background:var(--bg2);box-shadow:var(--sh);padding:22px 24px 28px;font-family:Sarabun,sans-serif;color:var(--text)}
-      #ptDrawer .hd{display:flex;align-items:flex-start;gap:10px} #ptDrawer .hd h3{margin:0;font-size:19px;font-weight:700}
+      #ptDrawer .hd{display:flex;align-items:flex-start;gap:10px} #ptDrawer .hd h3{margin:0;font-size:20px;font-weight:700}
       #ptDrawer .code{font-size:13px;color:var(--text3)}
-      #ptDrawer .eb{font-size:12.5px;font-weight:700;color:var(--accent);letter-spacing:.2px}
+      #ptDrawer .eb{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.2px}
       #ptDrawer .bq{font-size:13px;font-weight:500;color:var(--text3);margin-left:4px}
       #ptDrawer .bx{margin:10px 0 8px;background:var(--bg3);border-radius:10px;padding:4px 14px}
-      #ptDrawer .br{display:grid;grid-template-columns:1fr auto 40px;gap:10px;align-items:center;padding:8px 0;font-size:15px;font-weight:600}
+      #ptDrawer .br{display:grid;grid-template-columns:1fr auto 40px;gap:10px;align-items:center;padding:8px 0;font-size:16px;font-weight:600}
       #ptDrawer .br + .br{border-top:1px solid var(--border)} #ptDrawer .br small{font-size:12px;font-weight:400;color:var(--text3)}
       #ptDrawer .br b{text-align:right;color:var(--accent);font-variant-numeric:tabular-nums} #ptDrawer .br.free .bn,#ptDrawer .br.free b{color:var(--text2);font-weight:500}
-      #ptDrawer .bf{font-size:11.5px;font-weight:600;color:var(--text3);border:1px solid var(--border);border-radius:5px;padding:0 5px;margin-left:4px}
+      #ptDrawer .bf{font-size:12px;font-weight:600;color:var(--text3);border:1px solid var(--border);border-radius:5px;padding:0 5px;margin-left:4px}
       #ptDrawer .bt{line-height:1.45;margin-top:3px} #ptDrawer .bt .bi{white-space:nowrap} #ptDrawer .bt em{font-style:normal;color:var(--accent);margin-left:3px}
       #ptDrawer .bt i{font-style:normal;font-weight:400;color:var(--text3);margin:0 7px} #ptDrawer .bt .free{font-weight:500;color:var(--text2)} #ptDrawer .bt .free em{color:var(--text3)}
       #ptDrawer .its{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 6px}
-      #ptDrawer .it{display:inline-flex;align-items:center;gap:7px;background:var(--bg3);border-radius:9px;padding:5px 10px 5px 5px;font-size:14.5px;font-weight:600;line-height:1.25}
-      #ptDrawer .it b{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 5px;border-radius:6px;background:var(--accent);color:var(--bg2);font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
-      #ptDrawer .it small{font-size:11.5px;font-weight:400;color:var(--text3)}
+      #ptDrawer .it{display:inline-flex;align-items:center;gap:7px;background:var(--bg3);border-radius:9px;padding:5px 10px 5px 5px;font-size:14px;font-weight:600;line-height:1.25}
+      #ptDrawer .it b{display:inline-grid;place-items:center;min-width:28px;height:24px;padding:0 5px;border-radius:6px;background:var(--accent);color:var(--bg2);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+      #ptDrawer .it small{font-size:12px;font-weight:400;color:var(--text3)}
       #ptDrawer .it.free b{background:var(--text3)}
       #ptDrawer .h4r{display:flex;align-items:center;gap:10px;margin:20px 0 8px} #ptDrawer .h4r h4{margin:0}
       #ptDrawer .sg{margin-left:auto;display:inline-flex;background:var(--bg3);border-radius:8px;padding:2px}
-      #ptDrawer .sg button{border:0;background:transparent;color:var(--text3);font:inherit;font-size:12.5px;padding:4px 11px;border-radius:6px;cursor:pointer}
+      #ptDrawer .sg button{border:0;background:transparent;color:var(--text3);font:inherit;font-size:13px;padding:4px 11px;border-radius:6px;cursor:pointer}
       #ptDrawer .sg button.on{background:var(--bg2);color:var(--text);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.12)}
-      #ptDrawer .rw .pc{font-size:15px}
-      #ptDrawer .note{font-size:12.5px;color:var(--warn,#b45309);margin-top:6px} #ptDrawer .sub{font-size:13px;color:var(--text3);margin-top:2px}
+      #ptDrawer .rw .pc{font-size:16px}
+      #ptDrawer .note{font-size:13px;color:var(--warn,#b45309);margin-top:6px} #ptDrawer .sub{font-size:13px;color:var(--text3);margin-top:2px}
       #ptDrawer .x{margin-left:auto;border:0;background:var(--bg3);color:var(--text2);width:32px;height:32px;border-radius:8px;font-size:16px;cursor:pointer;flex:none}
       #ptDrawer .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
-      #ptDrawer .kp > div{background:var(--bg3);border-radius:10px;padding:10px 12px;min-height:82px} #ptDrawer .kp small{display:block;font-size:12.5px;color:var(--text3)} #ptDrawer .kp b{display:block;font-size:21px;margin:2px 0 4px;font-variant-numeric:tabular-nums}
+      #ptDrawer .kp > div{background:var(--bg3);border-radius:10px;padding:10px 12px;min-height:82px} #ptDrawer .kp small{display:block;font-size:13px;color:var(--text3)} #ptDrawer .kp b{display:block;font-size:20px;margin:2px 0 4px;font-variant-numeric:tabular-nums}
       #ptDrawer h4{font-size:14px;margin:20px 0 8px;font-weight:700} #ptDrawer .cv{height:220px;position:relative}
       #ptDrawer .rw{display:grid;grid-template-columns:1fr auto 64px;gap:10px;align-items:center;font-size:14px;padding:8px 2px;border-bottom:1px solid var(--border)}
       #ptDrawer .rw .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600} #ptDrawer .rw .s{text-align:right;color:var(--text3);font-variant-numeric:tabular-nums}
@@ -55,9 +55,9 @@
       #ptDrawer .tg{font-size:12px;font-weight:700;border-radius:6px;padding:2px 7px;text-align:center;white-space:nowrap}
       #ptDrawer .tg.k{background:rgba(139,92,246,.15);color:#7c3aed} #ptDrawer .tg.l{background:rgba(244,63,94,.14);color:#e11d48} #ptDrawer .tg.e{background:rgba(245,158,11,.17);color:#b45309}
       body:not(.light-theme) #ptDrawer .tg.k{color:#c4b5fd} body:not(.light-theme) #ptDrawer .tg.l{color:#fda4af} body:not(.light-theme) #ptDrawer .tg.e{color:#fcd34d}
-      #ptDrawer .none{font-size:13.5px;color:var(--text3);padding:6px 2px}
+      #ptDrawer .none{font-size:14px;color:var(--text3);padding:6px 2px}
       #ptDrawer .sk{background:var(--bg3);border-radius:10px;animation:ptPulse 1.2s ease-in-out infinite} @keyframes ptPulse{50%{opacity:.55}}
-      #ptDrawer .ft{margin-top:18px} #ptDrawer .ft button{border:1px solid var(--border);background:var(--bg3);color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+      #ptDrawer .ft{margin-top:18px} #ptDrawer .ft button{border:1px solid var(--border);background:var(--bg3);color:var(--text);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;cursor:pointer}
       @media print{#ptDrawer{display:none!important}}`;
     document.head.appendChild(st);
   }
@@ -138,7 +138,7 @@
     (d.camp || []).forEach(r => ev.push([r.s, '<span class="tg e">แคมเปญ</span>', `${esc(r.n)} <small>· ${esc(r.ch || 'ทุกช่องทาง')} · ${dL(r.s)}${r.e !== r.s ? ' – ' + dL(r.e) : ''}</small>`]));
     ev.sort((a, b) => String(a[0]).localeCompare(String(b[0])));
     const EP = 10, ep = window._ptEvP || 1, epN = Math.ceil(ev.length / EP);
-    const evPg = epN > 1 ? `<div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:12.5px"><button type="button" class="btn btn-ghost" data-ep="${ep - 1}" ${ep <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span style="color:var(--text3)">หน้า ${ep} / ${epN}</span><button type="button" class="btn btn-ghost" data-ep="${ep + 1}" ${ep >= epN ? 'disabled' : ''}>ถัดไป ›</button></div>` : '';
+    const evPg = epN > 1 ? `<div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:13px"><button type="button" class="btn btn-ghost" data-ep="${ep - 1}" ${ep <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span style="color:var(--text3)">หน้า ${ep} / ${epN}</span><button type="button" class="btn btn-ghost" data-ep="${ep + 1}" ${ep >= epN ? 'disabled' : ''}>ถัดไป ›</button></div>` : '';
     const evTip = `เฉพาะของ${chTxt} · KOL = งานที่ทีม KOL ผูกกับ${P_ ? 'สินค้าในตะกร้านี้' : 'สินค้านี้'} ที่โพสต์บน${o.ch === 'Facebook' ? ' Facebook / FB group' : o.ch === 'TikTok' ? ' TikTok' : 'ทุก Platform'} ตามวันโพสต์ (รวมงานตามแผน 30 วันหลังช่วงที่เลือก)`
       + (!o.ch || o.ch === 'TikTok' ? ' · Live = วันที่มีไลฟ์ Presenter (ยอดทั้งไลฟ์)' : '') + ' · แคมเปญ = ทีมเพิ่มเองในหน้าปฏิทินการตลาด (ของช่องทางนี้ + ทุกช่องทาง)';
     const evH = `<h4>การตลาด${o.ch ? 'ของ ' + esc(o.ch) + ' ' : ''}ที่เกี่ยวกับ${P_ ? 'ตะกร้านี้' : 'สินค้านี้'}${tip(evTip)}</h4>`

@@ -79,7 +79,7 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
     st.textContent = '.ld-pop{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;background:rgba(10,14,20,.28);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility .18s}'   // พื้นหลังมืดลงนิดเดียว · ไม่รับการกด (กดอย่างอื่นได้ระหว่างรอ)
       + '.ld-pop.on{opacity:1;visibility:visible}.ld-pop.nobg,.ld-pop.mini{background:none}'
       + '.ld-pop.mini{align-items:flex-end;justify-content:flex-end;padding:0 22px 22px 0}.ld-pop.mini>div{min-width:0;gap:10px;padding:10px 16px 10px 12px;border-radius:12px;font-size:14px}.ld-pop.mini i{width:18px;height:18px;border-width:2px}'   // รอเกิน 6 วิ = ย่อเป็นกล่องเล็กมุมขวาล่าง ไม่บังข้อมูลที่โหลดเสร็จแล้ว
-      + '.ld-pop>div{display:flex;align-items:center;gap:16px;min-width:300px;padding:22px 30px 22px 24px;border-radius:16px;background:var(--bg2,#19212C);color:var(--text,#E8ECF1);box-shadow:var(--sh,0 14px 32px -14px rgba(0,0,0,.6)),0 20px 60px -20px rgba(0,0,0,.45);border:1px solid var(--border,transparent);font:500 17px/1.4 Sarabun,sans-serif;transform:translateY(6px) scale(.98);transition:transform .18s}'
+      + '.ld-pop>div{display:flex;align-items:center;gap:16px;min-width:300px;padding:22px 30px 22px 24px;border-radius:16px;background:var(--bg2,#19212C);color:var(--text,#E8ECF1);box-shadow:var(--sh,0 14px 32px -14px rgba(0,0,0,.6)),0 20px 60px -20px rgba(0,0,0,.45);border:1px solid var(--border,transparent);font:500 16px/1.4 Sarabun,sans-serif;transform:translateY(6px) scale(.98);transition:transform .18s}'
       + '.ld-pop.on>div{transform:none}'
       + '.ld-pop i{width:28px;height:28px;border-radius:50%;border:3px solid var(--accent-soft,rgba(212,176,114,.25));border-top-color:var(--accent,#D4B072);animation:ldspin .8s linear infinite;flex:none}'
       + '.ld-pop b{font-weight:600}.ld-pop small{display:block;margin-top:2px;color:var(--text2,#9AA6B2);font-size:13px;font-weight:400}.ld-pop small:empty{display:none}'
@@ -167,8 +167,8 @@ window.Auth = (function () {
     document.body.innerHTML = `
       <div style="position:fixed;inset:0;background:${bg};display:flex;align-items:center;justify-content:center;font-family:'Sarabun',sans-serif;color:${text};z-index:99999;">
         <div style="background:${bg2};border:1px solid ${border};border-radius:16px;padding:36px 40px;max-width:420px;width:92%;text-align:center;">
-          <div style="font-size:22px;font-weight:700;letter-spacing:2px;color:${accent};">DEESAY</div>
-          <div style="font-size:18px;font-weight:600;margin:18px 0 8px;">${title}</div>
+          <div style="font-size:20px;font-weight:700;letter-spacing:2px;color:${accent};">DEESAY</div>
+          <div style="font-size:20px;font-weight:600;margin:18px 0 8px;">${title}</div>
           <div style="font-size:14px;color:${text2};line-height:1.6;">${msg}</div>
           <div style="font-size:12px;color:${text2};margin-top:14px;">บัญชี: ${perm?.email || ''}</div>
           <div style="display:flex;gap:8px;justify-content:center;margin-top:22px;">

@@ -223,12 +223,12 @@
 
       <div class="ttc-grid2">
         <div class="card">
-          <div class="section-header"><div class="section-title">ยอดวิวมาจากไหน <span class="pr-i" data-tip="ฟีดเยอะ = อัลกอริทึมดัน ได้คนใหม่ · ค้นหาเยอะ = คนตั้งใจหา Brand เรา · ผู้ติดตามเยอะแต่ฟีดน้อย = ไม่กระจายออกนอกกลุ่มเดิม" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div><span style="font-size:10.5px;color:var(--text3);">เฉลี่ยทุกคลิปในช่วงนี้</span></div>
+          <div class="section-header"><div class="section-title">ยอดวิวมาจากไหน <span class="pr-i" data-tip="ฟีดเยอะ = อัลกอริทึมดัน ได้คนใหม่ · ค้นหาเยอะ = คนตั้งใจหา Brand เรา · ผู้ติดตามเยอะแต่ฟีดน้อย = ไม่กระจายออกนอกกลุ่มเดิม" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div><span style="font-size:11px;color:var(--text3);">เฉลี่ยทุกคลิปในช่วงนี้</span></div>
           ${[['หน้าฟีด (For You)', t.foryou, 'var(--accent)'], ['ค้นหา', t.search, '#60a5fa'], ['ผู้ติดตาม', t.follow, '#4ade80'], ['โปรไฟล์', t.profile, '#c084fc']]
             .map(([l, v, c]) => `<div class="ttc-src"><span>${l}</span><div class="ttc-srcbar"><i style="width:${Math.min(100, (v || 0) * 100)}%;background:${c};"></i></div><b>${pct(v, 1)}</b></div>`).join('')}
         </div>
         <div class="card">
-          <div class="section-header"><div class="section-title">เทียบกับวงการความงาม</div><span style="font-size:10.5px;color:var(--text3);">ค่าเฉลี่ยช่องหมวดเดียวกันในไทย</span></div>
+          <div class="section-header"><div class="section-title">เทียบกับวงการความงาม</div><span style="font-size:11px;color:var(--text3);">ค่าเฉลี่ยช่องหมวดเดียวกันในไทย</span></div>
           ${cmp.length ? cmp.map(([l, mine, avg, f]) => {
             const good = mine != null && avg != null && mine >= avg;
             return `<div class="ttc-cmp"><span>${l}</span><span class="ui-chip ${mine == null || avg == null ? '' : good ? 'up' : 'dn'}">${f(mine)}</span><span class="ttc-cmp-avg">เฉลี่ย ${f(avg)}</span></div>`;   // (2026-11-03) ป้ายเขียว = ดีกว่าค่าเฉลี่ย · แดง = ต่ำกว่า
@@ -237,7 +237,7 @@
       </div>
 
       <div class="card" style="margin-bottom:16px;">
-        <div class="section-header"><div class="section-title">คนเข้ามาที่ช่องเท่าไร <span class="ttc-grain" style="font-size:11px;font-weight:500;color:var(--text3);">รายวัน</span></div><span style="font-size:10.5px;color:var(--text3);">เห็นคลิป → กดเข้าช่อง → กดลิงก์ไปซื้อ</span></div>
+        <div class="section-header"><div class="section-title">คนเข้ามาที่ช่องเท่าไร <span class="ttc-grain" style="font-size:11px;font-weight:500;color:var(--text3);">รายวัน</span></div><span style="font-size:11px;color:var(--text3);">เห็นคลิป → กดเข้าช่อง → กดลิงก์ไปซื้อ</span></div>
         <div class="ttc-funnel">${(() => { const v = +t.views || 0, pv = profileViews, bc = bioClicks, st = (l, n, r) => `<div><span>${l}</span><b>${fmtN(n)}</b>${r != null ? `<em>${r}</em>` : ''}</div>`;
           return st('ยอดวิวคลิป', v) + '<i>→</i>' + st('เข้าดูโปรไฟล์', pv, v ? (pv / v * 100).toFixed(2) + '% ของยอดวิว' : null) + '<i>→</i>' + st('กดลิงก์ในไบโอ', bc, pv ? (bc / pv * 100).toFixed(2) + '% ของคนเข้าโปรไฟล์' : null); })()}</div>
         <div class="chart-wrap" style="height:230px;"><canvas id="ttcTraffic"></canvas></div>
@@ -246,12 +246,12 @@
 
       <div class="ttc-grid2">
         <div class="card">
-          <div class="section-header"><div class="section-title">คนมีส่วนร่วมแค่ไหน <span class="ttc-grain" style="font-size:11px;font-weight:500;color:var(--text3);">รายวัน</span> <span class="pr-i" data-tip="Engagement rate = (ไลก์ + คอมเมนต์ + แชร์) ÷ ยอดวิว ของแต่ละวัน · เขียว = ถึงค่าเฉลี่ยช่องหมวดความงามในไทย · แดง = ต่ำกว่า · ชี้ที่แท่งเพื่อดูจำนวนไลก์ / คอมเมนต์ / แชร์" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div><span style="font-size:10.5px;color:var(--text3);">Engagement rate รายวัน เทียบวงการ</span></div>
+          <div class="section-header"><div class="section-title">คนมีส่วนร่วมแค่ไหน <span class="ttc-grain" style="font-size:11px;font-weight:500;color:var(--text3);">รายวัน</span> <span class="pr-i" data-tip="Engagement rate = (ไลก์ + คอมเมนต์ + แชร์) ÷ ยอดวิว ของแต่ละวัน · เขียว = ถึงค่าเฉลี่ยช่องหมวดความงามในไทย · แดง = ต่ำกว่า · ชี้ที่แท่งเพื่อดูจำนวนไลก์ / คอมเมนต์ / แชร์" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div><span style="font-size:11px;color:var(--text3);">Engagement rate รายวัน เทียบวงการ</span></div>
           <div class="chart-wrap" style="height:210px;"><canvas id="ttcEngage"></canvas></div>
           <div class="ttc-legend" id="lgEngage"></div>
         </div>
         <div class="card">
-          <div class="section-header"><div class="section-title">ผู้ติดตาม <span class="ttc-grain" style="font-size:11px;font-weight:500;color:var(--text3);">รายวัน</span> <span class="pr-i" data-tip="แท่ง = ยอดผู้ติดตามรวมเปลี่ยนจากวันก่อนเท่าไร (ได้มา − เสียไป) · บางวัน TikTok ไม่ส่งตัวเลขคนติดตามใหม่มา (ขึ้นเป็น 0) ทั้งที่ยอดรวมขยับ — เป็นข้อจำกัดฝั่ง TikTok ไม่ใช่ข้อมูลหาย" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div><span style="font-size:10.5px;color:var(--text3);">โตสุทธิต่อวัน</span></div>
+          <div class="section-header"><div class="section-title">ผู้ติดตาม <span class="ttc-grain" style="font-size:11px;font-weight:500;color:var(--text3);">รายวัน</span> <span class="pr-i" data-tip="แท่ง = ยอดผู้ติดตามรวมเปลี่ยนจากวันก่อนเท่าไร (ได้มา − เสียไป) · บางวัน TikTok ไม่ส่งตัวเลขคนติดตามใหม่มา (ขึ้นเป็น 0) ทั้งที่ยอดรวมขยับ — เป็นข้อจำกัดฝั่ง TikTok ไม่ใช่ข้อมูลหาย" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div><span style="font-size:11px;color:var(--text3);">โตสุทธิต่อวัน</span></div>
           <div class="chart-wrap" style="height:210px;"><canvas id="ttcFollow"></canvas></div>
           <div class="ttc-legend" id="lgFollow"></div>
         </div>
@@ -267,9 +267,9 @@
         #page-ttcontent .ttc-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
         #page-ttcontent .ttc-kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px; }
         #page-ttcontent .ttc-kpi { padding:13px 15px; }
-        #page-ttcontent .ttc-kpi .card-title { font-family:'Sarabun',sans-serif; text-transform:none; letter-spacing:0; font-size:11.5px; font-weight:600; color:var(--text2); margin-bottom:4px; }
-        #page-ttcontent .ttc-kpi .kpi-value { font-size:19px; line-height:1.15; }
-        #page-ttcontent .ttc-kpi .kpi-sub { font-size:10.5px; color:var(--text3); margin-top:5px; display:block; line-height:1.4; }
+        #page-ttcontent .ttc-kpi .card-title { font-family:'Sarabun',sans-serif; text-transform:none; letter-spacing:0; font-size:12px; font-weight:600; color:var(--text2); margin-bottom:4px; }
+        #page-ttcontent .ttc-kpi .kpi-value { font-size:20px; line-height:1.15; }
+        #page-ttcontent .ttc-kpi .kpi-sub { font-size:11px; color:var(--text3); margin-top:5px; display:block; line-height:1.4; }
         #page-ttcontent .ttc-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px; }
         #page-ttcontent .ttc-src { display:flex; align-items:center; gap:10px; font-size:12px; margin:9px 0; }
         #page-ttcontent .ttc-src span:first-child { width:120px; color:var(--text2); }
@@ -283,32 +283,32 @@
         #page-ttcontent .ttc-funnel > i { align-self:center; font-style:normal; color:var(--text3); }
         #page-ttcontent .ttc-cmp span:first-child { flex:1; color:var(--text2); }
         #page-ttcontent .ttc-cmp b { font-size:13px; font-variant-numeric:tabular-nums; }
-        #page-ttcontent .ttc-cmp-avg { font-size:10.5px; color:var(--text3); width:110px; text-align:right; }
+        #page-ttcontent .ttc-cmp-avg { font-size:11px; color:var(--text3); width:110px; text-align:right; }
         #page-ttcontent .tabs-row { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
         #page-ttcontent table { width:100%; border-collapse:collapse; }
-        #page-ttcontent th { font-family:'Sarabun',sans-serif; text-transform:none; letter-spacing:0; font-size:11.5px; font-weight:600;
+        #page-ttcontent th { font-family:'Sarabun',sans-serif; text-transform:none; letter-spacing:0; font-size:12px; font-weight:600;
           color:var(--text2); padding:11px 12px; white-space:nowrap; text-align:right; position:sticky; top:0; background:var(--bg2); z-index:3; border-bottom:1px solid var(--border2); }
         #page-ttcontent th:first-child, #page-ttcontent th.t-left { text-align:left; }
-        #page-ttcontent td { padding:11px 12px; font-size:12.5px; text-align:right; border-top:1px solid var(--border); vertical-align:middle; font-variant-numeric:tabular-nums; }
+        #page-ttcontent td { padding:11px 12px; font-size:12px; text-align:right; border-top:1px solid var(--border); vertical-align:middle; font-variant-numeric:tabular-nums; }
         #page-ttcontent td.t-left { text-align:left; }
         #page-ttcontent tbody tr:hover td { background:var(--bg3); }
         #page-ttcontent .ttc-thumb { width:44px; height:58px; object-fit:cover; border-radius:6px; background:var(--bg3); display:block; }
-        #page-ttcontent .ttc-cap { font-size:11.5px; line-height:1.5; max-width:380px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-        #page-ttcontent .ttc-sub { font-size:10px; color:var(--text3); margin-top:3px; }
-        #page-ttcontent .ttc-chip { display:inline-block; font-size:10px; padding:2px 7px; border-radius:99px; background:var(--bg3); border:1px solid var(--border); color:var(--text2); margin-right:4px; }
-        #page-ttcontent .ttc-legend { display:flex; gap:16px; flex-wrap:wrap; font-size:10.5px; color:var(--text3); margin-top:9px; }
+        #page-ttcontent .ttc-cap { font-size:12px; line-height:1.5; max-width:380px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        #page-ttcontent .ttc-sub { font-size:11px; color:var(--text3); margin-top:3px; }
+        #page-ttcontent .ttc-chip { display:inline-block; font-size:11px; padding:2px 7px; border-radius:99px; background:var(--bg3); border:1px solid var(--border); color:var(--text2); margin-right:4px; }
+        #page-ttcontent .ttc-legend { display:flex; gap:16px; flex-wrap:wrap; font-size:11px; color:var(--text3); margin-top:9px; }
         #page-ttcontent .ttc-legend span { display:inline-flex; align-items:center; gap:6px; }
         #page-ttcontent .ttc-legend i { display:inline-block; width:11px; height:11px; border-radius:2px; }
         #page-ttcontent .ttc-hint { background:var(--bg3); border:1px solid var(--border); border-left:3px solid var(--accent);
-          border-radius:8px; padding:11px 14px; font-size:11.5px; line-height:1.75; color:var(--text2); margin-bottom:14px; }
+          border-radius:8px; padding:11px 14px; font-size:12px; line-height:1.75; color:var(--text2); margin-bottom:14px; }
         #page-ttcontent .ttc-mpanel { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
-        #page-ttcontent .ttc-mtitle { font-size:11.5px; font-weight:600; color:var(--text2); margin-bottom:8px; }
+        #page-ttcontent .ttc-mtitle { font-size:12px; font-weight:600; color:var(--text2); margin-bottom:8px; }
         #page-ttcontent .ttc-mlist { display:flex; flex-wrap:wrap; gap:7px; }
-        #page-ttcontent .ttc-mchip { display:inline-flex; align-items:center; gap:6px; font-size:11.5px; padding:6px 11px; border-radius:7px;
+        #page-ttcontent .ttc-mchip { display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:6px 11px; border-radius:7px;
           background:var(--bg2); border:1px solid var(--border); color:var(--text2); cursor:pointer; user-select:none; }
         #page-ttcontent .ttc-mchip.on { background:rgba(200,169,110,.14); border-color:rgba(200,169,110,.45); color:var(--text); cursor:grab; }
         #page-ttcontent .ttc-drag { color:var(--text3); font-size:12px; cursor:grab; }
-        #page-ttcontent .ttc-x { color:var(--text3); font-size:10px; padding:0 2px; }
+        #page-ttcontent .ttc-x { color:var(--text3); font-size:11px; padding:0 2px; }
         #page-ttcontent .ttc-x:hover { color:var(--red); }
         @media (max-width:1100px){ #page-ttcontent .ttc-kpis { grid-template-columns:repeat(2,1fr); } #page-ttcontent .ttc-grid2 { grid-template-columns:1fr; } }
       </style>`;
@@ -448,9 +448,9 @@
         <div class="section-header">
           <div class="section-title">คลิปทั้งหมดในช่วงนี้</div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <input type="text" class="ls-input" id="ttcQ" placeholder="🔎 ค้นหาจากแคปชั่น" value="${esc(q)}" style="width:220px;padding:6px 10px;font-size:12px;">
+            <input type="text" class="ls-input" id="ttcQ" placeholder="ค้นหาจากแคปชั่น" value="${esc(q)}" style="width:220px;padding:6px 10px;font-size:12px;">
             <div style="position:relative;">
-              <button class="btn btn-ghost" id="ttcMetricBtn">⚙ Metrics <span style="color:var(--accent);">${cols.length}</span></button>
+              <button class="btn btn-ghost" id="ttcMetricBtn"><i class="ui-ic ic-gear"></i> Metrics <span style="color:var(--accent);">${cols.length}</span></button>
               <div id="ttcMetricPanel" class="metrics-panel" style="display:none;"></div>
             </div>
           </div>
@@ -494,14 +494,14 @@
   function renderMetricPanel(panel) {
     const order = [...cols, ...Object.keys(M).filter(k => !cols.includes(k))];
     panel.innerHTML = `
-      <div style="font-size:9.5px;color:var(--text3);margin-bottom:8px;font-family:'Sarabun',sans-serif;">ลาก ⠿ เพื่อสลับลำดับ · ติ๊กเพื่อเปิด/ปิด · ชี้ที่ชื่อเพื่อดูคำอธิบาย</div>
+      <div style="font-size:11px;color:var(--text3);margin-bottom:8px;font-family:'Sarabun',sans-serif;">ลาก ⠿ เพื่อสลับลำดับ · ติ๊กเพื่อเปิด/ปิด · ชี้ที่ชื่อเพื่อดูคำอธิบาย</div>
       <div id="ttcMetricRows">
         ${order.map(k => {
           const on = cols.includes(k);
           return `<div class="metrics-dragrow" data-k="${k}" ${on ? 'draggable="true"' : ''} title="${esc(M[k].tip)}">
             <span class="drag-handle" style="${on ? '' : 'opacity:.25;'}">⠿</span>
             <input type="checkbox" ${on ? 'checked' : ''} data-chk="${k}" style="accent-color:var(--accent);cursor:pointer;">
-            <span style="font-size:11.5px;color:${on ? 'var(--text)' : 'var(--text3)'};flex:1;">${M[k].label}</span>
+            <span style="font-size:12px;color:${on ? 'var(--text)' : 'var(--text3)'};flex:1;">${M[k].label}</span>
           </div>`;
         }).join('')}
       </div>
@@ -548,7 +548,7 @@
         <div class="section-header">
           <div class="section-title">คอมเมนต์ที่ยังไม่มีใครตอบ</div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <label class="chip-toggle ${onlyQuestions ? 'on' : ''}" style="cursor:pointer;font-size:11.5px;"><input type="checkbox" id="ttcOnlyQ" ${onlyQuestions ? 'checked' : ''} style="margin-right:6px;">เฉพาะที่เป็นคำถาม</label>
+            <label class="chip-toggle ${onlyQuestions ? 'on' : ''}" style="cursor:pointer;font-size:12px;"><input type="checkbox" id="ttcOnlyQ" ${onlyQuestions ? 'checked' : ''} style="margin-right:6px;">เฉพาะที่เป็นคำถาม</label>
             <button class="btn btn-primary" id="ttcPull">↻ ดึงคอมเมนต์ล่าสุด</button>
           </div>
         </div>
@@ -573,7 +573,7 @@
             </tr>`).join('') : '<tr><td colspan="5" class="empty">ไม่มีคอมเมนต์ค้างตอบ 🎉</td></tr>'}
           </tbody></table>
         </div>
-        <div style="font-size:10.5px;color:var(--text3);margin-top:10px;line-height:1.6;">"เป็นคำถาม" ดูจากคำอย่าง ไหม / มั้ย / เท่าไร / ราคา / สั่ง / ซื้อ / มีขาย — ที่เหลือมักเป็นคำชมหรืออีโมจิ ซึ่งไม่ต้องรีบตอบ</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6;">"เป็นคำถาม" ดูจากคำอย่าง ไหม / มั้ย / เท่าไร / ราคา / สั่ง / ซื้อ / มีขาย — ที่เหลือมักเป็นคำชมหรืออีโมจิ ซึ่งไม่ต้องรีบตอบ</div>
       </div>`;
     el.querySelector('#ttcOnlyQ').onchange = e => { onlyQuestions = e.target.checked; renderTab(); };
     el.querySelector('#ttcPull').onclick = pullComments;

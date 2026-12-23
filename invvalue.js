@@ -18,36 +18,36 @@
       #page-invvalue .iv-k { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:12px; margin-bottom:16px; }
       #page-invvalue .iv-k > div { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:14px 16px; min-width:0; border-top:3px solid var(--border); }
       #page-invvalue .iv-k > div.c { border-top-color:rgba(59,130,246,.55); } #page-invvalue .iv-k > div.r { border-top-color:rgba(184,134,47,.65); }
-      #page-invvalue .iv-k .l { font-size:12.5px; color:var(--text2); font-weight:600; margin-bottom:8px; }
+      #page-invvalue .iv-k .l { font-size:13px; color:var(--text2); font-weight:600; margin-bottom:8px; }
       #page-invvalue .iv-k .row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:12px; color:var(--text3); padding:3px 0; }
-      #page-invvalue .iv-k .row b { font-size:18px; color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap; } #page-invvalue .iv-k .row.sub b { font-size:14px; color:var(--text2); }
+      #page-invvalue .iv-k .row b { font-size:20px; color:var(--text); font-variant-numeric:tabular-nums; white-space:nowrap; } #page-invvalue .iv-k .row.sub b { font-size:14px; color:var(--text2); }
       #page-invvalue .iv-card { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:14px 16px 10px; }
       #page-invvalue .iv-card h3 { margin:0 0 10px; font-size:14px; font-weight:700; color:var(--text); }
       #page-invvalue .iv-wrap { overflow:visible; }   /* (2026-11-23) ตารางแสดงเต็มทุกแถว ไม่มีกล่องเลื่อน · หัวตารางค้างใต้แถบบนตอนเลื่อนหน้า (แบบ Business Insight) */
-      #page-invvalue table.iv { width:100%; border-collapse:separate; border-spacing:0; font-size:12.5px; min-width:1180px; table-layout:fixed; }
+      #page-invvalue table.iv { width:100%; border-collapse:separate; border-spacing:0; font-size:12px; min-width:1180px; table-layout:fixed; }
       @media (max-width:1500px) { #page-invvalue .shr i { width:24px; } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก: แถบสัดส่วนสั้นลง % ไม่โดนตัด */
       @media (max-width:1366px) { #page-invvalue table.iv { min-width:1080px; } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก (เมนูย่อ) ตารางพอดีจอ ไม่ล้นทั้งหน้า */
-      #page-invvalue table.iv th { position:sticky; z-index:2; background:var(--bg2); font-size:11.5px; font-weight:600; color:var(--text3); padding:7px 6px; text-align:center; border-bottom:1px solid var(--border); white-space:normal; line-height:1.35; vertical-align:middle; }
+      #page-invvalue table.iv th { position:sticky; z-index:2; background:var(--bg2); font-size:12px; font-weight:600; color:var(--text3); padding:7px 6px; text-align:center; border-bottom:1px solid var(--border); white-space:normal; line-height:1.35; vertical-align:middle; }
       #page-invvalue table.iv thead tr.h1 th { top:var(--iv-top, 0px); } #page-invvalue table.iv thead tr.h2 th { top:calc(var(--iv-top, 0px) + var(--ivh1, 33px)); }
-      #page-invvalue table.iv th.sort { cursor:pointer; user-select:none; } #page-invvalue table.iv th.sort:hover { color:var(--text); } #page-invvalue table.iv th .ar { font-size:9px; margin-left:3px; color:var(--text); }
+      #page-invvalue table.iv th.sort { cursor:pointer; user-select:none; } #page-invvalue table.iv th.sort:hover { color:var(--text); } #page-invvalue table.iv th .ar { font-size:11px; margin-left:3px; color:var(--text); }
       #page-invvalue table.iv th.gc { background:linear-gradient(var(--iv-costh), var(--iv-costh)), var(--bg2); color:#2563eb; } #page-invvalue table.iv th.gr { background:linear-gradient(var(--iv-rsph), var(--iv-rsph)), var(--bg2); color:#a16207; }
       #page-invvalue table.iv th.nm, #page-invvalue table.iv td.nm { text-align:left; }
       #page-invvalue table.iv .gl { border-left:1px solid var(--border); }
       #page-invvalue table.iv td { padding:8px 6px; text-align:center; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       #page-invvalue table.iv td.cc { background:var(--iv-cost); } #page-invvalue table.iv td.rc { background:var(--iv-rsp); }
       #page-invvalue tr.par td { font-weight:600; } #page-invvalue tr.par.has { cursor:pointer; } #page-invvalue tr.par.has:hover td.nm { color:var(--accent,#b8862f); }
-      #page-invvalue tr.par .car { display:inline-block; width:14px; font-size:9px; color:var(--text3); transition:transform .15s; } #page-invvalue tr.par.open .car { transform:rotate(90deg); }
+      #page-invvalue tr.par .car { display:inline-block; width:14px; font-size:11px; color:var(--text3); transition:transform .15s; } #page-invvalue tr.par.open .car { transform:rotate(90deg); }
       #page-invvalue tr.kid td { font-size:12px; font-weight:400; color:var(--text2); } #page-invvalue tr.kid td.nm { padding-left:32px; }
       #page-invvalue tr.kid td:not(.cc):not(.rc) { background:var(--bg3); }
-      #page-invvalue .sku { font-family:'Sarabun', sans-serif; font-size:11px; color:var(--text3); margin-left:6px; } #page-invvalue tr.kid .sku { margin-left:0; color:var(--text2); font-size:11.5px; }
+      #page-invvalue .sku { font-family:'Sarabun', sans-serif; font-size:11px; color:var(--text3); margin-left:6px; } #page-invvalue tr.kid .sku { margin-left:0; color:var(--text2); font-size:12px; }
       #page-invvalue .cnt { font-size:11px; font-weight:400; color:var(--text3); margin-left:6px; }
       #page-invvalue .dash { color:var(--text3); font-weight:400; } #page-invvalue .part { color:#b45309; }
       #page-invvalue .shr { display:inline-flex; align-items:center; gap:6px; } #page-invvalue .shr i { display:block; width:48px; height:4px; border-radius:2px; background:var(--bg3); overflow:hidden; } #page-invvalue .shr i b { display:block; height:100%; background:rgba(59,130,246,.65); }
       #page-invvalue .d-mid { color:#a16207; } #page-invvalue .d-slow { color:#c2410c; font-weight:700; } #page-invvalue .d-none { color:var(--text3); font-weight:400; }
       #page-invvalue tr.ui-sum td { font-weight:700; position:sticky; bottom:0; z-index:1; background:var(--bg2); border-top:1px solid var(--text3); }
       #page-invvalue tr.ui-sum td.cc { background:linear-gradient(var(--iv-cost), var(--iv-cost)), var(--bg2); } #page-invvalue tr.ui-sum td.rc { background:linear-gradient(var(--iv-rsp), var(--iv-rsp)), var(--bg2); }
-      #page-invvalue .iv-miss { font-size:11.5px; color:var(--text3); margin-top:10px; line-height:1.6; }
-      #page-invvalue .iv-leg { display:flex; gap:14px; flex-wrap:wrap; font-size:11.5px; color:var(--text3); margin:0 0 10px; } #page-invvalue .iv-leg span::before { content:''; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+      #page-invvalue .iv-miss { font-size:12px; color:var(--text3); margin-top:10px; line-height:1.6; }
+      #page-invvalue .iv-leg { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--text3); margin:0 0 10px; } #page-invvalue .iv-leg span::before { content:''; display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
       #page-invvalue .iv-leg .c::before { background:rgba(59,130,246,.35); } #page-invvalue .iv-leg .r::before { background:rgba(184,134,47,.45); } #page-invvalue .iv-leg .m::before { background:#ca8a04; } #page-invvalue .iv-leg .s::before { background:#c2410c; }
       @media (max-width: 1100px) { #page-invvalue .iv-k { grid-template-columns:1fr; } }`;
     document.head.appendChild(st);
@@ -131,7 +131,7 @@
         <div class="c"><div class="l">มูลค่าตามราคาทุน (${vt})${tip('ivt3', 'จำนวนชิ้น × ต้นทุนต่อชิ้นจากไฟล์ต้นทุนของบัญชี (ต้นฉบับไม่รวม VAT · โหมดรวม VAT = × 1.07)')}</div><div class="row"><span>สินค้าสำเร็จรูป</span><b>${n0(T.cFg)}</b></div><div class="row sub"><span>รวม PO ที่ยังไม่ผลิต</span><b>${n0(T.cAll)}</b></div></div>
         <div class="r"><div class="l">มูลค่าตามราคาขาย RSP (${vt})${tip('ivt4', 'จำนวนชิ้น × ราคาขายปกติ (RSP) จากหน้า สินค้า & ราคา (ต้นฉบับรวม VAT · โหมดไม่รวม VAT = ÷ 1.07)')}</div><div class="row"><span>สินค้าสำเร็จรูป</span><b>${n0(T.rFg)}</b></div><div class="row sub"><span>รวม PO ที่ยังไม่ผลิต</span><b>${n0(T.rAll)}</b></div></div>
       </div>
-      <div class="iv-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><h3>มูลค่าสินค้าคงคลังรายสินค้า</h3><button type="button" class="btn btn-ghost" id="ivExp" style="white-space:nowrap;padding:6px 12px;font-size:12px;">⬇ Export Excel</button></div>
+      <div class="iv-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;"><h3>มูลค่าสินค้าคงคลังรายสินค้า</h3><button type="button" class="btn btn-ghost" id="ivExp" style="white-space:nowrap;padding:6px 12px;font-size:12px;"><i class="ui-ic ic-dl"></i> Export Excel</button></div>
         <div class="iv-leg"><span class="c">ราคาทุน</span><span class="r">ราคาขาย RSP</span><span class="m">ขายได้ 6–12 เดือน</span><span class="s">ขายได้นานกว่า 1 ปี</span></div>
         <div class="iv-wrap"><table class="iv" data-no-sort data-no-page>
           <colgroup><col style="width:19%">${'<col>'.repeat(10)}</colgroup>

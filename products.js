@@ -40,20 +40,20 @@
       .pp-chip.h { margin-left:auto; border-style:dashed; } .pp-chip.h2 { border-style:dashed; }
       .pp-chip[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#111; } .pp-chip[aria-pressed="true"] b { color:#111; }
       .pp-bar { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
-      .pp-in { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:9px 13px; font:inherit; font-size:13.5px; color:var(--text); outline:none; }
+      .pp-in { background:var(--bg2); border:1px solid var(--border); border-radius:10px; padding:9px 13px; font:inherit; font-size:14px; color:var(--text); outline:none; }
       .pp-in:focus { border-color:var(--accent); }
-      .pp-btn { border:0; border-radius:10px; padding:9px 16px; font:inherit; font-weight:700; font-size:13.5px; background:var(--accent); color:#111; cursor:pointer; white-space:nowrap; }
+      .pp-btn { border:0; border-radius:10px; padding:9px 16px; font:inherit; font-weight:700; font-size:14px; background:var(--accent); color:#111; cursor:pointer; white-space:nowrap; }
       .pp-btn.ghost { background:none; border:1px solid var(--border); color:var(--text2); } .pp-btn:disabled { opacity:.5; cursor:default; }
       .pp-card { background:var(--bg2); border:1px solid var(--border); border-radius:14px; overflow-x:auto; }
-      table.pp-t { width:100%; border-collapse:collapse; font-size:13.5px; min-width:1000px; }
+      table.pp-t { width:100%; border-collapse:collapse; font-size:13px; min-width:1000px; }
       .pp-t th { font-size:12px; color:var(--text3); font-weight:600; padding:11px 12px; border-bottom:1px solid var(--border); white-space:nowrap; text-align:center; }
       .pp-t th.grp { border-bottom:0; padding-bottom:2px; color:var(--text2); } .pp-t th.sub { padding-top:2px; }
       .pp-t td { padding:10px 12px; border-bottom:1px solid var(--border); color:var(--text); vertical-align:middle; text-align:center; font-variant-numeric:tabular-nums; }
       .pp-t th:first-child, .pp-t td:first-child { text-align:left; padding-left:18px; }
       .pp-t tbody tr { cursor:pointer; } .pp-t tbody tr:hover td { background:var(--bg3); } .pp-t tbody tr:last-child td { border-bottom:0; }
       .pp-t .gl { border-left:1px solid var(--border); } .pp-t td.rk { font-weight:500; min-width:50px; }
-      .pp-sku { font-weight:700; font-size:13.5px; } .pp-nm { font-size:12.5px; color:var(--text2); margin-top:1px; } .pp-mu { color:var(--text3); }
-      .pp-st, .pp-pl, .pp-wb { display:inline-block; font-size:11.5px; font-weight:600; padding:2px 10px; border-radius:99px; white-space:nowrap; }
+      .pp-sku { font-weight:700; font-size:14px; } .pp-nm { font-size:13px; color:var(--text2); margin-top:1px; } .pp-mu { color:var(--text3); }
+      .pp-st, .pp-pl, .pp-wb { display:inline-block; font-size:12px; font-weight:600; padding:2px 10px; border-radius:99px; white-space:nowrap; }
       .pp-br { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:999px; background:var(--bg3); color:var(--text2); } .pp-br.b-fasai { background:rgba(236,72,153,.12); color:#be185d; } body:not(.light-theme) .pp-br.b-fasai { color:#f9a8d4; } .pp-br.b-etc { background:transparent; border:1px dashed var(--border); color:var(--text3); }
       .pp-st.ok, .pp-pl.p1 { background:rgba(34,197,94,.13); color:#15803d; } .pp-st.npd { background:rgba(59,130,246,.12); color:#1d4ed8; }
       .pp-st.gwp { background:rgba(168,85,247,.12); color:#7e22ce; } .pp-st.off, .pp-pl.p3 { background:var(--bg3); color:var(--text3); }
@@ -62,7 +62,7 @@
       /* (2026-11-10) สถานะ / การวางแผน = จุดสี + ตัวหนังสือ (ลดป้ายสีในแถว) · จุดส้มเตือนข้อมูลขาด */
       .pp-st, .pp-pl { background:none !important; padding:0 !important; font-weight:600; } .pp-st::before, .pp-pl::before { content:''; display:inline-block; width:7px; height:7px; border-radius:50%; background:currentColor; margin-right:7px; vertical-align:1px; }
       .pp-pl.p2, .pp-pl.p3, .pp-st.off { color:var(--text3) !important; } .pp-pl.p1 { color:var(--text2) !important; }
-      .pp-dotw { color:var(--orange,#f59e0b); font-size:10px; margin-left:6px; vertical-align:2px; cursor:help; }
+      .pp-dotw { color:var(--orange,#f59e0b); font-size:11px; margin-left:6px; vertical-align:2px; cursor:help; }
       .pp-tags .pp-tadd { background:transparent !important; border:0 !important; box-shadow:none !important; outline:none; }   /* ช่องพิมพ์รหัสลูกอยู่ในกรอบรวมแล้ว ไม่ต้องมีกรอบซ้อน */
       #ppTopCtl { display:flex; align-items:center; gap:8px; flex-wrap:nowrap; }
       #ppTopCtl .pp-q input { min-width:210px; border:0 !important; background:transparent !important; outline:none; font:inherit; font-size:13px; color:var(--text); padding:0; }
@@ -70,63 +70,63 @@
       #ppTopCtl .pp-addb:hover { filter:brightness(1.05); }
       body:not(.light-theme) .pp-st.ok, body:not(.light-theme) .pp-pl.p1 { color:#4ade80; } body:not(.light-theme) .pp-st.npd { color:#93c5fd; }
       body:not(.light-theme) .pp-st.gwp { color:#d8b4fe; } body:not(.light-theme) .pp-pl.p2 { color:#fbbf24; } body:not(.light-theme) .pp-wb { background:rgba(234,88,12,.15); color:#fdba74; }
-      .pp-i { display:inline-flex; width:15px; height:15px; border-radius:50%; border:1px solid var(--text3); color:var(--text3); font-size:9.5px; font-weight:700; align-items:center; justify-content:center; font-style:normal; cursor:default; vertical-align:1px; }
+      .pp-i { display:inline-flex; width:15px; height:15px; border-radius:50%; border:1px solid var(--text3); color:var(--text3); font-size:11px; font-weight:700; align-items:center; justify-content:center; font-style:normal; cursor:default; vertical-align:1px; }
       .pp-empty { padding:40px; text-align:center; color:var(--text3); }
       .pp-dv { border:0; background:none; font:inherit; color:inherit; padding:0 1px; cursor:pointer; border-bottom:1.5px dashed #d97706; line-height:1.25; }
       .pp-dv:hover { color:#b45309; } body:not(.light-theme) .pp-dv:hover { color:#fbbf24; }
-      .pp-dpop { position:absolute; z-index:9000; min-width:220px; max-width:320px; background:var(--bg2); border:1px solid var(--border); border-radius:12px; box-shadow:0 14px 40px rgba(0,0,0,.18); padding:10px 12px; font-size:12.5px; color:var(--text); }
+      .pp-dpop { position:absolute; z-index:9000; min-width:220px; max-width:320px; background:var(--bg2); border:1px solid var(--border); border-radius:12px; box-shadow:0 14px 40px rgba(0,0,0,.18); padding:10px 12px; font-size:13px; color:var(--text); }
       .pp-dpop .t { font-weight:700; font-size:13px; margin-bottom:6px; }
       .pp-dpop .r { display:flex; justify-content:space-between; gap:14px; padding:4px 0; border-top:1px solid var(--border); color:var(--text2); }
       .pp-dpop .r b { color:var(--text); font-variant-numeric:tabular-nums; } .pp-dpop .r.d b { color:#b45309; } body:not(.light-theme) .pp-dpop .r.d b { color:#fbbf24; }
       /* แผงแก้สินค้า */
-      .pp-dh { display:flex; align-items:center; gap:10px; } .pp-dh h3 { font-size:18px; margin:0; font-weight:700; color:var(--text); }
+      .pp-dh { display:flex; align-items:center; gap:10px; } .pp-dh h3 { font-size:20px; margin:0; font-weight:700; color:var(--text); }
       .pp-dm { font-size:12px; color:var(--text3); margin:2px 0 14px; }
       .pp-sec { border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin-bottom:12px; background:var(--bg2); }
-      .pp-sh { font-size:13.5px; font-weight:700; margin:0 0 12px; display:flex; align-items:center; gap:6px; color:var(--text); }
+      .pp-sh { font-size:14px; font-weight:700; margin:0 0 12px; display:flex; align-items:center; gap:6px; color:var(--text); }
       .pp-g2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
       .pp-lb { display:flex; align-items:center; gap:5px; font-size:12px; color:var(--text2); font-weight:600; margin-bottom:5px; }
-      .pp-f { width:100%; box-sizing:border-box; background:var(--bg); border:1px solid var(--border); border-radius:9px; padding:8px 11px; font:inherit; font-size:13.5px; color:var(--text); outline:none; font-variant-numeric:tabular-nums; }
+      .pp-f { width:100%; box-sizing:border-box; background:var(--bg); border:1px solid var(--border); border-radius:9px; padding:8px 11px; font:inherit; font-size:14px; color:var(--text); outline:none; font-variant-numeric:tabular-nums; }
       .pp-f:focus { border-color:var(--accent); } .pp-f:disabled { opacity:.75; }
       .pp-seg { display:inline-flex; border:1px solid var(--border); border-radius:9px; overflow:hidden; }
-      .pp-seg button { border:0; background:none; padding:7px 12px; font:inherit; font-size:12.5px; color:var(--text2); font-weight:500; cursor:pointer; }
+      .pp-seg button { border:0; background:none; padding:7px 12px; font:inherit; font-size:13px; color:var(--text2); font-weight:500; cursor:pointer; }
       .pp-seg button + button { border-left:1px solid var(--border); } .pp-seg button[aria-pressed="true"] { background:var(--accent); color:#111; font-weight:700; }
       .pp-seg button:disabled { cursor:default; }
       .pp-tags { display:flex; flex-wrap:wrap; gap:6px; align-items:center; border:1px solid var(--border); border-radius:9px; background:var(--bg); padding:6px; }
-      .pp-tag { display:inline-flex; align-items:center; gap:6px; background:var(--bg2); border:1px solid var(--border); border-radius:7px; padding:3px 6px 3px 9px; font-size:12.5px; font-weight:600; color:var(--text); }
+      .pp-tag { display:inline-flex; align-items:center; gap:6px; background:var(--bg2); border:1px solid var(--border); border-radius:7px; padding:3px 6px 3px 9px; font-size:13px; font-weight:600; color:var(--text); }
       .pp-tag button { border:0; background:none; color:var(--text3); font-size:11px; cursor:pointer; padding:0 2px; }
       .pp-kids { border:1px solid var(--border); border-radius:9px; background:var(--bg); padding:4px 6px; }   /* (2026-11-24) รหัสลูก 1 แถว = รหัส + ชื่อย่อย (มีเบอร์) */
       .pp-kid { display:grid; grid-template-columns:110px 1fr 22px; gap:8px; align-items:center; padding:3px 0; border-bottom:1px solid var(--row-border, var(--border)); }
       .pp-kid:last-of-type { border-bottom:0; }
-      .pp-kid .pp-kc { font-family:'IBM Plex Mono', monospace; font-size:12.5px; font-weight:600; color:var(--text); }
+      .pp-kid .pp-kc { font-family:'IBM Plex Mono', monospace; font-size:13px; font-weight:600; color:var(--text); }
       .pp-kid .pp-f { padding:5px 8px; font-size:13px; }
       .pp-kid .pp-f.nonum { border-color:var(--orange, #e8912d); }
       .pp-kid button { border:0; background:none; color:var(--text3); font-size:11px; cursor:pointer; padding:0; }
       .pp-kid .pp-kn { font-size:13px; color:var(--text); }
       .pp-kids .pp-tadd { width:100%; padding:6px 2px 4px; }
-      .pp-tadd { flex:1; min-width:140px; border:0; background:none; font:inherit; font-size:12.5px; color:var(--text); outline:none; padding:3px 6px; }
+      .pp-tadd { flex:1; min-width:140px; border:0; background:none; font:inherit; font-size:13px; color:var(--text); outline:none; padding:3px 6px; }
       .pp-rg { display:grid; grid-template-columns:70px repeat(3, 1fr); gap:8px; align-items:center; }
-      .pp-rg .h { font-size:11.5px; color:var(--text3); font-weight:600; text-align:center; } .pp-rg .l { font-size:12.5px; font-weight:600; color:var(--text2); }
+      .pp-rg .h { font-size:12px; color:var(--text3); font-weight:600; text-align:center; } .pp-rg .l { font-size:13px; font-weight:600; color:var(--text2); }
       .pp-rg .pp-f { text-align:right; }
       .pp-chs { display:grid; grid-template-columns:1fr 1fr; gap:10px 18px; position:relative; }
-      .pp-cgt { font-size:11.5px; color:var(--text3); font-weight:600; margin:0 0 4px; }
+      .pp-cgt { font-size:12px; color:var(--text3); font-weight:600; margin:0 0 4px; }
       .pp-cr { display:flex; align-items:center; gap:9px; padding:5px 6px; margin:0 -6px; border-radius:7px; font-size:13px; color:var(--text); }
       .pp-cr:hover { background:var(--bg3); } .pp-cr .cn { flex:1; font-weight:500; }
       .pp-cr input { width:16px; height:16px; accent-color:var(--accent); margin:0; cursor:pointer; }
-      .pp-dt { font-size:10.5px; font-weight:700; color:#b45309; background:#fff4e2; border-radius:99px; padding:1px 8px; }
+      .pp-dt { font-size:11px; font-weight:700; color:#b45309; background:#fff4e2; border-radius:99px; padding:1px 8px; }
       body:not(.light-theme) .pp-dt { background:rgba(245,158,11,.15); color:#fbbf24; }
       .pp-off { font-size:11px; color:var(--text3); }
       .pp-pen { border:0; background:none; color:var(--text3); font-size:13px; cursor:pointer; opacity:0; padding:0 2px; } .pp-cr:hover .pp-pen, .pp-pen:focus { opacity:1; }
       .pp-pop { position:absolute; right:-6px; width:300px; background:var(--bg2); border:1px solid var(--border); border-radius:12px; box-shadow:0 14px 40px rgba(0,0,0,.18); padding:12px 14px; z-index:30; }
       .pp-pop .ph { display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:700; color:var(--text); }
       .pp-pop .ph button { border:0; background:none; color:var(--text3); cursor:pointer; font-size:12px; }
-      .pp-pop .ps { font-size:11.5px; color:var(--text3); margin:2px 0 10px; }
+      .pp-pop .ps { font-size:12px; color:var(--text3); margin:2px 0 10px; }
       .pp-mg { display:grid; grid-template-columns:40px repeat(3, 1fr); gap:6px; align-items:center; padding:8px; border:1px solid var(--border); border-radius:9px; background:var(--bg); }
-      .pp-mg .h { font-size:10.5px; color:var(--text3); text-align:center; font-weight:600; } .pp-mg .l { font-size:11.5px; color:var(--text2); font-weight:600; }
-      .pp-mg .pp-f { padding:5px 7px; text-align:right; font-size:12.5px; background:var(--bg2); }
+      .pp-mg .h { font-size:11px; color:var(--text3); text-align:center; font-weight:600; } .pp-mg .l { font-size:12px; color:var(--text2); font-weight:600; }
+      .pp-mg .pp-f { padding:5px 7px; text-align:right; font-size:13px; background:var(--bg2); }
       .pp-mg .pp-f.dv { background:#fff4e2; border-color:#f3c37e; color:#9a3412; font-weight:700; }
       body:not(.light-theme) .pp-mg .pp-f.dv { background:rgba(245,158,11,.14); border-color:rgba(245,158,11,.45); color:#fbbf24; }
       .pp-pf { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
-      .pp-lk { border:0; background:none; font:inherit; font-size:11.5px; color:var(--text2); text-decoration:underline; cursor:pointer; padding:0; }
+      .pp-lk { border:0; background:none; font:inherit; font-size:12px; color:var(--text2); text-decoration:underline; cursor:pointer; padding:0; }
       .pp-ft { display:flex; justify-content:flex-end; gap:8px; position:sticky; bottom:-32px; z-index:2; margin:16px -20px -32px; padding:12px 20px; background:var(--bg); border-top:1px solid var(--border); }   /* (2026-12-03) แถบปุ่มติดขอบล่างของแผง เต็มความกว้าง ไม่ลอยทับช่องกรอก */
       .pp-ro { font-size:12px; color:var(--text3); margin:0 0 12px; }
     `;
@@ -273,7 +273,7 @@
           <div class="pp-lb" style="margin-top:12px;">รหัสลูก (สี / เบอร์) และชื่อย่อย${tip('รหัสลูก = รหัสที่อยู่ในไฟล์ออเดอร์ของแต่ละสี / เบอร์ · ลบแล้วยอดขายเก่าไม่หาย แต่ไฟล์ออเดอร์ใหม่ที่ใช้รหัสนั้นจะจับคู่ไม่เจอ\nชื่อย่อย = ชื่อที่แสดงในหน้า Supply Chain, Warehouse (รายการเตรียมสินค้า) และหน้าอื่น ควรมีเบอร์ / สี เช่น แป้งดำมินิ 02\nเพิ่มรหัสใหม่ ระบบตั้งชื่อย่อย = ชื่อสินค้า + เบอร์ท้ายรหัสให้ แก้ได้ · กรอบสีส้ม = รหัสมีเบอร์แต่ชื่อย่อยยังไม่มีเบอร์')}</div>
           <div class="pp-kids" id="ppKids">${E.kids.map((k, i) => { const d = (k.match(/(\d+)$/) || [])[1], v = E.kn[k] || '', warn = d && !v.includes(d);
               return `<div class="pp-kid"><span class="pp-kc">${esc(k)}</span>${can ? `<input class="pp-f${warn ? ' nonum' : ''}" data-kn="${esc(k)}" value="${esc(v)}" placeholder="${esc(defKn(E.name, k))}" data-keep-bg>` : `<span class="pp-kn">${esc(v || '—')}</span>`}${can ? `<button type="button" data-rmk="${i}" aria-label="ลบ">✕</button>` : '<span></span>'}</div>`; }).join('')}
-            ${can ? '<input class="pp-tadd" id="ppKidIn" data-keep-bg placeholder="＋ พิมพ์รหัสลูกแล้วกด Enter…">' : (E.kids.length ? '' : '<span class="pp-mu" style="font-size:12.5px;padding:3px 6px;">ไม่มี</span>')}</div></div>
+            ${can ? '<input class="pp-tadd" id="ppKidIn" data-keep-bg placeholder="＋ พิมพ์รหัสลูกแล้วกด Enter…">' : (E.kids.length ? '' : '<span class="pp-mu" style="font-size:13px;padding:3px 6px;">ไม่มี</span>')}</div></div>
         <div class="pp-sec"><div class="pp-sh">ราคา</div><div class="pp-g2">
           <div><div class="pp-lb">Mock (หน้ากล่อง)</div><input class="pp-f" type="number" step="0.01" id="ppMock" value="${E.mock == null ? '' : E.mock}" ${dis}></div>
           <div><div class="pp-lb">RSP (ราคาขายปกติ)</div><input class="pp-f" type="number" step="0.01" id="ppRsp" value="${E.rsp == null ? '' : E.rsp}" ${dis}></div></div></div>
@@ -283,7 +283,7 @@
         <div class="pp-sec"><div class="pp-sh">ช่องทางที่ขาย${tip('ติ๊ก = ขาย · เอาติ๊กออก = ไม่ขายในช่องทางนั้น\nช่องทางที่ราคาไม่เท่าราคากลาง กด ✎ ท้ายแถวเพื่อตั้งราคาเฉพาะช่องทาง')}</div>
           <div class="pp-chs" id="ppChs">${groups.map(([g, list]) => `<div><div class="pp-cgt">${esc(g)}</div>${list.map(([ch, lb]) => {
             const on = !E.off.has(ch);
-            return `<label class="pp-cr" data-ch="${esc(ch)}"><input type="checkbox" data-on="${esc(ch)}" ${on ? 'checked' : ''} ${dis}><span class="cn">${esc(lb)}</span>${!on ? '<span class="pp-off">ไม่ขาย</span>' : hasOvr(ch) ? '<span class="pp-dt">ราคาต่าง</span>' : ''}${on ? `<button type="button" class="pp-pen" data-pen="${esc(ch)}" title="ตั้งราคาเฉพาะช่องทาง" aria-label="ตั้งราคาเฉพาะช่องทาง">✎</button>` : ''}</label>`; }).join('')}</div>`).join('')}</div></div>
+            return `<label class="pp-cr" data-ch="${esc(ch)}"><input type="checkbox" data-on="${esc(ch)}" ${on ? 'checked' : ''} ${dis}><span class="cn">${esc(lb)}</span>${!on ? '<span class="pp-off">ไม่ขาย</span>' : hasOvr(ch) ? '<span class="pp-dt">ราคาต่าง</span>' : ''}${on ? `<button type="button" class="pp-pen" data-pen="${esc(ch)}" title="ตั้งราคาเฉพาะช่องทาง" aria-label="ตั้งราคาเฉพาะช่องทาง"><i class="ui-ic ic-edit"></i></button>` : ''}</label>`; }).join('')}</div>`).join('')}</div></div>
         <div class="pp-sec"><div class="pp-sh">Supply Chain</div><div class="pp-g2">
           <div><div class="pp-lb">การวางแผน${tip('วางแผนปกติ = อยู่ในแผนสั่งของ · ดูเฉย ๆ = ไม่สั่งซ้ำ ดูการขายอย่างเดียว · ซ่อน = ไม่แสดงในหน้า Supply Chain')}</div>
             <div class="pp-seg" id="ppPlanSeg">${Object.entries(PLAN).map(([k, v]) => `<button type="button" data-v="${k}" aria-pressed="${E.plan === k}" ${dis}>${v[0]}</button>`).join('')}</div></div>
@@ -308,7 +308,7 @@
       const cell = (c, r) => { const o = ov(ch, c, r), b = (E.base[c] || {})[r], v = o == null ? b : o; return `<input class="pp-f${o != null && o !== b ? ' dv' : ''}" type="number" step="0.01" data-oc="${c}" data-or="${r}" value="${v == null ? '' : v}">`; };
       pop.innerHTML = `<div class="ph"><span>${esc(lb)}</span><button type="button" data-x aria-label="ปิด">✕</button></div><div class="ps">ราคาเฉพาะช่องทางนี้ · ช่องสีส้ม = ต่างจากราคากลาง</div>
         <div class="pp-mg"><span></span><span class="h">R1</span><span class="h">R2</span><span class="h">R3</span>${CATS.map(([c, l]) => `<span class="l">${l}</span>${[1, 2, 3].map(r => cell(c, r)).join('')}`).join('')}</div>
-        <div class="pp-pf"><button type="button" class="pp-lk" data-reset>ใช้ราคากลาง</button><button type="button" class="pp-btn" data-ok style="padding:6px 14px;font-size:12.5px;">ตกลง</button></div>`;
+        <div class="pp-pf"><button type="button" class="pp-lk" data-reset>ใช้ราคากลาง</button><button type="button" class="pp-btn" data-ok style="padding:6px 14px;font-size:13px;">ตกลง</button></div>`;
       wrap.appendChild(pop);
       const rr = row.getBoundingClientRect(), wr = wrap.getBoundingClientRect(); pop.style.top = (rr.bottom - wr.top + 6) + 'px';
       pop.querySelectorAll('[data-oc]').forEach(x => x.addEventListener('input', () => { const b = (E.base[x.dataset.oc] || {})[+x.dataset.or]; x.classList.toggle('dv', num(x.value) != null && num(x.value) !== b); }));

@@ -74,14 +74,14 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .ov .ui-metrics .ui-metric:last-child{box-shadow:none;border-radius:0 12px 12px 0}.ov .ui-metrics .ui-metric:first-child{border-radius:12px 0 0 12px}.ov .ui-metrics .ui-metric:first-child::before{border-top-left-radius:12px}
 .ov .ui-metrics .ui-metric:hover{background:color-mix(in srgb,var(--bg3) 55%,transparent)}
 .ov .ui-metrics .ui-metric-v{font-size:clamp(22px,2vw,30px)}
-.ov .ui-metric-d{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;margin-top:6px;font-size:12.5px;color:var(--text3)}
+.ov .ui-metric-d{display:flex;align-items:center;gap:4px 8px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--text3)}
 .ov-sk .ui-metric-v{color:var(--text3);opacity:.5}
 .ov .ui-metric-d .badge-up,.ov .ui-metric-d .badge-down{font-size:12px;font-weight:600}
 .ov-card{background:var(--bg2);border:1px solid var(--panel-line,var(--border));border-radius:var(--r-md,12px);padding:16px 18px;box-shadow:var(--sh,none)}
 .ov-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin-bottom:10px}
-.ov-head h2{margin:0;font-size:15px;font-weight:700}
+.ov-head h2{margin:0;font-size:16px;font-weight:700}
 .ov-seg{display:inline-flex;padding:3px;border-radius:9px;background:var(--bg3);border:1px solid var(--border)}
-.ov-seg button{border:0;border-radius:7px;padding:6px 12px;font:inherit;font-size:12.5px;cursor:pointer;background:transparent;color:var(--text3)}
+.ov-seg button{border:0;border-radius:7px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;background:transparent;color:var(--text3)}
 .ov-seg button[aria-pressed="true"]{background:var(--bg2);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .ov-seg button[hidden]{display:none}
 .ov[data-mode="channel"] .ui-metric.is-on::before{transform:scaleX(0)}
@@ -334,7 +334,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       <div class="${o.hub ? 'ov-row' : ''}" style="${o.hub ? '' : 'display:contents;'}"><div class="ov-card"><div class="ov-head"><div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;"><h2>แนวโน้ม<span id="${idOf(o, 'ovGrain')}">รายวัน</span></h2>
         <div class="ov-seg" role="group" aria-label="มุมมองกราฟ"><button type="button" data-ovmode="metric" aria-pressed="${mode === 'metric'}">ตัวเลขที่เลือก</button><button type="button" data-ovmode="channel" aria-pressed="${mode === 'channel'}"${noTbl ? ' hidden' : ''}${o.hub ? '' : ' data-tip="กราฟรายวัน<b>ไม่รวม</b> Modern Trade (ห้างส่งยอดเป็นรายเดือน) · กราฟรายเดือนรวม"'}>${segAlt}</button></div>${go}</div>
         <div class="ov-leg" id="${idOf(o, 'ovLegend')}"></div></div><div class="ov-chart"><canvas id="${idOf(o, 'ovChart')}"></canvas></div></div>
-      <div class="ov-card" id="${idOf(o, 'ovTblCard')}" style="padding:16px 0 4px;${noTbl ? 'display:none;' : ''}"><div class="ov-head" style="padding:0 18px;"><h2>${o.hub ? 'แยกตาม' + unit : 'แยกตามช่องทาง'}</h2><button class="btn btn-ghost" type="button" onclick="exportTable('${idOf(o, 'ovTbl')}')">⬇ Export</button></div>
+      <div class="ov-card" id="${idOf(o, 'ovTblCard')}" style="padding:16px 0 4px;${noTbl ? 'display:none;' : ''}"><div class="ov-head" style="padding:0 18px;"><h2>${o.hub ? 'แยกตาม' + unit : 'แยกตามช่องทาง'}</h2><button class="btn btn-ghost" type="button" onclick="exportTable('${idOf(o, 'ovTbl')}')"><i class="ui-ic ic-dl"></i> Export</button></div>
         <div style="overflow-x:auto;${L && L.w ? `min-height:${L.w}px;` : ''}"><table class="ov-tbl" id="${idOf(o, 'ovTbl')}" data-no-page><thead><tr>${head}</tr></thead>
           <tbody id="${idOf(o, 'ovTbody')}"><tr><td colspan="${cols}" class="empty">กำลังโหลด...</td></tr></tbody></table></div></div></div></div>`;
   }

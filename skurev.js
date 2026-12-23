@@ -79,14 +79,14 @@
 body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .sr .ui-metric:last-child{box-shadow:none}
 .sr .ui-metric-v{font-size:clamp(22px,2vw,30px)}
-.sr .ui-metric-d{display:flex;align-items:center;gap:4px 8px;flex-wrap:nowrap;margin-top:6px;font-size:12.5px;color:var(--text3);white-space:nowrap;overflow:hidden}
+.sr .ui-metric-d{display:flex;align-items:center;gap:4px 8px;flex-wrap:nowrap;margin-top:6px;font-size:13px;color:var(--text3);white-space:nowrap;overflow:hidden}
 .sr-sk .ui-metric-v{color:var(--text3);opacity:.5}
-.sr-note{margin:-6px 2px 0;font-size:12.5px;line-height:1.5;color:var(--text3)}
+.sr-note{margin:-6px 2px 0;font-size:13px;line-height:1.5;color:var(--text3)}
 @media (max-width:1700px){.sr-note{min-height:3em}}   /* (2026-12-23) จอเล็กข้อความยาว 2 บรรทัดเมื่อข้อมูลหลายช่องทางถึงคนละวัน → จองไว้ก่อน กล่องด้านล่างไม่เลื่อนตอนข้อมูลมา */
 .sr-card{background:var(--bg2);border:1px solid var(--panel-line,var(--border));border-radius:var(--r-md,12px);padding:16px 18px;box-shadow:var(--sh,none);min-width:0}
 .sr-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
-.sr-head h2{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
-.sr-sub{font-size:12.5px;color:var(--text3);font-weight:400}
+.sr-head h2{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px}
+.sr-sub{font-size:13px;color:var(--text3);font-weight:400}
 .sr-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .sr-list{min-height:${LIST_N * 46}px}
 .sr-li{display:flex;align-items:center;gap:12px;height:46px;border-bottom:1px solid var(--row-border,var(--border));cursor:pointer;font-size:13px}
@@ -100,11 +100,11 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .sr-li .v{width:86px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sr-li .v.up{color:var(--good)}.sr-li .v.dn{color:var(--bad)}
 .sr-li .i{width:22px;color:var(--text3);font-size:12px;text-align:right;flex:none}
-.sr-more{border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:600;color:var(--accent-text);cursor:pointer}
+.sr-more{border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:600;color:var(--accent-text);cursor:pointer}
 .sr-dot{width:9px;height:9px;border-radius:3px;flex:none}
 .sr-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .sr-seg{display:inline-flex;padding:3px;border-radius:9px;background:var(--bg3);border:1px solid var(--border)}
-.sr-seg button{border:0;border-radius:7px;padding:5px 10px;font:inherit;font-size:12.5px;cursor:pointer;background:transparent;color:var(--text3);white-space:nowrap}
+.sr-seg button{border:0;border-radius:7px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer;background:transparent;color:var(--text3);white-space:nowrap}
 .sr-seg button[aria-pressed="true"]{background:var(--bg2);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.2)}
 .sr-q{height:32px;width:210px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);color:var(--text);font:inherit;font-size:13px}
 .sr-tw{overflow-x:clip}
@@ -116,7 +116,7 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .sr-tbl th.hg{text-align:center;border-bottom:0;padding-bottom:0;color:var(--text3);font-weight:500}
 .sr-tbl th.hc{text-align:center;min-width:74px}
 .sr-tbl td.ht{padding:4px 3px;text-align:center}
-.sr-ht{display:block;border-radius:6px;padding:7px 4px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.sr-ht{display:block;border-radius:6px;padding:7px 4px;font-size:13px;font-weight:600;white-space:nowrap}
 .sr-ht.z{color:var(--text3);font-weight:400}
 .sr-ht.nw{background:var(--accent-soft);color:var(--accent-text)}
 .sr-tbl tfoot td{vertical-align:middle}
@@ -154,7 +154,7 @@ body.light-theme .sr .ui-metric{box-shadow:1px 0 0 #EDF0F4}
         <div class="sr-head" style="padding:0 18px;"><h2>ทุกสินค้า <span class="sr-sub" id="srCount"></span></h2>
           <div class="sr-ctl"><div class="sr-seg" id="srSeg" role="group" aria-label="กรองสถานะ"></div>
             <input class="sr-q" id="srQ" type="search" placeholder="ค้นหา SKU หรือชื่อสินค้า" autocomplete="off">
-            <button class="btn btn-ghost" type="button" id="srExport" data-tip="ทุกสินค้าตามที่กรองอยู่ พร้อมยอดแต่ละช่องทาง (ช่วงนี้ / ช่วงเทียบ)">⬇ Export</button></div></div>
+            <button class="btn btn-ghost" type="button" id="srExport" data-tip="ทุกสินค้าตามที่กรองอยู่ พร้อมยอดแต่ละช่องทาง (ช่วงนี้ / ช่วงเทียบ)"><i class="ui-ic ic-dl"></i> Export</button></div></div>
         <div class="sr-tw"><table class="ui-table sr-tbl" id="srTbl" data-no-sort data-no-page><thead id="srHead"></thead>
           <tbody id="srBody"><tr><td colspan="13" class="empty">กำลังโหลด...</td></tr></tbody><tfoot id="srFoot"></tfoot></table></div>
       </div>

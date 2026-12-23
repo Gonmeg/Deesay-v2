@@ -32,7 +32,7 @@
     if (al) al.style.display = 'none';
     if (!mo) { if (al) { al.textContent = 'กรุณาเลือกเดือน'; al.style.display = 'block'; } return; }
     const label = btn ? btn.textContent : '';
-    if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังดึงข้อมูล…'; }
+    if (btn) { btn.disabled = true; btn.textContent = 'กำลังดึงข้อมูล…'; }
     try {
       const [{ data, error }, ExcelJS] = await Promise.all([db.rpc('acct_child_qty_export', { p_month: mo + '-01' }), loadExcelJS()]);
       if (error) throw new Error(error.message);

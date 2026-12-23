@@ -211,7 +211,7 @@
   const lagDays = iso => iso && YEST ? Math.round((Date.parse(YEST) - Date.parse(iso)) / 864e5) : 0;
   // (2026-10-12) คำอธิบายแถบ ใต้หัวตาราง (เดือนปัจจุบัน)
   const paceLegend = () => `<div class="kp-plg"><span class="kp-bar" style="--c:var(--good)"><b style="width:80%"></b><i style="left:66.7%"></i></span> <b>ขีด</b> = ควรได้ถึงวันนี้ (100%) · แถบ<b>เลยขีด</b> = นำเป้า · <b>ไม่ถึงขีด</b> = ช้ากว่าเป้า</div>`;
-  const subL = t => `<div style="font-size:10.5px;color:var(--text3);font-weight:400;">${t}</div>`;
+  const subL = t => `<div style="font-size:11px;color:var(--text3);font-weight:400;">${t}</div>`;
   const PACE_INFO = `<b>เทียบเป้าถึงวันนี้</b> = ทำได้ ÷ ควรได้ถึงวันนี้<br>ควรได้ = เป้าเดือน ÷ วันในเดือน × วันที่ผ่านไป · เขียว = ตั้งแต่ 100% · แดง = ต่ำกว่า`;
   const FC_INFO = `<b>คาดการณ์สิ้นเดือน</b> = ทำได้ + ยอดเฉลี่ยของวันที่เหลือ ใน 3 เดือนก่อน`;
   const T_INFO = `<b>เป้าเดือน</b> = จำนวนชิ้นที่ตั้ง × ราคาเฉลี่ยต่อชิ้นจริง 3 เดือนก่อน (ในช่องทางนั้น) · ราคาล็อกเมื่อเดือนจบ`;
@@ -259,10 +259,10 @@
     const cutTip = `แต่ละช่องทางนับยอดถึงวันล่าสุดที่ข้อมูลของช่องทางนั้นมี (ล่าสุด ${dLong(YEST)})` + (bh ? `<br>ยังไม่ถึง: ${bh} · การเทียบเป้าคิดถึงวันที่แต่ละช่องทางมี จึงยังเทียบกันได้` : '') + `<br><b>รวม</b> ทุกช่องทาง · <b>ไม่รวม</b> ยอดของวันนี้`;
     const sub = K.st === 'cur' ? `ผ่านไป ${K.now} จาก ${K.n} วัน · นับยอดถึง ${dLong(upTo(K))}${bh ? ` · ${bh}` : ''} ${info('kp-i-cut', cutTip)}`
       : K.st === 'past' ? 'จบเดือนแล้ว · ผลสุดท้าย' : 'เดือนนี้ยังไม่เริ่ม · ใช้ตั้งเป้าล่วงหน้า';
-    const lock = K.st === 'past' ? `<span class="ui-badge" data-tip="เดือนที่จบแล้วแก้เป้าได้เฉพาะผู้ดูแลระบบ">🔒 ล็อกแล้ว</span>` : '';
+    const lock = K.st === 'past' ? `<span class="ui-badge" data-tip="เดือนที่จบแล้วแก้เป้าได้เฉพาะผู้ดูแลระบบ"><i class="ui-ic ic-lock"></i> ล็อกแล้ว</span>` : '';
     const modeBtns = !ME.can_edit ? '' : `<div class="ui-presets" id="kpMode" role="group" aria-label="โหมดของหน้า">
-        <button type="button" data-m="track" aria-pressed="${S.mode === 'track'}">📊 ติดตามผล</button>
-        <button type="button" data-m="edit" aria-pressed="${S.mode === 'edit'}">✏️ ตั้งเป้า</button></div>`;
+        <button type="button" data-m="track" aria-pressed="${S.mode === 'track'}"><i class="ui-ic ic-chart"></i> ติดตามผล</button>
+        <button type="button" data-m="edit" aria-pressed="${S.mode === 'edit'}"><i class="ui-ic ic-edit"></i> ตั้งเป้า</button></div>`;
     const unitBtns_unused = `<div class="ui-presets" role="group" aria-label="หน่วย">
         <button type="button" data-u="rev" aria-pressed="${S.unit === 'rev'}">ยอดขาย (บาท)</button>
         <button type="button" data-u="qty" aria-pressed="${S.unit === 'qty'}">จำนวนชิ้น</button></div>`;
@@ -584,7 +584,7 @@
     }
     const empty = !N ? `<tr><td colspan="9"><div class="ui-empty"><b>ไม่พบสินค้า</b>${S.q || S.st ? 'ลองล้างคำค้นหาหรือตัวกรองสถานะ' : 'เดือนนี้ยังไม่มีสินค้าที่ตั้งเป้า'}</div></td></tr>` : '';
     const cta = K.st === 'future' && !Object.keys(T[S.mo] || {}).length && ME.can_edit
-      ? `<div class="ui-status warn" style="margin:4px 0 10px;"><b>เดือนนี้ยังไม่มีเป้า</b><span>กด "✏️ ตั้งเป้า" ด้านบน แล้วใช้ปุ่ม "คัดลอกเป้าเดือนก่อน" หรือ "ตั้งจากยอดจริง" เพื่อเริ่มเร็วๆ</span></div>` : '';
+      ? `<div class="ui-status warn" style="margin:4px 0 10px;"><b>เดือนนี้ยังไม่มีเป้า</b><span>กด "ตั้งเป้า" ด้านบน แล้วใช้ปุ่ม "คัดลอกเป้าเดือนก่อน" หรือ "ตั้งจากยอดจริง" เพื่อเริ่มเร็วๆ</span></div>` : '';
     return `<div class="hm-panel-h"><h2>แยกตามสินค้า${S.F ? ` <span class="kp-scope-l">${dot(S.F)}${esc(S.F)}</span>` : ''} ${info('kp-i-pt', infoTxt)}</h2>${tools}</div>${K.st === 'cur' ? '<div class="kp-plg"><b>%</b> = ทำได้ ÷ เป้าทั้งเดือน · <b>เขียว</b> = ถึง / นำที่ควรได้ถึงวันนี้ · <b>แดง</b> = ช้ากว่าที่ควรได้ถึงวันนี้ · เทา = MT ที่ยอดเดือนนี้ยังไม่เข้า</div>' : ''}${cta}
       <div class="table-wrap"><table class="ui-table hm-tbl kp-tbl${S.F ? '' : ' kp-mx'}" id="kpProdTbl" data-no-sort data-no-page><thead>${head}</thead><tbody>${body || empty}</tbody><tfoot>${foot}</tfoot></table></div>${pager(N)}`;
   }
@@ -605,11 +605,11 @@
     const list = editRows(), N = list.length, view = list.slice((S.page - 1) * S.per, S.page * S.per), off = (S.page - 1) * S.per;
     const lockNote = K.st === 'past' ? (ok
       ? `<div class="ui-status warn" style="margin-bottom:10px;"><b>เดือนนี้จบแล้ว</b><span>คุณแก้ได้เพราะเป็นผู้ดูแลระบบ · ทุกการแก้เก็บประวัติ</span></div>`
-      : `<div class="ui-status warn" style="margin-bottom:10px;"><b>🔒 เดือนนี้จบแล้ว ล็อกไว้</b><span>แก้ได้เฉพาะผู้ดูแลระบบ</span></div>`) : '';
+      : `<div class="ui-status warn" style="margin-bottom:10px;"><b><i class="ui-ic ic-lock"></i> เดือนนี้จบแล้ว ล็อกไว้</b><span>แก้ได้เฉพาะผู้ดูแลระบบ</span></div>`) : '';
     const cand = Object.keys(P).filter(s => !isGift(s) && !list.includes(s) && !rowSkus(S.mo).includes(s)).sort((a, b) => nameOf(a).localeCompare(nameOf(b), 'th'));
     const addDd = ok ? `<div class="ui-dd" id="kpAddDd"><button class="ui-dd-btn" type="button" data-dd="kpAddDd">＋ เพิ่มสินค้า</button><div class="ui-dd-menu" style="max-height:320px;overflow-y:auto;min-width:240px;">
         <div class="ui-dd-h">สินค้าที่ยังไม่อยู่ในตาราง</div>${cand.length ? cand.map(s => `<button class="ui-dd-item" type="button" data-add="${s}">${esc(nameOf(s))} <span class="ui-code kp-code">${s}</span></button>`).join('') : '<div class="ui-dd-h">ครบทุกสินค้าแล้ว</div>'}</div></div>` : '';
-    const growDd = ok ? `<div class="ui-dd" id="kpGrowDd"><button class="ui-dd-btn" type="button" data-dd="kpGrowDd">📈 ตั้งจากยอดจริง</button><div class="ui-dd-menu kp-grow" style="right:0;left:auto;">
+    const growDd = ok ? `<div class="ui-dd" id="kpGrowDd"><button class="ui-dd-btn" type="button" data-dd="kpGrowDd"><i class="ui-ic ic-chart"></i> ตั้งจากยอดจริง</button><div class="ui-dd-menu kp-grow" style="right:0;left:auto;">
         <div class="ui-dd-h">ใช้ยอดจริงของ</div>
         <label class="kp-radio"><input type="radio" name="kpBase" value="last" checked> เดือนล่าสุดที่จบแล้ว (${mShort(lc)})</label>
         <label class="kp-radio"><input type="radio" name="kpBase" value="avg3"> เฉลี่ย 3 เดือน (${mShort(mAdd(lc, -2))}–${mShort(lc)})</label>
@@ -626,9 +626,9 @@
     const tools = `<div class="kp-tools">${unitBtns}
       <input type="search" class="kp-search" id="kpSearch" placeholder="ค้นหาสินค้า / รหัส" value="${esc(S.q)}" aria-label="ค้นหาสินค้า">
       <label class="kp-chk"><input type="checkbox" id="kpDisc" ${S.showDisc ? 'checked' : ''}> แสดงสินค้าเลิกผลิต</label>
-      ${ok ? `<button class="btn btn-ghost" type="button" id="kpCopyPrev" data-tip="ใช้เป้าของ ${mShort(mAdd(S.mo, -1))} เป็นจุดเริ่ม">📋 คัดลอกเป้าเดือนก่อน</button>${growDd}${addDd}
+      ${ok ? `<button class="btn btn-ghost" type="button" id="kpCopyPrev" data-tip="ใช้เป้าของ ${mShort(mAdd(S.mo, -1))} เป็นจุดเริ่ม"><i class="ui-ic ic-copy"></i> คัดลอกเป้าเดือนก่อน</button>${growDd}${addDd}
       <button class="btn btn-ghost" type="button" id="kpUndo" ${UNDO.length ? '' : 'disabled'} data-tip="ย้อนการแก้ล่าสุด (รวมการวางทีละหลายช่อง)">↶ ย้อนกลับ</button>` : ''}
-      <button class="btn btn-ghost" type="button" id="kpHistBtn">🕘 ประวัติการแก้ไข</button>
+      <button class="btn btn-ghost" type="button" id="kpHistBtn"><i class="ui-ic ic-clock"></i> ประวัติการแก้ไข</button>
       <span class="kp-saved" id="kpSaved">${saveMsg}</span></div>`;
     const cellH = (s, c, r, ci) => {
       const t = tq(S.mo, s, c), p = price(S.mo, s, c), la = act(lc, s, c)[0];
@@ -726,7 +726,7 @@
     if (histPage > pages) histPage = pages;
     const view = rows.slice((histPage - 1) * per, histPage * per);
     const btns = pages > 1 ? `<div class="ui-pager"><span>${rows.length} รายการ</span><div class="ui-pager-btns">${Array.from({ length: pages }, (_, i) => `<button type="button" data-hp="${i + 1}"${i + 1 === histPage ? ' aria-current="page"' : ''}>${i + 1}</button>`).join('')}</div></div>` : '';
-    const bg = modal(`<h3>🕘 ประวัติการแก้เป้า · ${mLong(S.mo)}</h3>
+    const bg = modal(`<h3><i class="ui-ic ic-clock"></i> ประวัติการแก้เป้า · ${mLong(S.mo)}</h3>
       ${rows.length ? `<div class="table-wrap"><table class="ui-table hm-tbl" data-no-sort data-no-page><thead><tr><th>เวลา</th><th>ผู้แก้</th><th>สินค้า</th><th>ช่องทาง</th><th class="num">จาก</th><th class="num">เป็น</th></tr></thead><tbody>
       ${view.map(h => `<tr><td>${h.ts.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })} ${h.ts.toTimeString().slice(0, 5)}</td><td>${esc(h.who)}${h.how ? ` <span class="ui-muted">· ${h.how}</span>` : ''}</td><td>${esc(nameOf(h.s))}</td><td>${esc(h.c)}</td><td class="num">${h.old == null ? '—' : fmt(h.old)}</td><td class="num">${h.nu == null ? '—' : fmt(h.nu)}</td></tr>`).join('')}</tbody></table></div>${btns}`
         : '<div class="ui-empty"><b>ยังไม่มีการแก้ไขในเดือนนี้</b>ทุกการแก้จะเก็บว่าใครแก้ เมื่อไหร่ จากเท่าไหร่เป็นเท่าไหร่</div>'}
@@ -895,7 +895,7 @@
 .kp-head-r { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .hm-head h1 .ui-badge { font-size:12px; font-weight:600; }
 .kp-scope { font-size:11px; font-weight:500; color:var(--text3); }
-.kp-u { font-size:10.5px; color:var(--text3); font-weight:400; margin-top:1px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.kp-u { font-size:11px; color:var(--text3); font-weight:400; margin-top:1px; white-space:nowrap; font-variant-numeric:tabular-nums; }
 .kp-plg { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:-4px 0 10px; font-size:12px; color:var(--text3); }
 .kp-plg b { color:var(--text2); font-weight:600; }
 .kp-plg .kp-bar { width:40px; }
@@ -921,8 +921,8 @@
 .kp-tbl tr.kp-other td { font-weight:400; color:var(--text2); }
 .kp-mx td.kp-cell, .kp-mx th.num { min-width:104px; }
 /* (2026-11-03) ช่องสินค้า × ช่องทาง: ป้าย % ตัวใหญ่ + ทำได้ / เป้า ตัวเล็ก */
-.kp-mx .kp-pc { font-size:13.5px; padding:2px 10px; min-width:52px; text-align:center; }
-.kp-pair { margin-top:4px; font-size:11.5px; color:var(--text2); font-variant-numeric:tabular-nums; white-space:nowrap; } .kp-pair span { color:var(--text3); }
+.kp-mx .kp-pc { font-size:14px; padding:2px 10px; min-width:52px; text-align:center; }
+.kp-pair { margin-top:4px; font-size:12px; color:var(--text2); font-variant-numeric:tabular-nums; white-space:nowrap; } .kp-pair span { color:var(--text3); }
 .kp-mx td.kp-tot { background:color-mix(in srgb, var(--accent) 5%, transparent); }
 .kp-nmc { min-width:190px; max-width:260px; white-space:normal !important; }
 .kp-nm { font-weight:600; color:var(--text); }
@@ -949,7 +949,7 @@
 .kp-in.is-saved { animation:kpSaved 1.3s ease; }
 .kp-in.is-err { border-color:var(--bad); box-shadow:0 0 0 2px color-mix(in srgb, var(--bad) 22%, transparent); }
 @keyframes kpSaved { 0% { border-color:var(--good); box-shadow:0 0 0 2px color-mix(in srgb, var(--good) 28%, transparent); } 100% { } }
-.kp-rv { margin-top:2px; min-height:15px; font-size:11.5px; font-weight:400; color:var(--text3); font-variant-numeric:tabular-nums; }
+.kp-rv { margin-top:2px; min-height:15px; font-size:12px; font-weight:400; color:var(--text3); font-variant-numeric:tabular-nums; }
 .kp-etot { color:var(--text); font-weight:600; white-space:nowrap; }
 .kp-grow { padding:6px 4px 10px; min-width:270px; }
 .kp-radio { display:flex; align-items:center; gap:8px; padding:5px 12px; font-size:13px; color:var(--text2); cursor:pointer; }
@@ -965,7 +965,7 @@
   font-family:var(--font); font-size:13px; box-shadow:var(--shadow-pop); opacity:0; transform:translateY(8px); transition:opacity .2s, transform .2s; pointer-events:none; }
 .kp-toast.on { opacity:1; transform:none; }
 /* เส้นประใน legend */
-#kpCards .ui-metric-d { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:6px; font-size:12.5px; color:var(--text3); }
+#kpCards .ui-metric-d { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:6px; font-size:13px; color:var(--text3); }
 .kp-sum { margin:-2px 0 8px; font-size:13px; color:var(--text2); display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-variant-numeric:tabular-nums; } .kp-sum b { color:var(--text); }
 .ui-legend i.kp-dash { background:repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px) !important; }
 `; document.head.appendChild(st);

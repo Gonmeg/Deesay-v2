@@ -33,72 +33,72 @@
     body.light-theme tr:hover td, body.light-theme .history-item:hover { background: var(--surface2); }
     body { font-family: 'Sarabun', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; -webkit-font-smoothing: antialiased; }
     nav { border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 56px; position: sticky; top: 0; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); z-index: 10; }
-    .nav-logo { font-size: 0.85rem; font-weight: 700; letter-spacing: 3px; color: var(--accent); }
-    .nav-logo small { display: block; font-size: 0.55rem; letter-spacing: 2px; color: var(--muted2); font-weight: 600; margin-top: -2px; }
+    .nav-logo { font-size: 14px; font-weight: 700; letter-spacing: 3px; color: var(--accent); }
+    .nav-logo small { display: block; font-size: 11px; letter-spacing: 2px; color: var(--muted2); font-weight: 600; margin-top: -2px; }
     .nav-right { display: flex; align-items: center; gap: 6px; }
-    .nav-link { font-size: 0.8rem; color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 8px; }
+    .nav-link { font-size: 13px; color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 8px; }
     .nav-link:hover { color: var(--text); background: var(--surface2); }
-    .btn-ghost { font-size: 0.78rem; color: var(--muted); background: none; border: 1px solid var(--border2); padding: 5px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; }
+    .btn-ghost { font-size: 13px; color: var(--muted); background: none; border: 1px solid var(--border2); padding: 5px 12px; border-radius: 8px; cursor: pointer; font-family: inherit; }
     .btn-ghost:hover { color: var(--text); border-color: var(--muted); }
     main { display: flex; justify-content: center; padding: 28px 24px 60px; }
     .shell { width: 100%; max-width: 1480px; display: flex; gap: 24px; align-items: flex-start; }
     .shell-main { flex: 1; min-width: 0; }
     .shell-sidebar { width: 380px; flex-shrink: 0; position: sticky; top: 72px; max-height: calc(100vh - 88px); overflow-y: auto; padding-right: 2px; }
     .shell-sidebar::-webkit-scrollbar { width: 6px; } .shell-sidebar::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
-    .sidebar-heading { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted2); font-weight: 700; margin: 4px 0 10px 4px; }
+    .sidebar-heading { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted2); font-weight: 700; margin: 4px 0 10px 4px; }
     /* ประวัติ */
     .history-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); max-height: none; }
-    .history-title { font-size: 0.86rem; font-weight: 700; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
-    .history-sub { font-size: 0.72rem; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
+    .history-title { font-size: 14px; font-weight: 700; margin-bottom: 2px; display: flex; align-items: center; gap: 6px; }
+    .history-sub { font-size: 12px; color: var(--muted); margin-bottom: 12px; line-height: 1.5; }
     .history-item { padding: 10px 0; border-bottom: 1px solid var(--border); transition: opacity 0.3s; }
     .history-item:last-child { border-bottom: none; }
     .history-item-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
-    .history-item-channel { font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
-    .history-item-time { font-size: 0.66rem; color: var(--muted2); font-family: 'Sarabun', sans-serif; }
-    .history-item-detail { font-size: 0.72rem; color: var(--muted); line-height: 1.5; }
-    .history-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 0.62rem; padding: 1px 7px; border-radius: 99px; font-weight: 600; }
+    .history-item-channel { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .history-item-time { font-size: 11px; color: var(--muted2); font-family: 'Sarabun', sans-serif; }
+    .history-item-detail { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .history-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 1px 7px; border-radius: 99px; font-weight: 600; }
     .history-badge-order { background: rgba(99,102,241,0.15); color: #818cf8; }
     .history-badge-settlement { background: rgba(251,146,60,0.15); color: #fb923c; }
     .history-badge-error { background: rgba(239,68,68,0.15); color: #fca5a5; }
-    .history-empty { font-size: 0.78rem; color: var(--muted); text-align: center; padding: 24px 0; }
+    .history-empty { font-size: 13px; color: var(--muted); text-align: center; padding: 24px 0; }
     .history-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-    .history-loading { font-size: 0.75rem; color: var(--muted); text-align: center; padding: 16px 0; }
-    .btn-delete-log { background: none; border: none; color: var(--muted2); cursor: pointer; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; transition: all 0.15s; font-family: inherit; }
+    .history-loading { font-size: 12px; color: var(--muted); text-align: center; padding: 16px 0; }
+    .btn-delete-log { background: none; border: none; color: var(--muted2); cursor: pointer; font-size: 12px; padding: 2px 6px; border-radius: 4px; transition: all 0.15s; font-family: inherit; }
     .btn-delete-log:hover { color: var(--danger); background: rgba(239,68,68,0.08); }
-    .delete-confirm { background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 0.72rem; }
+    .delete-confirm { background: rgba(239,68,68,0.06); border: 1px solid rgba(239,68,68,0.25); border-radius: 8px; padding: 10px 12px; margin-top: 8px; font-size: 12px; }
     @media (max-width: 1000px) { .shell { flex-direction: column; } .shell-sidebar { width: 100%; position: static; max-height: none; } }
     /* หัวหน้า + แถบสถานะ */
     .page-header { margin-bottom: 18px; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-    .page-header h1 { font-size: 1.45rem; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.2px; }
-    .page-header p { font-size: 0.82rem; color: var(--muted); }
+    .page-header h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; letter-spacing: -0.2px; }
+    .page-header p { font-size: 13px; color: var(--muted); }
     .auto-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
-    .auto-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.72rem; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); }
+    .auto-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 5px 10px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); }
     .auto-chip b { color: var(--text); font-weight: 600; }
     .auto-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px rgba(74,222,128,0.15); }
     .auto-chip .dot.manual { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
     .mode-toggle { display: inline-flex; gap: 4px; margin-bottom: 20px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 4px; }
-    .mode-btn { background: none; border: none; color: var(--muted); padding: 9px 18px; border-radius: 9px; font-size: 0.85rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.15s; }
+    .mode-btn { background: none; border: none; color: var(--muted); padding: 9px 18px; border-radius: 9px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.15s; }
     .mode-btn.active { background: var(--accent); color: var(--on-accent); box-shadow: 0 2px 8px rgba(200,169,110,0.35); }
     .mode-btn:not(.active):hover { color: var(--text); background: var(--surface3); }
     /* ขั้นตอน */
     .step-track { display: flex; align-items: center; margin-bottom: 18px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 18px; }
     .step-item { display: flex; align-items: center; gap: 10px; }
-    .step-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; border: 1.5px solid var(--border2); color: var(--muted2); flex-shrink: 0; transition: all 0.2s; background: var(--surface2); }
+    .step-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; border: 1.5px solid var(--border2); color: var(--muted2); flex-shrink: 0; transition: all 0.2s; background: var(--surface2); }
     .step-num.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); box-shadow: 0 0 0 4px var(--accent-soft); }
     .step-num.done { background: var(--success); border-color: var(--success); color: #fff; }
-    .step-label { font-size: 0.8rem; color: var(--muted2); white-space: nowrap; font-weight: 500; }
+    .step-label { font-size: 13px; color: var(--muted2); white-space: nowrap; font-weight: 500; }
     .step-label.active { color: var(--text); font-weight: 700; }
     .step-line { flex: 1; height: 2px; background: var(--border); margin: 0 14px; border-radius: 2px; }
     .step-line.done { background: var(--success); }
     /* การ์ด */
     .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px 26px; box-shadow: var(--shadow); }
-    .section-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted2); margin-bottom: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .section-title { font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted2); margin-bottom: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
     .section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
     .step1-grid { display: grid; grid-template-columns: 230px 1fr; gap: 18px; align-items: start; margin-bottom: 18px; }
     .step1-left { display: flex; flex-direction: column; gap: 12px; }
-    .field-label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+    .field-label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
     .req { color: var(--danger); }
-    select, input[type="month"], input[type="date"], input[type="text"] { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); padding: 9px 12px; font-size: 0.85rem; font-family: inherit; outline: none; transition: border-color .15s, box-shadow .15s; }
+    select, input[type="month"], input[type="date"], input[type="text"] { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); padding: 9px 12px; font-size: 14px; font-family: inherit; outline: none; transition: border-color .15s, box-shadow .15s; }
     select { cursor: pointer; }
     select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
     select option { background: var(--surface2); color: var(--text); }
@@ -106,46 +106,46 @@
     .drop-label { display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1.5px dashed var(--border2); border-radius: 12px; padding: 26px 20px; text-align: center; cursor: pointer; transition: all 0.15s; min-height: 120px; background: var(--surface2); }
     .drop-label:hover { border-color: var(--accent); background: var(--accent-soft); }
     .drop-label.has-file { border-color: var(--success); border-style: solid; background: rgba(74,222,128,0.06); }
-    .drop-icon { font-size: 1.8rem; margin-bottom: 8px; }
-    .drop-main { font-size: 0.84rem; color: var(--muted); }
+    .drop-icon { font-size: 28px; margin-bottom: 8px; }
+    .drop-main { font-size: 14px; color: var(--muted); }
     .drop-main strong { color: var(--accent2); }
-    .drop-sub { font-size: 0.7rem; color: var(--muted2); margin-top: 4px; font-family: 'Sarabun', sans-serif; }
-    .file-row { display: flex; align-items: center; gap: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 0.78rem; margin-top: 8px; }
-    .file-row-icon { font-size: 0.9rem; flex-shrink: 0; }
+    .drop-sub { font-size: 11px; color: var(--muted2); margin-top: 4px; font-family: 'Sarabun', sans-serif; }
+    .file-row { display: flex; align-items: center; gap: 10px; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px; font-size: 13px; margin-top: 8px; }
+    .file-row-icon { font-size: 14px; flex-shrink: 0; }
     .file-row-name { flex: 1; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .file-row-size { color: var(--muted2); font-size: 0.7rem; flex-shrink: 0; font-family: 'Sarabun', sans-serif; }
-    .file-row-remove { color: var(--muted2); cursor: pointer; flex-shrink: 0; font-size: 0.9rem; padding: 0 4px; }
+    .file-row-size { color: var(--muted2); font-size: 11px; flex-shrink: 0; font-family: 'Sarabun', sans-serif; }
+    .file-row-remove { color: var(--muted2); cursor: pointer; flex-shrink: 0; font-size: 14px; padding: 0 4px; }
     .file-row-remove:hover { color: var(--danger); }
-    .map-info { font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; line-height: 1.55; }
+    .map-info { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.55; }
     .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .map-item { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; }
-    .map-field-name { font-size: 0.8rem; font-weight: 600; color: var(--text); }
-    .map-field-req { color: var(--danger); font-size: 0.7rem; }
-    .badge { display: inline-flex; font-size: 0.62rem; padding: 1px 7px; border-radius: 99px; margin-left: 4px; vertical-align: middle; font-weight: 600; }
+    .map-field-name { font-size: 13px; font-weight: 600; color: var(--text); }
+    .map-field-req { color: var(--danger); font-size: 11px; }
+    .badge { display: inline-flex; font-size: 11px; padding: 1px 7px; border-radius: 99px; margin-left: 4px; vertical-align: middle; font-weight: 600; }
     .badge-auto { background: rgba(16,185,129,0.15); color: #34d399; }
     .badge-manual { background: rgba(251,146,60,0.15); color: #fb923c; }
-    .map-select { width: 100%; background: var(--bg); border: 1px solid var(--border2); border-radius: 7px; color: var(--text); padding: 6px 8px; font-size: 0.78rem; font-family: inherit; outline: none; }
+    .map-select { width: 100%; background: var(--bg); border: 1px solid var(--border2); border-radius: 7px; color: var(--text); padding: 6px 8px; font-size: 13px; font-family: inherit; outline: none; }
     .map-select:focus { border-color: var(--accent); }
     .map-select.matched { border-color: rgba(16,185,129,0.4); }
     .map-select option { background: var(--surface2); color: var(--text); }
     .summary-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px; }
     .stat-box { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; text-align: center; }
-    .stat-num { font-size: 1.5rem; font-weight: 700; color: var(--accent2); letter-spacing: -0.3px; }
-    .stat-label { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .stat-num { font-size: 24px; font-weight: 700; color: var(--accent2); letter-spacing: -0.3px; }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .preview-wrap { overflow-x: auto; margin-bottom: 4px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
-    .preview-tbl { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    .preview-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
     .preview-tbl th { background: var(--surface2); padding: 8px 10px; text-align: left; color: var(--muted); font-weight: 600; white-space: nowrap; position: sticky; top: 0; }
     .preview-tbl td { padding: 7px 10px; border-top: 1px solid var(--border); white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
     .preview-tbl tr:hover td { background: var(--surface2); }
     .progress-track { height: 4px; background: var(--border2); border-radius: 2px; overflow: hidden; margin-top: 16px; }
     .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 2px; transition: width 0.3s; width: 0%; }
     .btn-row { display: flex; gap: 10px; align-items: center; margin-top: 20px; }
-    .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 10px 22px; background: var(--accent); color: var(--on-accent); border: none; border-radius: 10px; font-size: 0.875rem; font-weight: 700; font-family: inherit; cursor: pointer; box-shadow: 0 2px 10px rgba(200,169,110,0.3); transition: transform .1s, filter .15s; }
+    .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 10px 22px; background: var(--accent); color: var(--on-accent); border: none; border-radius: 10px; font-size: 14px; font-weight: 700; font-family: inherit; cursor: pointer; box-shadow: 0 2px 10px rgba(200,169,110,0.3); transition: transform .1s, filter .15s; }
     .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
     .btn-primary:disabled { background: var(--border2); color: var(--muted); cursor: not-allowed; box-shadow: none; transform: none; }
-    .btn-back { display: inline-flex; align-items: center; padding: 10px 16px; background: none; color: var(--muted); border: 1px solid var(--border2); border-radius: 10px; font-size: 0.875rem; font-family: inherit; cursor: pointer; }
+    .btn-back { display: inline-flex; align-items: center; padding: 10px 16px; background: none; color: var(--muted); border: 1px solid var(--border2); border-radius: 10px; font-size: 14px; font-family: inherit; cursor: pointer; }
     .btn-back:hover { color: var(--text); border-color: var(--muted); }
-    .alert { border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.82rem; margin-top: 12px; line-height: 1.5; }
+    .alert { border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; margin-top: 12px; line-height: 1.5; }
     .alert-error { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
     .alert-success { background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.3); color: #6ee7b7; }
     body.light-theme .alert-error { color: #b91c1c; } body.light-theme .alert-success { color: #15803d; }
@@ -159,25 +159,25 @@
     body.light-theme .success-banner-title, body.light-theme .success-banner-sub { color: #15803d; }
     .success-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
     .success-stat { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 14px; text-align: center; }
-    .success-stat-num { font-size: 1.4rem; font-weight: 700; color: var(--accent2); }
-    .success-stat-label { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .success-stat-num { font-size: 24px; font-weight: 700; color: var(--accent2); }
+    .success-stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
     .success-divider { border-top: 1px solid var(--border); padding-top: 16px; }
-    .success-action-label { font-size: 0.72rem; color: var(--muted); margin-bottom: 12px; }
+    .success-action-label { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
     .success-actions { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
     .action-card { background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius-sm); padding: 14px 12px; cursor: pointer; text-align: left; color: var(--text); font-family: inherit; display: flex; flex-direction: column; gap: 8px; transition: border-color 0.15s, background 0.15s; }
     .action-card:hover { border-color: var(--accent); background: var(--accent-soft); }
-    .action-card-icon { font-size: 1.2rem; }
-    .action-card-title { font-size: 0.82rem; font-weight: 700; }
-    .action-card-sub { font-size: 0.7rem; color: var(--muted); }
+    .action-card-icon { font-size: 20px; }
+    .action-card-title { font-size: 13px; font-weight: 700; }
+    .action-card-sub { font-size: 11px; color: var(--muted); }
     /* เครื่องมือด้านขวา */
     .promo-sync-card { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow); }
-    .promo-sync-card .history-title { font-size: 0.82rem; }
+    .promo-sync-card .history-title { font-size: 13px; }
     .promo-sync-card .history-sub { margin-bottom: 8px; }
-    .promo-sync-card select, .promo-sync-card input { font-size: 0.78rem; padding: 7px 10px; }
-    .btn-sync { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 8px 12px; background: var(--surface2); color: var(--text); border: 1px solid var(--border2); border-radius: 9px; font-size: 0.8rem; font-weight: 600; font-family: inherit; cursor: pointer; margin-top: 8px; transition: all .15s; }
+    .promo-sync-card select, .promo-sync-card input { font-size: 13px; padding: 7px 10px; }
+    .btn-sync { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 8px 12px; background: var(--surface2); color: var(--text); border: 1px solid var(--border2); border-radius: 9px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; margin-top: 8px; transition: all .15s; }
     .btn-sync:hover { border-color: var(--accent); color: var(--accent2); background: var(--accent-soft); }
     .btn-sync:disabled { background: var(--surface2); color: var(--muted2); border-color: var(--border); cursor: not-allowed; }
-    .promo-sync-result { font-size: 0.72rem; color: var(--muted); margin-top: 8px; line-height: 1.55; }
+    .promo-sync-result { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.55; }
   
     /* (2026-10-05) จัดหน้าใหม่: กว้างเต็มจอขึ้น · หัวหน้า + โหมดแถวเดียว · แถบข้อมูลบรรทัดเดียว · เครื่องมือพับเก็บได้ */
     main { padding: 20px 24px 48px; }
@@ -191,11 +191,11 @@
     .page-header.up-topbar { position: sticky; top: 0; z-index: 40; background: var(--surface); border-bottom: 1px solid var(--border); padding: 10px 28px !important; margin: 0 !important; display: flex; align-items: center !important; justify-content: space-between; gap: 12px; min-height: 64px; flex-wrap: wrap; }   /* (2026-11-13) 64px = สูงเท่าตอนมีแถบเลือกเดือน หน้าไม่เด้งตอนสลับไปเมนูปิดเดือน */
     .up-topbar .ph-text { display: flex; align-items: baseline; gap: 10px; min-width: 0; flex-wrap: wrap; }
     .up-topbar h1 { font-size: 16px !important; font-weight: 700; margin: 0 !important; letter-spacing: 0; }
-    .up-topbar p { font-size: 12.5px !important; color: var(--muted2) !important; }
+    .up-topbar p { font-size: 13px !important; color: var(--muted2) !important; }
     .shell-sidebar { top: 74px !important; }
     .ph-tabs { display: none; gap: 3px; padding: 3px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border); }
     .ph-tab { border: 0; background: none; font-family: inherit; color: var(--muted); padding: 5px 12px; border-radius: 8px; cursor: pointer; display: inline-flex; align-items: baseline; gap: 6px; white-space: nowrap; }
-    .ph-tab b { font-size: 13px; color: var(--text); font-weight: 600; } .ph-tab small { font-size: 11.5px; }
+    .ph-tab b { font-size: 13px; color: var(--text); font-weight: 600; } .ph-tab small { font-size: 12px; }
     .ph-tab.on { background: var(--surface); box-shadow: var(--shadow); } .ph-tab.on b { color: var(--accent2); }
     .ph-tab small.ok { color: var(--success); }
     .cl-up:not(:empty) { margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--border2); }
@@ -208,59 +208,59 @@
     #closeMonth, #closeMonth + * { display: none !important; }   /* เลือกเดือนผ่านปุ่มเดือนด้านบน */
     .cl-months { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
     .cl-mo { background: var(--surface2); border: 1.5px solid var(--border); border-radius: 12px; padding: 9px 16px; cursor: pointer; font-family: inherit; color: var(--text); text-align: left; min-width: 130px; }
-    .cl-mo b { display: block; font-size: 0.9rem; } .cl-mo small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .cl-mo b { display: block; font-size: 14px; } .cl-mo small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
     .cl-mo.on { border-color: var(--accent); background: var(--accent-soft); } .cl-mo small.ok { color: var(--success); }
     .cl-hero { display: flex; align-items: center; gap: 18px; padding: 18px 20px; border-radius: 14px; background: var(--surface2); border: 1px solid var(--border); margin-bottom: 14px; }
     .cl-ring { --p: 0; width: 64px; height: 64px; border-radius: 50%; flex: none; background: conic-gradient(var(--accent) calc(var(--p) * 1%), var(--surface3) 0); display: flex; align-items: center; justify-content: center; }
-    .cl-ring span { width: 50px; height: 50px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.95rem; }
-    .cl-auto-tag { font-size: 0.72rem; font-weight: 600; color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 40%, transparent); border-radius: 999px; padding: 2px 10px; margin-left: 8px; vertical-align: 2px; }
-    .cl-auto { width: 100%; border-collapse: collapse; font-size: 0.85rem; } .cl-auto th { font-size: 0.75rem; color: var(--muted); font-weight: 600; text-align: center; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    .cl-ring span { width: 50px; height: 50px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 16px; }
+    .cl-auto-tag { font-size: 12px; font-weight: 600; color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 40%, transparent); border-radius: 999px; padding: 2px 10px; margin-left: 8px; vertical-align: 2px; }
+    .cl-auto { width: 100%; border-collapse: collapse; font-size: 14px; } .cl-auto th { font-size: 12px; color: var(--muted); font-weight: 600; text-align: center; padding: 8px 12px; border-bottom: 1px solid var(--border); }
     .cl-auto td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: center; vertical-align: middle; } .cl-auto tr:last-child td { border-bottom: 0; } .cl-auto th:nth-child(n+3), .cl-auto td:nth-child(n+3) { white-space: nowrap; } .cl-auto th:first-child { width: 36%; } .cl-auto th:nth-child(2) { width: 31%; }
-    .cl-auto th:first-child, .cl-auto td:first-child { text-align: left; } .cl-auto td:first-child b { font-weight: 600; display: block; } .cl-auto td:first-child small { color: var(--muted); font-size: 0.76rem; }
+    .cl-auto th:first-child, .cl-auto td:first-child { text-align: left; } .cl-auto td:first-child b { font-weight: 600; display: block; } .cl-auto td:first-child small { color: var(--muted); font-size: 12px; }
     .cl-pill.fail { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); } .cl-auto tr:has(.cl-pill.fail) td:first-child b { color: var(--danger); }
-    .cl-hero h3 { font-size: 1.05rem; font-weight: 700; } .cl-hero p { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+    .cl-hero h3 { font-size: 16px; font-weight: 700; } .cl-hero p { font-size: 13px; color: var(--muted); margin-top: 3px; }
     .cl-hero p b { color: var(--text); font-weight: 600; }
     .cl-step { border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; background: var(--surface); overflow: hidden; }
     .cl-step.open { border-color: var(--border2); box-shadow: var(--shadow); }
     .cl-head { display: grid; grid-template-columns: 28px 1fr auto; gap: 12px; align-items: center; padding: 12px 16px; cursor: pointer; }
-    .cl-ic { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 700; border: 1.5px solid var(--border2); color: var(--muted); }
+    .cl-ic { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; border: 1.5px solid var(--border2); color: var(--muted); }
     .cl-step.done .cl-ic { background: var(--success); border-color: var(--success); color: #0a0a0f; }
     .cl-step.cur .cl-ic { border-color: var(--accent); color: var(--accent2); }
-    .cl-t { font-weight: 600; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; } .cl-t i { width: 8px; height: 8px; border-radius: 3px; display: inline-block; flex: none; }
+    .cl-t { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 8px; } .cl-t i { width: 8px; height: 8px; border-radius: 3px; display: inline-block; flex: none; }
     .cl-step.done .cl-t { color: var(--muted); }
-    .cl-pill { font-size: 0.7rem; font-weight: 700; padding: 3px 10px; border-radius: 99px; white-space: nowrap; background: var(--surface3); color: var(--muted); }
+    .cl-pill { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 99px; white-space: nowrap; background: var(--surface3); color: var(--muted); }
     .cl-pill.done { background: rgba(74,222,128,.14); color: var(--success); } .cl-pill.ready { background: var(--accent-soft); color: var(--accent2); } .cl-pill.todo { background: rgba(251,146,60,.14); color: #fb923c; }
     .cl-body { display: none; padding: 0 16px 16px 56px; } .cl-step.open .cl-body { display: block; }
-    .cl-s { font-size: 0.8rem; color: var(--muted); line-height: 1.65; } .cl-ok { color: var(--success); } .cl-no { color: #fb923c; }
+    .cl-s { font-size: 13px; color: var(--muted); line-height: 1.65; } .cl-ok { color: var(--success); } .cl-no { color: #fb923c; }
     .cl-act { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    .cl-btn { background: none; border: 1px solid var(--border2); color: var(--text); padding: 8px 16px; border-radius: 9px; font-size: 0.82rem; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; }
+    .cl-btn { background: none; border: 1px solid var(--border2); color: var(--text); padding: 8px 16px; border-radius: 9px; font-size: 13px; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; }
     .cl-btn:hover { border-color: var(--accent); } .cl-btn.pri { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
     .cl-det { margin-top: 10px; }
     /* (2026-11-09) เลือกช่องทางเป็นการ์ด + ช่องวางไฟล์ใหญ่ (แบบหน้า import ทั่วไป: เลือกแหล่ง → วางไฟล์ → ถัดไป) */
     .step1-grid { grid-template-columns: 1fr !important; gap: 20px !important; }
     .step1-left > div:has(> #channelSelect) { display: none; }   /* select เดิม (ยังใช้งานผ่านการ์ด) */
     #panel1 > .card > .section-title { display: none; }
-    .up-lbl { font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-    .up-lbl i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent2); display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem; }
+    .up-lbl { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .up-lbl i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent2); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
     .up-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
     .up-tile { position: relative; text-align: left; background: var(--surface2); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 14px 12px 16px; cursor: pointer; font-family: inherit; color: var(--text); overflow: hidden; transition: border-color .15s, background .15s; min-height: 70px; }
     .up-tile::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c, var(--accent)); }
     .up-tile:hover { border-color: var(--border2); }
     .up-tile.on { border-color: var(--accent); background: var(--accent-soft); }
-    .up-tile b { display: block; font-size: 0.9rem; font-weight: 700; }
-    .up-tile small { display: block; font-size: 0.72rem; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+    .up-tile b { display: block; font-size: 14px; font-weight: 700; }
+    .up-tile small { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
     .up-tile small.auto { color: var(--success); }
     #storeWrap { max-width: 320px; }
-    #upAcctBanner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; margin-bottom: 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 0.85rem; }
+    #upAcctBanner { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; margin-bottom: 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 14px; }
     #upAcctBanner b { color: var(--accent2); } #upAcctBanner button { background: none; border: 1px solid var(--accent); color: var(--accent2); padding: 6px 14px; border-radius: 8px; font-family: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
     .drop-label { display: flex !important; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 150px; padding: 26px 20px !important; border-width: 1.5px !important; }
     .drop-label::after { content: none !important; }
     .drop-label .drop-icon { font-size: 0 !important; color: transparent !important; margin: 0 0 10px !important; width: 44px; height: 44px; border-radius: 12px; background: var(--accent-soft); display: inline-block !important; position: relative; overflow: hidden; text-indent: 200%; white-space: nowrap; }
     .drop-label .drop-icon::before { content: ''; position: absolute; left: 11px; top: 11px; width: 22px; height: 22px; background: var(--accent2); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='M7 9l5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4'/%3E%3Cpath d='M7 9l5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center / contain no-repeat; }
-    .drop-label .drop-main { font-size: 0.92rem !important; } .drop-label .drop-sub { margin-top: 4px !important; }
+    .drop-label .drop-main { font-size: 16px !important; } .drop-label .drop-sub { margin-top: 4px !important; }
     @media (max-width: 1100px) { .up-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .ph-text h1 { margin-bottom: 2px; }
-    .info-line { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.74rem; color: var(--muted); margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+    .info-line { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; color: var(--muted); margin: 0 0 14px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
     .info-line b { color: var(--text); font-weight: 600; margin-right: 4px; }
     .info-line .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--success); margin-right: 6px; vertical-align: 1px; }
     .info-line .dot.manual { background: var(--accent); }
@@ -268,14 +268,14 @@
     .card { padding: 20px 22px; }
     .summary-grid, .success-stats { gap: 8px; margin-bottom: 12px; }
     .stat-box, .success-stat { padding: 10px 12px !important; }
-    .stat-num, .success-stat-num { font-size: 1.25rem !important; }
+    .stat-num, .success-stat-num { font-size: 20px !important; }
     .preview-wrap { max-height: 280px; overflow: auto; }
-    .sidebar-heading { font-size: 0.78rem; letter-spacing: 0; text-transform: none; color: var(--muted); font-weight: 600; margin: 2px 0 8px 2px; }
+    .sidebar-heading { font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--muted); font-weight: 600; margin: 2px 0 8px 2px; }
     .history-card { padding: 12px 16px; }
     .tool-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; box-shadow: var(--shadow); }
-    .tool-card > summary { cursor: pointer; list-style: none; padding: 11px 14px; font-size: 0.8rem; font-weight: 600; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
+    .tool-card > summary { cursor: pointer; list-style: none; padding: 11px 14px; font-size: 13px; font-weight: 600; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
     .tool-card > summary::-webkit-details-marker { display: none; }
-    .tool-card > summary::after { content: '▾'; color: var(--muted2); font-size: 0.8rem; }
+    .tool-card > summary::after { content: '▾'; color: var(--muted2); font-size: 13px; }
     .tool-card[open] > summary::after { content: '▴'; }
     .tool-card.danger > summary { color: #dc2626; }
     .tool-card .tool-body { padding: 0 14px 14px; }
@@ -285,20 +285,20 @@
     /* (2026-10-05 รอบ 2) ช่องวางไฟล์กะทัดรัด · โหมดลบข้อมูล · ประวัติแบ่งหน้า */
     .step1-grid { grid-template-columns: 240px 1fr; }
     .drop-label { display: grid !important; grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; column-gap: 14px; row-gap: 2px; align-items: center; justify-items: start; padding: 14px 18px !important; min-height: 0 !important; text-align: left !important; }
-    .drop-label .drop-icon { grid-row: 1 / 3; grid-column: 1; font-size: 1.5rem !important; margin: 0; }
+    .drop-label .drop-icon { grid-row: 1 / 3; grid-column: 1; font-size: 24px !important; margin: 0; }
     .drop-label .drop-main { grid-row: 1; grid-column: 2; }
     .drop-label .drop-sub { grid-row: 2; grid-column: 2; margin-top: 0; font-family: inherit; }
-    .drop-label::after { content: 'เลือกไฟล์'; grid-row: 1 / 3; grid-column: 3; padding: 7px 16px; border-radius: 8px; border: 1px solid var(--border2); background: var(--surface); color: var(--text); font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+    .drop-label::after { content: 'เลือกไฟล์'; grid-row: 1 / 3; grid-column: 3; padding: 7px 16px; border-radius: 8px; border: 1px solid var(--border2); background: var(--surface); color: var(--text); font-size: 13px; font-weight: 600; white-space: nowrap; }
     .drop-label:hover::after { border-color: var(--accent); color: var(--accent2); }
     .del-form { display: grid; grid-template-columns: minmax(180px, 240px) minmax(160px, 200px) auto; gap: 14px; align-items: end; margin: 6px 0 4px; justify-content: start; }
-    .del-form select, .del-form input[type=month] { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); padding: 9px 12px; font-family: inherit; font-size: 0.85rem; outline: none; }
+    .del-form select, .del-form input[type=month] { width: 100%; background: var(--surface2); border: 1px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); padding: 9px 12px; font-family: inherit; font-size: 14px; outline: none; }
     .del-form .btn-primary { padding: 9px 18px; white-space: nowrap; }
     .del-result:empty { display: none; }
-    .del-result { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.82rem; }
-    .del-result > div { font-size: 0.82rem !important; }
-    .del-result button { font-size: 0.8rem !important; padding: 8px 16px !important; border-radius: 8px !important; margin-top: 6px; }
+    .del-result { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 13px; }
+    .del-result > div { font-size: 13px !important; }
+    .del-result button { font-size: 13px !important; padding: 8px 16px !important; border-radius: 8px !important; margin-top: 6px; }
     .hist-pager { display: flex; justify-content: center; align-items: center; gap: 4px; padding-top: 12px; }
-    .hist-pager button { min-width: 30px; height: 30px; border: 1px solid var(--border2); background: var(--surface); color: var(--text); border-radius: 8px; font-family: inherit; font-size: 0.78rem; cursor: pointer; }
+    .hist-pager button { min-width: 30px; height: 30px; border: 1px solid var(--border2); background: var(--surface); color: var(--text); border-radius: 8px; font-family: inherit; font-size: 13px; cursor: pointer; }
     .hist-pager button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
     .hist-pager button:disabled { opacity: 0.4; cursor: default; }
     .hist-pager button:not(.on):not(:disabled):hover { border-color: var(--accent); color: var(--accent2); }
@@ -315,14 +315,14 @@
   .al-sec { margin-top:16px; } .al-h { font-weight:700; font-size:14px; margin-bottom:8px; } .al-h span { font-weight:400; font-size:12px; color:var(--text3); margin-left:6px; }
   .al-kpi { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid var(--border2); border-radius:12px; overflow:hidden; }
   .al-kpi > div { padding:12px 14px; } .al-kpi > div + div { border-left:1px solid var(--border2); } .al-kpi span { display:block; font-size:12px; color:var(--text2); } .al-kpi b { display:block; font-size:20px; margin-top:2px; font-variant-numeric:tabular-nums; }
-  .al-d { margin-top:8px; } .al-d summary, .al-it summary { cursor:pointer; font-size:12.5px; color:var(--text2); }
+  .al-d { margin-top:8px; } .al-d summary, .al-it summary { cursor:pointer; font-size:13px; color:var(--text2); }
   .al-it { border:1px solid var(--border2); border-radius:10px; margin-bottom:6px; padding:10px 12px; font-size:13px; } .al-it summary, .al-s { font-size:13px; color:var(--text); list-style:none; display:flex; align-items:flex-start; gap:8px; }
   .al-it summary::-webkit-details-marker { display:none; } .al-it summary::after { content:'ดูรายละเอียด ▸'; margin-left:auto; padding-left:10px; font-size:12px; color:var(--accent); white-space:nowrap; } .al-it[open] summary::after { content:'ซ่อน ▾'; }
   .al-it i { flex:none; width:8px; height:8px; border-radius:50%; margin-top:6px; background:var(--text3); } .al-it.bad i { background:#dc2626; } .al-it.warn i { background:#d97706; } .al-it.info i { background:#94a3b8; }
   .al-it .al-tw { margin-top:10px; } .al-list { display:flex; flex-direction:column; gap:6px; margin-top:10px; }
   .al-it summary em, .al-s em { font-style:normal; font-weight:700; margin-left:auto; padding-left:12px; font-variant-numeric:tabular-nums; } .al-it summary span { flex:1; }
   .al-it summary::after { content:'▸' !important; margin-left:12px !important; padding-left:0 !important; color:var(--text3) !important; } .al-it[open] summary::after { content:'▾' !important; }
-  .al-it { margin-bottom:0 !important; } .al-sub { margin:12px 0 4px; font-size:12px; color:var(--text3); } .al-h { margin-top:18px !important; } .al-tw { overflow-x:auto; } .al-t { width:100%; border-collapse:collapse; font-size:12.5px; } .al-t th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border2); white-space:nowrap; color:var(--text2); font-weight:600; } .al-t td { padding:6px 8px; border-bottom:1px solid var(--border); } .al-t .n { text-align:right; font-variant-numeric:tabular-nums; }
+  .al-it { margin-bottom:0 !important; } .al-sub { margin:12px 0 4px; font-size:12px; color:var(--text3); } .al-h { margin-top:18px !important; } .al-tw { overflow-x:auto; } .al-t { width:100%; border-collapse:collapse; font-size:13px; } .al-t th { text-align:left; padding:6px 8px; border-bottom:1px solid var(--border2); white-space:nowrap; color:var(--text2); font-weight:600; } .al-t td { padding:6px 8px; border-bottom:1px solid var(--border); } .al-t .n { text-align:right; font-variant-numeric:tabular-nums; }
   .al-more { margin-top:6px; font-size:12px; color:var(--text3); } .al-foot { margin-top:12px; font-size:12px; color:var(--text3); }
   @media (max-width:900px) { .al-kpi { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 </style>
@@ -333,7 +333,7 @@
 <nav>
   <div class="nav-logo">DEESAY<small>UPLOAD</small></div>
   <div class="nav-right">
-    <a href="dashboard.html" class="nav-link">📊 Dashboard</a> <a href="admin.html" class="nav-link">⚙️ Admin</a> <a href="health.html" class="nav-link">🩺 Health</a> <a href="index.html" class="nav-link">🏠 หน้าแรก</a>
+    <a href="dashboard.html" class="nav-link"><i class="ui-ic ic-chart"></i> Dashboard</a> <a href="admin.html" class="nav-link"><i class="ui-ic ic-gear"></i> Admin</a> <a href="health.html" class="nav-link"><i class="ui-ic ic-pulse"></i> Health</a> <a href="index.html" class="nav-link"><i class="ui-ic ic-home"></i> หน้าแรก</a>
     <button class="btn-ghost" id="themeToggleBtn">🌙 มืด</button>
     <button class="btn-ghost" id="logoutBtn">ออกจากระบบ</button>
   </div>
@@ -349,14 +349,14 @@
     </div>
     <div class="ph-tabs" id="clMonths"></div><!-- (2026-11-10) แท็บเดือน (หน้าปิดเดือน) -->
     <div class="mode-toggle">
-    <button class="mode-btn active" id="modeBtnOrder">📦 อัพคำสั่งซื้อ</button>
-    <button class="mode-btn" id="modeBtnSettlement">💰 อัพรายรับเงิน</button>
-    <button class="mode-btn" id="modeBtnCost">📊 อัพต้นทุนสินค้า</button>
-<button class="mode-btn" id="modeBtnDelete">🗑 ลบข้อมูล</button>
-<button class="mode-btn" id="modeBtnClose">🔒 ปิดเดือน</button><!-- (2026-11-09) Shopee / TikTok: ยอดเดือนตามไฟล์บัญชี แล้วล็อค -->
-<button class="mode-btn" id="modeBtnExport">📤 ส่งออกให้บัญชี</button>
-<button class="mode-btn" id="modeBtnAcctLink">📑 ลิงก์งบบัญชี</button>
-<button class="mode-btn" id="modeBtnTtAssist">📈 TikTok Assisted</button><!-- (2026-12-15) ไฟล์ Assisted จาก TikTok Ads Manager → หน้า TikTok Ads (ttassist.js) -->
+    <button class="mode-btn active" id="modeBtnOrder"><i class="ui-ic ic-box"></i> อัพคำสั่งซื้อ</button>
+    <button class="mode-btn" id="modeBtnSettlement"><i class="ui-ic ic-money"></i> อัพรายรับเงิน</button>
+    <button class="mode-btn" id="modeBtnCost"><i class="ui-ic ic-chart"></i> อัพต้นทุนสินค้า</button>
+<button class="mode-btn" id="modeBtnDelete"><i class="ui-ic ic-trash"></i> ลบข้อมูล</button>
+<button class="mode-btn" id="modeBtnClose"><i class="ui-ic ic-lock"></i> ปิดเดือน</button><!-- (2026-11-09) Shopee / TikTok: ยอดเดือนตามไฟล์บัญชี แล้วล็อค -->
+<button class="mode-btn" id="modeBtnExport"><i class="ui-ic ic-up"></i> ส่งออกให้บัญชี</button>
+<button class="mode-btn" id="modeBtnAcctLink"><i class="ui-ic ic-doc"></i> ลิงก์งบบัญชี</button>
+<button class="mode-btn" id="modeBtnTtAssist"><i class="ui-ic ic-chart"></i> TikTok Assisted</button><!-- (2026-12-15) ไฟล์ Assisted จาก TikTok Ads Manager → หน้า TikTok Ads (ttassist.js) -->
   </div>
   </div>
   
@@ -398,7 +398,7 @@
           <div class="up-lbl"><i>2</i>เลือกไฟล์</div>
           <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" multiple>
           <label class="drop-label" id="dropLabel" for="fileInput">
-            <span class="drop-icon" id="dropIcon">📂</span>
+            <span class="drop-icon" id="dropIcon"><i class="ui-ic ic-folder"></i></span>
             <div class="drop-main" id="dropMain"><strong>ลากไฟล์มาวางที่นี่</strong> หรือกดเลือกไฟล์</div>
             <div class="drop-sub" id="dropSub">.xlsx .xls .csv · เลือกหลายไฟล์ได้ถ้าคอลัมน์เหมือนกัน</div>
           </label>
@@ -448,9 +448,9 @@
       <div style="display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px;">
         <div style="flex:1;min-width:280px;">
           <label class="field-label">ลิงก์ไฟล์งบ (Google Sheets → ไฟล์ → แชร์ → เผยแพร่ไปยังเว็บ) <span class="req">*</span></label>
-          <input type="url" id="alUrl" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub…" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);padding:8px 12px;font-size:0.85rem;font-family:inherit;outline:none;">
+          <input type="url" id="alUrl" placeholder="https://docs.google.com/spreadsheets/d/e/…/pub…" style="width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);padding:8px 12px;font-size:14px;font-family:inherit;outline:none;">
         </div>
-        <button class="btn-primary" id="btnAlCheck" style="padding:9px 20px;white-space:nowrap;">🔍 ตรวจสอบลิงก์</button>
+        <button class="btn-primary" id="btnAlCheck" style="padding:9px 20px;white-space:nowrap;"><i class="ui-ic ic-search"></i> ตรวจสอบลิงก์</button>
       </div>
       <div id="alAlert" class="alert alert-error" style="display:none;"></div>
       <div id="alProgress" class="map-info" style="display:none;"></div>
@@ -471,9 +471,9 @@
       <div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px;">
         <div>
           <label class="field-label">เดือนที่สั่งซื้อ <span class="req">*</span></label>
-          <input type="month" id="exportMonth" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);padding:8px 12px;font-size:0.85rem;font-family:inherit;outline:none;">
+          <input type="month" id="exportMonth" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);padding:8px 12px;font-size:14px;font-family:inherit;outline:none;">
         </div>
-        <button class="btn-primary" id="btnExportQty" style="padding:9px 20px;white-space:nowrap;">📥 Export Excel</button>
+        <button class="btn-primary" id="btnExportQty" style="padding:9px 20px;white-space:nowrap;"><i class="ui-ic ic-dl"></i> Export Excel</button>
       </div>
       <div id="exportAlert" class="alert alert-error" style="display:none;"></div>
       <div id="exportResult" style="display:none;"></div>
@@ -505,24 +505,24 @@
       <div style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:20px;">
         <div>
           <label class="field-label">เดือน <span class="req">*</span></label>
-          <input type="month" id="costMonth" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);padding:8px 12px;font-size:0.85rem;font-family:inherit;outline:none;">
+          <input type="month" id="costMonth" style="background:var(--surface2);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);padding:8px 12px;font-size:14px;font-family:inherit;outline:none;">
         </div>
         <div style="flex:1;min-width:200px;">
           <label class="field-label">ไฟล์ต้นทุน <span class="req">*</span></label>
           <input type="file" id="costFileInput" accept=".xlsx,.xls" style="display:none;">
           <label for="costFileInput" class="drop-label" id="costDropLabel" style="min-height:60px;padding:12px;">
-            <span class="drop-icon" style="font-size:1.2rem;">📂</span>
+            <span class="drop-icon" style="font-size:20px;"><i class="ui-ic ic-folder"></i></span>
             <div class="drop-main" id="costDropMain"><strong>คลิกเพื่อเลือกไฟล์</strong></div>
           </label>
         </div>
-        <button class="btn-primary" id="btnParseCost" style="padding:9px 20px;white-space:nowrap;">🔍 Preview</button>
+        <button class="btn-primary" id="btnParseCost" style="padding:9px 20px;white-space:nowrap;"><i class="ui-ic ic-search"></i> Preview</button>
       </div>
       <div id="costAlert" class="alert alert-error" style="display:none;"></div>
       <div id="costPreview" style="display:none;">
         <div class="section-title" style="margin-bottom:12px;">Preview ข้อมูลที่จะนำเข้า</div>
         <div id="costSummary" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;"></div>
         <div style="overflow-x:auto;max-height:400px;overflow-y:auto;">
-          <table id="tblCostPreview" style="width:100%;border-collapse:collapse;font-size:0.78rem;">
+          <table id="tblCostPreview" style="width:100%;border-collapse:collapse;font-size:13px;">
             <thead id="costPreviewHead"></thead>
             <tbody id="costPreviewBody"></tbody>
           </table>
@@ -558,7 +558,7 @@
         <label class="field-label">เดือน</label>
         <input type="month" id="bulkDeleteMonth">
       </div>
-      <button class="btn-primary" id="btnBulkDeleteCheck">🔍 เช็คจำนวนข้อมูล</button>
+      <button class="btn-primary" id="btnBulkDeleteCheck"><i class="ui-ic ic-search"></i> เช็คจำนวนข้อมูล</button>
     </div>
     <div id="bulkDeleteResult" class="del-result"></div>
   </div>
@@ -577,16 +577,16 @@
 <div class="promo-sync-card" style="display:none;">
     <div class="history-title">ซิงค์โปรโมชั่น (Facebook)</div>
     <div class="history-sub" id="promoSyncLast">ยังไม่เคย sync</div>
-    <button class="btn-sync" id="btnSyncPromotions" style="margin-top:10px;">🔄 Sync Promotions</button>
+    <button class="btn-sync" id="btnSyncPromotions" style="margin-top:10px;"><i class="ui-ic ic-refresh"></i> Sync Promotions</button>
     <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
-      <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">🔁 Re-Match โปรโมชั่น (แก้ไขย้อนหลัง)</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:6px;"><i class="ui-ic ic-refresh"></i> Re-Match โปรโมชั่น (แก้ไขย้อนหลัง)</div>
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
-        <span style="font-size:0.72rem;color:var(--muted);white-space:nowrap;">ตั้งแต่</span>
-        <input type="date" id="backfillFrom" style="flex:1;background:var(--surface2);border:1px solid var(--border2);color:var(--text);padding:4px 8px;border-radius:6px;font-size:0.78rem;min-width:0;">
-        <span style="font-size:0.72rem;color:var(--muted);">ถึง</span>
-        <input type="date" id="backfillTo" style="flex:1;background:var(--surface2);border:1px solid var(--border2);color:var(--text);padding:4px 8px;border-radius:6px;font-size:0.78rem;min-width:0;">
+        <span style="font-size:12px;color:var(--muted);white-space:nowrap;">ตั้งแต่</span>
+        <input type="date" id="backfillFrom" style="flex:1;background:var(--surface2);border:1px solid var(--border2);color:var(--text);padding:4px 8px;border-radius:6px;font-size:13px;min-width:0;">
+        <span style="font-size:12px;color:var(--muted);">ถึง</span>
+        <input type="date" id="backfillTo" style="flex:1;background:var(--surface2);border:1px solid var(--border2);color:var(--text);padding:4px 8px;border-radius:6px;font-size:13px;min-width:0;">
       </div>
-      <button class="btn-sync" id="btnBackfillMatching" style="margin-top:0;background:var(--surface2);color:var(--text);border:1px solid var(--border2);">🔁 Re-Match ออเดอร์ในช่วงนี้</button>
+      <button class="btn-sync" id="btnBackfillMatching" style="margin-top:0;background:var(--surface2);color:var(--text);border:1px solid var(--border2);"><i class="ui-ic ic-refresh"></i> Re-Match ออเดอร์ในช่วงนี้</button>
     </div>
     <div style="margin-top:8px;">
       <div class="promo-sync-result" id="promoSyncResult"></div>
@@ -674,7 +674,7 @@ async function syncPromotions() {
   const btn = document.getElementById('btnSyncPromotions')
   const resultEl = document.getElementById('promoSyncResult')
   const lastEl = document.getElementById('promoSyncLast')
-  btn.disabled = true; btn.textContent = '⏳ กำลัง sync...'; resultEl.textContent = ''
+  btn.disabled = true; btn.textContent = 'กำลัง sync...'; resultEl.textContent = ''
   try {
     const url = `https://docs.google.com/spreadsheets/d/${PROMO_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(PROMO_SHEET_TAB)}`
     const res = await fetch(url)
@@ -716,7 +716,7 @@ async function syncPromotions() {
   } catch (err) {
     console.error(err); resultEl.textContent = `❌ Sync ไม่สำเร็จ: ${err.message}`
   } finally {
-    btn.disabled = false; btn.textContent = '🔄 Sync Promotions'
+    btn.disabled = false; btn.innerHTML = '<i class="ui-ic ic-refresh"></i> Sync Promotions'
   }
 }
 document.getElementById('btnSyncPromotions').addEventListener('click', syncPromotions)
@@ -807,7 +807,7 @@ async function syncDealerOrders() {
   const btn = document.getElementById('btnSyncDealer')
   const resultEl = document.getElementById('dealerSyncResult')
   const lastEl = document.getElementById('dealerSyncLast')
-  btn.disabled = true; btn.textContent = '⏳ กำลัง sync...'; resultEl.textContent = ''
+  btn.disabled = true; btn.textContent = 'กำลัง sync...'; resultEl.textContent = ''
 
   try {
     // โหลด mapping child_sku → parent_sku จากตาราง products ก่อนเสมอ
@@ -950,7 +950,7 @@ async function syncDealerOrders() {
     console.error(err)
     resultEl.textContent = `❌ Sync ไม่สำเร็จ: ${err.message}`
   } finally {
-    btn.disabled = false; btn.textContent = '🔄 Sync ตัวแทน / MT'
+    btn.disabled = false; btn.innerHTML = '<i class="ui-ic ic-refresh"></i> Sync ตัวแทน / MT'
   }
 }
 document.getElementById('btnSyncDealer')?.addEventListener('click', syncDealerOrders)   // ปุ่มถูกถอดออกแล้ว — ซิงค์อัตโนมัติผ่าน Edge Function sync-dealer-orders
@@ -1068,15 +1068,15 @@ async function parseCostFile() {
     _costParsed.forEach(r => { if(!bycat[r.cost_category])bycat[r.cost_category]={}; bycat[r.cost_category][r.parent_sku]=(bycat[r.cost_category][r.parent_sku]||0)+r.amount })
     const skus = [...skuSet].sort()
     document.getElementById('costPreviewHead').innerHTML = `<tr>
-      <th style="padding:7px 10px;text-align:left;background:var(--surface2);color:var(--muted);font-size:0.72rem;white-space:nowrap;">หัวข้อค่าใช้จ่าย</th>
-      ${skus.map(s=>`<th style="padding:7px 10px;text-align:right;background:var(--surface2);color:var(--muted);font-size:0.72rem;">${s}</th>`).join('')}
-      <th style="padding:7px 10px;text-align:right;background:var(--surface2);color:var(--accent);font-size:0.72rem;">รวม</th></tr>`
+      <th style="padding:7px 10px;text-align:left;background:var(--surface2);color:var(--muted);font-size:12px;white-space:nowrap;">หัวข้อค่าใช้จ่าย</th>
+      ${skus.map(s=>`<th style="padding:7px 10px;text-align:right;background:var(--surface2);color:var(--muted);font-size:12px;">${s}</th>`).join('')}
+      <th style="padding:7px 10px;text-align:right;background:var(--surface2);color:var(--accent);font-size:12px;">รวม</th></tr>`
     document.getElementById('costPreviewBody').innerHTML = Object.entries(bycat).map(([cat, skuAmts]) => {
       const tot = Object.values(skuAmts).reduce((s,v)=>s+v,0)
       return `<tr style="border-bottom:1px solid var(--border);">
-        <td style="padding:6px 10px;color:var(--text);font-size:0.72rem;white-space:nowrap;">${cat}</td>
-        ${skus.map(s=>`<td style="padding:6px 10px;text-align:right;color:var(--text2);font-size:0.72rem;">${skuAmts[s]?''+Math.round(skuAmts[s]).toLocaleString():'-'}</td>`).join('')}
-        <td style="padding:6px 10px;text-align:right;color:var(--accent);font-size:0.72rem;font-weight:600;">${Math.round(tot).toLocaleString()}</td>
+        <td style="padding:6px 10px;color:var(--text);font-size:12px;white-space:nowrap;">${cat}</td>
+        ${skus.map(s=>`<td style="padding:6px 10px;text-align:right;color:var(--text2);font-size:12px;">${skuAmts[s]?''+Math.round(skuAmts[s]).toLocaleString():'-'}</td>`).join('')}
+        <td style="padding:6px 10px;text-align:right;color:var(--accent);font-size:12px;font-weight:600;">${Math.round(tot).toLocaleString()}</td>
       </tr>`
     }).join('')
     document.getElementById('costPreview').style.display = 'block'
@@ -1088,7 +1088,7 @@ async function parseCostFile() {
 async function uploadCostData() {
   const btn = document.getElementById('btnConfirmCost')
   const resultEl = document.getElementById('costResult')
-  btn.disabled = true; btn.textContent = '⏳ กำลัง Upload...'
+  btn.disabled = true; btn.textContent = 'กำลัง Upload...'
   try {
     const monthDate = document.getElementById('costMonth').value + '-01'
     { const { error: dErr } = await DB.from('product_costs').delete().eq('month', monthDate); if (dErr) throw dErr }   // (2026-12-03) ลบไม่สำเร็จ = หยุด ไม่ใส่ซ้ำทับของเดิม
@@ -1125,7 +1125,7 @@ async function backfillMatching() {
   const fromDate = document.getElementById('backfillFrom').value
   const toDate = document.getElementById('backfillTo').value
   if (!fromDate || !toDate) { resultEl.textContent = '⚠️ กรุณาเลือกช่วงวันที่ก่อน'; return }
-  btn.disabled = true; btn.textContent = '⏳ กำลัง re-match...'; resultEl.textContent = ''
+  btn.disabled = true; btn.textContent = 'กำลัง re-match...'; resultEl.textContent = ''
   _promoListCache = null
   try {
     let totalMatched = 0, totalBehavior = 0, totalRows = 0
@@ -1150,7 +1150,7 @@ async function backfillMatching() {
   } catch (err) {
     console.error(err); resultEl.textContent = `❌ Re-Match ไม่สำเร็จ: ${err.message}`
   } finally {
-    btn.disabled = false; btn.textContent = '🔁 Re-Match ออเดอร์ในช่วงนี้'
+    btn.disabled = false; btn.innerHTML = '<i class="ui-ic ic-refresh"></i> Re-Match ออเดอร์ในช่วงนี้'
   }
 }
 document.getElementById('btnBackfillMatching').addEventListener('click', backfillMatching)
@@ -1169,32 +1169,32 @@ const bulkDeleteResultEl = document.getElementById('bulkDeleteResult')
 document.getElementById('btnBulkDeleteCheck').addEventListener('click', async () => {
   const channel = document.getElementById('bulkDeleteChannel').value
   const monthStr = document.getElementById('bulkDeleteMonth').value
-  if (!channel) { bulkDeleteResultEl.innerHTML = '<div style="color:#fca5a5;font-size:0.78rem;">เลือกช่องทางก่อน</div>'; return }
-  if (!monthStr) { bulkDeleteResultEl.innerHTML = '<div style="color:#fca5a5;font-size:0.72rem;">เลือกเดือนก่อน</div>'; return }
+  if (!channel) { bulkDeleteResultEl.innerHTML = '<div style="color:#fca5a5;font-size:13px;">เลือกช่องทางก่อน</div>'; return }
+  if (!monthStr) { bulkDeleteResultEl.innerHTML = '<div style="color:#fca5a5;font-size:12px;">เลือกเดือนก่อน</div>'; return }
   const { from, to } = monthToRange(monthStr)
-  bulkDeleteResultEl.innerHTML = '<div style="font-size:0.72rem;color:var(--muted);">กำลังเช็ค...</div>'
+  bulkDeleteResultEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">กำลังเช็ค...</div>'
   try {
     const { count: ordersCount, error: e1 } = await DB.from('orders').select('*', { count: 'exact', head: true }).eq('channel', channel).gte('date', from).lte('date', to)
     if (e1) throw e1
     const { count: skuCount, error: e2 } = await DB.from('sku_revenue').select('*', { count: 'exact', head: true }).eq('channel', channel).gte('date', from).lte('date', to)
     if (e2) throw e2
     bulkDeleteResultEl.innerHTML = `
-      <div style="font-size:0.74rem;color:var(--text);margin-bottom:8px;">
+      <div style="font-size:12px;color:var(--text);margin-bottom:8px;">
         พบ <strong style="color:#f87171;">${(ordersCount||0).toLocaleString()}</strong> orders และ
         <strong style="color:#f87171;">${(skuCount||0).toLocaleString()}</strong> sku_revenue rows
         ของ <strong>${channel}</strong> เดือน ${monthStr} (${from} – ${to})
       </div>
-      <div style="font-size:0.68rem;color:var(--muted);margin-bottom:8px;">⚠️ ลบแล้วกู้คืนไม่ได้ — เตรียมไฟล์ใหม่ให้พร้อมอัพโหลดทันทีหลังลบ</div>
-      <button id="btnBulkDeleteDiag" style="background:var(--surface2);color:var(--text);border:1px solid var(--border2);padding:6px 14px;border-radius:6px;font-size:0.78rem;cursor:pointer;font-family:inherit;margin-bottom:8px;">📊 เช็คก่อนลบ (รายวัน + เทียบเดือนก่อน + order ซ้ำ)</button>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">⚠️ ลบแล้วกู้คืนไม่ได้ — เตรียมไฟล์ใหม่ให้พร้อมอัพโหลดทันทีหลังลบ</div>
+      <button id="btnBulkDeleteDiag" style="background:var(--surface2);color:var(--text);border:1px solid var(--border2);padding:6px 14px;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit;margin-bottom:8px;"><i class="ui-ic ic-chart"></i> เช็คก่อนลบ (รายวัน + เทียบเดือนก่อน + order ซ้ำ)</button>
       <div id="bulkDeleteDiag"></div>
-      <button id="btnBulkDeleteConfirm" style="background:var(--danger);color:white;border:none;padding:6px 16px;border-radius:6px;font-size:0.78rem;cursor:pointer;font-family:inherit;font-weight:600;">🗑 ยืนยันลบทั้งหมด</button>
-      <button id="btnBulkDeleteCancel" style="background:none;border:1px solid var(--border2);color:var(--muted);padding:6px 14px;border-radius:6px;font-size:0.78rem;cursor:pointer;font-family:inherit;margin-left:6px;">ยกเลิก</button>
+      <button id="btnBulkDeleteConfirm" style="background:var(--danger);color:white;border:none;padding:6px 16px;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;"><i class="ui-ic ic-trash"></i> ยืนยันลบทั้งหมด</button>
+      <button id="btnBulkDeleteCancel" style="background:none;border:1px solid var(--border2);color:var(--muted);padding:6px 14px;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit;margin-left:6px;">ยกเลิก</button>
     `
     document.getElementById('btnBulkDeleteConfirm').addEventListener('click', () => executeBulkDelete(channel, from, to, ordersCount, skuCount))
     document.getElementById('btnBulkDeleteCancel').addEventListener('click', () => { bulkDeleteResultEl.innerHTML = '' })
     document.getElementById('btnBulkDeleteDiag').addEventListener('click', () => diagnoseBulkDelete(channel, from, to, monthStr))
   } catch (err) {
-    bulkDeleteResultEl.innerHTML = `<div style="color:#fca5a5;font-size:0.72rem;">❌ เช็คไม่สำเร็จ: ${err.message}</div>`
+    bulkDeleteResultEl.innerHTML = `<div style="color:#fca5a5;font-size:12px;">❌ เช็คไม่สำเร็จ: ${err.message}</div>`
   }
 })
 
@@ -1215,7 +1215,7 @@ async function fetchAllColumn(table, column, channel, from, to) {
 
 async function diagnoseBulkDelete(channel, from, to, monthStr) {
   const diagEl = document.getElementById('bulkDeleteDiag')
-  diagEl.innerHTML = '<div style="font-size:0.72rem;color:var(--muted);padding:6px 0;">⏳ กำลังวิเคราะห์ (อาจใช้เวลาสักครู่)...</div>'
+  diagEl.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 0;">⏳ กำลังวิเคราะห์ (อาจใช้เวลาสักครู่)...</div>'
   try {
     const [y, m] = monthStr.split('-').map(Number)
     const monthsBack = []
@@ -1251,24 +1251,24 @@ async function diagnoseBulkDelete(channel, from, to, monthStr) {
     orderIds.forEach(id => { idCounts[id] = (idCounts[id] || 0) + 1 })
     const dupIds = Object.entries(idCounts).filter(([id, c]) => c > 1)
 
-    let html = '<div style="font-size:0.72rem;color:var(--text);padding:8px 0;border-top:1px solid var(--border2);margin-top:4px;">'
-    html += '<div style="margin-bottom:4px;font-weight:600;">📈 เทียบย้อนหลัง 3 เดือน (orders)</div>'
+    let html = '<div style="font-size:12px;color:var(--text);padding:8px 0;border-top:1px solid var(--border2);margin-top:4px;">'
+    html += '<div style="margin-bottom:4px;font-weight:600;"><i class="ui-ic ic-chart"></i> เทียบย้อนหลัง 3 เดือน (orders)</div>'
     trendCounts.forEach(t => { html += `<div style="color:var(--muted);">${t.month}: ${t.count.toLocaleString()} orders</div>` })
-    html += '<div style="margin:8px 0 4px;font-weight:600;">📅 เช็ครายวัน</div>'
+    html += '<div style="margin:8px 0 4px;font-weight:600;"><i class="ui-ic ic-cal"></i> เช็ครายวัน</div>'
     html += `<div style="color:var(--muted);">เฉลี่ย ~${avg.toFixed(1)} orders/วัน</div>`
     html += zeroDays.length
       ? `<div style="color:#fca5a5;">⚠️ วันที่ไม่มีออเดอร์เลย: ${zeroDays.map(d => d.day).join(', ')}</div>`
       : '<div style="color:#34d399;">✓ ทุกวันมีออเดอร์ ไม่มีวันไหนเป็น 0</div>'
     if (lowDays.length) html += `<div style="color:#fbbf24;">⚠ ออเดอร์ต่ำผิดปกติ: ${lowDays.map(d => d.day + ' (' + d.count + ')').join(', ')}</div>`
     if (highDays.length) html += `<div style="color:#fbbf24;">⚠ ออเดอร์สูงผิดปกติ: ${highDays.map(d => d.day + ' (' + d.count + ')').join(', ')}</div>`
-    html += '<div style="margin:8px 0 4px;font-weight:600;">🔁 เช็ค order_id ซ้ำ</div>'
+    html += '<div style="margin:8px 0 4px;font-weight:600;"><i class="ui-ic ic-refresh"></i> เช็ค order_id ซ้ำ</div>'
     html += dupIds.length
       ? `<div style="color:#fca5a5;">⚠️ พบ order_id ซ้ำ ${dupIds.length} รายการ เช่น ${dupIds.slice(0, 5).map(([id, c]) => id + ' x' + c).join(', ')}</div>`
       : '<div style="color:#34d399;">✓ ไม่มี order_id ซ้ำภายในเดือนนี้</div>'
     html += '</div>'
     diagEl.innerHTML = html
   } catch (err) {
-    diagEl.innerHTML = `<div style="color:#fca5a5;font-size:0.72rem;">❌ วิเคราะห์ไม่สำเร็จ: ${err.message}</div>`
+    diagEl.innerHTML = `<div style="color:#fca5a5;font-size:12px;">❌ วิเคราะห์ไม่สำเร็จ: ${err.message}</div>`
   }
 }
 
@@ -1288,12 +1288,12 @@ function guessColumn(headers, keywords) {
 // (2026-10-05) เอาเครื่องมือ "อัปเดต Order Channel / Creator (TikTok)" ออก — การอัปไฟล์คำสั่งซื้อ TikTok ปกติเก็บ 2 ช่องนี้ให้แล้ว
 
 async function executeBulkDelete(channel, from, to, ordersCount, skuCount) {
-  bulkDeleteResultEl.innerHTML = '<div style="font-size:0.72rem;color:var(--muted);">⏳ กำลังลบ...</div>'
+  bulkDeleteResultEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">⏳ กำลังลบ...</div>'
   try {
     // (2026-12-03) ช่องทางที่ดึงออเดอร์จาก API (ตั้งแต่วันเริ่มใช้) ไม่ต้องลบ — ปิดเดือนด้วยการอัปไฟล์บัญชีที่หน้าปิดเดือน
     { const { data: sw, error: swErr } = await DB.from('api_core_switch').select('from_date').eq('channel', channel).limit(1)
       if (swErr) throw swErr
-      if (sw && sw[0] && to >= String(sw[0].from_date)) { bulkDeleteResultEl.innerHTML = `<div style="font-size:0.74rem;color:var(--text);">ช่องทาง ${channel} ดึงออเดอร์จาก API ตั้งแต่ ${String(sw[0].from_date).slice(0, 10)} — ไม่ต้องลบ อัปไฟล์บัญชีที่หน้าปิดเดือนได้เลย ระบบจะเทียบและแก้ให้เอง</div>`; return } }
+      if (sw && sw[0] && to >= String(sw[0].from_date)) { bulkDeleteResultEl.innerHTML = `<div style="font-size:12px;color:var(--text);">ช่องทาง ${channel} ดึงออเดอร์จาก API ตั้งแต่ ${String(sw[0].from_date).slice(0, 10)} — ไม่ต้องลบ อัปไฟล์บัญชีที่หน้าปิดเดือนได้เลย ระบบจะเทียบและแก้ให้เอง</div>`; return } }
     // ลบ sku_revenue ก่อนเสมอ (กัน FK/ข้อมูลกำพร้า)
     const { error: e1 } = await DB.from('sku_revenue').delete().eq('channel', channel).gte('date', from).lte('date', to).not('order_id', 'like', 'MTSO-*')   // (2026-09-30) ไม่ลบยอด MT จากไฟล์รายงานร้าน
     if (e1) throw e1
@@ -1305,9 +1305,9 @@ async function executeBulkDelete(channel, from, to, ordersCount, skuCount) {
     const { count: leftS, error: e4 } = await DB.from('sku_revenue').select('*', { count: 'exact', head: true }).eq('channel', channel).gte('date', from).lte('date', to).not('order_id', 'like', 'MTSO-*')
     if (e4) throw e4
     if ((leftO || 0) > 0 || (leftS || 0) > 0) throw new Error(`ลบไม่ครบ ยังเหลือ ${(leftO || 0).toLocaleString()} orders / ${(leftS || 0).toLocaleString()} sku_revenue — บัญชีนี้อาจไม่มีสิทธิ์ลบ หรือเดือนนี้ปิดบัญชีแล้ว ติดต่อผู้ดูแลระบบ`)
-    bulkDeleteResultEl.innerHTML = `<div style="font-size:0.74rem;color:#34d399;">✅ ลบสำเร็จ ${(ordersCount||0).toLocaleString()} orders / ${(skuCount||0).toLocaleString()} sku_revenue (${channel}, ${from} – ${to}) — อัพโหลดไฟล์ใหม่ได้เลย</div>`
+    bulkDeleteResultEl.innerHTML = `<div style="font-size:12px;color:#34d399;">✅ ลบสำเร็จ ${(ordersCount||0).toLocaleString()} orders / ${(skuCount||0).toLocaleString()} sku_revenue (${channel}, ${from} – ${to}) — อัพโหลดไฟล์ใหม่ได้เลย</div>`
   } catch (err) {
-    bulkDeleteResultEl.innerHTML = `<div style="color:#fca5a5;font-size:0.72rem;">❌ ลบไม่สำเร็จ: ${err.message}</div>`
+    bulkDeleteResultEl.innerHTML = `<div style="color:#fca5a5;font-size:12px;">❌ ลบไม่สำเร็จ: ${err.message}</div>`
   }
 }
 
@@ -1321,7 +1321,7 @@ function timeAgo(dateStr) {
   return Math.floor(diff/86400) + ' วันที่แล้ว'
 }
 
-const CHANNEL_ICON = { Facebook:'📘', TikTok:'🎵', Shopee:'🛒', Lazada:'🛍️', 'ตัวแทน':'🏪', 'Modern Trade':'🏬' }
+const CHANNEL_ICON = { Facebook:'--ch-facebook,#1877F2', TikTok:'--ch-tiktok,#111', Shopee:'--ch-shopee,#EE4D2D', Lazada:'--ch-lazada,#0F146D', 'ตัวแทน':'--text3,#8b95a7', 'Modern Trade':'--text3,#8b95a7' }   // (2026-12-24) จุดสีช่องทาง แทน emoji
 
 // (2026-10-05) ประวัติการอัปโหลด: หน้าละ 10 รายการ + เลือกหน้า
 let _histLogs = [], _histPage = 1
@@ -1330,8 +1330,8 @@ function histItemHtml(log) {
       const isError = log.status === 'error'
       const isSettlement = log.upload_type === 'settlement'
       const badgeClass = isError ? 'history-badge-error' : (isSettlement ? 'history-badge-settlement' : 'history-badge-order')
-      const badgeText = isError ? '✕ ผิดพลาด' : (isSettlement ? '💰 รับเงิน' : '📦 ออเดอร์')
-      const icon = CHANNEL_ICON[log.channel] || '📄'
+      const badgeText = isError ? '✕ ผิดพลาด' : (isSettlement ? 'รับเงิน' : 'ออเดอร์')
+      const icon = `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:2px;background:var(${CHANNEL_ICON[log.channel] || '--text3,#8b95a7'})"></i>`
       let detail = ''
       if (isError) detail = `<span style="color:#fca5a5">${log.error_message || 'เกิดข้อผิดพลาด'}</span>`
       else if (isSettlement) detail = `Match สำเร็จ ${(log.success_count||0).toLocaleString()} · ไม่เจอ ${(log.not_matched_count||0).toLocaleString()}`
@@ -1340,7 +1340,7 @@ function histItemHtml(log) {
       const canDelete = !isError && !isSettlement && log.sub_channel
       const safeSubCh = (log.sub_channel||'').replace(/'/g, "\\'")
       const deleteBtn = canDelete
-        ? `<button class="btn-delete-log" onclick="confirmDeleteLog(event,'${log.id}','${safeSubCh}','${log.created_at}','${log.channel}')">🗑 ลบ</button>`
+        ? `<button class="btn-delete-log" onclick="confirmDeleteLog(event,'${log.id}','${safeSubCh}','${log.created_at}','${log.channel}')"><i class="ui-ic ic-trash"></i> ลบ</button>`
         : ''
       return `
         <div class="history-item" id="log-item-${log.id}">
@@ -1413,8 +1413,8 @@ window.confirmDeleteLog = async function(e, logId, subChannel, createdAt, channe
   const confirmEl = document.getElementById('log-confirm-' + logId)
   if (!confirmEl) return
   confirmEl.style.display = 'block'
-  confirmEl.innerHTML = '<div style="font-size:0.72rem;color:var(--muted);padding:6px 0;">⏳ กำลังนับออเดอร์ของการอัปครั้งนี้...</div>'
-  const cancelBtn = `<button onclick="document.getElementById('log-confirm-${logId}').style.display='none'" style="background:none;border:1px solid var(--border2);color:var(--muted);padding:6px 14px;border-radius:6px;font-size:0.78rem;cursor:pointer;font-family:inherit;">ปิด</button>`
+  confirmEl.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 0;">⏳ กำลังนับออเดอร์ของการอัปครั้งนี้...</div>'
+  const cancelBtn = `<button onclick="document.getElementById('log-confirm-${logId}').style.display='none'" style="background:none;border:1px solid var(--border2);color:var(--muted);padding:6px 14px;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit;">ปิด</button>`
   try {
     if (await channelOnApi(channel)) {
       confirmEl.innerHTML = `<div class="delete-confirm"><div style="margin-bottom:8px;color:var(--text);">ช่องทาง ${channel} ดึงออเดอร์จาก API แล้ว ไฟล์ที่อัปเก็บเป็นสำรองเท่านั้น จึงไม่ต้องลบ</div>${cancelBtn}</div>`
@@ -1425,20 +1425,20 @@ window.confirmDeleteLog = async function(e, logId, subChannel, createdAt, channe
     confirmEl.innerHTML = `
       <div class="delete-confirm">
         <div style="margin-bottom:8px;color:var(--text);">⚠️ ลบออเดอร์ที่การอัปครั้งนี้เพิ่มเข้ามา <strong style="color:#f87171;">${ids.length.toLocaleString()} ออเดอร์</strong> (${channel})?</div>
-        <div style="font-size:0.68rem;color:var(--muted);margin-bottom:10px;">ออเดอร์ที่มีอยู่แล้วจากการอัปครั้งก่อนจะไม่ถูกลบ — ลบแล้วอัปไฟล์ที่ถูกต้องใหม่ได้เลย</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">ออเดอร์ที่มีอยู่แล้วจากการอัปครั้งก่อนจะไม่ถูกลบ — ลบแล้วอัปไฟล์ที่ถูกต้องใหม่ได้เลย</div>
         <div style="display:flex;gap:8px;">
-          <button onclick="executeDeleteLog('${logId}','${channel}')" style="background:var(--danger);color:white;border:none;padding:6px 16px;border-radius:6px;font-size:0.78rem;cursor:pointer;font-family:inherit;font-weight:600;">✓ ยืนยันลบ</button>
+          <button onclick="executeDeleteLog('${logId}','${channel}')" style="background:var(--danger);color:white;border:none;padding:6px 16px;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit;font-weight:600;">✓ ยืนยันลบ</button>
           ${cancelBtn.replace('>ปิด<', '>ยกเลิก<')}
         </div>
       </div>`
   } catch (err) {
-    confirmEl.innerHTML = `<div style="font-size:0.72rem;color:#fca5a5;padding:6px 0;">❌ นับออเดอร์ไม่สำเร็จ: ${err.message}</div>`
+    confirmEl.innerHTML = `<div style="font-size:12px;color:#fca5a5;padding:6px 0;">❌ นับออเดอร์ไม่สำเร็จ: ${err.message}</div>`
   }
 }
 
 window.executeDeleteLog = async function(logId, channel) {
   const confirmEl = document.getElementById('log-confirm-' + logId)
-  if (confirmEl) confirmEl.innerHTML = '<div style="font-size:0.72rem;color:var(--muted);padding:6px 0;">⏳ กำลังลบ...</div>'
+  if (confirmEl) confirmEl.innerHTML = '<div style="font-size:12px;color:var(--muted);padding:6px 0;">⏳ กำลังลบ...</div>'
   try {
     const ids = (window._delIds && window._delIds[logId]) || []
     if (ids.length) {
@@ -1470,7 +1470,7 @@ window.executeDeleteLog = async function(logId, channel) {
     showDeleteToast(`✅ ลบสำเร็จ ${ids.length} ออเดอร์ (${channel}) — อัพโหลดใหม่ได้เลย`)
   } catch(err) {
     console.error('deleteLog failed:', err)
-    if (confirmEl) confirmEl.innerHTML = `<div style="font-size:0.72rem;color:#fca5a5;padding:6px 0;">❌ ลบไม่สำเร็จ: ${err.message}</div>`
+    if (confirmEl) confirmEl.innerHTML = `<div style="font-size:12px;color:#fca5a5;padding:6px 0;">❌ ลบไม่สำเร็จ: ${err.message}</div>`
   }
 }
 
@@ -1479,7 +1479,7 @@ function showDeleteToast(msg) {
   if (!toast) {
     toast = document.createElement('div')
     toast.id = 'deleteToast'
-    toast.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#10b981;color:white;padding:10px 18px;border-radius:8px;font-size:0.82rem;font-family:inherit;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.3);transition:opacity 0.3s;'
+    toast.style.cssText = 'position:fixed;bottom:24px;right:24px;background:#10b981;color:white;padding:10px 18px;border-radius:8px;font-size:13px;font-family:inherit;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.3);transition:opacity 0.3s;'
     document.body.appendChild(toast)
   }
   toast.textContent = msg; toast.style.opacity = '1'
@@ -1633,17 +1633,17 @@ async function sweepStaleNulls() {
   const { channel: ch, from, to } = _settlementSweepRange
   const btn = document.getElementById('btnSweepNulls')
   const resultEl = document.getElementById('sweepResult')
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ กำลังกวาด...' }
+  if (btn) { btn.disabled = true; btn.textContent = 'กำลังกวาด...' }
   try {
     const { error: e1 } = await DB.from('orders').update({ settled: false }).eq('channel', ch).is('settled', null).gte('date', from).lte('date', to)
     if (e1) throw e1
     const { error: e2 } = await DB.from('sku_revenue').update({ settled: 'False' }).eq('channel', ch).is('settled', null).gte('date', from).lte('date', to)
     if (e2) console.error('sku_revenue sweep failed', e2)
-    if (resultEl) resultEl.innerHTML = `<div style="color:#34d399;font-size:0.78rem;margin-top:8px;">✅ กวาดเรียบร้อย — ออเดอร์ที่ค้าง NULL ในช่วง ${from} – ${to} ของ ${ch} ถูกตั้งเป็น false ทั้งหมดแล้ว</div>`
+    if (resultEl) resultEl.innerHTML = `<div style="color:#34d399;font-size:13px;margin-top:8px;">✅ กวาดเรียบร้อย — ออเดอร์ที่ค้าง NULL ในช่วง ${from} – ${to} ของ ${ch} ถูกตั้งเป็น false ทั้งหมดแล้ว</div>`
     if (btn) btn.style.display = 'none'
   } catch (err) {
-    if (resultEl) resultEl.innerHTML = `<div style="color:#ef4444;font-size:0.78rem;margin-top:8px;">❌ กวาดไม่สำเร็จ: ${err.message}</div>`
-    if (btn) { btn.disabled = false; btn.textContent = '🧹 กวาด NULL ที่เหลือให้เป็น false' }
+    if (resultEl) resultEl.innerHTML = `<div style="color:#ef4444;font-size:13px;margin-top:8px;">❌ กวาดไม่สำเร็จ: ${err.message}</div>`
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ui-ic ic-refresh"></i> กวาด NULL ที่เหลือให้เป็น false' }
   }
 }
 let uploadMode = 'order'
@@ -1943,14 +1943,14 @@ function clDetail(ch, d, applied) {
   const td = 'padding:6px 8px;border-bottom:1px solid var(--border2);', r = 'text-align:right;'
   const shops = d.shops || [], ok = !applied && shops.length && !shops.some(x => x.problem)
   const el = document.getElementById('clDet-' + ch); if (!el) return
-  el.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:0.8rem;font-variant-numeric:tabular-nums;margin-top:6px;">
+  el.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;margin-top:6px;">
       <thead><tr><th style="${td}text-align:left;">ร้าน</th><th style="${td}${r}">ออเดอร์</th><th style="${td}${r}">ยอดสุทธิ</th><th style="${td}${r}">ยกเลิก / คืน</th><th style="${td}text-align:left;">จะเปลี่ยนในระบบ</th></tr></thead>
       <tbody>${shops.map(x => `<tr><td style="${td}">${x.sub || '—'}</td>
-        <td style="${td}${r}">${clNf(x.file.n)}<div style="font-size:0.7rem;color:var(--muted);">ตอนนี้ ${clNf(x.now.n)}</div></td>
-        <td style="${td}${r}">${clNf(x.file.net)}<div style="font-size:0.7rem;color:var(--muted);">ตอนนี้ ${clNf(x.now.net)}</div></td>
-        <td style="${td}${r}">${clNf(x.file.cancel)} / ${clNf(x.file.returned)}<div style="font-size:0.7rem;color:var(--muted);">ตอนนี้ ${clNf(x.now.cancel)} / ${clNf(x.now.returned)}</div></td>
+        <td style="${td}${r}">${clNf(x.file.n)}<div style="font-size:11px;color:var(--muted);">ตอนนี้ ${clNf(x.now.n)}</div></td>
+        <td style="${td}${r}">${clNf(x.file.net)}<div style="font-size:11px;color:var(--muted);">ตอนนี้ ${clNf(x.now.net)}</div></td>
+        <td style="${td}${r}">${clNf(x.file.cancel)} / ${clNf(x.file.returned)}<div style="font-size:11px;color:var(--muted);">ตอนนี้ ${clNf(x.now.cancel)} / ${clNf(x.now.returned)}</div></td>
         <td style="${td}">แก้ ${clNf(x.change)} · เพิ่ม ${clNf(x.add)} · ลบ ${clNf(x.remove)}${x.problem ? `<div style="color:var(--red,#ef4444);margin-top:2px;">⚠️ ${x.problem}</div>` : ''}</td></tr>`).join('') || `<tr><td colspan="5" style="${td}">ยังไม่มีไฟล์บัญชีของเดือนนี้</td></tr>`}</tbody></table>
-    <div style="display:flex;gap:10px;align-items:center;margin-top:10px;">${ok ? `<button class="cl-btn pri" onclick="clApply('${ch}')">🔒 ปิดเดือน ${ch}</button><span class="cl-s">ตัวเลขซ้าย = ตามไฟล์บัญชี · "ตอนนี้" = ในระบบ</span>` : applied ? `<span class="cl-ok" style="font-size:0.85rem;">✓ ปิดเดือนแล้ว · แก้ ${clNf(d.updated)} · เพิ่ม ${clNf(d.added)} · ลบ ${clNf(d.removed)} ออเดอร์ · ตัวเลขบน Dashboard อัปเดตภายใน 1 ชั่วโมง</span>` : '<span class="cl-s">แก้ตามข้อ ⚠️ ก่อน แล้วกดตรวจอีกครั้ง</span>'}</div>`
+    <div style="display:flex;gap:10px;align-items:center;margin-top:10px;">${ok ? `<button class="cl-btn pri" onclick="clApply('${ch}')"><i class="ui-ic ic-lock"></i> ปิดเดือน ${ch}</button><span class="cl-s">ตัวเลขซ้าย = ตามไฟล์บัญชี · "ตอนนี้" = ในระบบ</span>` : applied ? `<span class="cl-ok" style="font-size:14px;">✓ ปิดเดือนแล้ว · แก้ ${clNf(d.updated)} · เพิ่ม ${clNf(d.added)} · ลบ ${clNf(d.removed)} ออเดอร์ · ตัวเลขบน Dashboard อัปเดตภายใน 1 ชั่วโมง</span>` : '<span class="cl-s">แก้ตามข้อ ⚠️ ก่อน แล้วกดตรวจอีกครั้ง</span>'}</div>`
 }
 window.clCheck = async function (ch, silent) {
   _clCheck = ch; _clOpen = ch; document.querySelectorAll('.cl-step').forEach(el => el.classList.toggle('open', el.dataset.k === ch))
@@ -2011,7 +2011,7 @@ async function alLoadHistory() {
   const rows = data || []
   const a = rows.find(r => r.status === 'active')
   act.innerHTML = a ? `<b>ใช้อยู่ตอนนี้:</b> ${(a.closed || []).length ? `ปิดบัญชีแล้ว ${alM(a.closed[0])} – ${alM(a.closed[a.closed.length - 1])}` : ''} · ใช้งานตั้งแต่ ${a.activated_at ? new Date(a.activated_at).toLocaleString('th-TH') : '-'} · <a href="${alE(a.url)}" target="_blank" rel="noopener">เปิดไฟล์</a>` : 'ยังไม่มีลิงก์ที่ใช้งาน'
-  h.innerHTML = rows.length ? `<table style="width:100%;border-collapse:collapse;font-size:0.8rem;"><thead><tr>
+  h.innerHTML = rows.length ? `<table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr>
       <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border2);">สถานะ</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border2);">เดือนที่ปิดแล้ว</th>
       <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border2);">เพิ่ม / แก้</th><th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--border2);">ส่งเมื่อ</th><th style="padding:6px 8px;border-bottom:1px solid var(--border2);"></th></tr></thead><tbody>`
     + rows.map(r => { const s = AL_ST[r.status] || [r.status, '#6b7280']; const c = r.closed || [];
@@ -2067,7 +2067,7 @@ function alRender(id, st) {
   const b = document.getElementById('btnAlActivate')
   if (b) b.addEventListener('click', async () => {
     if (!(await uiConfirm('ใช้ลิงก์นี้แทนลิงก์เดิม', { text: `เดือนใหม่: ${nm.map(alM).join(', ') || 'ไม่มี'}${ch.length ? `\nแก้ย้อนหลัง: ${ch.map(alM).join(', ')}` : ''}${bad.length ? `\n⚠️ ยังมี ${bad.length} เรื่องที่ควรแก้ก่อน` : ''}`, ok: 'ใช้งานลิงก์นี้' }))) return
-    b.disabled = true; b.textContent = '⏳ กำลังโหลด…'
+    b.disabled = true; b.textContent = 'กำลังโหลด…'
     const { data, error } = await DB.rpc('acct_source_activate', { p_id: id })
     if (error) { b.disabled = false; b.textContent = '✓ ใช้งานลิงก์นี้'; uiAlert('ใช้งานไม่สำเร็จ', { text: error.message, tone: 'bad' }); return }
     out.innerHTML = `<div class="al-verdict ok"><div class="al-vi">✅</div><div class="al-vt"><b>ใช้งานลิงก์ใหม่แล้ว</b><span>Business Insight คำนวณใหม่ภายใน ~2 นาที</span></div></div>`
@@ -2124,19 +2124,19 @@ function renderFileRows() {
   const fileListEl = document.getElementById('fileListRows')
   if (!files.length) {
     dropLabel.classList.remove('has-file')
-    document.getElementById('dropIcon').textContent = '📂'
+    document.getElementById('dropIcon').innerHTML = '<i class="ui-ic ic-folder"></i> '
     document.getElementById('dropMain').innerHTML = '<strong>คลิกเพื่อเลือกไฟล์</strong> หรือลากมาวาง (เลือกหลายไฟล์ได้)'
     document.getElementById('dropSub').textContent = '.xlsx .xls .csv'
     fileListEl.innerHTML = ''; return
   }
   dropLabel.classList.add('has-file')
-  document.getElementById('dropIcon').textContent = '✅'
+  document.getElementById('dropIcon').innerHTML = '<i class="ui-ic ic-doc"></i>'
   const totalKB = files.reduce((s, f) => s + f.size, 0) / 1024
   document.getElementById('dropMain').innerHTML = '<strong style="color:#10b981">เลือกแล้ว ' + files.length + ' ไฟล์</strong>'
   document.getElementById('dropSub').textContent = 'รวม ' + totalKB.toFixed(0) + ' KB'
   fileListEl.innerHTML = files.map((f, i) => `
     <div class="file-row">
-      <span class="file-row-icon">📄</span>
+      <span class="file-row-icon"><i class="ui-ic ic-doc"></i></span>
       <span class="file-row-name">${f.name}</span>
       <span class="file-row-size">${(f.size/1024).toFixed(0)} KB</span>
       <span class="file-row-remove" onclick="removeSelectedFile(${i})">✕</span>
@@ -2194,7 +2194,7 @@ function buildMapping() {
   FIELDS.forEach(f => {
     if (f.key === 'sub_channel' && forcedSubDisplay) {
       const item = document.createElement('div'); item.className = 'map-item'
-      item.innerHTML = `<div><span class="map-field-name">${f.label}</span><span class="badge badge-auto">✓ auto</span></div><div style="font-size:0.8rem;color:#10b981;padding:6px 8px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:6px">${forcedSubDisplay}</div>`
+      item.innerHTML = `<div><span class="map-field-name">${f.label}</span><span class="badge badge-auto">✓ auto</span></div><div style="font-size:13px;color:#10b981;padding:6px 8px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:6px">${forcedSubDisplay}</div>`
       wrap.appendChild(item); return
     }
     const matched = autoMatch(f.keywords, rawHeaders)
@@ -2317,9 +2317,9 @@ async function handleConfirm() {
           </div>
           <div class="success-divider"><div class="success-action-label">ต้องการทำอะไรต่อ?</div>
           <div class="success-actions">
-            <button class="action-card" onclick="location.reload()"><span class="action-card-icon">📤</span><div><div class="action-card-title">อัพโหลดต่อ</div><div class="action-card-sub">ช่องทางถัดไป</div></div></button>
-            <button class="action-card" onclick="window.open('dashboard.html','_blank')"><span class="action-card-icon">📊</span><div><div class="action-card-title">ดู Dashboard</div><div class="action-card-sub">ยอดขายล่าสุด</div></div></button>
-            <button class="action-card" onclick="location.href='index.html'"><span class="action-card-icon">🏠</span><div><div class="action-card-title">หน้าแรก</div><div class="action-card-sub">กลับเมนูหลัก</div></div></button>
+            <button class="action-card" onclick="location.reload()"><span class="action-card-icon"><i class="ui-ic ic-up"></i></span><div><div class="action-card-title">อัพโหลดต่อ</div><div class="action-card-sub">ช่องทางถัดไป</div></div></button>
+            <button class="action-card" onclick="window.open('dashboard.html','_blank')"><span class="action-card-icon"><i class="ui-ic ic-chart"></i></span><div><div class="action-card-title">ดู Dashboard</div><div class="action-card-sub">ยอดขายล่าสุด</div></div></button>
+            <button class="action-card" onclick="location.href='index.html'"><span class="action-card-icon"><i class="ui-ic ic-home"></i></span><div><div class="action-card-title">หน้าแรก</div><div class="action-card-sub">กลับเมนูหลัก</div></div></button>
           </div></div></div>`
     } catch(e) {
       al.className='alert alert-error'; al.textContent='เกิดข้อผิดพลาด: '+e.message; al.style.display='block'
@@ -2430,9 +2430,9 @@ async function handleConfirm() {
 
       const unmatchedTableHTML = notMatched > 0 ? `
         <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border);">
-          <div style="font-size:0.78rem;font-weight:600;color:#fb923c;margin-bottom:6px;">⚠️ ออเดอร์ที่หาไม่เจอใน DB (${notMatched} รายการ)</div>
-          ${hasRealAmount ? `<div style="font-size:0.72rem;color:#ef4444;font-weight:600;margin-bottom:6px;">🚨 มีบางรายการที่ยอดเงิน > 0 — ต้องตรวจสอบด่วน อาจยังไม่ได้อัพออเดอร์เข้าระบบ</div>` : `<div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px;">✅ ทุกรายการยอดเงิน = 0 — น่าจะเป็นออเดอร์ยกเลิก ไม่ต้องกังวล</div>`}
-          <table style="width:100%;border-collapse:collapse;font-size:0.75rem;">
+          <div style="font-size:13px;font-weight:600;color:#fb923c;margin-bottom:6px;">⚠️ ออเดอร์ที่หาไม่เจอใน DB (${notMatched} รายการ)</div>
+          ${hasRealAmount ? `<div style="font-size:12px;color:#ef4444;font-weight:600;margin-bottom:6px;">🚨 มีบางรายการที่ยอดเงิน > 0 — ต้องตรวจสอบด่วน อาจยังไม่ได้อัพออเดอร์เข้าระบบ</div>` : `<div style="font-size:12px;color:var(--muted);margin-bottom:6px;">✅ ทุกรายการยอดเงิน = 0 — น่าจะเป็นออเดอร์ยกเลิก ไม่ต้องกังวล</div>`}
+          <table style="width:100%;border-collapse:collapse;font-size:12px;">
             <thead><tr style="background:rgba(251,146,60,0.1);">
               <th style="padding:6px 10px;text-align:left;color:var(--muted);border-bottom:1px solid var(--border);">วันที่สร้างออเดอร์</th>
               <th style="padding:6px 10px;text-align:center;color:var(--muted);border-bottom:1px solid var(--border);">จำนวน</th>
@@ -2450,8 +2450,8 @@ async function handleConfirm() {
                   <td style="padding:6px 10px;color:var(--text);font-weight:600;">${date}</td>
                   <td style="padding:6px 10px;text-align:center;color:#fb923c;font-weight:600;">${orders.length}</td>
                   <td style="padding:6px 10px;text-align:right;color:${hasAmt?'#ef4444':'var(--muted)'};font-weight:${hasAmt?'600':'400'};">${totalAmt.toLocaleString('th-TH',{minimumFractionDigits:2})}</td>
-                  <td style="padding:6px 10px;color:${statusColor};font-size:0.7rem;font-weight:600;">${statusText}</td>
-                  <td style="padding:6px 10px;color:var(--muted);font-family:'Sarabun',sans-serif;font-size:0.7rem;">${orders.slice(0,2).map(o=>o.order_id).join(', ')}${orders.length>2?' ...':''}</td>
+                  <td style="padding:6px 10px;color:${statusColor};font-size:11px;font-weight:600;">${statusText}</td>
+                  <td style="padding:6px 10px;color:var(--muted);font-family:'Sarabun',sans-serif;font-size:11px;">${orders.slice(0,2).map(o=>o.order_id).join(', ')}${orders.length>2?' ...':''}</td>
                 </tr>`
               }).join('')}
             </tbody>
@@ -2460,9 +2460,9 @@ async function handleConfirm() {
 
       const failedRowsHTML = failedRows.length > 0 ? `
         <div style="margin-top:16px;padding:12px 14px;border-radius:8px;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.3);">
-          <div style="font-size:0.78rem;color:#ef4444;font-weight:600;margin-bottom:6px;">🚨 ${failedRows.length.toLocaleString()} ออเดอร์ update ไม่สำเร็จแม้ retry แล้ว (เน็ต/เซิร์ฟเวอร์หลุดยาวจริงๆ) — ไม่กระทบออเดอร์อื่นที่เหลือ</div>
-          <div style="font-size:0.72rem;color:var(--muted);margin-bottom:8px;">แก้ได้ง่ายๆ: กด "อัพรับเงินต่อ" แล้วเลือกไฟล์เดิมอัพซ้ำอีกรอบ — ระบบจะ update ทับค่าเดิมแค่ ${failedRows.length.toLocaleString()} แถวนี้ ไม่ซ้ำซ้อนกับที่ทำสำเร็จไปแล้ว</div>
-          <div style="max-height:120px;overflow-y:auto;font-family:'Sarabun',sans-serif;font-size:0.7rem;color:var(--muted);">
+          <div style="font-size:13px;color:#ef4444;font-weight:600;margin-bottom:6px;">🚨 ${failedRows.length.toLocaleString()} ออเดอร์ update ไม่สำเร็จแม้ retry แล้ว (เน็ต/เซิร์ฟเวอร์หลุดยาวจริงๆ) — ไม่กระทบออเดอร์อื่นที่เหลือ</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">แก้ได้ง่ายๆ: กด "อัพรับเงินต่อ" แล้วเลือกไฟล์เดิมอัพซ้ำอีกรอบ — ระบบจะ update ทับค่าเดิมแค่ ${failedRows.length.toLocaleString()} แถวนี้ ไม่ซ้ำซ้อนกับที่ทำสำเร็จไปแล้ว</div>
+          <div style="max-height:120px;overflow-y:auto;font-family:'Sarabun',sans-serif;font-size:11px;color:var(--muted);">
             ${failedRows.slice(0,50).map(r => `${r.order_id} — ${r.error}`).join('<br>')}
             ${failedRows.length > 50 ? `<br>...และอีก ${failedRows.length - 50} รายการ` : ''}
           </div>
@@ -2483,18 +2483,18 @@ async function handleConfirm() {
           </div>
           ${staleNullCount > 0 ? `
           <div style="margin-top:16px;padding:12px 14px;border-radius:8px;background:rgba(251,146,60,0.08);border:1px solid rgba(251,146,60,0.3);">
-            <div style="font-size:0.78rem;color:#fb923c;font-weight:600;margin-bottom:6px;">⚠️ พบออเดอร์ ${staleNullCount.toLocaleString()} รายการ ในช่วง ${sweepFrom}–${sweepTo} ของ ${channel} ที่ยังเป็น settled=NULL ค้างมาจากก่อนหน้านี้ (ไม่เกี่ยวกับไฟล์รอบนี้)</div>
-            <div style="font-size:0.72rem;color:var(--muted);margin-bottom:10px;">ออเดอร์เหล่านี้ไม่ได้อยู่ในไฟล์รับเงินรอบนี้เลย ตามกฎที่ตกลงกันไว้ควรตั้งเป็น false (ยังไม่ได้เงิน) — กดกวาดให้ถูกต้องได้เลย</div>
-            <button class="btn-sync" id="btnSweepNulls" onclick="sweepStaleNulls()" style="background:#fb923c;color:white;">🧹 กวาด NULL ที่เหลือให้เป็น false</button>
+            <div style="font-size:13px;color:#fb923c;font-weight:600;margin-bottom:6px;">⚠️ พบออเดอร์ ${staleNullCount.toLocaleString()} รายการ ในช่วง ${sweepFrom}–${sweepTo} ของ ${channel} ที่ยังเป็น settled=NULL ค้างมาจากก่อนหน้านี้ (ไม่เกี่ยวกับไฟล์รอบนี้)</div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:10px;">ออเดอร์เหล่านี้ไม่ได้อยู่ในไฟล์รับเงินรอบนี้เลย ตามกฎที่ตกลงกันไว้ควรตั้งเป็น false (ยังไม่ได้เงิน) — กดกวาดให้ถูกต้องได้เลย</div>
+            <button class="btn-sync" id="btnSweepNulls" onclick="sweepStaleNulls()" style="background:#fb923c;color:white;"><i class="ui-ic ic-refresh"></i> กวาด NULL ที่เหลือให้เป็น false</button>
             <div id="sweepResult"></div>
           </div>` : ''}
           ${failedRowsHTML}
           ${unmatchedTableHTML}
           <div class="success-divider"><div class="success-action-label">ต้องการทำอะไรต่อ?</div>
           <div class="success-actions">
-            <button class="action-card" onclick="location.reload()"><span class="action-card-icon">💰</span><div><div class="action-card-title">อัพรับเงินต่อ</div><div class="action-card-sub">platform ถัดไป</div></div></button>
-            <button class="action-card" onclick="window.open('dashboard.html','_blank')"><span class="action-card-icon">📊</span><div><div class="action-card-title">ดู Dashboard</div><div class="action-card-sub">ยอดขายล่าสุด</div></div></button>
-            <button class="action-card" onclick="location.href='index.html'"><span class="action-card-icon">🏠</span><div><div class="action-card-title">หน้าแรก</div><div class="action-card-sub">กลับเมนูหลัก</div></div></button>
+            <button class="action-card" onclick="location.reload()"><span class="action-card-icon"><i class="ui-ic ic-money"></i></span><div><div class="action-card-title">อัพรับเงินต่อ</div><div class="action-card-sub">platform ถัดไป</div></div></button>
+            <button class="action-card" onclick="window.open('dashboard.html','_blank')"><span class="action-card-icon"><i class="ui-ic ic-chart"></i></span><div><div class="action-card-title">ดู Dashboard</div><div class="action-card-sub">ยอดขายล่าสุด</div></div></button>
+            <button class="action-card" onclick="location.href='index.html'"><span class="action-card-icon"><i class="ui-ic ic-home"></i></span><div><div class="action-card-title">หน้าแรก</div><div class="action-card-sub">กลับเมนูหลัก</div></div></button>
           </div></div></div>`
     } catch(e) {
       al.className = 'alert alert-error'; al.textContent = 'เกิดข้อผิดพลาด: ' + e.message; al.style.display = 'block'
@@ -2557,9 +2557,9 @@ async function handleConfirm() {
         </div>
         <div class="success-divider"><div class="success-action-label">ต้องการทำอะไรต่อ?</div>
         <div class="success-actions">
-          <button class="action-card" onclick="location.reload()"><span class="action-card-icon">📤</span><div><div class="action-card-title">อัพโหลดต่อ</div><div class="action-card-sub">ช่องทางถัดไป</div></div></button>
-          <button class="action-card" onclick="window.open('dashboard.html','_blank')"><span class="action-card-icon">📊</span><div><div class="action-card-title">ดู Dashboard</div><div class="action-card-sub">ยอดขายล่าสุด</div></div></button>
-          <button class="action-card" onclick="location.href='index.html'"><span class="action-card-icon">🏠</span><div><div class="action-card-title">หน้าแรก</div><div class="action-card-sub">กลับเมนูหลัก</div></div></button>
+          <button class="action-card" onclick="location.reload()"><span class="action-card-icon"><i class="ui-ic ic-up"></i></span><div><div class="action-card-title">อัพโหลดต่อ</div><div class="action-card-sub">ช่องทางถัดไป</div></div></button>
+          <button class="action-card" onclick="window.open('dashboard.html','_blank')"><span class="action-card-icon"><i class="ui-ic ic-chart"></i></span><div><div class="action-card-title">ดู Dashboard</div><div class="action-card-sub">ยอดขายล่าสุด</div></div></button>
+          <button class="action-card" onclick="location.href='index.html'"><span class="action-card-icon"><i class="ui-ic ic-home"></i></span><div><div class="action-card-title">หน้าแรก</div><div class="action-card-sub">กลับเมนูหลัก</div></div></button>
         </div></div></div>`
   } catch(e) {
     al.className = 'alert alert-error'; al.textContent = 'เกิดข้อผิดพลาด: ' + e.message; al.style.display = 'block'

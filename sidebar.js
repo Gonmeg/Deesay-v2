@@ -175,23 +175,23 @@
   /* (2026-12-03) ปุ่มสลับระบบ (หัวเมนู) + กล่องลอย สลับระบบ / ฟันเฟือง */
   .sb-sw { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 7px; margin: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--bg2); color: inherit; font: inherit; cursor: pointer; text-align: left; }
   .sb-sw:hover, .sb-sw[aria-expanded="true"] { border-color: var(--accent); } .sb-sw.solo { cursor: default; } .sb-sw.solo:hover { border-color: var(--border); } .sb-sw.solo .sb-cv { display: none; }
-  .sb-cv { margin-left: auto; font-size: 10px; color: var(--text3); flex: none; }
+  .sb-cv { margin-left: auto; font-size: 11px; color: var(--text3); flex: none; }
   .sb-pop { position: fixed; z-index: 1300; width: 290px; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.2); padding: 6px; font-family: 'Sarabun', sans-serif; color: var(--text); }
   .sb-pop[hidden] { display: none; }
   .sb-poph { font-size: 11px; font-weight: 600; color: var(--text3); padding: 6px 10px 4px; }
   .sb-gi { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; border: 0; border-radius: 9px; background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
   .sb-gi:hover, .sb-gi.cur { background: var(--bg3); }
   .sb-gic { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent-text, var(--accent)); flex: none; } .sb-gic .sb-ic { width: 16px; height: 16px; }
-  .sb-gt { min-width: 0; line-height: 1.35; } .sb-gt b { display: block; font-size: 13px; font-weight: 600; } .sb-gt small { display: block; font-size: 11.5px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sb-gt { min-width: 0; line-height: 1.35; } .sb-gt b { display: block; font-size: 13px; font-weight: 600; } .sb-gt small { display: block; font-size: 12px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sb-ck { margin-left: auto; color: var(--accent-text, var(--accent)); font-weight: 700; }
   .sb-gi .wn-dot { margin-left: auto; }
   .sb-popsep { height: 1px; background: var(--border); margin: 6px 4px; }
   .sb-pf-bg { position: fixed; inset: 0; z-index: 400; background: rgba(0,0,0,.45); display: grid; place-items: center; font-family: 'Sarabun', sans-serif; }
   .sb-pf { width: min(420px, calc(100vw - 32px)); background: var(--bg2); color: var(--text); border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.35); overflow: hidden; }
-  .sb-pf-h { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 15px; font-weight: 700; }
-  .sb-pf-h button { border: 0; background: none; color: var(--text3); font-size: 18px; cursor: pointer; }
+  .sb-pf-h { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); font-size: 16px; font-weight: 700; }
+  .sb-pf-h button { border: 0; background: none; color: var(--text3); font-size: 20px; cursor: pointer; }
   .sb-pf-b { padding: 14px 18px; display: flex; flex-direction: column; gap: 14px; }
-  .sb-pf-l { font-size: 12.5px; color: var(--text2); font-weight: 600; margin-bottom: 6px; display: block; }
+  .sb-pf-l { font-size: 13px; color: var(--text2); font-weight: 600; margin-bottom: 6px; display: block; }
   .sb-pf-l small { font-weight: 400; color: var(--text3); }
   .sb-pf input:not([type]) { width: 100%; box-sizing: border-box; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg3); color: var(--text); font: inherit; font-size: 14px; outline: none; }
   .sb-pf input:not([type]):focus { border-color: var(--accent); }
@@ -200,7 +200,7 @@
   .sb-pf-f { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--border); }
   .sb-pf-f button { height: 34px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg2); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
   .sb-pf-f button.pri { background: var(--accent); border-color: var(--accent); color: #fff; } .sb-pf-f button:disabled { opacity: .6; cursor: default; }
-  .sb-pf-err { color: var(--bad, #e5484d); font-size: 12.5px; min-height: 0; }
+  .sb-pf-err { color: var(--bad, #e5484d); font-size: 13px; min-height: 0; }
   .sb-pf-fz { display: flex; align-items: center; gap: 12px; } .sb-pf-fz input { flex: 1; height: 20px; margin: 0; accent-color: var(--accent); } .sb-pf-fz b { min-width: 46px; text-align: right; font-size: 14px; }
   .sb-pf-auto input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); flex: none; } .sb-pf-auto { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--text2); cursor: pointer; } .sb-pf-auto small { color: var(--text3); }
   .sb-gpop .sb-gi:not([id="sbWn"]):not([id="sbSet"]):not([id="sbHealth"]) .sb-gic { background: none; color: var(--text2); }
@@ -215,12 +215,12 @@
   .sb .nav-item.active { background: var(--accent-soft); color: var(--text); font-weight: 600; }
   .sb .nav-item.active::before { content: ""; position: absolute; left: -8px; top: 7px; bottom: 7px; width: 3px; border-radius: 0 3px 3px 0; background: var(--accent); }
   .sb .nav-item.nav-sub { padding-left: 10px; font-size: 13px; }
-  .sb .sb-subs .nav-item.nav-sub { padding: 5px 8px 5px 38px; font-size: 12.5px; }
+  .sb .sb-subs .nav-item.nav-sub { padding: 5px 8px 5px 38px; font-size: 13px; }
   .sb .nav-icon { display: inline-flex; flex: none; } .sb-ic { width: 18px; height: 18px; flex: none; }
   .sb-tx { overflow: hidden; text-overflow: ellipsis; }
   .sb .nav-group-label { display: flex; align-items: center; gap: 10px; padding: 7px 10px; margin: 0; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--text2); white-space: nowrap; }
   .sb .nav-group-toggle { cursor: pointer; } .sb .nav-group-toggle:hover { background: var(--bg3); color: var(--text); }
-  .sb .nav-group-chevron { margin-left: auto; font-size: 10px; color: var(--text3); transition: transform .15s; } .sb .nav-group-chevron.open { transform: rotate(90deg); }
+  .sb .nav-group-chevron { margin-left: auto; font-size: 11px; color: var(--text3); transition: transform .15s; } .sb .nav-group-chevron.open { transform: rotate(90deg); }
   .sb .sb-back { color: var(--text2); border: 1px solid var(--border); margin: 2px 0 6px; }   /* หน้าระบบ: ปุ่มกลับ Dashboard */
   .sb .sb-sec { display: block; margin: 14px 10px 4px; padding: 0; border-top: 0; border-radius: 0; font-size: 11px; font-weight: 600; color: var(--text3); letter-spacing: .02em; }   /* (2026-12-03) หัวข้อเมนูแบบตัวหนังสือ ไม่มีเส้นคั่น */
   .sb .sb-nav > .sb-sec:first-child { margin-top: 4px; }
@@ -230,13 +230,13 @@
   .sb-av { width: 32px; height: 32px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 13px; flex: none; border: 1px solid var(--border); }
   .sb-who { min-width: 0; line-height: 1.25; } .sb-who b { display: block; font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sb-who small { display: block; font-size: 11px; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* (2026-11-18) กล่องสถานะเดียว: บรรทัดบน = สถานะข้อมูล · บรรทัดล่าง = ข้อมูลถึงวันไหน · เลขเวอร์ชันย้ายไปท้ายแถวปุ่ม */
-  .sb-st { margin: 6px 0 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg2); font-size: 11.5px; color: var(--text3); line-height: 1.35; }
-  .sb-st1 { display: flex; align-items: center; gap: 7px; min-width: 0; } .sb-main { font-size: 12.5px; font-weight: 600; color: var(--text2); white-space: nowrap; }
+  .sb-st { margin: 6px 0 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--bg2); font-size: 12px; color: var(--text3); line-height: 1.35; }
+  .sb-st1 { display: flex; align-items: center; gap: 7px; min-width: 0; } .sb-main { font-size: 13px; font-weight: 600; color: var(--text2); white-space: nowrap; }
   .sb-st2 { display: block; padding-left: 14px; margin-top: 1px; white-space: nowrap; } .sb-st2:empty { display: none; }
   .sb-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green, #16a34a); flex: none; }
   .sb-st2w { display: flex; align-items: baseline; gap: 6px; min-width: 0; } .sb-st2w:empty { display: none; }
-  .sb-ver { margin-left: auto; align-self: center; font-size: 10.5px; color: var(--text3); white-space: nowrap; }
-  .sb-note { display: block; font-size: 10.5px; color: var(--text3); line-height: 1.4; padding: 0 6px; }
+  .sb-ver { margin-left: auto; align-self: center; font-size: 11px; color: var(--text3); white-space: nowrap; }
+  .sb-note { display: block; font-size: 11px; color: var(--text3); line-height: 1.4; padding: 0 6px; }
   .sb-note:empty { display: none; }
   .sb-bar { height: 4px; background: var(--bg3); border-radius: 3px; overflow: hidden; margin: 4px 6px 6px; } .sb-bar > div { width: 0%; height: 100%; background: var(--accent); transition: width .3s ease; }
   .sb-acts { display: flex; gap: 6px; align-items: center; }
@@ -246,9 +246,9 @@
   .sb-fly.tip { min-width: 0; padding: 5px 10px; font-size: 12px; white-space: nowrap; }
   .sb-fly:not(.tip)::before { content: ''; position: absolute; left: -16px; top: -8px; bottom: -8px; width: 16px; }   /* (2026-11-05) สะพานล่องหนระหว่างไอคอนกับเมนูย่อย — เลื่อนเมาส์ข้ามช่องว่างแล้วเมนูไม่หาย */
   .sb-fly .t { font-size: 12px; font-weight: 600; padding: 5px 8px 6px; }
-  .sb-fly a, .sb-fly button { display: block; width: 100%; text-align: left; padding: 6px 8px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 12.5px; color: var(--text2); text-decoration: none; cursor: pointer; white-space: nowrap; }
+  .sb-fly a, .sb-fly button { display: block; width: 100%; text-align: left; padding: 6px 8px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 13px; color: var(--text2); text-decoration: none; cursor: pointer; white-space: nowrap; }
   .sb-fly a:hover, .sb-fly button:hover { background: var(--bg3); color: var(--text); }
-  .sb .sb-tag { margin-left: auto; font-size: 10px; line-height: 16px; padding: 0 6px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); font-weight: 600; flex: none; }
+  .sb .sb-tag { margin-left: auto; font-size: 11px; line-height: 16px; padding: 0 6px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); font-weight: 600; flex: none; }
   body.sb-mini .sb-tag,
   body.sb-mini .sb-brand, body.sb-mini .sb-tx, body.sb-mini .nav-group-chevron, body.sb-mini .sb-subs, body.sb-mini .sb-who, body.sb-mini .sb-ver, body.sb-mini .sb-note { display: none !important; }
   body.sb-mini .sb-h { flex-direction: column; padding: 12px 0 10px; gap: 8px; } body.sb-mini .sb-tg { margin: 0; } body.sb-mini .sb-tg .sb-ic { transform: rotate(180deg); }
@@ -385,7 +385,7 @@
         <div><span class="sb-pf-l">ขนาดตัวอักษร <small>· ทุกหน้า (ไม่รวมเมนูซ้าย)</small></span><div class="sb-pf-fz"><input type="range" id="sbPfFz" min="80" max="120" step="5" value="${pctNow()}" aria-label="ขนาดตัวอักษร (%)"><b id="sbPfFzV">${pctNow()}%</b></div>
           <label class="sb-pf-auto"><input type="checkbox" id="sbPfAuto" ${st.font === 'auto' ? 'checked' : ''}> ตามขนาดจออัตโนมัติ <small>(จอนี้ = ${autoPct()}%)</small></label></div>
         <div class="sb-pf-err" id="sbPfErr"></div>
-        <small style="color:var(--text3);font-size:11.5px">${esc(p.email || '')} · จำค่าตามบัญชี เข้าเครื่องไหนก็ได้ค่าเดิม</small>
+        <small style="color:var(--text3);font-size:12px">${esc(p.email || '')} · จำค่าตามบัญชี เข้าเครื่องไหนก็ได้ค่าเดิม</small>
       </div>
       <div class="sb-pf-f"><button type="button" data-x>ยกเลิก</button><button type="button" class="pri" id="sbPfOk">บันทึก</button></div></div>`;
     document.body.appendChild(bg);

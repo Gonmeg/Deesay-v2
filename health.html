@@ -30,40 +30,42 @@
   nav { border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 28px; height:54px; position:sticky; top:0; background:var(--bg); z-index:10; }
   .nav-logo { font-size:13px; font-weight:700; letter-spacing:3px; color:var(--accent); font-family:'Sarabun',sans-serif; }
   .nav-right { display:flex; align-items:center; gap:16px; }
-  .nav-link { font-size:12.5px; color:var(--muted); text-decoration:none; } .nav-link:hover { color:var(--text); }
+  .nav-link { font-size:13px; color:var(--muted); text-decoration:none; } .nav-link:hover { color:var(--text); }
   .btn-ghost { font-size:12px; font-weight:600; color:var(--muted); background:var(--surface2); border:1px solid var(--border); padding:6px 13px; border-radius:6px; cursor:pointer; font-family:'Sarabun',sans-serif; transition:all .15s; }
   .btn-ghost:hover { color:var(--text); border-color:var(--muted2); }
   main { display:block; padding:22px 28px 48px; } .shell { width:100%; max-width:none; }   /* (2026-10-27) เต็มความกว้างจอ */
-  .hp-status { display:flex; flex-wrap:wrap; gap:6px 20px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px 16px; margin-bottom:14px; font-size:13.5px; }
+  .hp-status { display:flex; flex-wrap:wrap; gap:6px 20px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px 16px; margin-bottom:14px; font-size:14px; }
   .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; flex:none; vertical-align:0; }
   .dot.bad { background:var(--danger); } .dot.warn { background:var(--orange); } .dot.ok { background:var(--success); }
-  .hp-status b { font-size:15px; } .hp-status .n { margin-left:auto; font-size:12px; color:var(--muted); }
+  .hp-status b { font-size:16px; } .hp-status .n { margin-left:auto; font-size:12px; color:var(--muted); }
   .hp-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px 16px; margin-bottom:14px; }
   .hp-h { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:4px; } .hp-h h2 { font-size:14px; font-weight:600; } .hp-h span { font-size:12px; color:var(--muted); }
   .hp-it { border-top:1px solid var(--border); }
-  .hp-it > summary { list-style:none; cursor:pointer; display:grid; grid-template-columns:16px 1fr auto; gap:2px 8px; align-items:center; padding:10px 2px; font-size:13.5px; }
+  .hp-it > summary { list-style:none; cursor:pointer; display:grid; grid-template-columns:16px 1fr auto; gap:2px 8px; align-items:center; padding:10px 2px; font-size:14px; }
   .hp-it > summary::-webkit-details-marker, .hp-info > summary::-webkit-details-marker { display:none; }
-  .hp-it .dot { margin:0; } .hp-it .t { font-weight:600; } .hp-it .since { font-size:11.5px; color:var(--muted2); white-space:nowrap; }
-  .hp-it .d { grid-column:2/4; font-size:12.5px; color:var(--muted); } .hp-it .act { grid-column:2/4; font-size:12.5px; color:var(--accent); }
-  .hp-dt { font-size:12.5px; color:var(--muted); padding:0 2px 12px 26px; line-height:1.7; }
-  .hp-info { border-top:1px solid var(--border); } .hp-info > summary { list-style:none; cursor:pointer; padding:10px 2px; font-size:12.5px; color:var(--muted); }
+  .hp-it .dot { margin:0; } .hp-it .t { font-weight:600; } .hp-it .since { font-size:12px; color:var(--muted2); white-space:nowrap; }
+  .hp-it .d { grid-column:2/4; font-size:13px; color:var(--muted); } .hp-it .act { grid-column:2/4; font-size:13px; color:var(--accent); }
+  .hp-dt { font-size:13px; color:var(--muted); padding:0 2px 12px 26px; line-height:1.7; }
+  .hp-info { border-top:1px solid var(--border); } .hp-info > summary { list-style:none; cursor:pointer; padding:10px 2px; font-size:13px; color:var(--muted); }
   .hp-none { font-size:13px; color:var(--success); padding:10px 2px; }
   .hp-tabs-card { padding:0; } .hp-tabs { display:flex; flex-wrap:wrap; gap:2px; border-bottom:1px solid var(--border); padding:0 10px; }
   .hp-tabs button { font:inherit; font-size:13px; border:0; background:none; color:var(--muted); padding:11px 12px; border-bottom:2px solid transparent; margin-bottom:-1px; cursor:pointer; }
   .hp-tabs button.on { color:var(--text); font-weight:600; border-bottom-color:var(--accent); }
-  .hp-tabs .c { font-size:10.5px; font-weight:700; padding:0 6px; border-radius:8px; background:rgba(251,146,60,.15); color:var(--orange); margin-left:5px; }
+  .hp-tabs .c { font-size:11px; font-weight:700; padding:0 6px; border-radius:8px; background:rgba(251,146,60,.15); color:var(--orange); margin-left:5px; }
   .hp-pane { padding:14px 16px; } .hp-pane .card { box-shadow:none !important; background:transparent !important; border:0 !important; margin-bottom:22px; } .hp-pane .card-head { padding:4px 2px 10px; }   /* (2026-12-03) ตารางในแท็บไม่ซ้อนกล่อง */
   .hp-pane .card { margin-bottom:14px; } .hp-pane > .card:last-child { margin-bottom:0; }
-  .hp-seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:12px; } .hp-seg button { font:inherit; font-size:12.5px; border:0; background:none; color:var(--muted); padding:6px 12px; cursor:pointer; } .hp-seg button.on { background:var(--surface2); color:var(--text); font-weight:600; }
+  .hp-seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:12px; } .hp-seg button { font:inherit; font-size:13px; border:0; background:none; color:var(--muted); padding:6px 12px; cursor:pointer; } .hp-seg button.on { background:var(--surface2); color:var(--text); font-weight:600; }
   .kpi-grid { gap:12px; margin-bottom:14px; } .kpi-card { padding:14px 16px; min-width:0; }
   .kpi-label { text-transform:none; letter-spacing:0; font-family:'Sarabun',sans-serif; font-size:12px; margin-bottom:6px; }
   .kpi-val { font-family:'Sarabun',sans-serif; font-size:clamp(18px,1.8vw,22px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .page-header { margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-  .page-header h1 { font-size:19px; font-weight:600; margin-bottom:5px; }
-  .page-header p { font-size:12.5px; color:var(--muted); }
-  .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:20px; }
-  .kpi-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px; }
-  .kpi-label { font-size:11px; color:var(--muted2); text-transform:uppercase; letter-spacing:1.5px; font-family:'Sarabun',sans-serif; margin-bottom:10px; }
+  .page-header h1 { font-size:20px; font-weight:600; margin-bottom:5px; }
+  .page-header p { font-size:13px; color:var(--muted); }
+  /* (2026-12-24) แถบตัวเลขหลักแบบเดียวกับหน้าอื่น */
+  .kpi-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); margin-bottom:20px; border:1.5px solid transparent; border-radius:14px; background:var(--hero) padding-box, var(--hero-line) border-box; box-shadow:var(--sh); }
+  body .kpi-grid > .kpi-card { background:transparent; border:0; border-radius:0; box-shadow:1px 0 0 var(--border); padding:14px 18px 15px; } body .kpi-grid > .kpi-card:last-child { box-shadow:none; }
+  @media (max-width:1100px) { .kpi-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } } @media (max-width:640px) { .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .kpi-label { font-size:11px; color:var(--muted2); text-transform:uppercase;  font-family:'Sarabun',sans-serif; margin-bottom:10px; }
   .kpi-val { font-size:24px; font-weight:700; line-height:1; font-family:'Sarabun',sans-serif; }
   .kpi-sub { font-size:12px; color:var(--muted); margin-top:7px; line-height:1.4; }
   .ok { color:var(--success); } .warn { color:var(--orange); } .bad { color:var(--danger); } .muted { color:var(--muted); }
@@ -101,9 +103,9 @@
 <div id="sbMount" data-page="health"></div>
 <script src="sidebar.js?v=20261103a"></script>
 <main><div class="shell">
-  <div class="page-header">
+  <div class="page-header ui-topbar" style="--mt:22px;--mx:28px;">
     <div><h1>สถานะระบบข้อมูล</h1><p>ข้อมูลมาครบไหม · ตัวเลขข้ามหน้าตรงกันไหม · หน้าเว็บและงานตั้งเวลาทำงานปกติไหม</p></div>
-    <div style="display:flex;gap:8px;align-items:center;"><span id="genAt" style="font-size:12px;color:var(--muted);"></span><button class="btn-ghost" id="refreshBtn">↻ รีเฟรช</button></div>
+    <div style="display:flex;gap:8px;align-items:center;"><span id="genAt" style="font-size:12px;color:var(--muted);"></span><button class="btn-ghost" id="refreshBtn"><i class="ui-ic ic-refresh"></i> รีเฟรช</button></div>
   </div>
   <div id="hpStatus" class="hp-status"><span class="muted">กำลังตรวจสอบ…</span></div>
   <div id="hpActions"></div>
@@ -490,7 +492,7 @@ async function render(d, unknown, extra) {
       ahRows.slice().sort((a, b) => (b.bad_days || 0) - (a.bad_days || 0) || String(a.source).localeCompare(String(b.source)))
         .map(r => `<tr><td><b>${esc(r.source)}</b></td>` +
           `<td style="color:${(r.bad_days || 0) > 0 ? '#f87171' : '#4ade80'};font-weight:600;">${r.bad_days || 0}</td>` +
-          `<td style="font-size:11.5px;">${esc(r.latest_bad_day || '—')}</td>` +
+          `<td style="font-size:12px;">${esc(r.latest_bad_day || '—')}</td>` +
           `<td>${Number(r.total_35d || 0).toLocaleString()}</td></tr>`).join('') +
       `</tbody></table></div>`
   }
@@ -526,7 +528,7 @@ async function render(d, unknown, extra) {
   ]
   html += `<div class="card"><div class="card-head"><h2>แหล่งข้อมูลของแต่ละหน้า</h2><span>แต่ละหน้าใช้ข้อมูลจากแหล่งใด และอัปเดตโดยงานใด</span></div><div class="tbl-wrap"><table>
     <thead><tr><th>หน้า</th><th>ข้อมูลมาจาก</th><th>อัปเดตโดย</th></tr></thead><tbody>` +
-    PAGE_SOURCES.map(([p, src, upd]) => `<tr><td><b>${esc(p)}</b></td><td style="font-size:11.5px;">${esc(src)}</td><td style="font-size:11px;color:var(--text3);">${esc(upd)}</td></tr>`).join('') + `</tbody></table></div></div>`
+    PAGE_SOURCES.map(([p, src, upd]) => `<tr><td><b>${esc(p)}</b></td><td style="font-size:12px;">${esc(src)}</td><td style="font-size:11px;color:var(--text3);">${esc(upd)}</td></tr>`).join('') + `</tbody></table></div></div>`
 
   cut('src')
   // --- ตารางเวลาประจำวัน (เฉพาะ job ที่รันเป็นเวลาแน่นอน เรียงตามเวลาไทย) ---
@@ -535,7 +537,7 @@ async function render(d, unknown, extra) {
     .sort((a, b) => a.t - b.t)
   html += `<div class="card"><div class="card-head"><h2>ลำดับรอบการทำงานประจำวัน (เวลาไทย)</h2><span>งานที่ทำงานตามเวลาแน่นอนในแต่ละวัน · งานที่ทำงานทุกชั่วโมงหรือทุกกี่นาทีดูได้ที่ตารางงานตั้งเวลาทั้งหมด</span></div><div class="tbl-wrap"><table>
     <thead><tr><th>เวลาไทย</th><th>งาน</th><th>ทำอะไร</th><th>รอบล่าสุด</th><th>สถานะ</th></tr></thead><tbody>` +
-    daily.map(({ j, t }) => { const [c, st] = cronState(j); return `<tr><td class="mono"><b>${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}</b></td><td>${esc(j.jobname)}</td><td style="font-size:11.5px;">${esc(JOB_DESC[j.jobname] || j.target || '')}</td><td>${th(j.last_start)}</td><td><span class="pill ${c}">${st}</span></td></tr>` }).join('') +
+    daily.map(({ j, t }) => { const [c, st] = cronState(j); return `<tr><td class="mono"><b>${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}</b></td><td>${esc(j.jobname)}</td><td style="font-size:12px;">${esc(JOB_DESC[j.jobname] || j.target || '')}</td><td>${th(j.last_start)}</td><td><span class="pill ${c}">${st}</span></td></tr>` }).join('') +
     `</tbody></table></div></div>`
 
   cut('daily')
@@ -543,7 +545,7 @@ async function render(d, unknown, extra) {
   html += `<div class="card"><div class="card-head"><h2>งานตั้งเวลาทั้งหมด (${cron.length})</h2><span>สถานะจากรอบรันล่าสุด · เวลาไทย</span></div><div class="tbl-wrap"><table>
     <thead><tr><th>#</th><th>งาน</th><th>ทำอะไร</th><th>เวลาไทย</th><th>ประเภท</th><th>เป้าหมาย</th><th>ตาราง (UTC)</th><th>รันล่าสุด</th><th>ใช้เวลา</th><th>24 ชม.</th><th>สถานะ</th></tr></thead><tbody>` +
     cron.map(j => { const [c, t] = cronState(j); return `<tr><td class="mono">${j.jobid}</td><td><b>${esc(j.jobname||'(ไม่มีชื่อ)')}</b>${j.last_msg && c!=='ok' ? `<div class="muted" style="font-size:11px;">${esc(j.last_msg)}</div>` : ''}</td>
-      <td style="font-size:11.5px;">${esc(JOB_DESC[j.jobname] || '')}</td><td style="white-space:nowrap;">${esc(thaiSched(j.schedule))}</td>
+      <td style="font-size:12px;">${esc(JOB_DESC[j.jobname] || '')}</td><td style="white-space:nowrap;">${esc(thaiSched(j.schedule))}</td>
       <td>${{mv:'รีเฟรช MV',edge:'Edge Function',sql:'SQL'}[j.kind]||j.kind}</td><td class="mono">${esc(j.target||'')}</td><td class="mono">${esc(j.schedule)}</td>
       <td>${th(j.last_start)}<div class="muted" style="font-size:11px;">${ago(j.last_start)}</div></td><td>${j.last_ms != null ? (j.last_ms >= 1000 ? (j.last_ms/1000).toFixed(1)+' วิ' : j.last_ms+' ms') : '—'}</td>
       <td>${fmt(j.runs_24h)} รัน${j.fails_24h ? ` <span class="bad">/ ล้ม ${j.fails_24h}</span>` : ''}</td><td><span class="pill ${c}">${t}</span></td></tr>` }).join('') +
@@ -572,11 +574,11 @@ async function render(d, unknown, extra) {
   P.qa = `<div class="card"><div class="card-head"><h2>ทดสอบหน้าเว็บอัตโนมัติ</h2><span>${esc(qaWhen)} · เปิดทุกหน้าด้วยบัญชีทดสอบ ตรวจโหลดได้ · ตัวเลขข้ามหน้าตรงกัน · หน้าไม่ล้นจอ · กดดูที่มาได้</span></div>`
     + (!qaRep.length ? '<div class="loading">อ่านผลทดสอบไม่ได้</div>'
       : `<div class="tbl-wrap"><table><thead><tr><th>หน้า</th><th>สิ่งที่เจอ</th><th>เวลาโหลด</th><th>ผล</th></tr></thead><tbody>${qaShow.map(qaRow).join('') || '<tr><td colspan="4" class="ok">ผ่านทุกหน้า ไม่มีข้อสังเกต</td></tr>'}</tbody></table></div>`
-        + (qaPass.length ? `<details style="padding:8px 18px 12px;"><summary class="muted" style="cursor:pointer;font-size:12.5px;">หน้าที่ผ่านทุกข้อ (${qaPass.length})</summary><div class="tbl-wrap" style="margin-top:8px;"><table><tbody>${qaPass.map(qaRow).join('')}</tbody></table></div></details>` : ''))
+        + (qaPass.length ? `<details style="padding:8px 18px 12px;"><summary class="muted" style="cursor:pointer;font-size:13px;">หน้าที่ผ่านทุกข้อ (${qaPass.length})</summary><div class="tbl-wrap" style="margin-top:8px;"><table><tbody>${qaPass.map(qaRow).join('')}</tbody></table></div></details>` : ''))
     + `</div>`
   // งานตั้งเวลา: เปิดมาเห็นเฉพาะงานที่มีปัญหา
   const probs = [...badCron, ...warnCron]
-  const probTbl = probs.length ? `<div class="tbl-wrap"><table><thead><tr><th>งาน</th><th>อาการ</th><th>รอบ</th><th>ทำงานล่าสุด</th></tr></thead><tbody>${probs.map(j => { const [c, t] = cronState(j); return `<tr><td><b>${esc(j.jobname)}</b><div class="muted" style="font-size:11.5px;">${esc(JOB_DESC[j.jobname] || '')}</div></td><td><span class="pill ${c}">${esc(t)}</span>${j.last_msg ? `<div class="muted" style="font-size:11.5px;">${esc(String(j.last_msg).slice(0, 200))}</div>` : ''}</td><td>${esc(thaiSched(j.schedule))}</td><td>${th(j.last_start)}</td></tr>` }).join('')}</tbody></table></div>`
+  const probTbl = probs.length ? `<div class="tbl-wrap"><table><thead><tr><th>งาน</th><th>อาการ</th><th>รอบ</th><th>ทำงานล่าสุด</th></tr></thead><tbody>${probs.map(j => { const [c, t] = cronState(j); return `<tr><td><b>${esc(j.jobname)}</b><div class="muted" style="font-size:12px;">${esc(JOB_DESC[j.jobname] || '')}</div></td><td><span class="pill ${c}">${esc(t)}</span>${j.last_msg ? `<div class="muted" style="font-size:12px;">${esc(String(j.last_msg).slice(0, 200))}</div>` : ''}</td><td>${esc(thaiSched(j.schedule))}</td><td>${th(j.last_start)}</td></tr>` }).join('')}</tbody></table></div>`
     : '<div class="hp-none">✓ ไม่มีงานที่ทำงานไม่สำเร็จหรือหยุดทำงาน</div>'
   const sysView = () => P.qa + dgTbl(dgSys, 'สุขภาพระบบ', 'ปกติ')
     + `<div class="card"><div class="card-head"><h2>งานตั้งเวลา</h2><div class="hp-seg" style="margin:0;"><button type="button" class="${CRON_ALL ? '' : 'on'}" onclick="hpCronAll(false)">เฉพาะที่มีปัญหา (${probs.length})</button><button type="button" class="${CRON_ALL ? 'on' : ''}" onclick="hpCronAll(true)">ทั้งหมด ${cron.length} งาน</button></div></div>${CRON_ALL ? (P.cron || '').replace(/^<div class="card"><div class="card-head">[\s\S]*?<\/div>/, '<div>') : `<div style="padding:12px 18px;">${probTbl}</div>`}</div>`

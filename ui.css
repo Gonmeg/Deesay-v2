@@ -191,7 +191,7 @@ code, kbd, pre, samp { font-family: var(--font); }   /* (2026-11-04) แท็�
 /* ⓘ อธิบายคำ — กล่องลอยวางตำแหน่งด้วย JS (position: fixed) จะได้ไม่โดนกล่องที่ตัดขอบบัง */
 .ui-info { position: relative; display: inline-flex; }
 .ui-info > button { width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--text3); background: none; color: var(--text3);
-  font: 600 10px/1 var(--font); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+  font: 600 11px/1 var(--font); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
 .ui-info > button:hover, .ui-info.is-open > button { border-color: var(--accent); color: var(--accent-text); }
 .ui-pop { position: absolute; top: calc(100% + 8px); left: -12px; z-index: 70; width: 270px; padding: 12px 14px; background: var(--bg2);
   border: 1px solid var(--border); border-radius: var(--r-md); box-shadow: var(--shadow-pop); font-size: var(--fs-sm); line-height: 1.6;
@@ -232,7 +232,7 @@ code, kbd, pre, samp { font-family: var(--font); }   /* (2026-11-04) แท็�
   border-radius: var(--r-md); box-shadow: var(--shadow-pop); font-family: var(--font); color: var(--text); }
 .ui-cal-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
 .ui-cal-h b { font-size: var(--fs-md); font-weight: 600; }
-.ui-cal-nav { width: 30px; height: 30px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text2); font-size: 18px; cursor: pointer; }
+.ui-cal-nav { width: 30px; height: 30px; border: 0; border-radius: var(--r-sm); background: none; color: var(--text2); font-size: 20px; cursor: pointer; }
 .ui-cal-nav:hover { background: var(--bg3); color: var(--text); }
 .ui-cal-w, .ui-cal-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
 .ui-cal-w span { padding: 4px 0; font-size: var(--fs-xs); color: var(--text3); }
@@ -261,7 +261,7 @@ code, kbd, pre, samp { font-family: var(--font); }   /* (2026-11-04) แท็�
 .ui-ctip-r span { overflow: hidden; text-overflow: ellipsis; }
 .ui-ctip-r b { color: var(--text); font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; padding-left: 12px; }
 .ui-ctip-r em { font-style: normal; color: var(--text3); font-size: var(--fs-xs); text-align: right; min-width: 40px; font-variant-numeric: tabular-nums; }
-.ui-ctip-r em.ui-ctip-a { min-width: 10px; font-size: 9px; text-align: center; color: var(--text3); }
+.ui-ctip-r em.ui-ctip-a { min-width: 10px; font-size: 11px; text-align: center; color: var(--text3); }
 .ui-ctip-r em.ui-ctip-a.up { color: var(--good, #16a34a); } .ui-ctip-r em.ui-ctip-a.dn { color: var(--bad, #dc2626); }
 .ui-cmp-tg { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--text2); cursor: pointer; white-space: nowrap; }
 .ui-cmp-tg input { accent-color: var(--accent); margin: 0; }
@@ -278,17 +278,17 @@ code, kbd, pre, samp { font-family: var(--font); }   /* (2026-11-04) แท็�
 .ui-tip.has-img { padding: 8px; max-width: 260px; }   /* (2026-10-14) tooltip แบบมีภาพ */
 .ui-tip-img { display: block; max-width: 244px; max-height: 320px; border-radius: 6px; background: var(--bg3); }
 .ui-tip.has-img > div { margin-top: 6px; }
-.ui-tip-noimg { font-size: 11.5px; color: var(--text3); padding: 4px 2px; }
+.ui-tip-noimg { font-size: 12px; color: var(--text3); padding: 4px 2px; }
 .ui-tip.is-on { opacity: 1; }
 .ui-trunc { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ===== (2026-10-15) หน้าตาเดียวกันทั้งเว็บ — ปรับส่วนประกอบของหน้าเดิมให้เข้าชุดกับหน้าใหม่ (แนว Seller Centre) =====
    ใช้ body นำหน้าเพื่อให้ชนะสไตล์เดิมในแต่ละหน้า โดยไม่ต้องแก้โครงหน้า · ตัวเลขใช้ฟอนต์เดียวกับข้อความ (เลขกว้างเท่ากัน อ่านง่าย) */
 body .card { border-radius: 12px; padding: 18px 20px; border-color: var(--panel-line); box-shadow: var(--sh); }   /* (2026-11-02) กล่องลอย */
-body .card-title { font-family: 'Sarabun', sans-serif; text-transform: none; letter-spacing: 0; font-size: 12.5px; font-weight: 500; color: var(--text3); margin-bottom: 8px; }
+body .card-title { font-family: 'Sarabun', sans-serif; text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 500; color: var(--text3); margin-bottom: 8px; }
 body .kpi-value { font-family: 'Sarabun', sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; font-weight: 700; }
-body .section-title { font-weight: 700; font-size: 14.5px; }
-body th { font-family: 'Sarabun', sans-serif; letter-spacing: 0; font-size: 11.5px; font-weight: 600; color: var(--text3); }
+body .section-title { font-weight: 700; font-size: 14px; }
+body th { font-family: 'Sarabun', sans-serif; letter-spacing: 0; font-size: 12px; font-weight: 600; color: var(--text3); }
 body td { font-variant-numeric: tabular-nums; }
 body .btn { border-radius: 8px; }
 body .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
@@ -298,7 +298,7 @@ body .empty { font-size: 13px; color: var(--text3); }
 tr.ui-sum > td, tr.ui-sum > th { background: transparent; box-shadow: inset 0 2px 0 var(--tot-line); border-top: 0; font-weight: 700; color: var(--text); }   /* (2026-11-02) เส้นเข้มด้านบน + ตัวหนา แทนพื้นฟ้าเทา */
 .ui-table tfoot td { box-shadow: inset 0 2px 0 var(--tot-line); border-top: 0; }
 /* (2026-11-02) หัวกลุ่มในตาราง: แถบซ้าย + ตัวหนา · .good = เขียว · .bad = แดง · ไม่มี class = สีปกติ (ไม่มีความหมายดี/ร้าย) */
-tr.ui-grp > td { background: var(--grp-bg, transparent); font-size: 12.5px; font-weight: 700; color: var(--grp, var(--text)); padding: 9px 10px 6px 12px; text-align: left;
+tr.ui-grp > td { background: var(--grp-bg, transparent); font-size: 12px; font-weight: 700; color: var(--grp, var(--text)); padding: 9px 10px 6px 12px; text-align: left;
   box-shadow: inset 3px 0 0 var(--grp, var(--text3)); border-bottom: 1px solid var(--row-border); white-space: normal; }
 tr.ui-grp.good > td { --grp: var(--good); --grp-bg: var(--up-bg); } tr.ui-grp.bad > td { --grp: var(--bad); --grp-bg: var(--dn-bg); }
 tr.ui-grp:hover > td { background: var(--grp-bg, transparent) !important; }
@@ -324,11 +324,11 @@ tr.ui-grp:hover > td { background: var(--grp-bg, transparent) !important; }
 .ui-dlg-bg { position: fixed; inset: 0; z-index: 9000; background: rgba(15,16,20,.38); backdrop-filter: blur(1.5px); display: flex; align-items: flex-start; justify-content: center; padding: 14vh 16px 16px; animation: uiDlgIn .12s ease-out; }
 .ui-dlg { width: 100%; max-width: 400px; background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 18px 50px rgba(0,0,0,.25); padding: 20px 20px 16px; font-family: inherit; }
 .ui-dlg .hd { display: flex; gap: 12px; align-items: flex-start; }
-.ui-dlg .ic { flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 15px; background: var(--bg3); color: var(--text2); }
+.ui-dlg .ic { flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; background: var(--bg3); color: var(--text2); }
 .ui-dlg .ic.good { background: rgba(34,197,94,.14); color: #15803d; } .ui-dlg .ic.bad { background: rgba(239,68,68,.13); color: #b91c1c; }
-.ui-dlg .tx { min-width: 0; } .ui-dlg .t { font-size: 15.5px; font-weight: 700; color: var(--text); line-height: 1.4; margin-top: 5px; word-break: break-word; }
+.ui-dlg .tx { min-width: 0; } .ui-dlg .t { font-size: 16px; font-weight: 700; color: var(--text); line-height: 1.4; margin-top: 5px; word-break: break-word; }
 .ui-dlg .b { font-size: 13px; color: var(--text2); margin-top: 4px; line-height: 1.55; white-space: pre-line; word-break: break-word; }
-.ui-dlg .in { width: 100%; box-sizing: border-box; margin-top: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font: inherit; font-size: 13.5px; color: var(--text); outline: none; }
+.ui-dlg .in { width: 100%; box-sizing: border-box; margin-top: 14px; background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px; font: inherit; font-size: 14px; color: var(--text); outline: none; }
 .ui-dlg .in:focus { border-color: var(--accent); }
 .ui-dlg .ft { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 .ui-dlg .btn { border: 0; border-radius: 9px; padding: 8px 18px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -342,17 +342,17 @@ tr.ui-grp:hover > td { background: var(--grp-bg, transparent) !important; }
 .ui-tip.is-html b { color: var(--text); }
 /* (2026-12-09) ⓘ แบบแบ่งหัวข้อ (data-ib / uiInfo) + ป้ายหัวตาราง นับ / ไม่นับยกเลิก (uiBasis) */
 .ui-tip:has(.ui-ib) { max-width: 360px; padding: 10px 14px; }
-.ui-ib-t { color: var(--text); font-weight: 700; font-size: 12.5px; margin-bottom: 4px; }
+.ui-ib-t { color: var(--text); font-weight: 700; font-size: 13px; margin-bottom: 4px; }
 .ui-ib-d { margin-bottom: 6px; }
 .ui-ib-g { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; }
 .ui-ib-k { color: var(--text3); white-space: nowrap; }
 .ui-ib-m { display: inline-flex; align-items: center; justify-content: center; width: 15px; height: 15px; margin-right: 6px; border-radius: 50%;
-  font-size: 9.5px; font-weight: 700; line-height: 1; vertical-align: -2px; }
+  font-size: 11px; font-weight: 700; line-height: 1; vertical-align: -2px; }
 .ui-ib-m.y { background: color-mix(in srgb, var(--blue) 18%, transparent); color: var(--blue); }
 .ui-ib-m.n { background: var(--bg3); color: var(--text3); }
 .ui-ib-g > span:nth-child(2n) { color: var(--text); line-height: 1.75; }
-.ui-ib-s { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--row-border); color: var(--text3); font-size: 11.5px; }
-.ui-basis { display: inline-block; padding: 1px 9px; border-radius: 999px; font: 400 11.5px/1.6 var(--font); white-space: nowrap; vertical-align: 1px;
+.ui-ib-s { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--row-border); color: var(--text3); font-size: 12px; }
+.ui-basis { display: inline-block; padding: 1px 9px; border-radius: 999px; font: 400 12px/1.6 var(--font); white-space: nowrap; vertical-align: 1px;
   background: var(--bg3); color: var(--text2); cursor: help; letter-spacing: normal; text-transform: none; }
 .ui-basis.gross { background: var(--warn-bg); color: var(--warn); }
 .ads-info-wrap > .ads-info-popover:not(#ttProductPicker), .ads-info-wrap > [id^="tip-"] { display: none !important; }
@@ -408,7 +408,7 @@ table[id^="tblTopProduct"] th:nth-child(n+4), table[id^="tblTopProduct"] td:nth-
 #tblTtaDailyRep th, #tblTtaDailyRep td { padding-left: 3px !important; padding-right: 3px !important; }
 #tblTtaDailyRep col.n { width: auto !important; } #tblTtaDailyRep col.d { width: 74px !important; }
 #tblTtaDailyRep th.gap, #tblTtaDailyRep td.gap { padding-left: 7px !important; }
-@media (max-width: 1700px) { #tblTtaDailyRep th, #tblTtaDailyRep td { font-size: 11.5px !important; } #tblTtaDailyRep tfoot td, #tblTtaDailyRep tr.ui-sum td { font-size: 10.5px !important; letter-spacing: -.2px; } }
+@media (max-width: 1700px) { #tblTtaDailyRep th, #tblTtaDailyRep td { font-size: 12px !important; } #tblTtaDailyRep tfoot td, #tblTtaDailyRep tr.ui-sum td { font-size: 11px !important; letter-spacing: -.2px; } }
 #tblTtaAll td:nth-child(3), #tblTtaAll td:nth-child(6) { white-space: normal !important; overflow-wrap: anywhere; min-width: 120px; }
 
 /* ===== (2026-11-13 c) ปุ่มทุกปุ่มใช้ฟอนต์ของเว็บ (เดิมปุ่มไอคอนบางปุ่มตกไปใช้ฟอนต์เครื่อง) · ตารางช่องทางหน้าแรกพอดีการ์ดจอโน้ตบุ๊ก ===== */
@@ -417,10 +417,10 @@ button { font-family: inherit; }
 
 /* (2026-11-18) % ค่า Ads ตัวหลัก + ROAS ตัวเล็กข้าง ๆ (ทุกหน้า) */
 .ui-adp { white-space: nowrap; } .ui-adp b { font-weight: 700; }
-.ui-adp small { font-size: 11.5px; font-weight: 500; color: var(--text3); margin-left: 6px; }
+.ui-adp small { font-size: 12px; font-weight: 500; color: var(--text3); margin-left: 6px; }
 .ui-metric-v .ui-adp small, .ui-adp.is-big small { font-size: 13px; font-weight: 600; color: var(--text2); margin-left: 8px; }
 .ui-adp.is-stack small { display: block; margin-left: 0; line-height: 1.2; }
-.ui-roas-sm { font-size: 11.5px; font-weight: 500; color: var(--text3); }   /* ROAS ในตารางที่มีคอลัมน์ % ค่า Ads อยู่แล้ว = ตัวเล็กสีเทา */
+.ui-roas-sm { font-size: 12px; font-weight: 500; color: var(--text3); }   /* ROAS ในตารางที่มีคอลัมน์ % ค่า Ads อยู่แล้ว = ตัวเล็กสีเทา */
 /* (2026-11-18) ตารางที่ล็อกความกว้างคอลัมน์ (คอลัมน์แคบ): ROAS ลงบรรทัดล่างใต้ % และตัดคำว่า ROAS ออก (หัวคอลัมน์บอกไว้แล้ว) กันตัวเลขล้นไปทับคอลัมน์ข้าง ๆ */
 .tdr-tbl .ui-adp, #tblTtOrderChannel .ui-adp, #tblShSys .ui-adp, .hm-adtbl .ui-adp, .mkt-tbl .ui-adp, #tblTtProduct .ui-adp { display: inline-block; line-height: 1.25; }
 .tdr-tbl .ui-adp small, #tblTtOrderChannel .ui-adp small, #tblShSys .ui-adp small, .hm-adtbl .ui-adp small, .mkt-tbl .ui-adp small, #tblTtProduct .ui-adp small { display: block; margin-left: 0; }
@@ -442,7 +442,56 @@ button { font-family: inherit; }
 }
 
 /* (2026-12-24) ปุ่มสลับมุมมองหน้าตาเดียวทั้งเว็บ: ตัวที่เลือก = พื้นกล่อง + ขอบ (แบบ .ui-presets) · สีทองเก็บไว้ให้ปุ่มหลักอย่างเดียว */
-body :is(.toggle-btn.active, .pl-seg button.on, .pp-seg button[aria-pressed="true"], .pr-seg button[aria-pressed="true"], #page-supply .yoy-seg button.on, .bi .seg.pl-unit button.on) {
+body :is(.toggle-btn.active, .pl-seg button.on, .pp-seg button[aria-pressed="true"], .pr-seg button[aria-pressed="true"], #page-supply .yoy-seg button.on, .bi .seg.pl-unit button.on,
+  .tr-seg button[aria-pressed="true"], #page-mthub .seg-sm button.on, .cp-seg button.on, #page-ordprofit .op-seg button.on, .pg-seg button[aria-pressed="true"], .ttg-seg button[aria-pressed="true"], .sp-seg button.on, .mode-btn.active, .wh-seg button.on, .seg button.on) {
   background: var(--bg2) !important; color: var(--text) !important; font-weight: 600 !important; box-shadow: inset 0 0 0 1px var(--border); border-radius: 6px; }
-body :is(.pl-seg, .pp-seg, .pr-seg, #page-supply .yoy-seg, .bi .seg.pl-unit) { background: var(--bg3); }   /* พื้นรางเข้มกว่ากล่อง ตัวที่เลือกจึงเห็นชัด */
+body :is(.pl-seg, .pp-seg, .pr-seg, #page-supply .yoy-seg, .bi .seg.pl-unit, .tr-seg, #page-mthub .seg-sm, .cp-seg, #page-ordprofit .op-seg, .pg-seg, .ttg-seg, .sp-seg, .mode-toggle, .wh-seg, .seg) { background: var(--bg3); }   /* พื้นรางเข้มกว่ากล่อง ตัวที่เลือกจึงเห็นชัด */
+body :is(.tr-seg, #page-mthub .seg-sm, .ttg-seg, #page-ordprofit .op-seg, .pg-seg) button { background: none; border-left: 0 !important; }
+/* แท็บทรงมน / ป้ายกรอง: ตัวที่เลือก = ขอบเข้ม + ตัวหนา (ไม่ใช่พื้นทองแบบปุ่มหลัก) */
+body :is(.pl-tabs button.on, .pp-chip[aria-pressed="true"]) { background: var(--bg3); border-color: var(--text3); color: var(--text); font-weight: 700; } body .pp-chip[aria-pressed="true"] b { color: var(--text); }
+body :is(.fa-pager .pg.on, .hist-pager button.on) { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); font-weight: 700; }   /* แบบเดียวกับ .ui-pager */
 body .ex-tabs button[aria-pressed="true"] b { background: var(--bg3); color: var(--text); }   /* ป้ายจำนวนบนแท็บที่เลือก */
+
+/* (2026-12-24) หน้าตั้งค่า / สถานะระบบ: แถบชื่อหน้าด้านบนแบบเดียวกับทุกหน้า */
+body .page-header.ui-topbar { position: sticky; top: 0; z-index: 40; min-height: 56px; margin: calc(var(--mt) * -1) calc(var(--mx) * -1) 20px; padding: 10px var(--mx); background: var(--bg2); border-bottom: 1px solid var(--border); }
+body .page-header.ui-topbar h1 { font-size: 16px; font-weight: 700; margin: 0; flex: none; }
+body .page-header.ui-topbar p { font-size: 13px; color: var(--text3); }
+.page-header.ui-topbar > div:first-child { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
+body td.empty { text-align: center !important; }
+
+/* (2026-12-24) ชุดไอคอนกลางของปุ่ม / ป้าย แทน emoji (สี + ขนาดตามตัวหนังสือ) · ใช้ <i class="ui-ic ic-dl"></i> */
+.ui-ic { display: inline-block; flex: none; width: 1.2em; height: 1.2em; vertical-align: -.22em; background: currentColor; -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat; }
+.ui-ic.ic-dl { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14'/%3E%3C/svg%3E"); }
+.ui-ic.ic-up { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5M5 20h14'/%3E%3C/svg%3E"); }
+.ui-ic.ic-gear { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h9m5 0h2M4 17h2m5 0h9'/%3E%3Ccircle cx='15.5' cy='7' r='2.5'/%3E%3Ccircle cx='8.5' cy='17' r='2.5'/%3E%3C/svg%3E"); }
+.ui-ic.ic-chart { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 4v16h16M8 15l4-5 3 3 5-6'/%3E%3C/svg%3E"); }
+.ui-ic.ic-search { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='6.5'/%3E%3Cpath d='m20 20-4.2-4.2'/%3E%3C/svg%3E"); }
+.ui-ic.ic-box { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9M12 12 4 7.5'/%3E%3C/svg%3E"); }
+.ui-ic.ic-user { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4.5 20c1-3.8 4-5.5 7.5-5.5s6.5 1.7 7.5 5.5'/%3E%3C/svg%3E"); }
+.ui-ic.ic-money { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='18' height='12' rx='2'/%3E%3Ccircle cx='12' cy='12' r='2.5'/%3E%3C/svg%3E"); }
+.ui-ic.ic-refresh { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 0 0-14.5-3.5L4 9m0-5v5h5M4 13a8 8 0 0 0 14.5 3.5L20 15m0 5v-5h-5'/%3E%3C/svg%3E"); }
+.ui-ic.ic-trash { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5m4-5v5'/%3E%3C/svg%3E"); }
+.ui-ic.ic-lock { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='11' width='14' height='9' rx='2'/%3E%3Cpath d='M8 11V8a4 4 0 0 1 8 0v3'/%3E%3C/svg%3E"); }
+.ui-ic.ic-eye { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z'/%3E%3Ccircle cx='12' cy='12' r='2.8'/%3E%3C/svg%3E"); }
+.ui-ic.ic-truck { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h11v10H3zM14 10h4l3 3v3h-7z'/%3E%3Ccircle cx='7' cy='18' r='1.8'/%3E%3Ccircle cx='17' cy='18' r='1.8'/%3E%3C/svg%3E"); }
+.ui-ic.ic-cal { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='15' rx='2'/%3E%3Cpath d='M4 10h16M8 3v4m8-4v4'/%3E%3C/svg%3E"); }
+.ui-ic.ic-edit { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l1-4.5L16 4.5 19.5 8 8.5 19 4 20Zm10-13.5L17.5 10'/%3E%3C/svg%3E"); }
+.ui-ic.ic-mega { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10v4h3l9 4.5v-13L7 10H4Zm3 4 1.5 5H11M19 9.5a3.5 3.5 0 0 1 0 5'/%3E%3C/svg%3E"); }
+.ui-ic.ic-target { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Ccircle cx='12' cy='12' r='4'/%3E%3C/svg%3E"); }
+.ui-ic.ic-pin { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4h6l-.7 6 3.2 3.5h-11L9.7 10 9 4Zm3 9.5V20'/%3E%3C/svg%3E"); }
+.ui-ic.ic-palette { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3.5a8.5 8.5 0 1 0 0 17c1.5 0 2-1 1.5-2.2-.6-1.5.3-2.8 2-2.8h2c1.8 0 3-1.3 3-3.2 0-4.8-3.8-8.8-8.5-8.8ZM8 11h.01M11 7.5h.01M15.5 8.5h.01'/%3E%3C/svg%3E"); }
+.ui-ic.ic-copy { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='12' height='12' rx='2'/%3E%3Cpath d='M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2'/%3E%3C/svg%3E"); }
+.ui-ic.ic-clock { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M12 7v5l3.5 2'/%3E%3C/svg%3E"); }
+.ui-ic.ic-doc { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6'/%3E%3C/svg%3E"); }
+.ui-ic.ic-pulse { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h4l2.5-6 4.5 12 2.5-6H21'/%3E%3C/svg%3E"); }
+.ui-ic.ic-home { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 11 8-7 8 7v9h-5.5v-6h-5v6H4z'/%3E%3C/svg%3E"); }
+.ui-ic.ic-video { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='12' height='12' rx='2'/%3E%3Cpath d='m15 11 6-3.5v9L15 13'/%3E%3C/svg%3E"); }
+.ui-ic.ic-cart { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 4h2.5l2 11h10l2-8H6.2'/%3E%3Ccircle cx='9' cy='19' r='1.5'/%3E%3Ccircle cx='16.5' cy='19' r='1.5'/%3E%3C/svg%3E"); }
+.ui-ic.ic-link { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1'/%3E%3C/svg%3E"); }
+.ui-ic.ic-save { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6'/%3E%3C/svg%3E"); }
+.ui-ic.ic-rows { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16M4 12h16M4 18h16'/%3E%3C/svg%3E"); }
+.ui-ic.ic-filter { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16l-6 7.5V19l-4-2v-4.5L4 5Z'/%3E%3C/svg%3E"); }
+.ui-ic.ic-folder { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h6l2 2.5h10V19H3z'/%3E%3C/svg%3E"); }
+.ui-ic.ic-store { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10v10h16V10M3 10l2-6h14l2 6H3Zm7 10v-6h4v6'/%3E%3C/svg%3E"); }
+:root { --ic-inbox: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13 6.5 5h11L20 13v6H4v-6Zm0 0h4.5l1.5 2.5h4l1.5-2.5H20'/%3E%3C/svg%3E"); }
+.ui-ic.ic-image { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='5' width='16' height='14' rx='2'/%3E%3Ccircle cx='9' cy='10' r='1.5'/%3E%3Cpath d='m5 17 5-4 3 2.5 3-3 4 4'/%3E%3C/svg%3E"); }

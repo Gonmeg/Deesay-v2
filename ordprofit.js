@@ -128,7 +128,7 @@
     opRulesLoad();
     const b = box.querySelector('#opFBtn'), s = box.querySelector('#opFS'); if (!b) return;
     const n = S.rules.on.length;
-    b.innerHTML = `⚲ ตัวกรอง${n ? ` <span class="n">${n}</span>` : ''}`; b.classList.toggle('act', n > 0);
+    b.innerHTML = `<i class="ui-ic ic-filter"></i> ตัวกรอง${n ? ` <span class="n">${n}</span>` : ''}`; b.classList.toggle('act', n > 0);
     s.innerHTML = n ? `กำลังกรอง: ${S.rules.on.map(k => `<b>${esc(opRuleTxt(k))}</b>`).join(' · ')} <a href="javascript:void 0" id="opFClr">✕ ล้าง</a>` : '';
     const c = s.querySelector('#opFClr'); if (c) c.onclick = () => { S.rules.on = []; opFSave(); S.page = 0; opFDraw(box); loadRows(); };
   }
@@ -157,38 +157,38 @@
   const tagsCell = tags => Array.isArray(tags) && tags.length ? tags.map(([k, v]) => OP_TG[k] ? `<span class="op-tg${k === 'ship' ? ' r' : ''}">${esc(OP_TG[k](v))}</span>` : '').join('') : '<span class="z">—</span>';
   if (!document.getElementById('opFStyle')) { const st = document.createElement('style'); st.id = 'opFStyle'; st.textContent = `
     .op-fwrap{position:relative;display:inline-block}
-    .op-fbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:8px;padding:5px 11px;font:inherit;font-size:12.5px;background:var(--bg2);color:var(--text);cursor:pointer}
+    .op-fbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:8px;padding:5px 11px;font:inherit;font-size:13px;background:var(--bg2);color:var(--text);cursor:pointer}
     .op-fbtn.act{border-color:var(--accent,#b8862f);color:var(--accent,#b8862f);font-weight:600}
     .op-fbtn .n{background:var(--accent,#b8862f);color:#fff;border-radius:999px;font-size:11px;padding:0 6px;line-height:16px}
     .op-fsum{font-size:12px;color:var(--text2)} .op-fsum b{color:var(--text)} .op-fsum a{color:var(--text3);margin-left:6px}
     .op-fpnl{position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--bg2);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18);padding:12px 14px}
     .op-fh{font-weight:700;font-size:13px;margin-bottom:8px}
     .op-fg{display:grid;grid-template-columns:auto 56px 30px;column-gap:8px;row-gap:7px;align-items:center}
-    .op-fl{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:12.5px;cursor:pointer}
+    .op-fl{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:13px;cursor:pointer}
     .op-fl input{width:14px;height:14px;margin:0;accent-color:var(--accent,#b8862f)}
-    .op-fn{width:56px!important;height:26px;box-sizing:border-box;border:1px solid var(--border);border-radius:6px;background:var(--bg3);color:var(--text);text-align:right;padding:0 7px;font:inherit;font-size:12.5px;-moz-appearance:textfield}
+    .op-fn{width:56px!important;height:26px;box-sizing:border-box;border:1px solid var(--border);border-radius:6px;background:var(--bg3);color:var(--text);text-align:right;padding:0 7px;font:inherit;font-size:13px;-moz-appearance:textfield}
     .op-fn::-webkit-outer-spin-button,.op-fn::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
     .op-fu{font-size:12px;color:var(--text3)}
     .op-fhint{font-size:11px;color:var(--text3);margin-top:8px}
     .op-ff{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
-    .op-ff a{font-size:12px;color:var(--text3)} .op-ff button{background:var(--accent,#b8862f);color:#fff;border:none;border-radius:8px;padding:6px 16px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+    .op-ff a{font-size:12px;color:var(--text3)} .op-ff button{background:var(--accent,#b8862f);color:#fff;border:none;border-radius:8px;padding:6px 16px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
     .op-tg{display:inline-block;font-size:11px;border-radius:5px;padding:1px 7px;margin:1px 4px 1px 0;background:rgba(184,134,47,.14);color:#a47224;white-space:nowrap}
     .op-tg.r{background:rgba(220,38,38,.12);color:#dc2626}
     td.op-tgc{white-space:nowrap}
     #page-ordprofit .op-set-t{table-layout:fixed;width:100%;min-width:1080px}   /* (2026-11-17) หน้าต่างแคบ: เดิมคอลัมน์ชื่อสินค้าเหลือ 0 (หายทั้งคอลัมน์) → เลื่อนซ้ายขวาในกล่องแทน */ #page-ordprofit .op-set-t td.l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #page-ordprofit .op-go{display:none;margin-left:10px;font-size:11.5px;color:var(--accent);font-weight:600} #page-ordprofit tr.op-st:hover .op-go{display:inline}
-    .op-sd-h{margin-bottom:12px} .op-sd-t{font-size:15px;font-weight:700;color:var(--text)} .op-sd-t .op-sp b{font-weight:600} .op-sd-m{font-size:12.5px;color:var(--text2);margin-top:4px}
+    #page-ordprofit .op-go{display:none;margin-left:10px;font-size:12px;color:var(--accent);font-weight:600} #page-ordprofit tr.op-st:hover .op-go{display:inline}
+    .op-sd-h{margin-bottom:12px} .op-sd-t{font-size:16px;font-weight:700;color:var(--text)} .op-sd-t .op-sp b{font-weight:600} .op-sd-m{font-size:13px;color:var(--text2);margin-top:4px}
     .op-sd-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:12px;background:var(--bg2)} .op-sd-k>div{padding:10px 12px} .op-sd-k>div+div{border-left:1px solid var(--border)}
-    .op-sd-k span{display:block;font-size:11px;color:var(--text2)} .op-sd-k b{display:block;font-size:17px;margin-top:2px;font-variant-numeric:tabular-nums} .op-sd-k i{display:block;font-style:normal;font-size:11px;color:var(--text3);margin-top:1px} .op-sd-tb .op-low{color:#d97706;font-weight:700} .op-sd-k b.neg,.op-sd-tb .neg{color:var(--red,#dc2626)}
-    .op-sd-tb{width:100%;border-collapse:collapse;font-size:12.5px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden} .op-sd-tb{table-layout:fixed} .op-sd-tb th{font-size:11.5px;color:var(--text2);font-weight:600;padding:8px 8px;text-align:center;border-bottom:1px solid var(--border)}
-    .op-sd-tb td{padding:8px 8px;text-align:center;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums} .op-sd-tb tr[data-oid]{cursor:pointer} .op-sd-tb tr[data-oid]:hover td{background:var(--bg3)} .op-sd-tb .mono{color:var(--text3);font-size:11.5px}
-    .op-sd-sh{font-size:10.5px;color:var(--text3);margin-top:1px} .op-sd-id{font-size:12px;color:var(--text);word-break:break-all} .op-sd-d{white-space:nowrap;color:var(--text2)} .op-sd-sg{font-size:11px;color:var(--text3);margin-top:3px;white-space:normal} .op-sd-sg .op-sp b{font-weight:600} .op-sd-sg .op-plus{margin:0 3px} .op-sd-sg .op-gift{font-size:9.5px}
-    .op-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px} .op-dot.ok{background:#16a34a} .op-dot.wait{background:#dc2626} .op-sd-n{font-size:11.5px;color:var(--text3);margin-top:8px}
-    #page-ordprofit .op-sh{display:flex;align-items:baseline;gap:12px;padding:14px 16px 10px;flex-wrap:wrap} #page-ordprofit .op-sh b{font-size:14.5px} #page-ordprofit .op-sh span{font-size:12px;color:var(--text3)} #page-ordprofit .op-sh-r{margin-left:auto}
+    .op-sd-k span{display:block;font-size:11px;color:var(--text2)} .op-sd-k b{display:block;font-size:16px;margin-top:2px;font-variant-numeric:tabular-nums} .op-sd-k i{display:block;font-style:normal;font-size:11px;color:var(--text3);margin-top:1px} .op-sd-tb .op-low{color:#d97706;font-weight:700} .op-sd-k b.neg,.op-sd-tb .neg{color:var(--red,#dc2626)}
+    .op-sd-tb{width:100%;border-collapse:collapse;font-size:13px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden} .op-sd-tb{table-layout:fixed} .op-sd-tb th{font-size:12px;color:var(--text2);font-weight:600;padding:8px 8px;text-align:center;border-bottom:1px solid var(--border)}
+    .op-sd-tb td{padding:8px 8px;text-align:center;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums} .op-sd-tb tr[data-oid]{cursor:pointer} .op-sd-tb tr[data-oid]:hover td{background:var(--bg3)} .op-sd-tb .mono{color:var(--text3);font-size:12px}
+    .op-sd-sh{font-size:11px;color:var(--text3);margin-top:1px} .op-sd-id{font-size:12px;color:var(--text);word-break:break-all} .op-sd-d{white-space:nowrap;color:var(--text2)} .op-sd-sg{font-size:11px;color:var(--text3);margin-top:3px;white-space:normal} .op-sd-sg .op-sp b{font-weight:600} .op-sd-sg .op-plus{margin:0 3px} .op-sd-sg .op-gift{font-size:11px}
+    .op-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px} .op-dot.ok{background:#16a34a} .op-dot.wait{background:#dc2626} .op-sd-n{font-size:12px;color:var(--text3);margin-top:8px}
+    #page-ordprofit .op-sh{display:flex;align-items:baseline;gap:12px;padding:14px 16px 10px;flex-wrap:wrap} #page-ordprofit .op-sh b{font-size:14px} #page-ordprofit .op-sh span{font-size:12px;color:var(--text3)} #page-ordprofit .op-sh-r{margin-left:auto}
     #page-ordprofit .op-set-t td,#page-ordprofit .op-set-t th{padding:9px 14px} #page-ordprofit .op-set-t td.n,#page-ordprofit .op-set-t th:not(.l){text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}   /* (2026-11-10 c) หัวคอลัมน์ + ตัวเลขอยู่กลางคอลัมน์ */
-    #page-ordprofit tr.op-gp{cursor:pointer} #page-ordprofit tr.op-gp.open td{background:color-mix(in srgb,var(--accent) 7%,var(--bg2))} #page-ordprofit tr.op-st td{font-size:12.5px;color:var(--text2)} #page-ordprofit tr.op-st td.l{padding-left:40px;color:var(--text)} #page-ordprofit tr.op-st{cursor:pointer}
+    #page-ordprofit tr.op-gp{cursor:pointer} #page-ordprofit tr.op-gp.open td{background:color-mix(in srgb,var(--accent) 7%,var(--bg2))} #page-ordprofit tr.op-st td{font-size:12px;color:var(--text2)} #page-ordprofit tr.op-st td.l{padding-left:40px;color:var(--text)} #page-ordprofit tr.op-st{cursor:pointer}
     #page-ordprofit tr.op-st:hover td{background:var(--bg3)} #page-ordprofit tr.op-oth td.l{color:var(--text3)} #page-ordprofit .op-car{display:inline-block;width:18px;color:var(--text3);font-size:11px}
-    #page-ordprofit .op-plus{color:var(--text3);margin:0 6px} #page-ordprofit .op-sp b{font-weight:600;color:var(--text2)} #page-ordprofit .op-gift{font-style:normal;font-size:10px;font-weight:700;padding:0 5px;border-radius:4px;margin-right:4px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+    #page-ordprofit .op-plus{color:var(--text3);margin:0 6px} #page-ordprofit .op-sp b{font-weight:600;color:var(--text2)} #page-ordprofit .op-gift{font-style:normal;font-size:11px;font-weight:700;padding:0 5px;border-radius:4px;margin-right:4px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
     #page-ordprofit .op-m{color:var(--text3)} #page-ordprofit .op-low{color:#d97706;font-weight:700} #page-ordprofit .op-set-t .neg{color:var(--red,#dc2626);font-weight:700}
     /* (2026-11-10) การ์ดบนสุดเป็นแถบเดียว แบ่งช่อง (แบบหน้าอื่น) · ตัวเลขสีเดียว ยกเว้นติดลบ */
     #page-ordprofit #opKpis{gap:0 !important;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--bg2);box-shadow:0 1px 2px rgba(15,23,42,.04)}
@@ -206,18 +206,18 @@
       #page-ordprofit { --op-line: var(--border); --op-soft: rgba(127,127,127,.05); }
       #page-ordprofit .op-bar { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
       #page-ordprofit .op-seg { display:inline-flex; border:1px solid var(--op-line); border-radius:9px; overflow:hidden; background:var(--bg2); }
-      #page-ordprofit .op-seg button { border:0; background:transparent; color:var(--text2); font:inherit; font-size:12.5px; padding:6px 14px; cursor:pointer; }
+      #page-ordprofit .op-seg button { border:0; background:transparent; color:var(--text2); font:inherit; font-size:13px; padding:6px 14px; cursor:pointer; }
       #page-ordprofit .op-seg button.on { background:var(--accent, #b8862f); color:#fff; font-weight:700; }
-      #page-ordprofit select, #page-ordprofit input[type=search] { font:inherit; font-size:12.5px; padding:6px 10px; border:1px solid var(--op-line); border-radius:8px; background:var(--bg2); color:var(--text); }
+      #page-ordprofit select, #page-ordprofit input[type=search] { font:inherit; font-size:13px; padding:6px 10px; border:1px solid var(--op-line); border-radius:8px; background:var(--bg2); color:var(--text); }
       #page-ordprofit .op-kp { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; margin-bottom:12px; }
       #page-ordprofit .op-k { background:var(--bg2); border:1px solid var(--op-line); border-radius:12px; padding:14px 16px; min-width:0; }
       #page-ordprofit .op-k .l { font-size:12px; color:var(--text2); font-weight:600; }
       #page-ordprofit .op-k .v { font-size:clamp(20px, 1.9vw, 24px); font-weight:800; margin:4px 0 2px; font-variant-numeric:tabular-nums; letter-spacing:-.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       #page-ordprofit .op-k.hero .v { font-size:clamp(24px, 2.4vw, 30px); }
-      #page-ordprofit .op-k .d { font-size:11.5px; color:var(--text3); overflow-wrap:anywhere; }
+      #page-ordprofit .op-k .d { font-size:12px; color:var(--text3); overflow-wrap:anywhere; }
       #page-ordprofit .op-sumg { display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr); gap:12px; margin-bottom:16px; } #page-ordprofit .op-sumg { min-height:281px; }   /* (2026-11-10) จองที่ก่อนตัวเลขมา กันหน้าขยับ */
       #page-ordprofit .op-h { font-size:13px; font-weight:700; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px 10px; }
-      #page-ordprofit table.op-s { width:100%; border-collapse:collapse; font-size:12.5px; }
+      #page-ordprofit table.op-s { width:100%; border-collapse:collapse; font-size:12px; }
       #page-ordprofit .op-s th { font-size:11px; color:var(--text3); font-weight:600; text-align:right; padding:6px 8px; border-bottom:1px solid var(--op-line); }
       #page-ordprofit .op-s td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--op-line); font-variant-numeric:tabular-nums; }
       #page-ordprofit .op-s th:first-child, #page-ordprofit .op-s td:first-child { text-align:left; }
@@ -245,12 +245,12 @@
       #page-ordprofit.op-busy .op-kp, #page-ordprofit.op-busy .op-sumg, #page-ordprofit.op-busy .op-scroll { opacity:.5; pointer-events:none; }
       #page-ordprofit .op-dot { display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:6px; vertical-align:1px; flex:none; }
       #page-ordprofit .op-dot.ok { background:#16a34a; } #page-ordprofit .op-dot.w { background:#dc2626; } #page-ordprofit .op-dot.r { background:#94a3b8; }
-      #page-ordprofit .op-leg2 { font-size:11.5px; color:var(--text3); display:inline-flex; align-items:center; gap:4px 12px; flex-wrap:wrap; }
+      #page-ordprofit .op-leg2 { font-size:12px; color:var(--text3); display:inline-flex; align-items:center; gap:4px 12px; flex-wrap:wrap; }
       #page-ordprofit .op-t thead tr + tr th { top:var(--op-gh, 0px); }
       #page-ordprofit .op-t thead th.stk, #page-ordprofit .op-t thead th.pfh, #page-ordprofit .op-t thead th.pfh2 { z-index:5; }
       #page-ordprofit .op-t thead tr.g th.gf { background:var(--bg2); box-shadow:inset 0 0 0 999px rgba(239,68,68,.05); } #page-ordprofit .op-t thead tr.g th.gs { background:var(--bg2); box-shadow:inset 0 0 0 999px rgba(34,197,94,.06); } #page-ordprofit .op-t thead tr.g th.gc { background:var(--bg2); box-shadow:inset 0 0 0 999px rgba(99,102,241,.05); }
       #page-ordprofit .op-t thead th.s { background:var(--bg2); box-shadow:inset 0 0 0 999px rgba(34,197,94,.025); } #page-ordprofit .op-t thead th.f { background:var(--bg2); box-shadow:inset 0 0 0 999px rgba(239,68,68,.025); } #page-ordprofit .op-t thead th.c { background:var(--bg2); box-shadow:inset 0 0 0 999px rgba(99,102,241,.025); }
-      #page-ordprofit .op-more { display:inline-block; font-size:10.5px; font-weight:700; color:var(--text2); background:var(--op-soft); border:1px solid var(--op-line); border-radius:9px; padding:0 6px; margin-left:2px; }
+      #page-ordprofit .op-more { display:inline-block; font-size:11px; font-weight:700; color:var(--text2); background:var(--op-soft); border:1px solid var(--op-line); border-radius:9px; padding:0 6px; margin-left:2px; }
       #page-ordprofit table.op-t { border-collapse:separate; border-spacing:0; width:100%; font-size:12px; }
       #page-ordprofit .op-t th { font-size:11px; color:var(--text3); font-weight:600; padding:7px 8px; text-align:center; white-space:nowrap; border-bottom:1px solid var(--op-line); background:var(--bg2); }
       #page-ordprofit .op-t thead tr.g th { font-size:11px; color:var(--text2); font-weight:700; text-align:center; border-bottom:0; padding-bottom:2px; }
@@ -264,18 +264,18 @@
       #page-ordprofit .op-t td.sum, #page-ordprofit .op-t th.sum { font-weight:700; }
       #page-ordprofit .op-t td.pf { font-weight:800; } #page-ordprofit .op-t td.neg { color:var(--red); }
       #page-ordprofit .op-t th.s { cursor:pointer; } #page-ordprofit .op-t th.s.on { color:var(--text); }
-      #page-ordprofit .op-t th.srt { cursor:pointer; user-select:none; } #page-ordprofit .op-t th.srt:hover, #page-ordprofit .op-t th.srt.on { color:var(--text); } #page-ordprofit .op-t th .ar { display:inline-block; min-width:12px; margin-left:3px; font-size:10px; }
+      #page-ordprofit .op-t th.srt { cursor:pointer; user-select:none; } #page-ordprofit .op-t th.srt:hover, #page-ordprofit .op-t th.srt.on { color:var(--text); } #page-ordprofit .op-t th .ar { display:inline-block; min-width:12px; margin-left:3px; font-size:11px; }
       #page-ordprofit .op-t .u { text-decoration:underline dotted; text-underline-offset:3px; }
       #page-ordprofit .op-t .pfh, #page-ordprofit .op-t .pfc { position:sticky; right:46px; z-index:1; background:var(--bg2); box-shadow:-1px 0 0 var(--op-line); }
       #page-ordprofit .op-t .pfh2, #page-ordprofit .op-t .pfc2 { position:sticky; right:0; z-index:1; background:var(--bg2); min-width:46px; box-sizing:border-box; }
       #page-ordprofit .op-t tbody tr:hover td.pfc, #page-ordprofit .op-t tbody tr:hover td.pfc2, #page-ordprofit .op-t tbody tr:hover td.stk { background:#f7f1e6; }
       #page-ordprofit .op-t thead tr.g th.pfh { right:0; }
       #page-ordprofit .op-t .z { color:var(--text3); }
-      #page-ordprofit .sub { font-size:10.5px; color:var(--text3); font-weight:400; } #page-ordprofit .mono { font-family:'Sarabun', sans-serif; font-size:11px; }
-      #page-ordprofit .op-tag { display:inline-block; font-size:10px; font-weight:700; border-radius:9px; padding:0 6px; margin-left:4px; color:#b45309; background:rgba(245,158,11,.14); }
+      #page-ordprofit .sub { font-size:11px; color:var(--text3); font-weight:400; } #page-ordprofit .mono { font-family:'Sarabun', sans-serif; font-size:11px; }
+      #page-ordprofit .op-tag { display:inline-block; font-size:11px; font-weight:700; border-radius:9px; padding:0 6px; margin-left:4px; color:#b45309; background:rgba(245,158,11,.14); }
       #page-ordprofit .op-pg { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:flex-end; margin-top:10px; font-size:12px; color:var(--text3); }
       #page-ordprofit .op-pg button { font:inherit; font-size:12px; border:1px solid var(--op-line); background:var(--bg2); color:var(--text); border-radius:7px; padding:4px 10px; cursor:pointer; } #page-ordprofit .op-pg button:disabled { opacity:.45; cursor:default; }
-      #page-ordprofit .fl { display:grid; grid-template-columns:1fr 110px 64px; gap:8px; font-size:12.4px; padding:6px 0; border-bottom:1px solid var(--op-line); }
+      #page-ordprofit .fl { display:grid; grid-template-columns:1fr 110px 64px; gap:8px; font-size:13px; padding:6px 0; border-bottom:1px solid var(--op-line); }
       #page-ordprofit .fl span:nth-child(n+2) { text-align:right; font-variant-numeric:tabular-nums; } #page-ordprofit .fl.h { font-size:11px; color:var(--text3); font-weight:600; }
       #page-ordprofit .fl.cat { font-weight:700; background:var(--op-soft); padding-left:6px; } #page-ordprofit .fl.it span:first-child { padding-left:16px; color:var(--text2); }
       @media (max-width:1100px) { #page-ordprofit .op-kp { grid-template-columns:1fr 1fr; } }
@@ -338,7 +338,7 @@
       + card('คำสั่งซื้อที่ขาดทุน', 'สัดส่วนคำสั่งซื้อที่กำไรติดลบ', pc(+k.loss, n), `${n0(k.loss)} คำสั่งซื้อ`, '', +k.loss ? 'color:var(--red);' : '');
     // สรุปรายรับ–รายจ่าย (ตาราง) + ค่าธรรมเนียมแยกหมวด
     const mk2 = (+k.mkt_direct || 0) + (+k.mkt_other || 0), pr = (l, v, cls, t) => `<tr class="${cls || ''}"><td class="${cls ? '' : 'ind'}">${l}${t ? ' ' + tip(t) : ''}</td><td>${n0(v)}</td><td>${n ? n2((+v || 0) / n) : '—'}</td><td>${pc(+v, prevK)}</td></tr>`;
-    el.querySelector('#opSum').innerHTML = `<div class="op-h"><span>สรุปรายรับ–รายจ่าย ${tip('ทุกคำสั่งซื้อในช่วงที่เลือก ยกเว้นคำสั่งซื้อที่คืนเงินเต็มจำนวน')}</span><span style="font-size:11.5px;font-weight:400;color:var(--text3);">${chName()} · ${rLabel()}</span></div>
+    el.querySelector('#opSum').innerHTML = `<div class="op-h"><span>สรุปรายรับ–รายจ่าย ${tip('ทุกคำสั่งซื้อในช่วงที่เลือก ยกเว้นคำสั่งซื้อที่คืนเงินเต็มจำนวน')}</span><span style="font-size:12px;font-weight:400;color:var(--text3);">${chName()} · ${rLabel()}</span></div>
       <table class="op-s" data-no-sort data-no-page><thead><tr><th>รายการ</th><th>จำนวนเงิน (บาท)</th><th>เฉลี่ยต่อคำสั่งซื้อ ${tip('จำนวนเงิน ÷ จำนวนคำสั่งซื้อ')}</th><th>% ของยอดขาย</th></tr></thead><tbody>`
       // (2026-11-18) ยอดขาย = ยอดขายสินค้า (ไม่รวมค่าส่งที่ผู้ซื้อจ่าย) ตามกติกา % กำไร · ค่าส่งที่ผู้ซื้อจ่ายแยกเป็นบรรทัดของตัวเอง → % ทุกบรรทัดใช้ฐานเดียวกับการ์ดด้านบน
       + pr('ยอดขาย', prevK, 'st', 'ยอดขายสินค้าหลังหักส่วนลดร้าน · รวม VAT · ไม่รวมค่าส่งที่ผู้ซื้อจ่าย')
@@ -535,7 +535,7 @@
   }
   // กดตัวเลข: แสดงเฉพาะที่มาของตัวเลขนั้น (ตารางอ่านง่าย · แหล่งข้อมูลไว้ล่างสุด)
   const PX_CSS = `<style>
-    .opx-t { width:100%; border-collapse:collapse; font-size:12.5px; table-layout:fixed; }
+    .opx-t { width:100%; border-collapse:collapse; font-size:13px; table-layout:fixed; }
     .opx-t td, .opx-t th { white-space:nowrap; } .opx-t td:first-child { white-space:normal; }
     .opx-t.st td:first-child { width:68%; }
     .opx-t.opx-w td, .opx-t.opx-w th { font-size:12px; padding:6px 4px; } .opx-t.opx-w th { white-space:normal; }
@@ -543,11 +543,11 @@
     .opx-t td { text-align:right; padding:7px 6px; border-bottom:1px solid var(--border); font-variant-numeric:tabular-nums; vertical-align:top; }
     .opx-t th:first-child, .opx-t td:first-child { text-align:left; }
     .opx-t tr.tot td { font-weight:800; border-bottom:0; background:rgba(184,134,47,.08); }
-    .opx-t tr.op td { color:var(--text2); } .opx-t td .s { display:block; font-size:10.5px; color:var(--text3); font-weight:400; }
-    .opx-note { font-size:11.5px; color:var(--text2); margin:2px 0 8px; line-height:1.55; }
-    .opx-h { font-size:12.5px; font-weight:700; margin:0 0 6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .opx-t tr.op td { color:var(--text2); } .opx-t td .s { display:block; font-size:11px; color:var(--text3); font-weight:400; }
+    .opx-note { font-size:12px; color:var(--text2); margin:2px 0 8px; line-height:1.55; }
+    .opx-h { font-size:13px; font-weight:700; margin:0 0 6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
     .opx-sub { font-size:11px; font-weight:400; color:var(--text3); }
-    .opx-sku { display:inline-block; font-family:'Sarabun', sans-serif; font-size:10.5px; color:var(--text3); background:rgba(127,127,127,.08); border-radius:4px; padding:0 5px; margin-left:6px; }
+    .opx-sku { display:inline-block; font-family:'Sarabun', sans-serif; font-size:11px; color:var(--text3); background:rgba(127,127,127,.08); border-radius:4px; padding:0 5px; margin-left:6px; }
     .opx-seg { display:flex; flex-wrap:wrap; gap:6px; margin:2px 0 10px; }
     .opx-seg button { font:inherit; font-size:12px; border:1px solid var(--border); background:var(--bg2); color:var(--text2); border-radius:15px; padding:4px 12px; cursor:pointer; }
     .opx-seg button.on { border-color:var(--accent, #b8862f); color:var(--text); font-weight:700; background:rgba(184,134,47,.08); }

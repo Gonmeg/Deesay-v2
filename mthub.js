@@ -52,7 +52,7 @@ async function mtBranchOpen(sku, kind, key) {
   const multiRet = !C.R && kind !== 'ret';
   const noBr = L.length && L.every(b => b.noBr);
   let h = `<div class="tr-card"><div class="tr-card-t">${ttcEsc(retTxt)} · ${_mtProdMetric === 'qty' ? 'จำนวนชิ้น' : 'ยอดขาย'}</div>
-    <div class="tr-card-v">${_mtProdMetric === 'qty' ? n0(tq) + ' <span style="font-size:15px;font-weight:600;">ชิ้น</span>' : n0(ts)}</div>
+    <div class="tr-card-v">${_mtProdMetric === 'qty' ? n0(tq) + ' <span style="font-size:16px;font-weight:600;">ชิ้น</span>' : n0(ts)}</div>
     <div class="tr-card-m"><span>${ttcEsc(skuToName(sku))} <span class="tr-sku">${ttcEsc(sku)}</span></span><span>${where}</span><span>${_mtProdMetric === 'qty' ? 'ยอดขาย ' + n0(ts) : n0(tq) + ' ชิ้น'}</span></div></div>`;
   h += `<div class="tr-fg"><div class="tr-fg-h"><span>มาจากสาขาไหนบ้าง</span><span class="tr-ref">${L.length} ${noBr ? 'ห้าง' : 'สาขา'}</span></div>`
     + (noBr ? `<div class="tr-ref tr-why" style="margin:4px 0;">ห้างนี้ส่งยอดรวมทั้งห้างมา ไม่แยกสาขา</div>` : '')
@@ -97,7 +97,7 @@ async function renderMtHub() {
   const from = getDateValue('From') || '2000-01-01', to = getDateValue('To') || '2999-12-31';
   let D;
   try { await loadMtColors(); D = await loadMtHubData(from, to, R); }
-  catch (e) { kpiEl.innerHTML = `<div class="card" style="grid-column:1/-1;"><div style="color:var(--red);font-size:12px;">โหลดยอด Modern Trade ไม่สำเร็จ: ${ttcEsc(e.message)}</div></div>`; return; }
+  catch (e) { kpiEl.innerHTML = `<div style="grid-column:1/-1;padding:14px 18px;"><div style="color:var(--red);font-size:12px;">โหลดยอด Modern Trade ไม่สำเร็จ: ${ttcEsc(e.message)}</div></div>`; return; }
   if (currentPage !== 'mthub' || R !== _mtRetailer) return;
 
   // cells = ห้าง × เดือน × สินค้า (รวมทุกสาขาแล้ว) · brs = รายสาขาในช่วงที่เลือก
@@ -138,7 +138,7 @@ async function renderMtHub() {
       [`ข้อมูลล่าสุด ${mtTip('เดือนล่าสุดที่ห้างส่งไฟล์รายงานมา')}`, latest ? PL_TH_M(latest) : '—', 'เดือนล่าสุดที่ห้างส่งไฟล์']
     ];
   }
-  kpiEl.innerHTML = kpis.map(([l, v, sub]) => `<div class="card"><div class="card-title">${l}</div><div class="kpi-value">${v}</div><div class="kpi-sub" style="display:block;">${sub || '&nbsp;'}</div></div>`).join('');
+  kpiEl.innerHTML = kpis.map(([l, v, sub]) => `<div class="ui-metric is-static"><span class="ui-metric-l">${l}</span><span class="ui-metric-v">${v}</span><span class="ui-metric-d">${sub || '&nbsp;'}</span></div>`).join('');
 
   // กราฟรายเดือน: 1 เส้นต่อห้าง · เดือนหลังไฟล์ล่าสุดของห้างนั้นเว้นว่าง (ไม่ใช่ 0)
   const rets = R ? [R] : MT_RETAILERS;
@@ -161,7 +161,7 @@ async function renderMtHub() {
   const prods = Object.entries(byProd).sort((a, b) => b[1].sales - a[1].sales);
   const pct = v => tSales ? (v / tSales * 100).toFixed(1) + '%' : '—';
   const rank = i => `<td class="rank ${i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : ''}">${i + 1}</td>`;
-  const prodCell = sku => `<td>${ttcEsc(skuToName(sku))} <span style="font-family:'Sarabun',sans-serif;font-size:10.5px;color:var(--text3);">${ttcEsc(sku)}</span></td>`;
+  const prodCell = sku => `<td>${ttcEsc(skuToName(sku))} <span style="font-family:'Sarabun',sans-serif;font-size:11px;color:var(--text3);">${ttcEsc(sku)}</span></td>`;
   document.getElementById('tblMtSide').classList.toggle('mt-fixed', !R);   // ตารางแยกห้าง: ความกว้างคอลัมน์คงที่ ตัวเลขเปลี่ยนแล้วหัวตารางไม่ขยับ
   if (!R) {
     document.getElementById('ttlMtSide').textContent = 'ยอดขายแยกห้าง';
@@ -195,7 +195,7 @@ async function renderMtHub() {
   mtSet('theadMtProd', `<tr><th>สินค้า</th><th class="num">รวม</th>${cols.map(c => `<th class="num">${R ? PL_TH_M(c) : `<span class="mt-dot" style="background:${MT_COLORS[c]};"></span>${c}`}</th>`).join('')}</tr>`);
   // ห้างเดียว: ใต้ยอดแต่ละเดือนบอก % เทียบเดือนก่อน (▲ เพิ่ม / ▼ ลด)
   const chg = (cur, prev) => { if (!cur || !prev) return ''; const p = (cur - prev) / Math.abs(prev) * 100;
-    return `<div style="font-size:10.5px;margin-top:3px;">${window.uiGB(Math.abs(p).toFixed(0) + '%', p >= 0 ? 1 : -1, p >= 0 ? 1 : -1)}</div>`; };
+    return `<div style="font-size:11px;margin-top:3px;">${window.uiGB(Math.abs(p).toFixed(0) + '%', p >= 0 ? 1 : -1, p >= 0 ? 1 : -1)}</div>`; };
   const pick = (v, c) => K === 'qty' ? (R ? v.monQ[c] : v.retQ[c]) : (R ? v.mon[c] : v.ret[c]);
   const cellA = (sku, kind, key) => `class="num mt-cell" onclick="mtBranchOpen('${ttcEsc(sku)}','${kind}','${ttcEsc(key)}')" title="คลิกเพื่อดูว่ามาจากสาขาไหนบ้าง"`;
   mtSet('tbodyMtProd', prods.length ? prods.map(([sku, v]) => `<tr>${prodCell(sku)}<td ${cellA(sku, 'all', '')}><b class="mt-v">${U(K === 'qty' ? v.qty : v.sales)}</b></td>${cols.map((c, ci) => { const x = pick(v, c);
@@ -229,8 +229,8 @@ function renderMtAdsChart() {
   // (2026-11-04) แกนล่างเป็นชื่อเดือน / วันแบบไทยเหมือนกราฟอื่น · แกนซ้ายตัวเลขเต็ม ไม่ย่อ K
   const lab = labels.map(k => mtV === 'day' ? grainDayLabel(k) : mtV === 'year' ? k : PL_TH_M(k + '-01'));
   const tk = { color: chartTickColor(), font: { family: 'Sarabun', size: 10 } };
-  makeChart('chartMtAds', 'line', lab, [{ label: 'ค่าโฆษณา Awareness', data, borderColor: '#f87171', backgroundColor: '#f87171', borderWidth: 2, pointRadius: mtV==='day' && labels.length>60 ? 0 : 3, tension: 0.3 }], {
+  makeChart('chartMtAds', 'line', lab, [{ label: 'ค่า Ads Awareness', data, borderColor: '#f87171', backgroundColor: '#f87171', borderWidth: 2, pointRadius: mtV==='day' && labels.length>60 ? 0 : 3, tension: 0.3 }], {
     scales: { x: { ticks: { ...tk, maxRotation: 0, autoSkip: true }, grid: { display: false }, border: { display: false } },
       y: { beginAtZero: true, ticks: { ...tk, precision: 0, callback: v => fmt(Math.round(v)), maxTicksLimit: 6 }, grid: { color: chartGridColor() }, border: { display: false } } },
-    tooltip: { callbacks: { label: it => `ค่าโฆษณา Awareness: ${fmt(Math.round(it.raw || 0))}` } } });
+    tooltip: { callbacks: { label: it => `ค่า Ads Awareness: ${fmt(Math.round(it.raw || 0))}` } } });
 }
