@@ -55,7 +55,7 @@
     cost_per_msg:    { label: 'บาท/การทัก', default: true, fmt: r => per(r.spend, r.msg_started), val: r => +r.msg_started ? r.spend / r.msg_started : 0 },
     purchases:       { label: 'ซื้อ (Meta นับ)', default: true, fmt: r => fmt(r.purchases), val: r => +r.purchases },
     // (2026-12-23) CVR ใช้เฉพาะตาราง Ads / โพสต์ที่ยิง · สูตรเดียวกับ "% ของคนทัก" ในการ์ด ซื้อ (Meta นับ) · คนทัก 0 = "—"
-    cvr:             { label: 'CVR (ซื้อ/ทัก)', default: false, tip: 'CVR (Conversion rate) = จำนวนซื้อที่ Meta นับ ÷ จำนวนทักแชท<br><b>รวม</b> ทุก Ads ที่ใช้โพสต์เดียวกัน<br><b>ไม่รวม</b> ออเดอร์ที่ Meta จับไม่ได้<br>คนทักน้อย ตัวเลขจะแกว่ง และเกิน 100% ได้ เพราะบางคนซื้อโดยไม่ได้เริ่มแชทใหม่', fmt: r => +r.msg_started ? (r.purchases / r.msg_started * 100).toFixed(1) + '%' : '—', val: r => +r.msg_started ? r.purchases / r.msg_started : 0 },
+    cvr:             { label: 'CVR', default: false, tip: 'CVR (Conversion rate) = จำนวนซื้อที่ Meta นับ ÷ จำนวนทักแชท · รวมทุก Ads ที่ใช้โพสต์เดียวกัน · ไม่รวมออเดอร์ที่ Meta จับไม่ได้ · คนทักน้อยตัวเลขจะแกว่ง และเกิน 100% ได้ เพราะบางคนซื้อโดยไม่ได้เริ่มแชทใหม่', fmt: r => +r.msg_started ? (r.purchases / r.msg_started * 100).toFixed(1) + '%' : '—', val: r => +r.msg_started ? r.purchases / r.msg_started : 0 },
     purchase_value:  { label: 'มูลค่าซื้อ (Meta นับ)', default: false, fmt: r => money(+r.purchase_value), val: r => +r.purchase_value },
     cpa:             { label: 'บาท/การซื้อ (Meta)', default: false, fmt: r => per(r.spend, r.purchases), val: r => +r.purchases ? r.spend / r.purchases : 0 },
     roas_meta:       { label: '% ค่า Ads (Meta นับ)', default: false, fmt: r => +r.spend && +r.purchase_value ? window.adPctR(r.purchase_value / r.spend) : '—', val: r => +r.spend ? r.purchase_value / r.spend : 0 },
