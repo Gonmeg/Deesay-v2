@@ -204,8 +204,8 @@
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             <input type="text" class="ls-input" id="supQ" placeholder="Parent SKU / SKU / ชื่อสินค้า" value="${esc(filt.q)}" style="width:210px;padding:6px 10px;font-size:12px;">
             ${ddHtml}
-            <button class="btn btn-ghost" id="supGroupToggle" style="${collapseAll ? 'background:var(--accent);color:#0a0a0f;border-color:var(--accent);' : ''}" title="ย่อแถวสี/เบอร์ เหลือแถวสรุปของ Parent (กดที่แถวสรุปเพื่อขยายทีละกลุ่ม)"><i class="ui-ic ic-rows"></i> ย่อเหลือ Parent</button>
-            <button class="btn btn-ghost" id="supHiddenToggle" style="${showHidden ? 'background:var(--accent);color:#0a0a0f;border-color:var(--accent);' : ''}" title="สินค้าที่ตั้งเป็น ซ่อน ในหน้า Admin"><i class="ui-ic ic-eye"></i> ที่ซ่อนไว้${d.hidden_count ? ' (' + fmtN(d.hidden_count) + ')' : ''}</button>
+            <button class="btn btn-ghost" id="supGroupToggle" aria-pressed="${!!collapseAll}" title="ย่อแถวสี/เบอร์ เหลือแถวสรุปของ Parent (กดที่แถวสรุปเพื่อขยายทีละกลุ่ม)"><i class="ui-ic ic-rows"></i> ย่อเหลือ Parent</button>
+            <button class="btn btn-ghost" id="supHiddenToggle" aria-pressed="${!!showHidden}" title="สินค้าที่ตั้งเป็น ซ่อน ในหน้า Admin"><i class="ui-ic ic-eye"></i> ที่ซ่อนไว้${d.hidden_count ? ' (' + fmtN(d.hidden_count) + ')' : ''}</button>
             <button class="btn btn-ghost" id="supClear">✕ ล้าง</button>
             <button class="btn btn-ghost" id="supExport"><i class="ui-ic ic-dl"></i> Export CSV</button>
           </div>
@@ -219,7 +219,7 @@
           <div class="section-title">สต็อกแยกคลัง ${infoIcon('supLocInfo', T('ใช้ทำอะไร', 'ให้เจ้าของแต่ละช่องทางดูว่าคลังย่อยของตัวเองเหลือเท่าไร และพอขายอีกกี่วัน จะได้โยกของระหว่างคลังได้ถูก') + T('ตัวเลข · ป้ายเล็ก', 'ตัวเลข = ของในคลังย่อยนั้น · สีหัวคอลัมน์ = สีประจำช่องทาง<br>ป้ายเล็ก = พอขายอีกกี่วัน = ของ ÷ ของที่ขายออกจากคลังนั้นต่อวัน (เฉลี่ย 30 วันล่าสุด จาก log ทีมแพ็ค)<br><span style="color:var(--red);">ป้ายแดง</span> = ไม่ถึง 14 วัน · ช่องที่เป็นขีด = ไม่มีของ') + T('Storage · Factory Hold', 'Storage = คลังเก็บของ ไม่ได้ขายออกโดยตรง ใช้เป็นแหล่งเรียกของมาเติม<br>Factory Hold = ผลิตเสร็จแล้ว ฝากไว้ที่โรงงาน'))}</div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
             <input type="text" class="ls-input" id="supLocQ" placeholder="Parent SKU / SKU / ชื่อสินค้า" value="${esc(locQ)}" style="width:210px;padding:6px 10px;font-size:12px;">
-            <button class="btn btn-ghost" id="supLocLow" style="${locOnlyLow ? 'background:var(--accent);color:#0a0a0f;border-color:var(--accent);' : ''}">เฉพาะคลังย่อยที่พอขายไม่ถึง 14 วัน</button>
+            <button class="btn btn-ghost" id="supLocLow" aria-pressed="${!!locOnlyLow}">เฉพาะคลังย่อยที่พอขายไม่ถึง 14 วัน</button>
           </div>
         </div>
         <div class="table-wrap" id="supLocTbl"></div><!-- (2026-12-03) ไม่ทำกล่องเลื่อน · หัวตารางล็อกตอนเลื่อนทั้งหน้า (ui.js) -->
@@ -232,7 +232,7 @@
             <input type="text" class="ls-input" id="supYoyQ" placeholder="Parent SKU / SKU / ชื่อสินค้า" value="${esc(yoyQ)}" style="width:210px;padding:6px 10px;font-size:12px;">
             <div class="yoy-seg" id="supYoyCmp"></div>
             <div class="sup-dd" id="supYoyDD"></div>
-            <button class="btn btn-ghost" id="supYoyPar" style="${yoyPar ? 'background:var(--accent);color:#0a0a0f;border-color:var(--accent);' : ''}" title="ย่อแถวสี/เบอร์ เหลือแถวสรุปของ Parent (กดที่แถวสรุปเพื่อขยายทีละกลุ่ม)"><i class="ui-ic ic-rows"></i> ย่อเหลือ Parent</button>
+            <button class="btn btn-ghost" id="supYoyPar" aria-pressed="${!!yoyPar}" title="ย่อแถวสี/เบอร์ เหลือแถวสรุปของ Parent (กดที่แถวสรุปเพื่อขยายทีละกลุ่ม)"><i class="ui-ic ic-rows"></i> ย่อเหลือ Parent</button>
             <button type="button" class="btn btn-ghost" id="supYoyExp" style="white-space:nowrap;padding:6px 12px;font-size:12px;"><i class="ui-ic ic-dl"></i> Export Excel</button>
           </div>
         </div>
@@ -920,7 +920,7 @@
     seg.querySelectorAll('button').forEach(b => b.onclick = () => { if (yoyCmp === b.dataset.c) return; yoyCmp = b.dataset.c; yoyKind = ''; yoyPage = 1; if (['t', 'u', 'p'].includes(yoySort.k)) yoySort = { k: 'n', dir: 1 }; seg.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); drawYoy(); });
     document.getElementById('supYoyQ').oninput = e => { yoyQ = e.target.value; yoyPage = 1; drawYoy(); };
     const pb = document.getElementById('supYoyPar');
-    pb.onclick = () => { yoyPar = !yoyPar; yoyTog = new Set(); pb.style.cssText = yoyPar ? 'background:var(--bg2);color:var(--text);box-shadow:inset 0 0 0 1px var(--border);' : ''; pb.setAttribute('aria-pressed', yoyPar); drawYoy(); };
+    pb.onclick = () => { yoyPar = !yoyPar; yoyTog = new Set(); pb.setAttribute('aria-pressed', yoyPar); drawYoy(); };
     drawYoy();
   }
 

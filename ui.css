@@ -408,7 +408,7 @@ table[id^="tblTopProduct"] th:nth-child(n+4), table[id^="tblTopProduct"] td:nth-
 #tblTtaDailyRep th, #tblTtaDailyRep td { padding-left: 3px !important; padding-right: 3px !important; }
 #tblTtaDailyRep col.n { width: auto !important; } #tblTtaDailyRep col.d { width: 74px !important; }
 #tblTtaDailyRep th.gap, #tblTtaDailyRep td.gap { padding-left: 7px !important; }
-@media (max-width: 1700px) { #tblTtaDailyRep th, #tblTtaDailyRep td { font-size: 12px !important; } #tblTtaDailyRep tfoot td, #tblTtaDailyRep tr.ui-sum td { font-size: 11px !important; letter-spacing: -.2px; } }
+@media (max-width: 1700px) { #tblTtaDailyRep th, #tblTtaDailyRep td { font-size: 11px !important; } #tblTtaDailyRep tfoot td, #tblTtaDailyRep tr.ui-sum td { font-size: 11px !important; letter-spacing: -.45px; } }
 #tblTtaAll td:nth-child(3), #tblTtaAll td:nth-child(6) { white-space: normal !important; overflow-wrap: anywhere; min-width: 120px; }
 
 /* ===== (2026-11-13 c) ปุ่มทุกปุ่มใช้ฟอนต์ของเว็บ (เดิมปุ่มไอคอนบางปุ่มตกไปใช้ฟอนต์เครื่อง) · ตารางช่องทางหน้าแรกพอดีการ์ดจอโน้ตบุ๊ก ===== */
@@ -443,12 +443,17 @@ button { font-family: inherit; }
 
 /* (2026-12-24) ปุ่มสลับมุมมองหน้าตาเดียวทั้งเว็บ: ตัวที่เลือก = พื้นกล่อง + ขอบ (แบบ .ui-presets) · สีทองเก็บไว้ให้ปุ่มหลักอย่างเดียว */
 body :is(.toggle-btn.active, .pl-seg button.on, .pp-seg button[aria-pressed="true"], .pr-seg button[aria-pressed="true"], #page-supply .yoy-seg button.on, .bi .seg.pl-unit button.on,
-  .tr-seg button[aria-pressed="true"], #page-mthub .seg-sm button.on, .cp-seg button.on, #page-ordprofit .op-seg button.on, .pg-seg button[aria-pressed="true"], .ttg-seg button[aria-pressed="true"], .sp-seg button.on, .mode-btn.active, .wh-seg button.on, .seg button.on) {
+  .tr-seg button[aria-pressed="true"], #page-mthub .seg-sm button.on, .cp-seg button.on, #page-ordprofit .op-seg button.on, .pg-seg button[aria-pressed="true"], .ttg-seg button[aria-pressed="true"], .sp-seg button.on, .mode-btn.active, .wh-seg button.on, .seg button.on, .mkt-period button.on) {
   background: var(--bg2) !important; color: var(--text) !important; font-weight: 600 !important; box-shadow: inset 0 0 0 1px var(--border); border-radius: 6px; }
 body :is(.pl-seg, .pp-seg, .pr-seg, #page-supply .yoy-seg, .bi .seg.pl-unit, .tr-seg, #page-mthub .seg-sm, .cp-seg, #page-ordprofit .op-seg, .pg-seg, .ttg-seg, .sp-seg, .mode-toggle, .wh-seg, .seg) { background: var(--bg3); }   /* พื้นรางเข้มกว่ากล่อง ตัวที่เลือกจึงเห็นชัด */
 body :is(.tr-seg, #page-mthub .seg-sm, .ttg-seg, #page-ordprofit .op-seg, .pg-seg) button { background: none; border-left: 0 !important; }
 /* แท็บทรงมน / ป้ายกรอง: ตัวที่เลือก = ขอบเข้ม + ตัวหนา (ไม่ใช่พื้นทองแบบปุ่มหลัก) */
-body :is(.pl-tabs button.on, .pp-chip[aria-pressed="true"]) { background: var(--bg3); border-color: var(--text3); color: var(--text); font-weight: 700; } body .pp-chip[aria-pressed="true"] b { color: var(--text); }
+/* โหมดมืด: ตัวที่เลือกสว่างกว่าราง (พื้นกล่องเข้มกว่ารางเลยเห็นไม่ชัด) */
+body:not(.light-theme) :is(.ui-presets button[aria-pressed="true"], .toggle-btn.active, .pl-seg button.on, .pp-seg button[aria-pressed="true"], .pr-seg button[aria-pressed="true"], #page-supply .yoy-seg button.on, .bi .seg.pl-unit button.on,
+  .tr-seg button[aria-pressed="true"], #page-mthub .seg-sm button.on, .cp-seg button.on, #page-ordprofit .op-seg button.on, .pg-seg button[aria-pressed="true"], .ttg-seg button[aria-pressed="true"], .sp-seg button.on, .mode-btn.active, .wh-seg button.on, .seg button.on, .mkt-period button.on) { background: color-mix(in srgb, var(--text) 16%, var(--bg3)) !important; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 28%, transparent); }
+body .btn[aria-pressed="true"] { background: var(--bg2); border-color: var(--text3); color: var(--text); font-weight: 700; }
+body:not(.light-theme) .btn[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 16%, var(--bg3)); }
+body :is(.pl-tabs button.on, .pp-chip[aria-pressed="true"], .ks-pill.on, .pv-simbtn[aria-pressed="true"]) { background: var(--bg3); border-color: var(--text3); color: var(--text); font-weight: 700; } body .pp-chip[aria-pressed="true"] b { color: var(--text); }
 body :is(.fa-pager .pg.on, .hist-pager button.on) { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); font-weight: 700; }   /* แบบเดียวกับ .ui-pager */
 body .ex-tabs button[aria-pressed="true"] b { background: var(--bg3); color: var(--text); }   /* ป้ายจำนวนบนแท็บที่เลือก */
 
