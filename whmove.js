@@ -40,7 +40,8 @@
   const oldLine = (sku, src, dst, n) => ({ sku, ...(WH.includes(src) || (src && CH.includes(dst)) ? { dir: 'out', wh: src, loc: dst } : { dir: 'in', wh: dst, loc: src || FAC }), q: { [QTY]: String(n) } });
   const toList = (o, L, note) => { if (!L.length) return; if (!o.receive) o.receive = { note: '', rows: [] }; o.receive.rows = [...o.receive.rows.filter(r => r.sku || qn(r)), ...L]; if (note && !String(o.receive.note || '').includes(note)) o.receive.note = [o.receive.note, note].filter(Boolean).join(' · '); };
   // ขายออกจากช่องทาง (แท็บเดิมเลือกได้) ไม่มีในหน้านี้แล้ว = บอกว่ามีอะไรบ้าง ไม่หายเงียบ
-  const noCut = (src, L) => { if (L.length) C.warn = `ร่างขายออกจาก ${src} ไม่ได้ย้ายมา: ${L.slice(0, 5).map(([s, n]) => `${s} × ${num(n)}`).join(', ')}${L.length > 5 ? ` และอีก ${num(L.length - 5)} ตัว` : ''}`; };
+  const noCut = (src, L) => { if (L.length) C.warn = `ร่างขายออกจาก ${src} ไม่ได้ย้ายมา: ${L.map(([s, n]) => `${s} × ${num(n)}`).join(', ')}`; };
+  const tellCut = () => { if (C.warn) uiAlert('รายการที่ไม่ได้ย้ายมา', { text: C.warn, ok: 'รับทราบ' }); C.warn = ''; };   // กล่องค้างจนกดรับทราบ (ข้อความอื่นทับไม่ได้)
   function oldDraft(o) {
     const rowsOf = x => (x && Array.isArray(x.rows) ? x.rows : []).filter(r => r && r.q), T = o.transfer, V = o.receive;
     if (V && !rowsOf(V).some(r => r.dir)) { delete o.receive; toList(o, rowsOf(V).flatMap(r => WH.filter(l => Number(r.q[l])).map(l => oldLine(r.sku, null, l, r.q[l]))), V.note); }
@@ -132,7 +133,7 @@
       if (!map.some(Boolean)) err.push('ไม่พบคอลัมน์ปลายทางในหัวตาราง');
     } else map = [null, ...cs];
     body.forEach((a, i) => {
-      const ln = i + 1 + (isHead ? 1 : 0), s = (a[sk] || '').toUpperCase(); if (a.some(c => /^(รวม|total)/i.test(c))) return; if (!s) { if (a.some(c => qtyOf(c))) err.push(`บรรทัด ${ln}: ไม่มี SKU`); return; }
+      const ln = i + 1 + (isHead ? 1 : 0), s = (a[sk] || '').toUpperCase(); if (!known(s) && a.some(c => /^(รวม|total)/i.test(c))) return; if (!s) { if (a.some(c => qtyOf(c))) err.push(`บรรทัด ${ln}: ไม่มี SKU`); return; }
       if (!known(s)) { err.push(`บรรทัด ${ln}: ไม่พบ SKU "${a[sk]}"`); return; }
       if (!isHead && a.length > map.length) err.push(`บรรทัด ${ln}: มี ${a.length - 1} ช่องจำนวน แต่ตารางมี ${cs.length} ช่อง ให้คัดลอกหัวตารางมาด้วย`);
       a.forEach((v, j) => { const c = map[j]; if (!c || !v || v === '-' || v === '—') return; const n = qtyOf(v); if (n == null) { err.push(`บรรทัด ${ln}: "${v}" ไม่ใช่จำนวนชิ้น`); return; } if (n) { out[s] ||= {}; out[s][c] = (out[s][c] || 0) + n; } });
@@ -141,20 +142,23 @@
   }
   // อ่านได้ 3 แบบ: หัวคอลัมน์เป็นชื่อช่องทาง / คลัง (แตกเป็นรายการ) · มีหัวตาราง เข้า / ออก จาก ไปที่ จำนวน (ลำดับไหนก็ได้) · ไม่มีหัวตาราง (จาก มาก่อน ไปที่)
   // บอกไม่ครบหรืออ่านไม่ออก = ให้แก้ ไม่เดา
-  const ROLE = [['sku', /^(sku|รหัส|child)/i], ['dir', /^((รับ)?เข้า\s*[/-]\s*ออก|ประเภท|type)$/i], ['from', /^(จาก|มาจาก|ต้นทาง|from)$/i], ['to', /^(ไป|ไปที่|ปลายทาง|to)$/i], ['place', /^จาก\s*\/\s*ไป(ที่)?$/], ['out', /^(เบิก|จ่าย)?ออก(\s*\(ชิ้น\))?$/]];
+  const ROLE = [['sku', /^(sku|รหัส|child)/i], ['dir', /^((รับ)?เข้า\s*[/-]\s*ออก|ประเภท|type)$/i], ['from', /^((มา)?จาก|ต้นทาง|from)\s*(คลัง|ช่องทาง)?$/i], ['to', /^(ไป(ที่|ยัง)?|ปลายทาง|to)\s*(คลัง|ช่องทาง)?$/i], ['place', /^จาก\s*\/\s*ไป(ที่)?$/], ['out', /^(เบิก|จ่าย)?ออก(\s*\(ชิ้น\))?$/]];
   function parseList(text) {
     const L = text.replace(/\r/g, '').split('\n').map(l => l.split('\t').map(c => c.trim())).filter(a => a.some(Boolean)), prev = last(), inWh = WH.includes(prev.wh) ? prev.wh : WH[0];
     if (!L.length) return { rows: [], err: ['ยังไม่มีข้อมูล'], n: 0, map: [] };
     const h = L[0], hd = !h.some(c => known(c.toUpperCase())) && (h.some(c => /^(sku|รหัส|child)/i.test(c)) || !h.some(c => qtyOf(c) != null)), place = t => { const l = /^\d+$/.test(t) ? null : colOf(t); return l === FAC || l === CUT || LOC.includes(l) ? l : null; };
     const role = hd ? h.map(c => (ROLE.find(([, x]) => x.test(c)) || [])[0] || (colOf(c) === QTY ? 'qty' : colOf(c) === IN ? 'in' : '')) : [];
+    const dirOf = c => /^(รับ)?เข้า$|^in$/i.test(c) ? 'in' : /^(เบิก|จ่าย)?ออก$|^out$/i.test(c) ? 'out' : '', lost = [];
+    if (hd) h.forEach((c, i) => { if (!role[i] && !place(c) && !isTot(c) && L.slice(1).some(a => place(a[i] || ''))) lost.push(`${c ? `ไม่รู้จักคอลัมน์ "${c}"` : `คอลัมน์ที่ ${i + 1} ไม่มีชื่อ`} แต่มีชื่อคลัง / ช่องทางอยู่ ใช้หัวว่า จาก หรือ ไปที่`); });
     if (hd && h.some((c, i) => !role[i] && place(c)) && !['from', 'to', 'place'].some(x => role.includes(x))) {
-      const P = parsePaste(text), mk = (sku, dir, loc, n) => ({ sku, dir, wh: dir === 'in' ? inWh : prev.wh, loc, n }); P.rows = Object.entries(P.out).flatMap(([sku, q]) => Object.entries(q).map(([c, n]) => c === FAC || c === IN ? mk(sku, 'in', c === FAC ? FAC : '', n) : mk(sku, 'out', c, n))); return P;
+      const P = parsePaste(text), di = role.indexOf('dir'); P.err.push(...lost); if (di >= 0) L.forEach((a, i) => { if (i && a[di] && dirOf(a[di]) !== 'out') P.err.push(`บรรทัด ${i + 1}: "${a[di]}" ใช้กับหัวคอลัมน์ที่เป็นชื่อช่องทางไม่ได้ ให้แยกเป็นคอลัมน์ จาก กับ ไปที่`); });
+      const mk = (sku, dir, loc, n) => ({ sku, dir, wh: dir === 'in' ? inWh : prev.wh, loc, n }); P.rows = Object.entries(P.out).flatMap(([sku, q]) => Object.entries(q).map(([c, n]) => c === FAC || c === IN ? mk(sku, 'in', c === FAC ? FAC : '', n) : mk(sku, 'out', c, n))); return P;
     }
-    const rows = [], err = [], dirOf = c => /^(รับ)?เข้า$|^in$/i.test(c) ? 'in' : /^(เบิก|จ่าย)?ออก$|^out$/i.test(c) ? 'out' : '';
+    const rows = [], err = lost;
     if (hd) h.forEach((c, i) => { if (!role[i] && !isTot(c) && L.slice(1).some(a => qtyOf(a[i] || ''))) err.push(c ? `ไม่รู้จักคอลัมน์ "${c}" แต่มีจำนวนอยู่` : `คอลัมน์ที่ ${i + 1} ไม่มีชื่อ แต่มีจำนวนอยู่`); });
     L.forEach((a, i) => {
       if (hd && !i) return; const bad = m => err.push(`บรรทัด ${i + 1}: ${m}`), si = hd && role.includes('sku') ? role.indexOf('sku') : a.findIndex(c => known(c.toUpperCase())), sku = (a[si] || '').toUpperCase();
-      if (a.some(c => /^(รวม|total)/i.test(c))) return; if (!known(sku)) { if (!hd || a[si] || a.some(c => qtyOf(c))) bad(a[si] ? `ไม่พบ SKU "${a[si]}"` : 'ไม่พบ SKU'); return; }
+      if (!known(sku) && a.some(c => /^(รวม|total)/i.test(c))) return; if (!known(sku)) { if (!hd || a[si] || a.some(c => qtyOf(c))) bad(a[si] ? `ไม่พบ SKU "${a[si]}"` : 'ไม่พบ SKU'); return; }
       let dir = '', A = '', B = '', P = [], N = [], no = '';   // A = จาก · B = ไปที่ · N = [จำนวน, ทิศจากคอลัมน์]
       a.forEach((c, j) => {
         if (j === si || !c || c === '-' || c === '—') return; const R = role[j], d = dirOf(c), v = qtyOf(c), m = c.match(/^(จาก|ไปที่|ไป)\s*(.+)$/), l = place(m ? m[2] : c);
@@ -172,7 +176,8 @@
         let x = nd || dir, f = A, t = B; const one = P.length === 1 && !A && !B ? P[0] : '';
         if (one && WH.includes(one)) return bad(`มี ${one} ช่องเดียว ต้องบอกทั้งจากและไปที่`);
         if (f && t && CH.includes(f) && CH.includes(t)) x = 'out';   // ช่องทางถึงช่องทาง = ออกจากช่องทางแรก
-        if (!x) x = f && t ? (WH.includes(f) ? 'out' : 'in') : f ? (WH.includes(f) ? 'out' : 'in') : t ? (WH.includes(t) ? 'in' : 'out') : one === FAC ? 'in' : one === CUT ? 'out' : prev.dir;
+        if (!x) x = f && t ? (WH.includes(f) ? 'out' : 'in') : f ? (WH.includes(f) ? 'out' : 'in') : t ? (WH.includes(t) ? 'in' : 'out') : one === FAC ? 'in' : one === CUT ? 'out' : one ? '' : prev.dir;
+        if (!x) return bad(`มี ${one} ช่องเดียว ต้องบอกว่าเข้าหรือออก`);
         if (one) { if (x === 'in') f = one; else t = one; }
         const wh = (x === 'in' ? t : f) || (x === 'in' ? inWh : prev.wh); let loc = (x === 'in' ? f : t) || ''; if (!f && !t && x === prev.dir) loc = prev.loc;
         if (!owns(x).includes(wh)) return bad(`"${x === 'in' ? 'เข้า' : 'ออก'}" แต่ ${wh} ไม่ใช่คลัง`);
@@ -210,7 +215,7 @@
     if (err && !/^[0-9A-Z]{5}$/.test(err.code || '')) { calc(); toast('ยังไม่รู้ว่าบันทึกสำเร็จหรือไม่ กดส่งชุดเดิมอีกครั้ง (ไม่ลงซ้ำ)'); return; }
     setPend(null);
     C.warn = ''; const old = p.back; if (err && old) { giveBack(p.args); touch(); draw(); }
-    if (err) { calc(); toast('บันทึกไม่สำเร็จ: ' + err.message + (C.warn ? ' · ' + C.warn : '')); return; }
+    if (err) { calc(); toast('บันทึกไม่สำเร็จ: ' + err.message); tellCut(); return; }
     if (!old) C.d = fresh(); touch();
     toast(j && j.dup ? 'ชุดนี้บันทึกไว้แล้ว ไม่ลงซ้ำ' : `บันทึกแล้ว ${num(p.n)} ${p.args.p_kind === 'wh' ? 'รายการ' : 'สินค้า'}`); C.page = 1; draw(); await load(C.day || p.args.p_day);
   }
@@ -264,7 +269,7 @@
 
   function init() {
     try { C.pend = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch (e) { C.pend = null; } if (C.pend && !(C.pend.args && C.pend.args.p_batch && Array.isArray(C.pend.args.p_rows))) setPend(null);
-    restore(); if (C.pend || C.warn) touch(); if (C.warn) toast(C.warn); const t = ymd(new Date()); $('mvtDate').value = t; $('mvtDate').max = t; $('mvtDate').min = '2026-12-01';
+    restore(); if (C.pend || C.warn) touch(); tellCut(); const t = ymd(new Date()); $('mvtDate').value = t; $('mvtDate').max = t; $('mvtDate').min = '2026-12-01';
     $('mvtDate').addEventListener('change', () => $('mvtBtn').classList.add('dirty')); $('mvtBtn').onclick = () => { if ($('mvtDate').value) load($('mvtDate').value); };
     $('mvtNote').oninput = e => { cur().note = e.target.value; touch(); };
     $('mvtAdd').onclick = addRow; $('mvtPaste').onclick = () => { if (C.day) pasteDlg(); else toast('รอโหลดรายชื่อสินค้าก่อน'); }; $('mvtSave').onclick = save;
