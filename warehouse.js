@@ -655,6 +655,8 @@
     if (win) win.document.write('<title>ใบปะหน้า</title><p style="font-family:Sarabun,sans-serif;padding:24px">กำลังเตรียมใบปะหน้า… ห้ามปิดหน้านี้</p>');
     const batch = (crypto.randomUUID && crypto.randomUUID()) || '';
     const okAll = [], failAll = [], pdfs = []; let sheets = 0;
+    // (2026-12-24) จดไว้ก่อนส่งคำสั่งว่ากดจัดส่งชุดนี้ → พิมพ์ครั้งแรกบันทึกเป็น "จัดส่ง" เสมอ แม้สถานะใน Platform เปลี่ยนไปก่อน (เดิมบันทึกเป็นพิมพ์ซ้ำ ยอดหาย) · จดไม่ได้ / ช้าเกิน 3 วิ = พิมพ์ต่อตามปกติ
+    if (action === 'ship' && batch) await Promise.race([Promise.resolve().then(() => Auth.rpc('wh_ship_press_put', { p_batch: batch, p_platform: plat === 'shopee' ? 'shopee' : 'tiktok', p_ids: ids.map(String) })).catch(e => console.warn('wh_ship_press_put', e)), new Promise(r => setTimeout(r, 3000))]);
     $('dlg').innerHTML = `<h2>${action === 'ship' ? 'กำลังสั่งจัดส่งและเตรียมใบปะหน้า' : 'กำลังเตรียมใบปะหน้า'}</h2><div class="s" id="prg">เริ่มทำงาน…</div><div class="wh-note">ห้ามปิดหรือรีเฟรชหน้านี้จนกว่าจะเสร็จ</div>`;
     $('ov').classList.add('on');
     for (let i = 0; i < ids.length; i += CHUNK) {
