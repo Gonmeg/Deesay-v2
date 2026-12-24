@@ -172,7 +172,7 @@
       if (no) return bad(no); if (!N.length) { if (!hd) bad('ไม่มีจำนวนชิ้น'); return; }
       if (N.length > 1 && !N.every(x => x[1])) return bad('มีจำนวนมากกว่า 1 ช่อง ให้คัดลอกหัวตารางมาด้วย');
       if (P.length > 2 || (P.length && (A || B) && P.length + !!A + !!B > 2)) return bad('มีคลัง / ช่องทางมากกว่า 2 ช่อง');
-      if (!hd && dir === 'in' && P.length === 1 && !A && !B && WH.includes(P[0]) && a.some(c => c === '-' || c === '—')) { A = NON; B = P[0]; P = []; }   // วางไม่มีหัวตาราง: เข้า, SKU, -, คลัง
+      if (!hd && dir === 'in' && P.length === 1 && !A && !B && WH.includes(P[0]) && a.slice(0, a.findIndex(c => place(c) === P[0])).some(c => c === '-' || c === '—')) { A = NON; B = P[0]; P = []; }   // วางไม่มีหัวตาราง: เข้า, SKU, -, คลัง (- ต้องอยู่ก่อนชื่อคลัง)
       if (P.length === 2) [A, B] = P; else if (P.length) { if (A) B = P[0]; else if (B) A = P[0]; }
       N.forEach(([n, nd]) => {
         let x = nd || dir, f = A, t = B; if (f === NON && (x === 'out' || (t && !WH.includes(t)) || (!t && !x && prev.dir === 'out'))) f = ''; const one = P.length === 1 && !A && !B ? P[0] : '';
