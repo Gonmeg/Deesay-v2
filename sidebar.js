@@ -64,7 +64,7 @@
     : (PAGE === 'admin' || PAGE === 'health') ? 'set' : PAGE === 'warehouse' ? 'wh' : PAGE === 'chat' ? 'chat' : 'dash';
   const MENU = [
     { sec: 'ภาพรวม' },
-    ['home', 'หน้าแรก', 'home'], ['overview', 'ภาพรวมยอดขาย', 'chart'], ['kpi', 'เป้าหมาย KPI', 'target'],
+    ['home', 'หน้าแรก', 'home'], ['overview', 'ภาพรวมยอดขาย', 'chart'], ['kpi', 'เป้าหมาย KPI', 'target'], ['office', 'Deesay Office', 'users'],
     { sec: 'ช่องทางขาย' },
     { g: 'fb', label: 'Facebook', icon: 'fb', color: 'var(--ch-facebook)', items: [['fbhub', 'ภาพรวม Facebook'], ['crm', 'CRM'], ['flow', 'เส้นทางซื้อซ้ำ'], ['neverbought', 'ลูกค้าที่ยังไม่ซื้อ'], ['fbengage', 'Engagement รายวัน'], ['fbads', 'Facebook Ads']] },
     { g: 'tt', label: 'TikTok', icon: 'tt', color: 'var(--ch-tiktok)', items: [['tthub', 'ภาพรวม TikTok'], ['ttcontent', 'ผลงานคอนเทนต์'], ['ttads', 'TikTok Ads'], ['prtest', 'PR Performance'], ['livesearch', 'ค้นหา Live'], ['creatorperf', 'Creator Performance']] },

@@ -188,7 +188,8 @@ window.Auth = (function () {
 
   // (2026-09-28) 'home' (หน้าแรก) เปิดให้ทุกคนที่ใช้งานได้เสมอ — ในหน้าจะโชว์เฉพาะส่วนของหน้าที่คนนั้นมีสิทธิ์
   // (2026-10-15) execfee (ค่าธรรมเนียมช่องทาง) ใช้สิทธิ์เดียวกับ exec (หน้าผู้บริหาร)
-  function canPage(id) { if (id === 'execfee') id = 'exec'; if (id === 'ordprofit' || id === 'invvalue') id = 'cost'; /* (2026-10-26) กำไรต่อออเดอร์ ใช้สิทธิ์เดียวกับ Business Insight */ return !!perm && perm.is_active && (id === 'home' || perm.is_admin || perm.pages.includes('*') || perm.pages.includes(id)); }
+  // (2026-12-24) office (Deesay Office) เปิดทีละคน: ต้องติ๊กสิทธิ์นี้ตรงตัว — ผู้ดูแลระบบ / "ทุกหน้า" ไม่ได้อัตโนมัติ (ด่านเดียวกับ RPC office_page) · ตั้งที่ admin.html จึงไม่อยู่ในรายการ DEESAY_PAGES
+  function canPage(id) { if (id === 'office') return !!perm && perm.is_active && perm.pages.includes('office'); if (id === 'execfee') id = 'exec'; if (id === 'ordprofit' || id === 'invvalue') id = 'cost'; /* (2026-10-26) กำไรต่อออเดอร์ ใช้สิทธิ์เดียวกับ Business Insight */ return !!perm && perm.is_active && (id === 'home' || perm.is_admin || perm.pages.includes('*') || perm.pages.includes(id)); }
 
   // ด่านหลัก — where = 'dashboard' | 'upload' | 'admin' | 'health' | 'warehouse' | 'chat' | 'hub'
   async function require(where) {
