@@ -85,11 +85,12 @@
   const ago = s => { const m = Math.max(0, Math.floor((Date.now() / 1000 - s) / 60)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d} วัน ${h} ชม.` : h ? `${h} ชม.` : `${m} นาที`; };
   const days = s => { const a = new Date(), b = D(s); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.max(0, Math.round((a - b) / 864e5)); };
   const money = v => v == null ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const lost = o => o.g === 'lost', pillOf = (k, o) => lost(o) && o.s === 'late' ? ['สูญหาย', 'bad'] : V[k].pill[o.s];
+  const brief = t => String(t || '').replace(/ (คาดว่าจะถึง|ซึ่งคาดว่า|ขณะนี้เรา|โดยการจัดส่งจะ|ระบบจะทำการคืนเงิน).*$/, '');   // ข้อความยาวของ Shopee ตัดส่วนท้ายในตาราง (เต็มอยู่ในรายละเอียด)
+  const lost = o => o.g === 'lost', pillOf = (k, o) => lost(o) && o.s === 'late' ? ['สูญหาย / เสียหาย', 'bad'] : V[k].pill[o.s];
   const oldFile = a => !a || (Date.now() - new Date(a.at).getTime()) > 3 * 864e5;
   const UPI = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>';
   const INFO = {
-    auto: info('สถานะพัสดุ', 'ต้องตรวจสอบ = ล่าช้าผิดปกติ + ส่งไม่สำเร็จ + กำลังตีกลับ<br>อยู่ระหว่างขนส่ง = ขนส่งรับแล้ว เคลื่อนไหวปกติ<br>ล่าช้าผิดปกติ = ไม่มีความเคลื่อนไหวเกิน 48 ชั่วโมง หรือขนส่งแจ้งสูญหาย / เสียหาย (14 วันล่าสุด)<br>ส่งไม่สำเร็จ = นำส่งไม่สำเร็จอย่างน้อย 1 ครั้ง และยังไม่ตีกลับ<br>กำลังตีกลับ = ขนส่งเริ่มส่งคืนร้าน หรือคำสั่งซื้อถูกยกเลิกหลังขนส่งรับแล้ว<br>ส่งสำเร็จ / คืนถึงร้านแล้ว = 7 วันล่าสุด<br><b>รวม</b> TikTok และ Shopee ของ Deesay ที่สั่งซื้อ 60 วันล่าสุด<br><b>ไม่รวม</b> พัสดุที่ยังรอขนส่งเข้ารับ และการขอคืนสินค้าหลังได้รับแล้ว<br>พัสดุ 1 ชิ้นอยู่สถานะเดียว · ตัวเลขตามตัวกรองที่เลือก'),
+    auto: info('สถานะพัสดุ', 'ต้องตรวจสอบ = ล่าช้าผิดปกติ + ส่งไม่สำเร็จ + กำลังตีกลับ<br>อยู่ระหว่างขนส่ง = ขนส่งรับแล้ว เคลื่อนไหวปกติ<br>ล่าช้าผิดปกติ = ไม่มีความเคลื่อนไหวเกิน 48 ชั่วโมง หรือขนส่งแจ้งสูญหาย / เสียหาย (14 วันล่าสุด)<br>ส่งไม่สำเร็จ = นำส่งไม่สำเร็จอย่างน้อย 1 ครั้ง และยังไม่ตีกลับ<br>กำลังตีกลับ = ขนส่งเริ่มส่งคืนร้าน หรือคำสั่งซื้อถูกยกเลิกหลังขนส่งรับแล้ว<br>ส่งสำเร็จ / คืนถึงร้านแล้ว = 7 วันล่าสุด<br><b>รวม</b> TikTok และ Shopee ของ Deesay ที่สั่งซื้อ 60 วันล่าสุด รวมสินค้าตัวอย่าง (ยอด 0)<br><b>ไม่รวม</b> พัสดุที่ยังรอขนส่งเข้ารับ และการขอคืนสินค้าหลังได้รับแล้ว<br>พัสดุ 1 ชิ้นอยู่สถานะเดียว · ตัวเลขตามตัวกรองที่เลือก'),
     file: info('สถานะพัสดุ', 'ต้องตรวจสอบ = ล่าช้าผิดปกติ + รอรับของคืน<br>ล่าช้าผิดปกติ = ส่งเกิน 7 วันแล้วยังไม่ถึงลูกค้า หรือสูญหาย<br>รอรับของคืน = ส่งไม่สำเร็จ / ผู้ซื้อคืนสินค้า / ยกเลิกหลังมีเลขพัสดุ และยังไม่ได้ลงรับของคืน<br>รับของคืนแล้ว = เลขคำสั่งซื้ออยู่ในชีทตีกลับและเคลมสินค้า<br><b>รวม</b> คำสั่งซื้อ 60 วันล่าสุดจากไฟล์ที่ Upload ในแท็บนี้<br><b>ไม่รวม</b> คำสั่งซื้อที่ยังไม่จัดส่ง และที่ยกเลิกก่อนมีเลขพัสดุ<br>ตัวเลขตามตัวกรองที่เลือก'),
   };
   const HEAD = {
@@ -103,7 +104,7 @@
     const tail = `<td>${esc(k === 'file' ? (o.cod ? 'COD' : 'ชำระแล้ว') : o.pay || '—')}</td><td>${money(o.amt)}</td>`;
     const d = o.ship ? days(o.ship) : null;
     const tds = k === 'auto'
-      ? trk + oid + pill + `<td class="l">${esc(o.x || '—')}<span class="wh-sub">${fDT(o.last)}</span></td><td class="${!fin && o.last && Date.now() / 1000 - o.last > 172800 ? 'tk-long' : ''}">${fin || !o.last ? '—' : ago(o.last)}</td><td>${o.fails || '—'}</td><td class="l">${esc(o.why || '—')}</td>` + tail
+      ? trk + oid + pill + `<td class="l">${esc(brief(o.x) || '—')}<span class="wh-sub">${fDT(o.last)}</span></td><td class="${!fin && o.last && Date.now() / 1000 - o.last > 172800 ? 'tk-long' : ''}">${fin || !o.last ? '—' : ago(o.last)}</td><td>${o.fails || '—'}</td><td class="l">${esc(o.why || '—')}</td>` + tail
       : `<td>${logo(o.shop)}<span class="wh-sub">${SHOP[o.shop][2]}</span></td>` + trk + oid + `<td>${fD(o.ship)}</td>` + pill + `<td class="l">${esc(o.x || '—')}${o.why ? `<span class="wh-sub">${esc(o.why)}</span>` : ''}</td><td class="${o.s === 'late' ? 'tk-long' : ''}">${fin || d == null ? '—' : d + ' วัน'}</td><td>${o.s === 'got' ? 'ได้รับแล้ว' : o.s === 'back' ? 'ยังไม่ได้รับ' : '—'}</td>` + tail;
     return `<tr class="pick${op ? ' op' : ''}" data-k="${esc(key)}" tabindex="0" aria-expanded="${op}">${tds}</tr>` + (op ? `<tr class="tl"><td colspan="${COLN[k]}">${evHtml(k, o, c.ev[key])}</td></tr>` : '');
   }
