@@ -1476,6 +1476,7 @@ const pmCp = u => (u.chat_pages || []).filter(id => (pmChatPages || []).some(p =
 const PM_APPS = [
   { k: 'chat', name: 'แชท Facebook', d: 'ตอบแชท · สร้างคำสั่งซื้อข้างแชท · เลือกเพจที่ดูแลได้ด้านล่าง', has: u => (u.pages || []).includes('chat') },
   { k: 'warehouse', name: 'Warehouse', d: 'พิมพ์ใบปะหน้า · สั่งจัดส่ง · ประวัติการพิมพ์', has: u => hasWh(u) },
+  { k: 'office', name: 'Deesay Office', d: 'ออฟฟิศจำลอง สรุปตัวเลขทุกแผนก · เปิดทีละคน รวมถึงผู้ดูแลระบบ', strict: true, has: u => (u.pages || []).includes('office') },   // (2026-12-24)
   { k: 'can_upload', name: 'อัปโหลดไฟล์', d: 'อัปโหลดออเดอร์รายวัน · ไฟล์บัญชี · ไฟล์รับเงิน', has: u => !!u.can_upload },
   { k: 'can_admin', name: 'จัดการสินค้า', d: 'แก้ข้อมูลในหน้าสินค้า & ราคา · เข้าหน้าตั้งค่า (ยกเว้นสิทธิ์ผู้ใช้)', has: u => !!u.can_admin },
   { k: 'can_edit_kpi', name: 'แก้เป้า KPI', d: 'แก้เป้าในหน้าเป้าหมาย KPI (ต้องติ๊กหน้านี้ด้านล่างด้วย)', has: u => !!u.can_edit_kpi },
@@ -1513,7 +1514,7 @@ function renderPmRequests(reqs) {
 
 function pmTags(u) {
   if (!u.is_active) return '<span class="pm2-tag off">ปิดใช้งาน</span>'
-  if (u.is_admin) return '<span class="pm2-tag adm">ผู้ดูแลระบบ · ทุกส่วน</span>'
+  if (u.is_admin) return '<span class="pm2-tag adm">ผู้ดูแลระบบ · ทุกส่วน</span>' + PM_APPS.filter(a => a.strict && a.has(u)).map(a => `<span class="pm2-tag">${a.name}</span>`).join('')
   if (pmNone(u)) return '<span class="pm2-tag none">ยังไม่มีสิทธิ์</span>'
   const n = pmDash(u).length, t = []
   if (n) t.push(hasAll(u) ? 'Dashboard ทุกหน้า' : `Dashboard ${n} หน้า`)
@@ -1571,8 +1572,8 @@ function renderPmEditor() {
     </div>
     <div class="pm2-sec">
       <h4>ใช้งานส่วนไหนได้บ้าง</h4>
-      <div class="pm2-apps"><label class="pm2-app adm${adm ? ' on' : ''}${me ? ' dis' : ''}"${me ? ' title="ถอดสิทธิ์ผู้ดูแลระบบของตัวเองไม่ได้"' : ''}><input type="checkbox" data-f="is_admin" ${adm ? 'checked' : ''} ${me ? 'disabled' : ''}><span class="pm2-sw"></span><span><b>ผู้ดูแลระบบ <i>สิทธิ์เต็ม</i></b><small>ใช้ได้ทุกส่วน ทุกหน้า และตั้งสิทธิ์ของทุกคนได้</small></span></label>${PM_APPS.map(a => { const on = adm || a.has(u); return `<label class="pm2-app${on ? ' on' : ''}${adm ? ' dis' : ''}"><input type="checkbox" data-app="${a.k}" ${on ? 'checked' : ''} ${dis}><span class="pm2-sw"></span><span><b>${a.name}</b><small>${a.d}</small></span></label>` }).join('')}</div>
-      ${adm ? '<div class="pm2-note">ผู้ดูแลระบบใช้ได้ทุกส่วนอยู่แล้ว · ถ้าจะเลือกให้ทีละส่วน ปิด "ผู้ดูแลระบบ" ก่อน</div>' : ''}
+      <div class="pm2-apps"><label class="pm2-app adm${adm ? ' on' : ''}${me ? ' dis' : ''}"${me ? ' title="ถอดสิทธิ์ผู้ดูแลระบบของตัวเองไม่ได้"' : ''}><input type="checkbox" data-f="is_admin" ${adm ? 'checked' : ''} ${me ? 'disabled' : ''}><span class="pm2-sw"></span><span><b>ผู้ดูแลระบบ <i>สิทธิ์เต็ม</i></b><small>ใช้ได้ทุกส่วน ทุกหน้า และตั้งสิทธิ์ของทุกคนได้</small></span></label>${PM_APPS.map(a => { const lock = adm && !a.strict, on = lock || a.has(u); return `<label class="pm2-app${on ? ' on' : ''}${lock ? ' dis' : ''}"><input type="checkbox" data-app="${a.k}" ${on ? 'checked' : ''} ${lock ? 'disabled' : ''}><span class="pm2-sw"></span><span><b>${a.name}</b><small>${a.d}</small></span></label>` }).join('')}</div>
+      ${adm ? '<div class="pm2-note">ผู้ดูแลระบบใช้ได้ทุกส่วนอยู่แล้ว ยกเว้น Deesay Office ต้องเปิดแยก · ถ้าจะเลือกให้ทีละส่วน ปิด "ผู้ดูแลระบบ" ก่อน</div>' : ''}
     </div>
     ${!adm && (u.pages || []).includes('chat') ? pmCpHtml(u) : ''}
     <div class="pm2-sec">
@@ -1626,7 +1627,7 @@ async function pmSave(uid, patch, okMsg) {
   } catch (e) { showToast('บันทึกไม่สำเร็จ: ' + e.message, true); throw e }
 }
 // รายการหน้าใหม่ + คงสิทธิ์ที่ไม่ใช่หน้า Dashboard (แชท / Warehouse) ไว้
-const pmKeep = (u, pages) => [...pages.filter(p => !PM_APPS.some(a => a.k === p)), ...['chat', 'warehouse'].filter(x => (u.pages || []).includes(x))]
+const pmKeep = (u, pages) => [...pages.filter(p => !PM_APPS.some(a => a.k === p)), ...['chat', 'warehouse', 'office'].filter(x => (u.pages || []).includes(x))]
 
 async function pmResetPassword(uid, reqId) {
   const u = pmUsers.find(x => x.user_id === uid); if (!u) return
@@ -1686,7 +1687,7 @@ document.getElementById('tab-perms').addEventListener('change', async e => {
   }
   if (el.dataset.app) {
     const a = PM_APPS.find(x => x.k === el.dataset.app), on = el.checked
-    if (a.k === 'chat' || a.k === 'warehouse') {   // เก็บเป็นชื่อในรายการหน้า โดยไม่แตะหน้าอื่น
+    if (a.k === 'chat' || a.k === 'warehouse' || a.k === 'office') {   // เก็บเป็นชื่อในรายการหน้า โดยไม่แตะหน้าอื่น
       const cur = (u.pages || []).filter(p => p !== a.k)
       return pmApply(uid, { pages: on ? [...cur, a.k] : cur }, `${on ? 'เปิด' : 'ปิด'}สิทธิ์ ${a.name} แล้ว`)
     }
