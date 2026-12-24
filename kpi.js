@@ -313,7 +313,7 @@
       // (2026-11-25) คิดรวมทุกช่องทาง · การ์ดละ 1 คำถาม ไม่ซ้ำกัน · ⓘ = สูตรสั้น ๆ
       const scope = S.F ? 'ช่อง ' + esc(S.F) : 'ทุกช่องทาง', rem = K.n - K.now, need = G.t > 0 && rem > 0 ? Math.max(0, (G.t - G.a) / rem) : null;
       const bh = behindTxt(K);
-      h += m(`ยอดขายถึง ${dShort(upTo(K))}${bh ? ` <span class="ui-badge warn">${bh}</span>` : ''}`, money(R.a), vsTxt(R, stR), info('kp-i-a', `ยอดขายจริง${scope} 1 ${mShort(S.mo)} – ${dShort(upTo(K))} ÷ เป้าทั้งเดือน${bh ? `<br>${bh} (ข้อมูลยังไม่ถึง)` : ''}<br>ขีดบนแถบ = เดือนผ่านไปแล้วกี่ %`), mbar(R, stR));
+      h += m(`ยอดขายถึง ${dShort(upTo(K))}`, money(R.a), vsTxt(R, stR) + (bh ? ` <span class="ui-badge warn">${bh}</span>` : ''), info('kp-i-a', `ยอดขายจริง${scope} 1 ${mShort(S.mo)} – ${dShort(upTo(K))} ÷ เป้าทั้งเดือน${bh ? `<br>${bh} (ข้อมูลยังไม่ถึง)` : ''}<br>ขีดบนแถบ = เดือนผ่านไปแล้วกี่ %`), mbar(R, stR));
       h += m('เทียบเป้าถึงวันนี้', G.t > 0 && G.ex > 0 ? (G.a / G.ex * 100).toFixed(1) + '%' : '—', G.t > 0 ? `${gapTxt(G.a - G.ex, fm)} <span>ควรได้ ${fm(G.ex)}</span>` : 'ยังไม่ได้ตั้งเป้า',
         info('kp-i-ex', `ควรได้ = เป้า ÷ ${K.n} วัน × ${K.now} วันที่ผ่านไป<br>นำ = ขายได้มากกว่าที่ควรได้ · ช้ากว่า = ยังขาด${Object.keys(K.exOff).length && (!S.F || K.exOff[S.F]) ? '<br>ไม่นับ Modern Trade จนกว่ายอดเดือนนี้จะเข้า' : ''}`));
       h += m('คาดการณ์สิ้นเดือน', G.pj > 0 ? fm(G.pj) : '—', G.t > 0 && G.pj > 0 ? `<span class="ui-chip ${G.pj >= G.t ? 'up' : 'dn'}">${(G.pj / G.t * 100).toFixed(0)}% ของเป้า</span> <span>เป้า ${fm(G.t)}</span>` : G.t > 0 ? `<span>เป้า ${fm(G.t)}</span>` : 'ยังไม่ได้ตั้งเป้า',
@@ -966,6 +966,7 @@
 .kp-toast.on { opacity:1; transform:none; }
 /* เส้นประใน legend */
 #kpCards .ui-metric-d { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:6px; font-size:13px; color:var(--text3); }
+#kpCards .ui-metric-d .ui-badge { white-space:normal; max-width:100%; }   /* (2026-12-24) ป้ายช่องทางที่ข้อมูลยังไม่ถึง อยู่บรรทัดล่างของการ์ด ตัดบรรทัดได้ ไม่ล้นการ์ด */
 .kp-sum { margin:-2px 0 8px; font-size:13px; color:var(--text2); display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-variant-numeric:tabular-nums; } .kp-sum b { color:var(--text); }
 .ui-legend i.kp-dash { background:repeating-linear-gradient(90deg, var(--c) 0 4px, transparent 4px 7px) !important; }
 `; document.head.appendChild(st);
