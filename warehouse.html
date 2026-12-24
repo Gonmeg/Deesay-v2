@@ -93,7 +93,7 @@ table.wh-t{width:100%;border-collapse:collapse;font-size:13px}
 .wh-plab{font-size:13px;color:var(--text2)}#fbUpSt:not(:empty){margin-top:12px}#fbUpSt.ok{color:var(--green)}#fbUpSt.bad{color:var(--red)}.lz-shops .lz-logo{font-size:11px}
 #realBody input.cnt.bad{border-color:var(--bad,#dc2626);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad,#dc2626) 20%,transparent)}
 .wh-xbar{display:flex;justify-content:flex-end;margin:0 0 8px}
-.wh-xbar:has(+#sumTbl),.wh-xbar:has(+#realTbl),.wh-xbar:has(+#stkTbl),#v-upload .wh-xbar{margin-top:-34px;position:relative;pointer-events:none}.wh-xbar:has(+#realTbl){margin-top:-27px}.wh-xbar .wh-btn{pointer-events:auto}   /* (2026-12-24) ปุ่ม Export อยู่บรรทัดเดียวกับหัวข้อ ไม่กินบรรทัดเปล่า */
+.wh-xbar:has(+#sumTbl),.wh-xbar:has(+#realTbl),.wh-xbar:has(+#stkTbl),#v-upload .wh-xbar{margin-top:-34px;position:relative;pointer-events:none}.wh-xbar:has(+#realTbl){margin-top:-27px}#stkSt{min-height:19px;padding-right:96px}.wh-xbar .wh-btn{pointer-events:auto}   /* (2026-12-24) ปุ่ม Export อยู่บรรทัดเดียวกับหัวข้อ ไม่กินบรรทัดเปล่า */
 .lz-none{color:color-mix(in srgb,var(--warn) 78%,var(--text));font-weight:600}
 #realCard .lz-head{flex-wrap:wrap;row-gap:8px}#realCard .lz-head>b{white-space:nowrap}#realCard .lz-head .wh-seg,#realCard .lz-head .wh-btn{flex:none}#cntSave{margin-left:auto}
 .wh-xbar-x{display:flex;justify-content:flex-end;margin:0 0 8px}
@@ -296,7 +296,7 @@ html{--sb-thumb:#3E4C5E}html:has(body.light-theme){--sb-thumb:#B9C3D0}
       <div><small>เฉลี่ยต่อวัน <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>เฉลี่ยต่อวัน</b><br>พิมพ์ใบปะหน้าแล้วทั้งหมด ÷ จำนวนวันที่มีการจัดส่งในช่วงที่เลือก<br><b>รวม</b> TikTok + Shopee Mall + Shopee 24hr<br><b>ไม่รวม</b> วันที่ไม่มีการจัดส่ง (เช่น วันหยุด) · Lazada / Facebook / Fasai</span></span></small><b id="rA">—</b><span class="wh-sub" id="rAs"></span></div>
       <div><small>วันที่พิมพ์มากสุด <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>วันที่พิมพ์มากสุด</b><br>วันที่มีคำสั่งซื้อพิมพ์ใบปะหน้ามากที่สุดในช่วงที่เลือก<br><b>รวม</b> TikTok + Shopee Mall + Shopee 24hr<br><b>ไม่รวม</b> Lazada / Facebook / Fasai</span></span></small><b id="rM">—</b><span class="wh-sub" id="rMs"></span></div>
     </div>
-    <div class="wh-card fitc"><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:8px"><span style="font-weight:600" id="sumTtl">คำสั่งซื้อที่พิมพ์ใบปะหน้า แยกตามบริษัทขนส่ง × ช่องทาง</span></div>
+    <div class="wh-card fitc"><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:8px;padding-right:96px"><span style="font-weight:600" id="sumTtl">คำสั่งซื้อที่พิมพ์ใบปะหน้า แยกตามบริษัทขนส่ง × ช่องทาง</span></div>
       <table class="wh-t" id="sumTbl"><thead id="sumHead"></thead><tbody id="sumBody"></tbody><tfoot id="sumFoot"></tfoot></table>
       <div class="wh-empty" id="sumEmpty" style="display:none"></div></div>
   </section>
