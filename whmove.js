@@ -13,7 +13,7 @@
   const thd = s => { const [y, m, d] = s.split('-').map(Number); return `${d} ${TH_M[m - 1]} ${String(y + 543).slice(2)}`; };
   const info = (t, b) => `<span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>${t}</b><br>${b}</span></span>`;
   const CH = ['Online', 'TikTok', 'Marketplace', 'Dealer', 'Modern trade'], WH = ['01 - 111/53', '03 - พระราม2', '02 - 44/1'], LOC = [...WH, ...CH];
-  const QTY = 'จำนวน', IN = 'รับเข้า', FAC = 'โรงงาน', CUT = 'ขายออก';
+  const QTY = 'จำนวน', IN = 'รับเข้า', FAC = 'โรงงาน', CUT = 'ขายออก', NON = '-';   // NON = รับเข้าโดยไม่ระบุที่มา (2026-12-24) ไม่หักยอดของที่ไหน เหมือนโรงงาน
   // ประเภทที่แสดง: รายการที่ผ่านคลัง = เข้า / ออกคลัง · ช่องทางถึงช่องทาง = โอน
   const grp = x => x.kind === 'mt' ? 'mt' : x.kind === 'receive' || WH.includes(x.src) || WH.includes(x.dst) ? 'receive' : 'transfer';
   const kindOf = x => x.kind === 'mt' ? 'ขายออก' : grp(x) === 'transfer' ? 'โอน' : x.kind === 'receive' || !WH.includes(x.src) ? 'รับเข้าคลัง' : 'ออกจากคลัง';
@@ -51,10 +51,10 @@
   // ชุดค้างส่งจากการเปิดหน้าครั้งก่อนที่เซิร์ฟเวอร์ปฏิเสธ = คืนเป็นร่างให้แก้
   function giveBack(a) {
     const src = a.p_kind === 'receive' ? null : a.p_src, L = a.p_rows.map(r => a.p_kind === 'wh' ? { ...r, dst: r.cut ? CUT : r.dst } : { ...r, src, dst: a.p_kind === 'mt' ? CUT : r.dst }), bad = r => r.dst === CUT && !WH.includes(r.src), o = { receive: C.d };
-    toList(o, L.filter(r => !bad(r)).map(r => oldLine(r.sku, r.src, r.dst, r.qty)), a.p_note); noCut(src, L.filter(bad).map(r => [r.sku, r.qty]));
+    toList(o, L.filter(r => !bad(r)).map(r => oldLine(r.sku, r.nosrc ? NON : r.src, r.dst, r.qty)), a.p_note); noCut(src, L.filter(bad).map(r => [r.sku, r.qty]));
   }
   // ฝั่งที่ของเข้า / ออก และอีกฝั่งที่เลือกได้ · ช่องทางคืนของเข้าคลัง = กดเข้า · ขายออกได้เฉพาะจากคลัง
-  const owns = dir => dir === 'out' ? [...WH, ...CH] : WH, locs = (dir, wh) => dir !== 'out' ? [FAC, ...WH.filter(l => l !== wh), ...CH] : WH.includes(wh) ? [...WH.filter(l => l !== wh), ...CH, CUT] : CH.filter(l => l !== wh);
+  const owns = dir => dir === 'out' ? [...WH, ...CH] : WH, locs = (dir, wh) => dir !== 'out' ? [NON, FAC, ...WH.filter(l => l !== wh), ...CH] : WH.includes(wh) ? [...WH.filter(l => l !== wh), ...CH, CUT] : CH.filter(l => l !== wh);
   function restore() {
     let o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* */ }
     if (C.pend && !C.pend.back) { setPend({ ...C.pend, back: true }); delete o[C.pend.args.p_kind === 'wh' ? 'receive' : C.pend.args.p_kind]; }   // ร่างนี้คือชุดที่ค้างส่งอยู่ (เนื้อหาอยู่ใน C.pend) ไม่ย้ายมาซ้ำ และร่างอื่นที่ย้ายมาไม่โดนล้างตอนส่งสำเร็จ
@@ -66,16 +66,16 @@
   // ───── ตารางกรอก ─────
   const head = () => `<tr><th>#</th><th>เข้า / ออก</th><th class="l">สินค้า</th><th class="l">จาก ${iFrom}</th><th class="l">ไปที่</th><th>จำนวน (ชิ้น)</th><th>มีอยู่ ${iHave}</th><th>เหลือ ${iLeft}</th><th></th></tr>`;
   const iHave = info('มีอยู่', 'ยอดของคลังที่ของเข้า หรือคลัง / ช่องทางที่ของออก ตามชีทตัดสต็อกรอบล่าสุดที่ระบบดึงมา<br><b>ไม่รวม</b> รายการที่ลงในหน้านี้ (ช่วงทดลองยังใช้ชีทเป็นตัวจริง)');
-  const iFrom = info('จาก / ไปที่', '<b>เข้า</b> = ของเข้าคลัง เลือกว่ามาจากไหน (โรงงาน คลังอื่น หรือช่องทางที่คืนของ)<br><b>ออก</b> = ของออกจากคลัง เลือกว่าไปที่ไหน (ช่องทาง หรือคลังอื่น)<br><b>โอนระหว่างช่องทาง</b> = กดออก แล้วเลือกช่องทางทั้งจากและไปที่ เช่น จาก Online ไปที่ TikTok ลงบรรทัดเดียว<br>ฝั่งคลังใส่ 111/53 ให้ก่อน เปลี่ยนได้<br>ของย้ายระหว่างคลัง ลงบรรทัดเดียว ระบบคิดให้ทั้ง 2 คลัง<br><b>ขายออก</b> = ของออกโดยไม่มีออเดอร์ในระบบ เช่น ของที่ออกจากพระราม2 โดยตรง ไม่ต้องลงของที่ขายทาง TikTok, Shopee, Lazada, Facebook, ตัวแทน และ Modern Trade เพราะระบบนับให้แล้ว');
+  const iFrom = info('จาก / ไปที่', '<b>เข้า</b> = ของเข้าคลัง เลือกว่ามาจากไหน (โรงงาน คลังอื่น หรือช่องทางที่คืนของ) ไม่ต้องการระบุให้เลือก <b>-</b> ระบบจะเพิ่มยอดคลังที่ของเข้าอย่างเดียว ไม่หักยอดจากที่ไหน ถ้าของมาจากคลังอื่นหรือช่องทาง ให้เลือกชื่อนั้น ยอดต้นทางจะได้ลดด้วย<br><b>ออก</b> = ของออกจากคลัง เลือกว่าไปที่ไหน (ช่องทาง หรือคลังอื่น)<br><b>โอนระหว่างช่องทาง</b> = กดออก แล้วเลือกช่องทางทั้งจากและไปที่ เช่น จาก Online ไปที่ TikTok ลงบรรทัดเดียว<br>ฝั่งคลังใส่ 111/53 ให้ก่อน เปลี่ยนได้<br>ของย้ายระหว่างคลัง ลงบรรทัดเดียว ระบบคิดให้ทั้ง 2 คลัง<br><b>ขายออก</b> = ของออกโดยไม่มีออเดอร์ในระบบ เช่น ของที่ออกจากพระราม2 โดยตรง ไม่ต้องลงของที่ขายทาง TikTok, Shopee, Lazada, Facebook, ตัวแทน และ Modern Trade เพราะระบบนับให้แล้ว');
   const iLeft = info('เหลือ', 'ยอดของคลัง / ช่องทางในบรรทัดนั้น = มีอยู่ + เข้า − ออก ของสินค้าเดียวกันในรายการนี้ นับถึงบรรทัดนั้น (นับของเข้าก่อน)<br>สีแดง = ออกมากกว่ายอดในระบบ ช่วงทดลองยังบันทึกได้ ระบบจะถามยืนยันก่อน');
   function draw() {
     $('mvtNote').value = cur().note; $('mvtDay').textContent = C.day ? `วันที่ ${thd(C.day)}` : '';
     $('mvtHead').innerHTML = head();
     const skuIn = (r, i) => `<input class="wh-in mvt-sku" data-c="sku" value="${esc(r.sku)}" placeholder="พิมพ์ SKU หรือชื่อ" autocomplete="off" aria-label="สินค้า บรรทัด ${i + 1}"><span class="wh-sub nm"></span>`, xBtn = i => `<button type="button" class="x" data-x="${i}" title="ลบบรรทัด" aria-label="ลบบรรทัด ${i + 1}">✕</button>`;
-    const it = (L, v, h) => L.length ? `<div class="ui-dd-h">${h}</div>` + L.map(l => `<button type="button" class="ui-dd-item" data-v="${esc(l)}" aria-selected="${l === v}">${esc(l)}</button>`).join('') : '';
+    const it = (L, v, h) => L.length ? (h ? `<div class="ui-dd-h">${h}</div>` : '') + L.map(l => `<button type="button" class="ui-dd-item" data-v="${esc(l)}" aria-selected="${l === v}">${l === NON ? '- &nbsp;ไม่ระบุ' : esc(l)}</button>`).join('') : '';
     const dd = (cls, v, ph, lb, menu) => `<td class="l"><div class="ui-dd wh-sel mvt-loc ${cls}"><button type="button" class="ui-dd-btn${v ? '' : ' ph'}" aria-label="${lb}"><span>${esc(v || ph)}</span></button><div class="ui-dd-menu">${menu}</div></div></td>`;
     $('mvtBody').innerHTML = cur().rows.map((r, i) => { const L = locs(r.dir, r.wh), inn = r.dir === 'in', n = `บรรทัด ${i + 1}`;
-      const a = dd('loc', r.loc, inn ? 'เลือกว่ามาจากไหน' : 'เลือกว่าไปที่ไหน', (inn ? 'จาก ' : 'ไปที่ ') + n, it(L.filter(l => l === FAC || WH.includes(l)), r.loc, inn ? 'โรงงาน / คลัง' : 'คลัง') + it(L.filter(l => CH.includes(l)), r.loc, 'ช่องทาง') + it(L.filter(l => l === CUT), r.loc, 'สถานะ')), w = dd('own', r.wh, '', (inn ? 'ไปที่ ' : 'จาก ') + n, it(WH, r.wh, 'คลัง') + it(inn ? [] : CH, r.wh, 'ช่องทาง'));
+      const a = dd('loc', r.loc, inn ? 'เลือกว่ามาจากไหน' : 'เลือกว่าไปที่ไหน', (inn ? 'จาก ' : 'ไปที่ ') + n, it(L.filter(l => l === NON), r.loc, '') + it(L.filter(l => l === FAC || WH.includes(l)), r.loc, inn ? 'โรงงาน / คลัง' : 'คลัง') + it(L.filter(l => CH.includes(l)), r.loc, 'ช่องทาง') + it(L.filter(l => l === CUT), r.loc, 'สถานะ')), w = dd('own', r.wh, '', (inn ? 'ไปที่ ' : 'จาก ') + n, it(WH, r.wh, 'คลัง') + it(inn ? [] : CH, r.wh, 'ช่องทาง'));
       return `<tr data-i="${i}"><td class="no">${i + 1}</td><td><span class="wh-seg mvt-io" role="group" aria-label="เข้า / ออก บรรทัด ${i + 1}"><button type="button" data-io="in" class="${inn ? 'on' : ''}" aria-pressed="${inn}">เข้า</button><button type="button" data-io="out" class="${inn ? '' : 'on'}" aria-pressed="${!inn}">ออก</button></span></td><td class="l">${skuIn(r, i)}</td>`
         + (inn ? a + w : w + a)
         + `<td><input class="wh-in q" inputmode="numeric" data-c="${QTY}" value="${r.q[QTY] ? num(r.q[QTY]) : ''}" placeholder="0" autocomplete="off" aria-label="จำนวน บรรทัด ${i + 1}"></td><td class="hv"></td><td class="lf"></td><td>${xBtn(i)}</td></tr>`; }).join('');
@@ -161,6 +161,7 @@
       if (!known(sku) && a.some(c => /^(รวม|total)/i.test(c))) return; if (!known(sku)) { if (!hd || a[si] || a.some(c => qtyOf(c))) bad(a[si] ? `ไม่พบ SKU "${a[si]}"` : 'ไม่พบ SKU'); return; }
       let dir = '', A = '', B = '', P = [], N = [], no = '';   // A = จาก · B = ไปที่ · N = [จำนวน, ทิศจากคอลัมน์]
       a.forEach((c, j) => {
+        if (j !== si && role[j] === 'from' && (c === '-' || c === '—')) { A = NON; return; }   // คอลัมน์ จาก ใส่ - = ไม่ระบุที่มา (ใช้เฉพาะของเข้าคลัง)
         if (j === si || !c || c === '-' || c === '—') return; const R = role[j], d = dirOf(c), v = qtyOf(c), m = c.match(/^(จาก|ไปที่|ไป)\s*(.+)$/), l = place(m ? m[2] : c);
         if (hd && !R) return;
         if (hd ? R === 'dir' : d) { if (d) dir = d; else no ||= `"${c}" ไม่ใช่เข้า / ออก`; }
@@ -171,9 +172,10 @@
       if (no) return bad(no); if (!N.length) { if (!hd) bad('ไม่มีจำนวนชิ้น'); return; }
       if (N.length > 1 && !N.every(x => x[1])) return bad('มีจำนวนมากกว่า 1 ช่อง ให้คัดลอกหัวตารางมาด้วย');
       if (P.length > 2 || (P.length && (A || B) && P.length + !!A + !!B > 2)) return bad('มีคลัง / ช่องทางมากกว่า 2 ช่อง');
+      if (!hd && dir === 'in' && P.length === 1 && !A && !B && WH.includes(P[0]) && a.some(c => c === '-' || c === '—')) { A = NON; B = P[0]; P = []; }   // วางไม่มีหัวตาราง: เข้า, SKU, -, คลัง
       if (P.length === 2) [A, B] = P; else if (P.length) { if (A) B = P[0]; else if (B) A = P[0]; }
       N.forEach(([n, nd]) => {
-        let x = nd || dir, f = A, t = B; const one = P.length === 1 && !A && !B ? P[0] : '';
+        let x = nd || dir, f = A, t = B; if (f === NON && (x === 'out' || (t && !WH.includes(t)) || (!t && !x && prev.dir === 'out'))) f = ''; const one = P.length === 1 && !A && !B ? P[0] : '';
         if (one && WH.includes(one)) return bad(`มี ${one} ช่องเดียว ต้องบอกทั้งจากและไปที่`);
         if (f && t && CH.includes(f) && CH.includes(t)) x = 'out';   // ช่องทางถึงช่องทาง = ออกจากช่องทางแรก
         if (!x) x = f && t ? (WH.includes(f) ? 'out' : 'in') : f ? (WH.includes(f) ? 'out' : 'in') : t ? (WH.includes(t) ? 'in' : 'out') : one === FAC ? 'in' : one === CUT ? 'out' : one ? '' : prev.dir;
@@ -229,10 +231,10 @@
       if (seen.has(key(r))) { toast(`${r.sku} จาก ${from(r)} ไป ${to(r)} มีมากกว่า 1 บรรทัด รวมเป็นบรรทัดเดียวก่อน`); focusCell(D.rows.indexOf(r), 'sku'); return; } seen.add(key(r));
       if (!qn(r)) { toast(`${r.sku} ยังไม่ได้กรอกจำนวน`); focusCell(D.rows.indexOf(r), QTY); return; }
     }
-    const rows = R.map(r => ({ sku: r.sku, src: from(r) === FAC ? null : from(r), ...(to(r) === CUT ? { dst: null, cut: true } : { dst: to(r) }), qty: qn(r) })); if (!rows.length) return;
+    const rows = R.map(r => ({ sku: r.sku, src: [FAC, NON].includes(from(r)) ? null : from(r), ...(from(r) === NON ? { nosrc: true } : {}), ...(to(r) === CUT ? { dst: null, cut: true } : { dst: to(r) }), qty: qn(r) })); if (!rows.length) return;
     const q = [];
     if (day !== ymd(new Date())) q.push(`ลงย้อนหลังเป็นวันที่ ${thd(day)}`);
-    const sh = [...new Set(R.filter(r => from(r) !== FAC && net(r.sku, from(r)) < 0).map(r => `${r.sku} ที่ ${from(r)}`))];
+    const sh = [...new Set(R.filter(r => ![FAC, NON].includes(from(r)) && net(r.sku, from(r)) < 0).map(r => `${r.sku} ที่ ${from(r)}`))];
     if (sh.length) q.push(`${sh.slice(0, 5).join(', ')}${sh.length > 5 ? ` และอีก ${num(sh.length - 5)} รายการ` : ''} ออกมากกว่ายอดในระบบ`);
     const args = { p_batch: crypto.randomUUID(), p_day: day, p_kind: 'wh', p_src: null, p_note: D.note, p_rows: rows };
     C.busy = true; calc(); let ok = true; try { if (q.length) ok = await uiConfirm('ยืนยันบันทึก', { text: q.join(' · '), ok: 'บันทึก' }); } finally { C.busy = false; }
@@ -246,7 +248,7 @@
     [...$('mvtFlt').children].forEach(b => b.classList.toggle('on', b.dataset.v === C.flt)); [...$('mvtPgSize').children].forEach(b => b.classList.toggle('on', Number(b.dataset.v) === C.size));
     $('mvtSavedT').textContent = C.day === ymd(new Date()) ? 'บันทึกแล้ววันนี้' : C.day ? `บันทึกแล้ว ${thd(C.day)}` : 'บันทึกแล้ว'; $('mvtSavedN').textContent = C.day ? `${num(L.length)} รายการ · ${num(L.reduce((a, r) => a + r.qty, 0))} ชิ้น` : '';
     $('mvtList').innerHTML = L.slice((C.page - 1) * C.size, C.page * C.size).map(r => { const ed = C.edit === r.id;
-      return `<tr><td>${hm(new Date(r.at))}</td><td><span class="wh-pill">${kindOf(r)}</span></td><td class="l"><b>${esc(r.sku)}</b> <span class="wh-sub">${esc(C.names[r.sku] || '')}</span></td><td class="l">${esc(r.src || FAC)}</td><td class="l">${esc(r.dst || '—')}</td><td>${ed ? `<input class="wh-in q" id="mvtEd" inputmode="numeric" value="${r.qty}" style="width:90px;margin:auto" aria-label="จำนวนใหม่">` : `<b>${num(r.qty)}</b>`}</td><td class="l">${esc(r.note || '')}</td><td>${esc(String(r.by || '—').split('@')[0])}</td><td style="white-space:nowrap">${ed ? `<button type="button" class="wh-link" data-a="ok" data-id="${r.id}">บันทึก</button> &nbsp; <button type="button" class="wh-link" data-a="no">ปิด</button>` : `<button type="button" class="wh-link" data-a="ed" data-id="${r.id}">แก้ไข</button> &nbsp; <button type="button" class="wh-link" data-a="rm" data-id="${r.id}">ยกเลิก</button>`}</td></tr>`; }).join('')
+      return `<tr><td>${hm(new Date(r.at))}</td><td><span class="wh-pill">${kindOf(r)}</span></td><td class="l"><b>${esc(r.sku)}</b> <span class="wh-sub">${esc(C.names[r.sku] || '')}</span></td><td class="l">${esc(r.src || (r.nosrc ? NON : FAC))}</td><td class="l">${esc(r.dst || '—')}</td><td>${ed ? `<input class="wh-in q" id="mvtEd" inputmode="numeric" value="${r.qty}" style="width:90px;margin:auto" aria-label="จำนวนใหม่">` : `<b>${num(r.qty)}</b>`}</td><td class="l">${esc(r.note || '')}</td><td>${esc(String(r.by || '—').split('@')[0])}</td><td style="white-space:nowrap">${ed ? `<button type="button" class="wh-link" data-a="ok" data-id="${r.id}">บันทึก</button> &nbsp; <button type="button" class="wh-link" data-a="no">ปิด</button>` : `<button type="button" class="wh-link" data-a="ed" data-id="${r.id}">แก้ไข</button> &nbsp; <button type="button" class="wh-link" data-a="rm" data-id="${r.id}">ยกเลิก</button>`}</td></tr>`; }).join('')
       || `<tr><td colspan="9" class="wh-sub" style="padding:18px">${C.day ? 'ยังไม่มีรายการของวันนี้' : 'กำลังโหลด…'}</td></tr>`;
     $('mvtPgInfo').textContent = L.length ? `${num((C.page - 1) * C.size + 1)}–${num(Math.min(L.length, C.page * C.size))} จาก ${num(L.length)}` : '';
     $('mvtPgBtns').innerHTML = pages > 1 ? `<button class="wh-btn sm" data-p="-1" ${C.page <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${C.page} / ${pages}</span><button class="wh-btn sm" data-p="1" ${C.page >= pages ? 'disabled' : ''}>ถัดไป ›</button>` : '';
