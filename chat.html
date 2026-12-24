@@ -209,7 +209,7 @@ i.gift{font-style:normal;font-size:11px;font-weight:600;color:var(--good);backgr
 .tot{margin-top:6px}
 .tot .rw{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:13px;color:var(--text2);gap:8px}
 .tot .rw span:last-child{font-variant-numeric:tabular-nums;color:var(--text)}
-.tot .wh-in{height:30px;width:100px;text-align:right;font-variant-numeric:tabular-nums}
+.tot .wh-in{height:30px;width:110px;text-align:right;font-variant-numeric:tabular-nums}
 .tot .big{height:32px;width:110px;font-size:16px;font-weight:700}
 .tot .hint{font-size:12px;color:var(--text3);padding:0 0 4px}
 .tot .hint.ed{color:var(--warn)}
@@ -283,8 +283,9 @@ table.or-t{width:100%;border-collapse:collapse;font-size:13px}
 .or-t td{padding:8px 10px;border-bottom:1px solid var(--row-border);text-align:center;font-variant-numeric:tabular-nums}
 .or-t td.l{text-align:left}
 .or-t td.nw{white-space:nowrap}
-.or-t td.it2{max-width:440px;font-size:12px;line-height:1.5}
+.or-t td.it2{min-width:220px;max-width:440px;font-size:12px;line-height:1.5}
 .or-t td small{display:block;font-size:12px;color:var(--text3)}
+@media (max-width:1500px){.or-t th,.or-t td{padding-left:6px;padding-right:6px}#oWrap .or-t tbody td:nth-child(2),#oWrap .or-t tbody td:nth-child(3){white-space:normal;min-width:115px}}   /* (2026-12-24) จอ 1440 คอลัมน์สินค้าโดนบีบเหลือ 40px (แถวสูง 10 บรรทัด) → เพจ / ผู้รับ ตัดบรรทัดได้ */
 .or-t tfoot td{border-top:1px solid var(--tot-line);font-weight:700;background:var(--row-sum)}
 .wh-pager{display:flex;justify-content:space-between;align-items:center;color:var(--text2);font-size:13px;padding-top:12px;gap:12px;flex-wrap:wrap}
 .wh-pager .pg{display:flex;gap:6px;align-items:center}
@@ -374,6 +375,9 @@ body.light-theme .qm textarea{background:#fff;border-color:#C9D1DC}
 .bc-t td.bc-tx small{color:var(--text3)}
 #bcPage{display:block}#bcPage .ui-dd-btn{width:100%}
 .ntbar .ni{padding:3px 0;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}.ntbar .nm2{display:block;font-size:11px;color:var(--text3)}
+/* (2026-12-24) แถบเลื่อนสีตามธีม — โหมดมืดเดิมเป็นแถบขาวของ browser */
+html{--sb-thumb:#3E4C5E}html:has(body.light-theme){--sb-thumb:#B9C3D0}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}::-webkit-scrollbar-thumb{background:var(--sb-thumb);border-radius:6px;border:2px solid transparent;background-clip:padding-box}
 </style>
 </head>
 <body class="ch-boot">

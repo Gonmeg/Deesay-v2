@@ -93,6 +93,8 @@ table.wh-t{width:100%;border-collapse:collapse;font-size:13px}
 .wh-plab{font-size:13px;color:var(--text2)}#fbUpSt:not(:empty){margin-top:12px}#fbUpSt.ok{color:var(--green)}#fbUpSt.bad{color:var(--red)}.lz-shops .lz-logo{font-size:11px}
 #realBody input.cnt.bad{border-color:var(--bad,#dc2626);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad,#dc2626) 20%,transparent)}
 .wh-xbar{display:flex;justify-content:flex-end;margin:0 0 8px}
+.wh-xbar:has(+#sumTbl),.wh-xbar:has(+#realTbl),.wh-xbar:has(+#stkTbl),#v-upload .wh-xbar{margin-top:-34px;position:relative;pointer-events:none}.wh-xbar:has(+#realTbl){margin-top:-27px}#stkSt{min-height:19px;padding-right:96px}.wh-xbar .wh-btn{pointer-events:auto}   /* (2026-12-24) ปุ่ม Export อยู่บรรทัดเดียวกับหัวข้อ ไม่กินบรรทัดเปล่า */
+.lz-none{color:color-mix(in srgb,var(--warn) 78%,var(--text));font-weight:600}
 #realCard .lz-head{flex-wrap:wrap;row-gap:8px}#realCard .lz-head>b{white-space:nowrap}#realCard .lz-head .wh-seg,#realCard .lz-head .wh-btn{flex:none}#cntSave{margin-left:auto}
 .wh-xbar-x{display:flex;justify-content:flex-end;margin:0 0 8px}
 /* (2026-12-01) ตัวเลือกวันที่แบบ Dashboard: ปุ่มเดียว → แผง ซ้าย = ช่วงลัด · ขวา = เลือกวัน (ปฏิทินกลาง ui.js) */
@@ -135,7 +137,7 @@ tr.cxa td,tr.cxa.sel td{background:var(--dn-bg)}.wh-dlg.wide{width:860px}tr.cxa 
 body.light-theme .wh-sel .ui-dd-btn,body.light-theme .wh-dd-btn{background:#FFFFFF;border:1px solid #C9D1DC}.wh-sub{font-size:12px;color:var(--text2)}.wh-kp .wh-sub{display:block;margin-top:2px}.wh-side a .wh-pill{font-size:11px;padding:0 6px;margin-left:4px}
 .pc0{color:var(--text3)}.pc1{color:var(--good);font-weight:600}.pc2{color:var(--bad);font-weight:700}
 .wh-bk{color:var(--text2);max-width:340px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
-@media (max-width:1500px){.wh-bk{max-width:300px}}   /* (2026-11-25) จอ 1440 ตารางกว้างเกินกล่อง (คอลัมน์สุดท้ายโดนตัด) */
+@media (max-width:1500px){.wh-bk{max-width:250px}#v-print .wh-t th,#v-print .wh-t td{padding-left:7px;padding-right:7px}#stkTbl.wh-t.fit th,#stkTbl.wh-t.fit td{padding-left:14px;padding-right:14px}#stkTbl.wh-t.fit th:not(.l),#stkTbl.wh-t.fit td:not(.l){min-width:84px}}   /* (2026-12-24) จอ 1440 แท็บกำลังแพ็ค + ตารางแยกช่องทาง กว้างเกินกล่องตอนมีแถบเลื่อน (คอลัมน์สุดท้ายหลุดจอ) — เดิมลดแค่ช่องตะกร้า 300px */
 .wh-pager{display:flex;justify-content:space-between;align-items:center;color:var(--text2);font-size:13px;padding-top:12px;gap:12px;flex-wrap:wrap}
 .wh-pager .pg{display:flex;gap:4px;align-items:center}
 .wh-empty{padding:46px 0;text-align:center;color:var(--text3)}
@@ -149,7 +151,7 @@ body.light-theme .wh-sel .ui-dd-btn,body.light-theme .wh-dd-btn{background:#FFFF
 body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
 .wh-kp.cards>div:last-child{box-shadow:none}
 .wh-kp small{color:var(--text2);font-size:13px;display:flex;gap:2px;align-items:center}
-.wh-kp b{font-size:clamp(20px,1.7vw,26px);line-height:1.15;display:block;min-height:30px;margin-top:4px}
+.wh-kp b{font-size:24px;line-height:1.15;display:block;min-height:30px;margin-top:4px}
 .wh-ov{position:fixed;inset:0;background:rgba(8,12,18,.55);display:none;align-items:center;justify-content:center;z-index:50}
 .wh-ov.on{display:flex}
 .wh-dlg{width:760px;max-width:94vw;max-height:92vh;overflow:auto;background:var(--bg2);border-radius:12px;box-shadow:var(--shadow-pop);padding:22px 26px;border:1px solid var(--border)}
@@ -161,7 +163,7 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
 .wh-note.ok{background:var(--up-bg);color:var(--text)}
 .wh-act{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
 .wh-dd{position:relative}.wh-dd-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer}.wh-dd-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wh-dd-btn:after{content:"";flex:0 0 auto;width:6px;height:6px;border-right:2px solid var(--text2);border-bottom:2px solid var(--text2);transform:translateY(-2px) rotate(45deg)}
+.wh-dd-btn:after{content:"";flex:0 0 auto;width:7px;height:7px;border-right:1.5px solid var(--text3);border-bottom:1.5px solid var(--text3);transform:translateY(-2px) rotate(45deg)}   /* (2026-12-24) ลูกศรเท่ากับ .ui-dd-btn */
 .wh-dd-pop{display:none;position:absolute;top:calc(100% + 4px);left:0;z-index:40;width:max(100%,440px);background:var(--bg2);border:1px solid var(--border);border-radius:8px;box-shadow:var(--shadow-pop);padding:8px}.wh-dd.on .wh-dd-pop{display:block}
 .wh-dd-list{max-height:360px;overflow:auto;margin-top:6px}.wh-dd-list button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;border:0;background:none;padding:7px 10px;border-radius:6px;font:inherit;font-size:13px;font-weight:600;color:var(--text);text-align:left;cursor:pointer}
 .wh-dd-list button:hover{background:var(--bg3)}.wh-dd-list button.on{background:var(--accent-soft);color:var(--accent-text)}.wh-dd-list small{flex:0 0 auto;color:var(--text2);font-size:12px;font-weight:500}.wh-dd-list .ck{flex:0 0 auto;width:16px;height:16px;border:1.5px solid var(--text3,var(--border));border-radius:4px;display:inline-flex;align-items:center;justify-content:center;margin-right:-4px}.wh-dd-list button.on .ck{background:var(--accent);border-color:var(--accent)}.wh-dd-list button.on .ck::after{content:'';width:4px;height:8px;border:solid var(--accent-ink,#fff);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}.wh-dd-list button span{flex:1;text-align:left}.wh-dd-list button.all{border-bottom:1px solid var(--border);border-radius:6px 6px 0 0;margin-bottom:4px}   /* (2026-11-24) ติ๊กเลือกหลายรูปแบบ */
@@ -204,6 +206,9 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
   #printArea tfoot td{font-weight:700}
   #printArea table.wh-pk-sku{width:auto}#printArea .wh-pk-sku thead th.tk{white-space:nowrap}#printArea .wh-tick{width:18px;height:18px;border:1.5px solid #000;border-radius:2px}#printArea .wh-pk-sku thead th{white-space:normal}#printArea .wh-pk-sku thead tr:first-child th[colspan]{max-width:110px}#printArea .wh-pk-sku td{font-size:15px}#printArea .wh-pk-sku td.l{white-space:nowrap}#printArea th{vertical-align:bottom}#printArea .wh-z{color:#999}
 }
+/* (2026-12-24) แถบเลื่อนสีตามธีม — โหมดมืดเดิมเป็นแถบขาวของ browser */
+html{--sb-thumb:#3E4C5E}html:has(body.light-theme){--sb-thumb:#B9C3D0}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}::-webkit-scrollbar-thumb{background:var(--sb-thumb);border-radius:6px;border:2px solid transparent;background-clip:padding-box}
 </style>
 </head>
 <body>
@@ -291,7 +296,7 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
       <div><small>เฉลี่ยต่อวัน <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>เฉลี่ยต่อวัน</b><br>พิมพ์ใบปะหน้าแล้วทั้งหมด ÷ จำนวนวันที่มีการจัดส่งในช่วงที่เลือก<br><b>รวม</b> TikTok + Shopee Mall + Shopee 24hr<br><b>ไม่รวม</b> วันที่ไม่มีการจัดส่ง (เช่น วันหยุด) · Lazada / Facebook / Fasai</span></span></small><b id="rA">—</b><span class="wh-sub" id="rAs"></span></div>
       <div><small>วันที่พิมพ์มากสุด <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>วันที่พิมพ์มากสุด</b><br>วันที่มีคำสั่งซื้อพิมพ์ใบปะหน้ามากที่สุดในช่วงที่เลือก<br><b>รวม</b> TikTok + Shopee Mall + Shopee 24hr<br><b>ไม่รวม</b> Lazada / Facebook / Fasai</span></span></small><b id="rM">—</b><span class="wh-sub" id="rMs"></span></div>
     </div>
-    <div class="wh-card fitc"><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:8px"><span style="font-weight:600" id="sumTtl">คำสั่งซื้อที่พิมพ์ใบปะหน้า แยกตามบริษัทขนส่ง × ช่องทาง</span></div>
+    <div class="wh-card fitc"><div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:8px;padding-right:96px"><span style="font-weight:600" id="sumTtl">คำสั่งซื้อที่พิมพ์ใบปะหน้า แยกตามบริษัทขนส่ง × ช่องทาง</span></div>
       <table class="wh-t" id="sumTbl"><thead id="sumHead"></thead><tbody id="sumBody"></tbody><tfoot id="sumFoot"></tfoot></table>
       <div class="wh-empty" id="sumEmpty" style="display:none"></div></div>
   </section>

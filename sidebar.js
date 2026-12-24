@@ -169,11 +169,11 @@
   body.has-sb:not(.sb-dash) { padding-left: var(--sb-w); transition: padding-left .18s ease; }
   body.has-sb > nav, body.has-sb .side, body.has-sb .wh-side { display: none !important; }   /* เมนูเดิมของหน้า upload / health / admin (ซ่อนไว้ ปุ่มเดิมยังทำงานผ่านเมนูนี้) */
   .sb { position: fixed; top: 0; left: 0; bottom: 0; width: var(--sb-w); background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; z-index: 100; transition: width .18s ease; font-family: 'Sarabun', sans-serif; padding-top: env(safe-area-inset-top, 0px); }
-  .sb-h { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 10px; border-bottom: 1px solid var(--border); min-height: 58px; }
+  .sb-h { display: flex; align-items: center; gap: 6px; padding: 10px 10px 10px 10px; border-bottom: 1px solid var(--border); min-height: 58px; }
   .sb-mark { width: 28px; height: 28px; border-radius: 9px; background: var(--accent, #b8862f); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 16px; flex: none; }
   .sb-brand { min-width: 0; overflow: hidden; white-space: nowrap; text-align: left; line-height: 1.35; } .sb-brand b { display: block; font-size: 14px; overflow: hidden; text-overflow: ellipsis; color: var(--text); } .sb-brand small { display: block; font-size: 11px; color: var(--text3); }
   /* (2026-12-03) ปุ่มสลับระบบ (หัวเมนู) + กล่องลอย สลับระบบ / ฟันเฟือง */
-  .sb-sw { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 6px 7px; margin: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--bg2); color: inherit; font: inherit; cursor: pointer; text-align: left; }
+  .sb-sw { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; padding: 6px 5px; margin: 0; border: 1px solid var(--border); border-radius: 10px; background: var(--bg2); color: inherit; font: inherit; cursor: pointer; text-align: left; }
   .sb-sw:hover, .sb-sw[aria-expanded="true"] { border-color: var(--accent); } .sb-sw.solo { cursor: default; } .sb-sw.solo:hover { border-color: var(--border); } .sb-sw.solo .sb-cv { display: none; }
   .sb-cv { margin-left: auto; font-size: 11px; color: var(--text3); flex: none; }
   .sb-pop { position: fixed; z-index: 1300; width: 290px; background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 12px 32px rgba(0,0,0,.2); padding: 6px; font-family: 'Sarabun', sans-serif; color: var(--text); }
@@ -217,7 +217,7 @@
   .sb .nav-item.nav-sub { padding-left: 10px; font-size: 13px; }
   .sb .sb-subs .nav-item.nav-sub { padding: 5px 8px 5px 38px; font-size: 13px; }
   .sb .nav-icon { display: inline-flex; flex: none; } .sb-ic { width: 18px; height: 18px; flex: none; }
-  .sb-tx { overflow: hidden; text-overflow: ellipsis; }
+  .sb-tx { overflow: hidden; text-overflow: ellipsis; } .sb .sb-proxy-wh { gap: 8px; padding-left: 9px; padding-right: 7px; }
   .sb .nav-group-label { display: flex; align-items: center; gap: 10px; padding: 7px 10px; margin: 0; border-radius: 8px; font-size: 13px; font-weight: 500; color: var(--text2); white-space: nowrap; }
   .sb .nav-group-toggle { cursor: pointer; } .sb .nav-group-toggle:hover { background: var(--bg3); color: var(--text); }
   .sb .nav-group-chevron { margin-left: auto; font-size: 11px; color: var(--text3); transition: transform .15s; } .sb .nav-group-chevron.open { transform: rotate(90deg); }
