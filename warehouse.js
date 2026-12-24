@@ -707,7 +707,7 @@
     chans.forEach((ch, ci) => Object.entries(ch.carriers || {}).forEach(([c, v]) => { const k = carKey(c); const g = m.get(k) || { name: c, by: chans.map(Z), t: Z() }; if (c.length < g.name.length) g.name = c; if (k === 'flash express') g.name = 'Flash Express'; const r = tri(v); add(g.by[ci], r); add(g.t, r); m.set(k, g); }));
     const rows = [...m.values()].sort((a, b) => tot(b.t) - tot(a.t)), T = Z(), TC = chans.map(Z);
     rows.forEach(g => { add(T, g.t); g.by.forEach((v, ci) => add(TC[ci], v)); });
-    const cell = v => `<td title="${SC.rng ? num(tot(v)) + ' ออเดอร์' : v.u ? 'ตามไฟล์ Upload ' + num(v.u) + ' (ไม่มีสถานะ)' : `รอขนส่งเข้ารับ ${num(v.w)} · ขนส่งรับแล้ว ${num(v.p)} · ยกเลิกหลังพิมพ์ ${num(v.x)}`}">${tot(v) ? num(tot(v)) : '<span style="color:var(--text3)">—</span>'}</td>`;
+    const cell = v => `<td title="${SC.rng ? num(tot(v)) + (v.u ? ' พัสดุ' : ' ออเดอร์') : v.u ? 'ตามไฟล์ Upload ' + num(v.u) + ' (ไม่มีสถานะ)' : `รอขนส่งเข้ารับ ${num(v.w)} · ขนส่งรับแล้ว ${num(v.p)} · ยกเลิกหลังพิมพ์ ${num(v.x)}`}">${tot(v) ? num(tot(v)) : '<span style="color:var(--text3)">—</span>'}</td>`;
     $('sumHead').innerHTML = `<tr><th class="l" rowspan="2">บริษัทขนส่ง</th><th colspan="${chans.length}" class="gs">ตามช่องทาง</th><th rowspan="2" class="gs">รวม</th></tr>
       <tr>${chans.map((c, i) => `<th${i === 0 ? ' class="gs"' : ''}${c.sub ? ` title="${esc(c.sub)}"` : ''}>${esc(c.name)}</th>`).join('')}</tr>`;
     $('sumBody').innerHTML = rows.map(g => `<tr><td class="l">${esc(g.name)}</td>${g.by.map((v, i) => cell(v).replace('<td', i === 0 ? '<td class="gs"' : '<td')).join('')}<td class="gs"><b>${num(tot(g.t))}</b></td></tr>`).join('');
@@ -748,7 +748,7 @@
       const dd = days.filter(x => Number(x.n) > 0), pk = dd.reduce(   // days = ต่อวันเฉพาะ TikTok + Shopee (ตรงกับตัวเลขหลัก)
         (m, x) => Number(x.n) > Number((m || {}).n || -1) ? x : m, null);
       $('rP').textContent = num(P);
-      $('rPs').textContent = (lz + fb + fs) ? '+ ' + [lz ? `Lazada ${num(lz)}` : '', fb ? `Facebook ${num(fb)}` : '', fs ? `Fasai ${num(fs)}` : ''].filter(Boolean).join(' · ') + ' ออเดอร์ (ตามไฟล์ Upload)' + (j.self ? ` · รับเอง / Lalamove ${num(j.self)} ไม่อยู่ในตาราง` : '') : '';
+      $('rPs').textContent = (lz + fb + fs) ? '+ ' + [lz ? `Lazada ${num(lz)}` : '', fb ? `Facebook ${num(fb)}` : '', fs ? `Fasai ${num(fs)}` : ''].filter(Boolean).join(' · ') + ' พัสดุ (ตามไฟล์ Upload)' + (j.self ? ` · Thailand Post / รับเอง ${num(j.self)} ไม่อยู่ในตาราง` : '') : '';
       $('rA').textContent = dd.length ? num(Math.round(P / dd.length)) : '—'; $('rAs').textContent = dd.length ? `จาก ${num(dd.length)} วันที่มีการจัดส่ง` : '';
       $('rM').textContent = pk ? num(pk.n) : '—'; $('rMs').textContent = pk ? dayLabel(pk.d).replace(/ · .*/, '') : '';
       const cut = a < '2026-11-23' ? 'มีข้อมูลตั้งแต่ 23 พ.ย. 69' : '';
@@ -772,27 +772,23 @@
     const my = SC.seq = (SC.seq || 0) + 1; SC.pend = day;
     $('stSum').textContent = 'กำลังโหลด…'; $('stSum').classList.remove('bad'); const pop = SC.ld = force === true || SC.d !== day ? ldPop('กำลังโหลดสรุปการจัดส่ง', day, ['TikTok', 'Shopee', 'Lazada', 'Facebook', 'Fasai'], S.view === 'summary') : null;
     try {
-      const d0 = Math.floor(new Date(day + 'T00:00:00').getTime() / 1000), st = old ? shipStored(day) : null;
+      const d0 = Math.floor(new Date(day + 'T00:00:00').getTime() / 1000), st = old ? shipStored(day) : null, up = Auth.rpc('wh_ship_up', { p_day: day });
       // (2026-11-24) ทุกช่องทาง: TikTok (wh-labels) + Shopee 2 ร้าน (wh-shopee) โหลดพร้อมกัน · Shopee โหลดไม่ได้ = ยังแสดง TikTok แล้วแจ้งที่ปุ่มสถานะ
-      const [j, js, lz, fb, fs] = await Promise.all([track(st ? st.then(x => x.tt) : api({ action: 'summary', day_start: d0, sc: true }), pop, 'TikTok'), track(st ? st.then(x => x.sp) : api({ action: 'summary', day_start: d0 }, 'wh-shopee'), pop, 'Shopee').catch(e => ({ error: e.message })), window.LZ ? track(LZ.day(day), pop, 'Lazada').catch(e => ({ error: e.message })) : Promise.resolve([]), window.FBW ? track(FBW.day(day), pop, 'Facebook').catch(e => ({ error: e.message })) : Promise.resolve([]), window.FSW && FSW.day ? track(FSW.day(day), pop, 'Fasai').catch(e => ({ error: e.message })) : Promise.resolve([])]);   // (2026-12-14) + Fasai (ไฟล์ Upload TikTok / Shopee + เพจ Fasai ในไฟล์ Facebook)   // (2026-12-01 รอบ 3) + Facebook ตามไฟล์ Upload   // (2026-12-01) + Lazada ตามไฟล์ Upload
+      const [j, js, u] = await Promise.all([track(st ? st.then(x => x.tt) : api({ action: 'summary', day_start: d0, sc: true }), pop, 'TikTok'), track(st ? st.then(x => x.sp) : api({ action: 'summary', day_start: d0 }, 'wh-shopee'), pop, 'Shopee').catch(e => ({ error: e.message })), track(up, pop, 'Lazada').catch(e => ({ error: e.message })), track(up, pop, 'Facebook').catch(() => 0), track(up, pop, 'Fasai').catch(() => 0)]);   // (2026-12-24) Lazada / Facebook / Fasai นับจากที่เดียวกับแบบหลายวัน (wh_ship_up): 1 พัสดุ = 1
       if (pop) pop.close(); if (my !== SC.seq) return; SC.pend = null;
       Object.assign(SC, { d: day, j, js, got: Date.now(), rng: false });
       // ยอดตามที่พิมพ์: รวมที่ถูกยกเลิกทีหลัง ให้ตรงกับจำนวนที่น้องพิมพ์จริง — แยก รอเข้ารับ / ขนส่งรับแล้ว / ยกเลิกหลังพิมพ์ · แต่ละช่องทางแยกตามขนส่ง
       SC.chans = [{ name: 'TikTok', carriers: j.carriers, wait: j.wait_ship }].concat((js.shops || []).map(x => ({ name: 'Shopee ' + (SHOPNAME[x.shop] || x.shop), carriers: x.carriers, wait: x.wait_ship })));
-      // Lazada: ไม่มีขนส่ง / สถานะ (ไฟล์ Upload) → แถว "Lazada · ตามไฟล์ Upload" นับในช่องทาง + รวม · ช่องสถานะเป็น —
-      SC.lzErr = [lz && lz.error ? 'Lazada โหลดไม่ได้: ' + lz.error : '', fb && fb.error ? 'Facebook โหลดไม่ได้: ' + fb.error : '', fs && fs.error ? 'Fasai โหลดไม่ได้: ' + fs.error : ''].filter(Boolean).join(' · ');
+      // Lazada / Facebook / Fasai: ตามไฟล์ Upload ไม่มีสถานะ → ช่องสถานะเป็น —
+      SC.lzErr = u.error ? 'Lazada / Facebook / Fasai โหลดไม่ได้: ' + u.error : '';
       // (2026-12-01) Lazada / Facebook แยกตามขนส่งในไฟล์ Upload (ไฟล์เก่าที่ยังไม่มีขนส่ง = "ไม่ระบุขนส่ง") · Facebook แยกเพจที่ไม่ใช่ยอดขาย (ตัวแทน / MT / เคลม / รีวิว) ออกอีกช่อง
-      const byCar = (list, keep) => { const c = {}; list.filter(keep).filter(o => o.st2 !== 'สำเร็จ').forEach(o => { const k = o.car || 'ไม่ระบุขนส่ง (ไฟล์ Upload)'; (c[k] ||= { lz: 0 }).lz++; }); return c; };
-      const LZL = Array.isArray(lz) ? lz : [], FBA = Array.isArray(fb) ? fb : [], FBL = FBA.filter(o => !isFsPage(o.shop)), FSF = FBA.filter(o => isFsPage(o.shop)), FSL = (Array.isArray(fs) ? fs : []).concat(FSF);   // (2026-12-14) เพจ Fasai ย้ายจากช่องตัวแทน / MT / อื่น ๆ ไปช่อง Fasai
-      ['Lazada Mall', 'Lazada 24hr'].forEach(sh => SC.chans.push({ name: sh, carriers: byCar(LZL, o => o.shop === sh), wait: 0 }));
-      SC.chans.push({ name: 'Facebook', carriers: byCar(FBL, o => !o.ns), wait: 0 });
-      SC.chans.push({ name: 'ตัวแทน / MT / อื่น ๆ', sub: 'จากไฟล์ Facebook · ไม่ใช่ยอดขาย', carriers: byCar(FBL, o => !!o.ns), wait: 0 });
-      SC.chans.push({ name: 'Fasai', sub: 'ไฟล์ Upload Fasai TikTok / Shopee + เพจ Fasai ในไฟล์ Facebook', carriers: byCar(FSL, () => true), wait: 0 });
-      SC.lzTotal = LZL.length; SC.fbTotal = FBL.length; SC.fsTotal = FSL.length; SC.fbSelf = FBA.filter(o => o.st2 === 'สำเร็จ').length;
+      const UP = u.rows || [], upN = names => UP.filter(r => names.includes(r.ch)).reduce((t, r) => t + (Number(r.n) || 0), 0);
+      SUMCH.slice(3).forEach(([name, sub]) => { const c = {}; UP.filter(r => r.ch === name).forEach(r => { (c[r.car] ||= { lz: 0 }).lz += Number(r.n) || 0; }); SC.chans.push({ name, sub, carriers: c, wait: 0 }); });
+      SC.lzTotal = upN(['Lazada Mall', 'Lazada 24hr']); SC.fbTotal = upN(['Facebook', 'ตัวแทน / MT / อื่น ๆ']); SC.fsTotal = upN(['Fasai']); SC.fbSelf = Number(u.self) || 0;
       const { A, B, X, W, U } = drawSummary();
-      const em = js.error ? 'Shopee โหลดไม่ได้: ' + js.error : day < '2026-11-23' ? 'มีข้อมูลตั้งแต่ 23 พ.ย. 69 · ก่อนหน้านั้นยังไม่ได้เก็บ' : '';
+      const em = js.error || SC.lzErr ? [js.error ? 'Shopee โหลดไม่ได้: ' + js.error : '', SC.lzErr].filter(Boolean).join(' · ') : day < '2026-11-23' ? 'มีข้อมูลตั้งแต่ 23 พ.ย. 69 · ก่อนหน้านั้นยังไม่ได้เก็บ' : '';
       $('sumEmpty').style.display = em ? 'block' : 'none'; $('sumEmpty').textContent = em;
-      $('sP').textContent = num(A + B + X); $('sPs').textContent = U ? '+ ' + [SC.lzTotal ? `Lazada ${num(SC.lzTotal)}` : '', SC.fbTotal ? `Facebook ${num(SC.fbTotal)}` : '', SC.fsTotal ? `Fasai ${num(SC.fsTotal)}` : ''].filter(Boolean).join(' · ') + ' ออเดอร์ (ตามไฟล์ Upload · ไม่มีสถานะ)' + (SC.fbSelf ? ` · รับเอง / Lalamove ${num(SC.fbSelf)} ไม่อยู่ในตาราง` : '') : ''; $('sA').textContent = num(A); $('sB').textContent = num(B); $('sD').textContent = num(X); $('sC').textContent = old ? '—' : num(W);
+      $('sP').textContent = num(A + B + X); $('sPs').textContent = U ? '+ ' + [SC.lzTotal ? `Lazada ${num(SC.lzTotal)}` : '', SC.fbTotal ? `Facebook ${num(SC.fbTotal)}` : '', SC.fsTotal ? `Fasai ${num(SC.fsTotal)}` : ''].filter(Boolean).join(' · ') + ' พัสดุ (ตามไฟล์ Upload · ไม่มีสถานะ)' + (SC.fbSelf ? ` · Thailand Post / รับเอง ${num(SC.fbSelf)} ไม่อยู่ในตาราง` : '') : ''; $('sA').textContent = num(A); $('sB').textContent = num(B); $('sD').textContent = num(X); $('sC').textContent = old ? '—' : num(W);
       const se = [js.error ? 'Shopee โหลดไม่ได้: ' + js.error : '', SC.lzErr].filter(Boolean).join(' · '); $('stSum').textContent = se ? '1 alert' : 'Updated ' + fmtT(new Date(j.at || Date.now())); $('stSum').classList.toggle('bad', !!se); $('stSum').title = se;
       if (old) note('summary', [['ประวัติการพิมพ์ + ไฟล์ Upload', '', fmtT(new Date()), 'ทันทีที่พิมพ์ / Upload']], 'วันที่ย้อนหลังเกิน 3 วัน: นับจากที่ระบบเก็บไว้ ดูได้ตั้งแต่ 23 พ.ย. 69<br>สถานะขนส่ง = สถานะล่าสุดของคำสั่งซื้อ');
       else note('summary', [['TikTok', 'tiktok', fmtT(new Date(j.at || Date.now())), 'ทุก 5 นาที'], ['Shopee', 'shopee', js.at ? fmtT(new Date(js.at)) : '—', 'ทุก 5 นาที']], 'วันนี้: คิดไว้ล่วงหน้า 07:00–21:55 · กดจัดส่งจากหน้าพิมพ์แล้วอัปเดตทันที<br>วันอื่น / นอกเวลา: ดึงตอนกดค้นหา');
