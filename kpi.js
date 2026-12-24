@@ -118,7 +118,7 @@
   function soldRecently(mo, s) { return [...prev3(mo), mo].some(m => CH.some(c => act(m, s, c)[0] > 0)); }
   function rowSkus(mo) {
     return Object.keys(P).filter(s => !isGift(s) && (hasT(mo, s) || (ADDED[mo] && ADDED[mo].has(s)) ||
-      (soldRecently(mo, s) && (['Existing', 'NPD'].includes(P[s].status) || S.showDisc))));
+      (soldRecently(mo, s) && (['Existing', 'NPD'].includes(P[s].status) || S.showDisc || S.mode !== 'edit'))));
   }
   const rev3 = (mo, s) => prev3(mo).reduce((a, m) => a + CH.reduce((b, c) => b + act(m, s, c)[1], 0), 0);
 
@@ -212,7 +212,7 @@
   const presetMonth = p => p === 'm0' ? CUR : p === 'm1' ? mAdd(CUR, -1) : mAdd(CUR, 1);
   function renderHead(K) {
     const bh = behindTxt(K);
-    const cutTip = `แต่ละช่องทางนับยอดถึงวันล่าสุดที่ข้อมูลของช่องทางนั้นมี (ล่าสุด ${dLong(YEST)})` + (bh ? `<br>ยังไม่ถึง: ${bh} · การเทียบเป้าคิดถึงวันที่แต่ละช่องทางมี จึงยังเทียบกันได้` : '') + `<br><b>รวม</b> ทุกช่องทาง · <b>ไม่รวม</b> ยอดของวันนี้`;
+    const cutTip = `ยอดขายนับถึงวันล่าสุดที่แต่ละช่องทางมีข้อมูล (ล่าสุด ${dLong(YEST)})` + (bh ? `<br>ยังไม่ถึง: ${bh} · การเทียบเป้าคิดถึงวันที่แต่ละช่องทางมี จึงยังเทียบกันได้` : '') + `<br><b>รวม</b> ${S.F ? esc(S.F) : 'ทุกช่องทาง'} · <b>ไม่รวม</b> ยอดของวันนี้`;
     const sub = K.st === 'cur' ? `ผ่านไป ${K.now} จาก ${K.n} วัน · นับยอดถึง ${dLong(upTo(K))}${bh ? ` · ${bh}` : ''} ${info('kp-i-cut', cutTip)}`
       : K.st === 'past' ? 'จบเดือนแล้ว · ผลสุดท้าย' : 'เดือนนี้ยังไม่เริ่ม · ใช้ตั้งเป้าล่วงหน้า';
     const lock = K.st === 'past' ? `<span class="ui-badge" data-tip="เดือนที่จบแล้วแก้เป้าได้เฉพาะผู้ดูแลระบบ"><i class="ui-ic ic-lock"></i> ล็อกแล้ว</span>` : '';
@@ -256,7 +256,7 @@
   const chLbl = c => c === 'Modern Trade' ? 'MT' : esc(c);
   const stat = (l, v, d, i) => `<div><span class="kp2-lb">${l}${i || ''}</span><b>${v}</b><span class="kp2-s">${d || '&nbsp;'}</span></div>`;
   const kv = (l, v, cls) => `<div class="kp2-kv"><span>${l}</span><b${cls ? ` class="${cls}"` : ''}>${v}</b></div>`;
-  const prodHit = (K, chs) => { const r = rowSkus(S.mo).map(s => paceR(K, agg(K, chs.map(c => ({ c, x: cell(S.mo, s, c) })).filter(z => z.x.tq != null && !mtWait(K, z.c)), 'rev'))).filter(x => x != null); return `${r.filter(x => x >= 1).length} / ${r.length}`; };
+  const prodHit = (K, chs) => { const r = rowSkus(S.mo).map(s => paceR(K, agg(K, chs.map(c => ({ c, x: cell(S.mo, s, c) })).filter(z => !mtWait(K, z.c)), 'rev'))).filter(x => x != null); return `${r.filter(x => x >= 1).length} / ${r.length}`; };
 
   // แถบตัวเลขบนสุด: โหมดตั้งเป้า / เดือนที่ยังไม่เริ่ม
   function renderCards(K) {
@@ -264,16 +264,16 @@
     box.style.display = on ? '' : 'none'; if (!on) { box.innerHTML = ''; return; }
     const chs = S.F ? [S.F] : CH, R = tot(K, chs, 'rev'), lc = lastComplete(S.mo), lcR = lcRows(chs, 'rev'), rows = rowSkus(S.mo);
     const nT = rows.filter(s => chs.some(c => tq(S.mo, s, c) != null)).length, nC = rows.reduce((a, s) => a + chs.filter(c => tq(S.mo, s, c) != null).length, 0);
-    // (2026-11-11) ซ่อนสินค้าเลิกผลิตอยู่ → บอกยอดที่ไม่ได้นับ
-    const disc = S.showDisc ? 0 : Object.keys(P).filter(x => !isGift(x) && P[x].status === 'Discontinued' && !rows.includes(x)).reduce((a, x) => a + chs.reduce((b, c) => b + act(lc, x, c)[1], 0), 0);
     box.innerHTML = `<div class="kp2-n is-top">
       ${stat(`เป้ายอดขาย ${mShort(S.mo)} `, R.t != null ? money(R.t) : '—', R.t != null ? 'คำนวณจากจำนวนชิ้น × ราคาเฉลี่ย' : 'ยังไม่ได้ตั้งเป้า', info('kp-i-tr', T_INFO))}
-      ${stat(`เทียบยอดขายจริง ${mShort(lc)} `, R.t != null && lcR > 0 ? vsTxt(R.t, lcR) : '—', `${mShort(lc)} ${money(lcR)}`, info('kp-i-vs', `<b>รวม</b> ยอดขายจริง ${mShort(lc)} ของสินค้าในตาราง${S.F ? 'ในช่องทางนี้' : ' ทุกช่องทาง'}<br><b>ไม่รวม</b> ของแถมและสินค้าที่ไม่ได้แสดง${disc > 0 ? `<br>สินค้าเลิกผลิตที่ซ่อนอยู่ ${money(disc)}` : ''}`))}
+      ${stat(`เทียบยอดขายจริง ${mShort(lc)} `, R.t != null && lcR > 0 ? vsTxt(R.t, lcR) : '—', `${mShort(lc)} ${money(lcR)} (${lcName()})`, info('kp-i-vs', `<b>รวม</b> ยอดขายจริง ${mShort(lc)} เฉพาะ${lcName()}${S.F ? ' ในช่องทางนี้' : ' ทุกช่องทาง'}<br><b>ไม่รวม</b> สินค้าอื่น ของแถม และยกเลิก / คืน`))}
       ${stat('เป้าเฉลี่ยต่อวัน ', R.t != null ? money(R.t / K.n) : '—', `${K.n} วัน`, info('kp-i-day', 'เป้าเดือน ÷ จำนวนวันในเดือน'))}
-      ${stat('ตั้งเป้าแล้ว', `${fmt(nT)} สินค้า`, `${fmt(nC)} ช่อง (สินค้า × ช่องทาง)`)}</div>`;
+      ${stat(`<span class="kp-saved" id="kpSaved">${saveMsg}</span>ตั้งเป้าแล้ว `, `${fmt(nT)} สินค้า`, `${fmt(nC)} ช่อง (สินค้า × ช่องทาง)`, info('kp-i-n', 'จำนวนสินค้าและจำนวนช่องที่ใส่เป้าของเดือนนี้'))}</div>`;
   }
-  // ยอดจริงเดือนอ้างอิง เฉพาะสินค้าในตาราง (เทียบกับเป้าแบบรายการเดียวกัน)
-  function lcRows(chs, u) { const lc = lastComplete(S.mo); return rowSkus(S.mo).reduce((a, s) => a + chs.reduce((b, c) => b + act(lc, s, c)[u === 'rev' ? 1 : 0], 0), 0); }
+  // ยอดขายจริงเดือนอ้างอิงของสินค้าที่ตั้งเป้าเดือนนี้ = เทียบสินค้าเดียวกัน (ยังไม่ได้ตั้งเป้าเลย = ทุกสินค้าในตาราง)
+  const lcSkus = () => { const all = rowSkus(S.mo), t = all.filter(s => hasT(S.mo, s)); return t.length ? t : all; };
+  const lcName = () => rowSkus(S.mo).some(s => hasT(S.mo, s)) ? 'สินค้าที่ตั้งเป้า' : 'สินค้าในตาราง';
+  function lcRows(chs, u) { const lc = lastComplete(S.mo), L = lcSkus(); return L.reduce((a, s) => a + chs.reduce((b, c) => b + act(lc, s, c)[u === 'rev' ? 1 : 0], 0), 0); }
   const vsTxt = (a, b) => b > 0 ? (a / b >= 11 ? 'เกิน +999%' : `${a >= b ? '+' : '−'}${Math.abs((a / b - 1) * 100).toFixed(0)}%`) : '—';
 
   /* ───── โหมดติดตามผล ───── */
@@ -286,27 +286,28 @@
   }
 
   function heroPanel(K) {
-    const chs = S.F ? [S.F] : CH, G = tot(K, chs, 'rev'), cur = K.st === 'cur', wait = S.F && mtWait(K, S.F), hasTgt = G.t > 0;
-    const r = paceR(K, G), gap = gapOf(K, G), scope = S.F ? ' ' + esc(S.F) : '', rem = K.n - K.now, need = hasTgt && rem > 0 ? Math.max(0, (G.t - G.a) / rem) : null;
+    const chs = S.F ? [S.F] : CH, G = tot(K, chs, 'rev'), cur = K.st === 'cur', wait = S.F && mtWait(K, S.F), hasTgt = G.t > 0, none = cur && !K.now;   // none = วันแรกของเดือน ยังไม่มียอด
+    const r = paceR(K, G), gap = gapOf(K, G), scope = S.F ? ' ' + esc(S.F) : '', rem = K.n - K.now, need = hasTgt && !wait && rem > 0 ? Math.max(0, (G.t - G.a) / rem) : null;
     const inc = `<br><b>รวม</b> ${S.F ? esc(S.F) : 'ทุกช่องทาง'} · <b>ไม่รวม</b> ยกเลิก / คืน${cur ? ' และยอดของวันนี้' : ''}`;
-    const exT = cur ? `<b>เป้าถึงวันนี้</b> = เป้าเดือน ÷ ${K.n} วัน × จำนวนวันที่มีข้อมูลของแต่ละช่องทาง${!S.F && Object.keys(K.exOff).length ? ' (ไม่รวม Modern Trade ที่รอข้อมูลจากห้าง)' : ''}` : '<b>เป้าเดือน</b> = จำนวนชิ้นที่ตั้ง × ราคาเฉลี่ยต่อชิ้น';
+    const exT = cur ? `<b>เป้าถึงวันนี้</b> = เป้าเดือน ÷ ${K.n} วัน × จำนวนวันที่มีข้อมูลของแต่ละช่องทาง (ตัวแทนนับตามปฏิทิน)${!S.F && Object.keys(K.exOff).length ? ' (ไม่รวม Modern Trade ที่รอข้อมูลจากห้าง)' : ''}` : '<b>เป้าเดือน</b> = จำนวนชิ้นที่ตั้ง × ราคาเฉลี่ยต่อชิ้น';
     let left;
     if (wait) left = `<span class="kp2-lb">ยอดขาย${scope}</span><b class="kp2-wt">รอข้อมูลจากห้าง</b>${kv('เป้าเดือน', hasTgt ? money(G.t) : '—')}`;
     else if (!hasTgt) left = `<span class="kp2-lb">ยอดขาย${scope}</span><b class="kp2-big">${money(G.a)}</b><span class="kp2-s">ยังไม่ได้ตั้งเป้า</span>`;
+    else if (none) left = `<span class="kp2-lb">ยอดขาย${scope}</span><b class="kp2-wt">ยังไม่มียอดของเดือนนี้</b>${kv('เป้าเดือน', money(G.t))}`;
     else left = `<span class="kp2-lb">ยอดขาย${scope}${S.F ? ' ' : ''}เทียบเป้า${cur ? 'ถึง ' + dShort(upTo(K)) : 'เดือน'} ${info('kp-i-a', `ยอดขาย ÷ ${cur ? 'เป้าถึงวันนี้' : 'เป้าเดือน'}<br>${exT}${inc}`)}</span><b class="kp2-big">${r != null ? (r * 100).toFixed(1) + '%' : '—'}</b>
       ${kv('ยอดขาย', money(G.a))}${kv(cur ? 'เป้าถึงวันนี้' : 'เป้าเดือน', money(cur ? G.ex : G.t))}${kv('ผลต่าง', gap != null ? sgn(gap, money) : '—', gap == null ? '' : gap >= 0 ? 'kp-c-good' : 'kp-c-bad')}`;
     if (cur) left += `<div class="kp2-l2"><span class="kp2-lb">คาดการณ์สิ้นเดือน ${info('kp-i-pj', `ยอดขายถึงวันนี้ + ยอดขายเฉลี่ยของวันที่เหลือ ใน 3 เดือนก่อน${inc.replace(' และยอดของวันนี้', '')}${!S.F || S.F === 'Modern Trade' ? '<br>Modern Trade ที่รอข้อมูล ใช้ยอดเฉลี่ยทั้งเดือนของ 3 เดือนก่อน' : ''}`)}</span><b>${G.pj > 0 ? money(G.pj) : '—'}</b><span class="kp2-s">${hasTgt && G.pj > 0 ? `${(G.pj / G.t * 100).toFixed(1)}% ของเป้าเดือน (${sgn(G.pj - G.t, money)})` : '&nbsp;'}</span></div>`;
     else { let bd = null, bv = -Infinity; const by = {}; chs.forEach(c => Object.keys(DL[c] || {}).forEach(d => { by[d] = (by[d] || 0) + DL[c][d][1]; })); Object.keys(by).forEach(d => { if (d.startsWith(K.mo) && by[d] > bv) { bv = by[d]; bd = d; } });
-      if (bd && S.F !== 'Modern Trade') left += `<div class="kp2-l2"><span class="kp2-lb">วันที่ยอดขายสูงสุด</span><b>${dShort(bd)}</b><span class="kp2-s">${money(bv)}</span></div>`; }
-    const hit = stat(`สินค้าที่ถึงเป้า${cur ? 'ถึงวันนี้' : ''} `, wait ? '—' : prodHit(K, chs), 'เฉพาะสินค้าที่ตั้งเป้า', info('kp-i-hit', cur ? 'สินค้าที่ยอดขายตั้งแต่ 100% ของเป้าถึงวันนี้ ÷ สินค้าที่ตั้งเป้าทั้งหมด' : 'สินค้าที่ยอดขายตั้งแต่ 100% ของเป้าเดือน ÷ สินค้าที่ตั้งเป้าทั้งหมด'));
+      if (bd && S.F !== 'Modern Trade') left += `<div class="kp2-l2"><span class="kp2-lb">วันที่ยอดขายสูงสุด ${info('kp-i-best', `วันที่ยอดขายรวมสูงที่สุดของเดือน${inc}`)}</span><b>${dShort(bd)}</b><span class="kp2-s">${money(bv)}</span></div>`; }
+    const hit = stat(`สินค้าที่ถึงเป้า${cur ? 'ถึงวันนี้' : ''} `, wait || none ? '—' : prodHit(K, chs), 'เฉพาะสินค้าที่ตั้งเป้า', info('kp-i-hit', cur ? 'สินค้าที่ยอดขายตั้งแต่ 100% ของเป้าถึงวันนี้ ÷ สินค้าที่ตั้งเป้าทั้งหมด (คิดจากยอดขาย)' : 'สินค้าที่ยอดขายตั้งแต่ 100% ของเป้าเดือน ÷ สินค้าที่ตั้งเป้าทั้งหมด (คิดจากยอดขาย)'));
     const strip = cur ? stat('เป้าเดือน ', hasTgt ? money(G.t) : '—', wait ? '&nbsp;' : hasTgt ? `ทำได้แล้ว ${(G.a / G.t * 100).toFixed(1)}%` : 'ยังไม่ได้ตั้งเป้า', info('kp-i-tr', T_INFO))
-        + stat('ยอดขายที่ต้องได้ต่อวัน ', need != null ? money(need) : '—', need === 0 ? 'ถึงเป้าเดือนแล้ว' : rem > 0 ? `อีก ${rem} วัน` : 'ครบเดือนแล้ว', info('kp-i-need', `(เป้าเดือน − ยอดขาย) ÷ ${rem} วันที่เหลือ`))
+        + stat('ยอดขายที่ต้องได้ต่อวัน ', need != null ? money(need) : '—', need === 0 ? 'ถึงเป้าเดือนแล้ว' : wait ? '&nbsp;' : rem > 0 ? `อีก ${rem} วัน` : 'ครบเดือนแล้ว', info('kp-i-need', `(เป้าเดือน − ยอดขาย) ÷ ${rem} วันที่เหลือ${!S.F && Object.keys(K.exOff).length ? '<br><b>รวม</b> เป้า Modern Trade ที่รอข้อมูลจากห้างด้วย' : ''}`))
         + stat('ยอดขายเฉลี่ยต่อวันปัจจุบัน ', G.rate > 0 ? money(G.rate) : '—', need > 0 && G.rate > 0 ? `${(G.rate / need * 100).toFixed(0)}% ของยอดที่ต้องได้ต่อวัน` : '&nbsp;', info('kp-i-rate', `ยอดขาย ÷ จำนวนวันที่มีข้อมูล คิดแยกแต่ละช่องทางแล้วรวมกัน`)) + hit
-      : stat('ยอดขายเฉลี่ยต่อวัน', money(G.a / K.n), `${K.n} วัน`) + stat('เป้าเฉลี่ยต่อวัน', hasTgt ? money(G.t / K.n) : '—', hasTgt ? '&nbsp;' : 'ยังไม่ได้ตั้งเป้า')
-        + (S.F ? stat('จำนวนชิ้น', fmt(tot(K, chs, 'qty').a), '&nbsp;') : (() => { const L = CH.map(c => tot(K, [c], 'rev')).filter(g => g.t > 0); return stat('ช่องทางที่ถึงเป้า', `${L.filter(g => g.a >= g.t).length} / ${L.length}`, 'เฉพาะช่องทางที่ตั้งเป้า'); })()) + hit;
+      : stat('ยอดขายเฉลี่ยต่อวัน ', money(G.a / K.n), `${K.n} วัน`, info('kp-i-avg', `ยอดขายทั้งเดือน ÷ ${K.n} วัน${inc}`)) + stat('เป้าเฉลี่ยต่อวัน ', hasTgt ? money(G.t / K.n) : '—', hasTgt ? `${K.n} วัน` : 'ยังไม่ได้ตั้งเป้า', info('kp-i-tday', 'เป้าเดือน ÷ จำนวนวันในเดือน'))
+        + (S.F ? stat('จำนวนชิ้น ', fmt(tot(K, chs, 'qty').a), 'รวมของแถม', info('kp-i-q', `จำนวนชิ้นที่ขายทั้งเดือน${inc}`)) : (() => { const L = CH.map(c => tot(K, [c], 'rev')).filter(g => g.t > 0); return stat('ช่องทางที่ถึงเป้า ', `${L.filter(g => g.a >= g.t).length} / ${L.length}`, 'เฉพาะช่องทางที่ตั้งเป้า', info('kp-i-chhit', 'ช่องทางที่ยอดขายตั้งแต่ 100% ของเป้าเดือน ÷ ช่องทางที่ตั้งเป้า')); })()) + hit;
     return `<section class="kp2-box" aria-label="ยอดขายเทียบเป้า"><div class="kp2-top"><div class="kp2-l">${left}</div>
-      <div class="kp2-r"><div class="kp2-h"><h2>${S.cv === 'cum' ? 'ยอดขายสะสมเทียบเป้า' : 'ยอดขายรายวันเทียบเป้า'} ${info('kp-i-ch', `<b>เป้า</b> แบ่งเท่ากันทุกวันในเดือน<br><b>คาดการณ์</b> ใช้ยอดขายเฉลี่ยของวันเดียวกันใน 3 เดือนก่อน ปลายเส้นเท่ากับคาดการณ์สิ้นเดือน<br>วันที่บางช่องทางยังไม่มีข้อมูล แสดงเป็นเส้นจุด`)}</h2>
-        <div class="kp2-h"><span class="kp2-s" id="kpLegend"></span><div class="ui-presets" id="kpCv" role="group" aria-label="มุมมองกราฟ"><button type="button" data-cv="day" aria-pressed="${S.cv !== 'cum'}">รายวัน</button><button type="button" data-cv="cum" aria-pressed="${S.cv === 'cum'}">สะสม</button></div></div></div>
+      <div class="kp2-r"><div class="kp2-h"><h2>${S.cv === 'cum' ? 'ยอดขายสะสมเทียบเป้า' : 'ยอดขายรายวันเทียบเป้า'} ${info('kp-i-ch', `<b>เป้า</b> แบ่งเท่ากันทุกวันในเดือน${cur ? '<br><b>คาดการณ์</b> ใช้ยอดขายเฉลี่ยของวันเดียวกันใน 3 เดือนก่อน ปลายเส้นเท่ากับคาดการณ์สิ้นเดือน<br>วันที่บางช่องทางยังไม่มีข้อมูล แสดงเป็นเส้นจุด' : ''}${inc}`)}</h2>
+        <div class="kp2-h"><span class="kp2-s" id="kpLegend"></span>${wait ? '' : `<div class="ui-presets" id="kpCv" role="group" aria-label="มุมมองกราฟ"><button type="button" data-cv="day" aria-pressed="${S.cv !== 'cum'}">รายวัน</button><button type="button" data-cv="cum" aria-pressed="${S.cv === 'cum'}">สะสม</button></div>`}</div></div>
         <div class="kp2-chart" id="kpChartBox"></div></div></div>
       <div class="kp2-n">${strip}</div></section>`;
   }
@@ -332,7 +333,7 @@
   function renderChart(K) {
     const box = $('kpChartBox'); if (!box) return;
     if (window._kpChart) { window._kpChart.destroy(); window._kpChart = null; }
-    if (S.F && mtWait(K, S.F)) { box.innerHTML = '<div class="ui-empty"><b>รอข้อมูลจากห้าง</b></div>'; return; }
+    if (S.F && mtWait(K, S.F)) { box.innerHTML = '<div class="ui-empty kp2-mid"><b>รอข้อมูลจากห้าง</b></div>'; return; }
     box.innerHTML = '<canvas id="kpChart" role="img" aria-label="กราฟยอดขายเทียบเป้า"></canvas>';
     const scope = S.F ? [S.F] : CH, n = K.n, G = tot(K, scope, 'rev'), iso = d => K.mo + '-' + String(d).padStart(2, '0'), days = Array.from({ length: n }, (_, k) => k + 1);
     const lastD = K.st === 'past' ? n : Math.floor(Math.min(...scope.filter(c => !mtWait(K, c)).map(c => K.el[c])));   // วันที่ข้อมูลครบทุกช่องทาง
@@ -387,7 +388,7 @@
         <td>${g.pj > 0 ? `<b>${money(g.pj)}</b><small>${g.t > 0 ? (g.pj / g.t * 100).toFixed(0) + '% ของเป้าเดือน' : ''}</small>` : dash}</td>` : ''}</tr>`; };
     const x = K.now / K.n, tight = x > .78;
     const ax = `<div class="kp2-ax">${cur ? `<span style="left:${W(x)}%;${tight ? 'transform:translateX(calc(-100% - 4px))' : x < .12 ? 'transform:none' : ''}">เป้าถึงวันนี้</span>` : ''}<span style="left:${W(1)}%;${tight && cur ? 'transform:translateX(-8px)' : ''}">เป้าเดือน</span></div>`;
-    const inf = `กดชื่อช่องทางเพื่อดูเฉพาะช่องทางนั้น<br>${cur ? `<b>เทียบเป้าถึงวันนี้</b> = ยอดขาย ÷ (เป้าเดือน ÷ ${K.n} วัน × จำนวนวันที่มีข้อมูล)<br><b>ต้องได้ต่อวัน</b> = (เป้าเดือน − ยอดขาย) ÷ ${rem} วันที่เหลือ แถวรวมนับเป้า Modern Trade ด้วย<br><b>คาดการณ์</b> = ยอดขาย + ยอดขายเฉลี่ยของวันที่เหลือ ใน 3 เดือนก่อน<br>` : ''}<b>รวม</b> สินค้าที่ไม่ได้ตั้งเป้าและของแถม · <b>ไม่รวม</b> ยกเลิก / คืน`;
+    const inf = `กดชื่อช่องทางเพื่อดูเฉพาะช่องทางนั้น<br>${cur ? `<b>เทียบเป้าถึงวันนี้</b> = ยอดขาย ÷ (เป้าเดือน ÷ ${K.n} วัน × จำนวนวันที่มีข้อมูล ตัวแทนนับตามปฏิทิน)<br><b>ต้องได้ต่อวัน</b> = (เป้าเดือน − ยอดขาย) ÷ ${rem} วันที่เหลือ แถวรวมนับเป้า Modern Trade ด้วย<br><b>คาดการณ์</b> = ยอดขาย + ยอดขายเฉลี่ยของวันที่เหลือ ใน 3 เดือนก่อน<br>` : ''}<b>รวม</b> สินค้าที่ไม่ได้ตั้งเป้าและของแถม · <b>ไม่รวม</b> ยกเลิก / คืน`;
     const col = cur ? [15, 11, 34, 10, 9, 10, 11] : [18, 14, 44, 12, 12];
     return `<section class="kp2-box"><div class="kp2-h kp2-th"><h2>ผลงานแยกตามช่องทาง ${info('kp-i-cht', inf)}</h2>${cur ? '<div class="kp2-key"><span><i></i>ยอดขาย</span><span><i class="is-pj"></i>คาดการณ์สิ้นเดือน</span></div>' : ''}</div>
       <div class="kp2-wrap"><table class="kp2-tb" data-no-sort data-no-page><colgroup>${col.map(w => `<col style="width:${w}%">`).join('')}</colgroup><thead><tr><th>ช่องทาง</th><th>ยอดขาย</th><th class="kp2-axh">${ax}</th><th>${cur ? 'เทียบเป้าถึงวันนี้' : 'เทียบเป้าเดือน'}</th><th>ผลต่าง</th>${cur ? '<th>ต้องได้ต่อวัน</th><th>คาดการณ์สิ้นเดือน</th>' : ''}</tr></thead>
@@ -409,7 +410,7 @@
     const key = r => k === 'name' ? nameOf(r.s) : k === 't' ? num(r.g.t) : k === 'a' ? r.g.a : k === 'pct' ? (r.g.t ? r.g.a / r.g.t : -Infinity)
       : k === 'gap' ? num(r.gap) : k === 'pj' ? r.g.pj
       : k.startsWith('ch:') ? (r.cells.find(x => x.c === k.slice(3)) || { x: { ar: 0, aq: 0 } }).x[S.unit === 'rev' ? 'ar' : 'aq'] : k === 'price' ? r.cells[0].x.p.v : 0;
-    return rows.sort((a, b) => { const x = key(a), y = key(b); const c = typeof x === 'string' ? x.localeCompare(y, 'th') : x === y ? 0 : x - y; return c !== 0 ? c * d : b.g.a - a.g.a; });
+    return rows.sort((a, b) => { const x = key(a), y = key(b); if ((x === -Infinity) !== (y === -Infinity)) return x === -Infinity ? 1 : -1; const c = typeof x === 'string' ? x.localeCompare(y, 'th') : x === y ? 0 : x - y; return c !== 0 ? c * d : b.g.a - a.g.a; });
   }
   function nmCell(s) {
     const disc = P[s] && P[s].status === 'Discontinued' ? ' <span class="ui-badge" data-tip="สถานะ = เลิกผลิต (ยังขายของที่เหลือ ไม่สั่งเพิ่ม) · แก้ได้ในหน้า สินค้า & ราคา">เลิกผลิต</span>' : '';
@@ -440,14 +441,14 @@
     rows.forEach(r => { const g = agg(K, r.cells.filter(z => !mtWait(K, z.c)), u); r.gap = gapOf(K, g); r.pc = paceR(K, g); });
     const gaps = rows.map(r => r.gap || 0);   // สเกลคิดจากทุกสินค้า (ไม่ใช่เฉพาะหน้านี้ของตาราง)
     if (S.st) rows = rows.filter(r => r.pc != null && (S.st === 'good') === (r.pc >= 1));
-    rows = sortRows(rows, K); const N = rows.length, view = rows.slice((S.page - 1) * S.per, S.page * S.per);
+    rows = sortRows(rows, K); const N = rows.length; S.page = Math.max(1, Math.min(S.page, Math.ceil(N / S.per))); const view = rows.slice((S.page - 1) * S.per, S.page * S.per);
     // แถบผลต่าง: 2 ฝั่งใช้สเกลเดียวกัน เส้นกลางเลื่อนตามข้อมูล แต่ละฝั่งมีที่อย่างน้อย 30%
     const neg = Math.max(0, ...gaps.map(v => -v)), pos = Math.max(0, ...gaps), z = neg + pos > 0 ? Math.max(30, Math.min(70, neg / (neg + pos) * 100)) : 50, U = Math.min(neg ? (z - 3) / neg : 9, pos ? (97 - z) / pos : 9);
     const bar = v => `<td class="kp2-z" style="--z:${z.toFixed(1)}%">${v ? `<i class="${v < 0 ? 'neg' : 'pos'}" style="width:${Math.max(.4, Math.abs(v) * U).toFixed(2)}%"></i>` : ''}</td>`;
     const tools = `<div class="kp-tools"><div class="ui-presets" id="kpUnit" role="group" aria-label="หน่วยของตารางสินค้า"><button type="button" data-u="rev" aria-pressed="${u === 'rev'}">ยอดขาย</button><button type="button" data-u="qty" aria-pressed="${u === 'qty'}">จำนวนชิ้น</button></div>
       ${fut ? '' : `<div class="ui-presets" id="kpStFilter" role="group" aria-label="กรองตามสถานะ">${[['', 'ทั้งหมด'], ['bad', 'ต่ำกว่าเป้า'], ['good', 'ถึงเป้า']].map(([k, l]) => `<button type="button" data-st="${k}" aria-pressed="${S.st === k}">${l}</button>`).join('')}</div>`}
       <input type="search" class="kp-search" id="kpSearch" placeholder="ค้นหาสินค้า / รหัส" value="${esc(S.q)}" aria-label="ค้นหาสินค้า"></div>`;
-    const inf = `${fut ? '' : `<b>%</b> = ${u === 'rev' ? 'ยอดขาย' : 'จำนวนชิ้น'} ÷ เป้าเดือน<br><b>สีและผลต่าง</b> = เทียบ${cur ? 'เป้าถึงวันนี้ (เป้าเดือนตามจำนวนวันที่มีข้อมูล)' : 'เป้าเดือน'} เขียว = ตั้งแต่ 100% · แดงเข้มขึ้นเมื่อต่ำกว่า 75% และ 50%<br>`}<b>ไม่รวม</b> ยกเลิก / คืน${cur && Object.keys(K.exOff).length ? ' · ผลต่างไม่รวม Modern Trade ที่รอข้อมูล' : ''}<br>แถวรวมนับสินค้าที่ไม่ได้ตั้งเป้าและของแถมด้วย<br>กดชื่อสินค้าเพื่อเปิดหน้าเจาะสินค้า`;
+    const inf = `${fut ? '' : `<b>%</b> = ${u === 'rev' ? 'ยอดขาย' : 'จำนวนชิ้น'} ÷ เป้าเดือน<br><b>สีและผลต่าง</b> = เทียบ${cur ? 'เป้าถึงวันนี้ (เป้าเดือนตามจำนวนวันที่มีข้อมูล)' : 'เป้าเดือน'} เขียว = ตั้งแต่ 100% · แดงเข้มขึ้นเมื่อต่ำกว่า 75% และ 50%<br>`}<b>ไม่รวม</b> ยกเลิก / คืน${cur && !S.F && Object.keys(K.exOff).length ? ' · ผลต่างไม่รวม Modern Trade ที่รอข้อมูล' : ''}<br>แถวรวมนับสินค้าที่ไม่ได้ตั้งเป้าและของแถมด้วย<br>กดชื่อสินค้าเพื่อเปิดหน้าเจาะสินค้า`;
     const full = new Set(rowSkus(S.mo)), searching = !!S.q.trim();
     const colTot = (list, c) => list.reduce((a, s) => a + act(S.mo, s, c)[i], 0);
     // แถว "สินค้าที่ไม่ได้ตั้งเป้า" = ทุกสินค้าที่ไม่มีเป้า + ของแถม → แถวรวมเท่ากับตัวเลขหลักเสมอ
@@ -470,7 +471,7 @@
     } else {
       head = sTh('สินค้า', 'name') + sTh(u === 'rev' ? 'ยอดขาย' : 'จำนวนชิ้น', 'a') + zh + sTh('ผลต่าง', 'gap');
       const base = r => `${nmCell(r.s)}<td>${of(r.g)}</td>${bar(r.gap)}<td><b>${r.gap != null ? sgn(r.gap, fm) : '—'}</b></td>`;
-      const totB = `<td>รวม</td><td>${of(T0)}</td><td></td><td>${gapT != null ? sgn(gapT, fm) : dash}</td>`;
+      const totB = `<td>รวม${restA && !wait ? '<small>รวมสินค้าที่ไม่ได้ตั้งเป้า</small>' : ''}</td><td>${of(T0)}</td><td></td><td>${gapT != null ? sgn(gapT, fm) : dash}</td>`;
       if (!S.F) {
         cw = [16, 12, 17.5, 8, ...chs.map((c, k) => k === chs.length - 1 ? 9 : 7.5)];
         head += chs.map(c => sTh(`${dot(c)}${chLbl(c)}`, 'ch:' + c)).join('');
@@ -483,12 +484,12 @@
         body = view.map(r => `<tr>${base(r)}${ext(r, r.cells[0].x)}</tr>`).join('');
         const g2 = tot(K, chs, o); foot = `<tr class="kp2-tot">${totB}<td>${wait ? '—' : fo(g2.a)}<small>${g2.t != null ? 'เป้า ' + fo(g2.t) : ''}</small></td>${cur ? `<td>${T0.pj > 0 ? fm(T0.pj) : dash}</td>` : ''}<td></td></tr>`;
       }
-      nC = cw.length; const open = S.noOpen || searching, colsN = vals => S.F ? `<td colspan="${nC - 2}"></td>` : `<td></td><td></td>${vals.map(v => `<td>${v ? fm(v) : dash}</td>`).join('')}`;
-      const lst = open ? noT.map(r => `<tr class="kp2-sub">${nmCell(r.s)}<td>${S.F ? trc(r.g.a, S.F, r.s, fm) : fm(r.g.a)}</td>${S.F ? `<td colspan="${nC - 2}"></td>` : `<td></td><td></td>${r.cells.map(({ c, x }) => { const v = u === 'rev' ? x.ar : x.aq; return `<td>${v ? trc(v, c, r.s, fm) : dash}</td>`; }).join('')}`}</tr>`).join('')
+      nC = cw.length; const open = S.noOpen || searching, o2 = 1 - i, fo2 = o2 ? money : fmt, colsN = vals => S.F ? `<td></td><td></td><td>${fo2(restSkus.reduce((a, s) => a + act(S.mo, s, S.F)[o2], 0))}</td><td colspan="${nC - 5}"></td>` : `<td></td><td></td>${vals.map(v => `<td>${v ? fm(v) : dash}</td>`).join('')}`;
+      const lst = open ? noT.map(r => `<tr class="kp2-sub">${nmCell(r.s)}<td>${S.F ? trc(r.g.a, S.F, r.s, fm) : fm(r.g.a)}</td>${S.F ? `<td></td><td></td><td>${fo2(act(S.mo, r.s, S.F)[o2])}</td><td colspan="${nC - 5}"></td>` : `<td></td><td></td>${r.cells.map(({ c, x }) => { const v = u === 'rev' ? x.ar : x.aq; return `<td>${v ? trc(v, c, r.s, fm) : dash}</td>`; }).join('')}`}</tr>`).join('')
         + (gift && !searching ? `<tr class="kp2-sub"><td>ของแถมและอื่น ๆ</td><td>${fm(gift)}</td><td colspan="${nC - 2}"></td></tr>` : '') : '';
       noRow = wait || S.st || (searching && !noT.length) ? '' : `${searching ? '' : `<tr class="kp2-no"><td><button type="button" class="kp2-ex" id="kpNoT" aria-expanded="${open}"><i>›</i>สินค้าที่ไม่ได้ตั้งเป้า</button></td><td><span class="v">${fm(restA)}</span><small>${fmt(noT.length)} สินค้า${gift ? ' และของแถม' : ''}</small></td>${colsN(restC)}</tr>`}${lst}`;
     }
-    const empty = !N && !(searching && noT.length) ? `<tr><td colspan="${nC}"><div class="ui-empty"><b>ไม่พบสินค้า</b>${S.q || S.st ? 'ลองล้างคำค้นหาหรือตัวกรอง' : 'เดือนนี้ยังไม่ได้ตั้งเป้าสินค้า'}</div></td></tr>` : '';
+    const empty = !N && !(searching && noT.length && !S.st) ? `<tr><td colspan="${nC}"><div class="ui-empty"><b>ไม่พบสินค้า</b>${S.q || S.st ? 'ลองล้างคำค้นหาหรือตัวกรอง' : 'เดือนนี้ยังไม่ได้ตั้งเป้าสินค้า'}</div></td></tr>` : '';
     const cta = fut && !Object.keys(T[S.mo] || {}).length && ME.can_edit ? `<div class="ui-status warn" style="margin:0 24px 12px;"><b>เดือนนี้ยังไม่มีเป้า</b><span>กด "ตั้งเป้า" ด้านบน แล้วเลือก "คัดลอกเป้าเดือนก่อน" หรือ "คำนวณจากยอดขายจริง"</span></div>` : '';
     return `<div class="kp2-h kp2-th"><h2>${fut ? 'เป้าแยกตามสินค้า' : 'ผลงานแยกตามสินค้า'}${S.F ? ` <span class="kp-scope-l">${dot(S.F)}${esc(S.F)}</span>` : ''} ${info('kp-i-pt', inf)}${fut ? '' : ` <span class="kp2-s">% = เทียบเป้าเดือน${cur && !S.F ? ' · สี = เทียบเป้าถึงวันนี้' : ''}</span>`}</h2>${tools}</div>${cta}
       <div class="kp2-wrap"><table class="kp2-tb is-prod" id="kpProdTbl" data-no-sort data-no-page><colgroup>${cw.map(w => `<col style="width:${w}%">`).join('')}</colgroup><thead><tr>${head}</tr></thead><tbody>${body}${noRow || ''}${empty}</tbody><tfoot>${foot}</tfoot></table></div>${N > 10 ? `<div class="kp2-pg">${pager(N)}</div>` : ''}`;
@@ -518,7 +519,7 @@
   }
   function renderEdit(K) {
     const chs = S.F ? [S.F] : CH, lc = lastComplete(S.mo), ok = canEdit(S.mo);
-    const list = editRows(), N = list.length, view = list.slice((S.page - 1) * S.per, S.page * S.per), off = (S.page - 1) * S.per;
+    const list = editRows(), N = list.length; S.page = Math.max(1, Math.min(S.page, Math.ceil(N / S.per))); const view = list.slice((S.page - 1) * S.per, S.page * S.per), off = (S.page - 1) * S.per;
     const lockNote = K.st === 'past' ? (ok
       ? `<div class="ui-status warn"><b>เดือนนี้จบแล้ว</b><span>แก้ไขได้เฉพาะผู้ดูแลระบบ · บันทึกประวัติทุกการแก้ไข</span></div>`
       : `<div class="ui-status warn"><b><i class="ui-ic ic-lock"></i> เดือนนี้จบแล้ว ล็อกไว้</b><span>แก้ไขได้เฉพาะผู้ดูแลระบบ</span></div>`) : '';
@@ -535,7 +536,7 @@
         <label class="kp-radio"><input type="radio" name="kpScope" value="empty" checked> เฉพาะช่องที่ยังว่าง</label>
         <label class="kp-radio"><input type="radio" name="kpScope" value="all"> ทุกช่อง (แทนค่าเดิม)</label>
         <div class="kp-row" style="justify-content:flex-end;"><button class="btn btn-primary" type="button" id="kpGrowGo">ใช้กับ ${S.F ? esc(S.F) : 'ทุกช่องทาง'}</button></div></div></div>` : '';
-    const tools = `<div class="kp-tools"><span class="kp-saved" id="kpSaved">${saveMsg}</span>
+    const tools = `<div class="kp-tools">
       <label class="kp-chk"><input type="checkbox" id="kpDisc" ${S.showDisc ? 'checked' : ''}> แสดงสินค้าเลิกผลิต</label>
       <input type="search" class="kp-search" id="kpSearch" placeholder="ค้นหาสินค้า / รหัส" value="${esc(S.q)}" aria-label="ค้นหาสินค้า">
       ${ok ? `<button class="btn btn-ghost" type="button" id="kpCopyPrev" data-tip="ใช้เป้าของ ${mShort(mAdd(S.mo, -1))} เป็นค่าเริ่มต้น"><i class="ui-ic ic-copy"></i> คัดลอกเป้าเดือนก่อน</button>${growDd}${addDd}
@@ -550,11 +551,10 @@
     const cw = S.F ? [40, 30, 30] : [16, ...chs.map(() => 11.8), 13.2];
     const body = view.map((s, i) => `<tr>${nmCell(s)}${chs.map((c, ci) => cellH(s, c, off + i, ci)).join('')}<td class="kp2-e kp-etot" id="kprt-${off + i}"></td></tr>`).join('')
       || `<tr><td colspan="${chs.length + 2}"><div class="ui-empty"><b>ไม่พบสินค้า</b>ลองล้างคำค้นหา หรือกด "เพิ่มสินค้า"</div></td></tr>`;
-    const lcTd = cs => `<td>${money(lcRows(cs, 'rev'))}<small>${fmt(lcRows(cs, 'qty'))} ชิ้น</small></td>`;
     const foot = `<tr class="kp2-tot"><td>รวมเป้า ${mShort(S.mo)}</td>${chs.map((c, ci) => `<td id="kpft-${ci}"></td>`).join('')}<td id="kpft-all"></td></tr>
-      <tr class="kp2-lc"><td>ยอดขายจริง ${mShort(lc)}<small>เฉพาะสินค้าในตาราง</small></td>${chs.map(c => lcTd([c])).join('')}${lcTd(chs)}</tr>`;
+      <tr class="kp2-lc" id="kpLcRow"></tr>`;
     $('kpMain').innerHTML = `<div class="kp2">${lockNote}<section class="kp2-box">
-      <div class="kp2-h kp2-th"><h2>เป้าจำนวนชิ้น ${mLong(S.mo)} ${info('kp-i-edit', `<b>จำนวนชิ้น</b> ต่อสินค้า ต่อช่องทาง ยอดเงินคำนวณจากราคาเฉลี่ยต่อชิ้น 3 เดือนก่อนเดือนเป้า<br><b>%</b> = เทียบยอดขายจริง ${mShort(lc)} ของช่องนั้น<br><b>แถบสี</b> = เกิน 2 เท่า หรือไม่ถึงครึ่ง และต่างกันตั้งแต่ ${fmt(HOT_MIN)} บาท<br><b>บันทึก</b> อัตโนมัติเมื่อออกจากช่อง · ช่องว่าง = ไม่มีเป้า<br><b>คีย์ลัด</b> Enter / ↓ ลงล่าง · ↑ ขึ้น · Tab ไปขวา · Esc ยกเลิก<br><b>วางจาก Excel</b> คัดลอกหลายช่องแล้ววางที่ช่องแรก`)} <span class="kp2-s">% = เทียบยอดขายจริง ${mShort(lc)} · <span class="kp2-hot">แถบสี</span> = ต่างจากเดือนก่อนมาก</span></h2>${tools}</div>
+      <div class="kp2-h kp2-th"><h2>เป้าจำนวนชิ้น ${mLong(S.mo)} ${info('kp-i-edit', `<b>จำนวนชิ้น</b> ต่อสินค้า ต่อช่องทาง ยอดเงินคำนวณจากราคาเฉลี่ยต่อชิ้น 3 เดือนก่อนเดือนเป้า<br><b>%</b> = เทียบยอดขายจริง ${mShort(lc)} ของช่องนั้น<br><b>แถบสี</b> = เกิน 2 เท่า หรือไม่ถึงครึ่ง และต่างกันตั้งแต่ ${fmt(HOT_MIN)} บาท<br><b>บันทึก</b> อัตโนมัติเมื่อออกจากช่อง · ช่องว่าง = ไม่มีเป้า<br><b>คีย์ลัด</b> Enter / ↓ ลงล่าง · ↑ ขึ้น · Tab ไปขวา · Esc ยกเลิก<br><b>วางจาก Excel</b> คัดลอกหลายช่องแล้ววางที่ช่องแรก<br><b>ลำดับสินค้า</b> เรียงตามยอดขาย 3 เดือนก่อน`)} <span class="kp2-s">% = เทียบยอดขายจริง ${mShort(lc)} · <span class="kp2-hot">แถบสี</span> = เกิน 2 เท่าหรือไม่ถึงครึ่ง (ต่างตั้งแต่ ${fmt(HOT_MIN)})</span></h2>${tools}</div>
       <div class="kp2-wrap"><table class="kp2-tb is-edit" data-no-sort data-no-page><colgroup>${cw.map(w => `<col style="width:${w}%">`).join('')}</colgroup><thead><tr><th>สินค้า</th>${chs.map(c => `<th>${dot(c)}${chLbl(c)}</th>`).join('')}<th>รวม</th></tr></thead>
       <tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>${N > 10 ? `<div class="kp2-pg">${pager(N)}</div>` : ''}</section></div>`;
     editTotals();
@@ -572,6 +572,8 @@
       aq += q; ar += r; const td = $('kpft-' + ci); if (td) td.innerHTML = q ? show(q, r, lcRows([c], 'rev')) : '<span class="ui-muted">—</span>';
     });
     const tdA = $('kpft-all'); if (tdA) tdA.innerHTML = aq ? show(aq, ar, lcRows(chs, 'rev')) : '<span class="ui-muted">—</span>';
+    const lcTd = cs => `<td>${money(lcRows(cs, 'rev'))}<small>${fmt(lcRows(cs, 'qty'))} ชิ้น</small></td>`;
+    const lr = $('kpLcRow'); if (lr) lr.innerHTML = `<td>ยอดขายจริง ${mShort(lc)}<small>เฉพาะ${lcName()}</small></td>${chs.map(c => lcTd([c])).join('')}${lcTd(chs)}`;
     const sv = $('kpSaved'); if (sv) sv.textContent = saveMsg;
     const ub = $('kpUndo'); if (ub) ub.disabled = !UNDO.length;
   }
@@ -640,11 +642,12 @@
     if (histPage > pages) histPage = pages;
     const view = rows.slice((histPage - 1) * per, histPage * per);
     const btns = pages > 1 ? `<div class="ui-pager"><span>${rows.length} รายการ</span><div class="ui-pager-btns">${Array.from({ length: pages }, (_, i) => `<button type="button" data-hp="${i + 1}"${i + 1 === histPage ? ' aria-current="page"' : ''}>${i + 1}</button>`).join('')}</div></div>` : '';
-    const bg = modal(`<h3><i class="ui-ic ic-clock"></i> ประวัติการแก้เป้า · ${mLong(S.mo)}</h3>
+    const bg = modal(`<h3><i class="ui-ic ic-clock"></i> ประวัติการแก้ไข · ${mLong(S.mo)}</h3>
       ${rows.length ? `<div class="table-wrap"><table class="ui-table hm-tbl" data-no-sort data-no-page><thead><tr><th>เวลา</th><th>ผู้แก้</th><th>สินค้า</th><th>ช่องทาง</th><th class="num">จาก</th><th class="num">เป็น</th></tr></thead><tbody>
-      ${view.map(h => `<tr><td>${h.ts.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })} ${h.ts.toTimeString().slice(0, 5)}</td><td>${esc(h.who)}${h.how ? ` <span class="ui-muted">· ${h.how}</span>` : ''}</td><td>${esc(nameOf(h.s))}</td><td>${esc(h.c)}</td><td class="num">${h.old == null ? '—' : fmt(h.old)}</td><td class="num">${h.nu == null ? '—' : fmt(h.nu)}</td></tr>`).join('')}</tbody></table></div>${btns}`
-        : '<div class="ui-empty"><b>ยังไม่มีการแก้ไขในเดือนนี้</b>ทุกการแก้จะเก็บว่าใครแก้ เมื่อไหร่ จากเท่าไหร่เป็นเท่าไหร่</div>'}
+      ${view.map(h => `<tr><td>${h.ts.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })} ${h.ts.toTimeString().slice(0, 5)}</td><td>${esc(h.who)}${h.how ? `<br><small class="ui-muted">${esc(h.how)}</small>` : ''}</td><td>${esc(nameOf(h.s))}</td><td>${esc(h.c)}</td><td class="num">${h.old == null ? '—' : fmt(h.old)}</td><td class="num">${h.nu == null ? '—' : fmt(h.nu)}</td></tr>`).join('')}</tbody></table></div>${btns}`
+        : '<div class="ui-empty"><b>ยังไม่มีการแก้ไขในเดือนนี้</b>ระบบบันทึกผู้แก้ไข เวลา ค่าเดิม และค่าใหม่ทุกครั้ง</div>'}
       <div class="kp-modal-btns"><button class="btn btn-ghost" type="button" data-close>ปิด</button></div>`);
+    bg.querySelector('.kp-modal').classList.add('is-wide');
     bg.querySelector('[data-close]').addEventListener('click', closeModal);
     bg.querySelectorAll('[data-hp]').forEach(b => b.addEventListener('click', () => { histPage = +b.dataset.hp; showHistory(); }));
   }
@@ -660,7 +663,7 @@
     };
     const cur = chs.some(c => Object.keys(T[S.mo] || {}).some(s => tq(S.mo, s, c) != null));
     if (!cur) { run('all'); return; }
-    ask('คัดลอกเป้าเดือนก่อน', `เดือนนี้มีเป้าอยู่แล้วบางช่อง จะใส่เป้าของ ${mLong(src)} แบบไหน`, [['เฉพาะช่องที่ยังว่าง', () => run('empty'), true], ['ทับทุกช่อง', () => run('all')], ['ยกเลิก', null]]);
+    ask('คัดลอกเป้าเดือนก่อน', `เดือนนี้มีเป้าอยู่แล้วบางช่อง เลือกวิธีคัดลอกเป้าของ ${mLong(src)}`, [['เฉพาะช่องที่ยังว่าง', () => run('empty'), true], ['ทับทุกช่อง', () => run('all')], ['ยกเลิก', null]]);
   }
   function growFromActual() {
     const base = (document.querySelector('input[name="kpBase"]:checked') || {}).value || 'last';
@@ -672,7 +675,7 @@
       const v = ms.reduce((a, m) => a + Math.max(0, act(m, s, c)[0]), 0) / ms.length;
       if (v > 0) setT(S.mo, s, c, nice(v * (1 + pct / 100)), batch);
     }));
-    const n = commit(batch, `ยอดจริง${base === 'last' ? mShort(lc) : 'เฉลี่ย 3 เดือน'} ${pct >= 0 ? '+' : ''}${pct}%`);
+    const n = commit(batch, `ยอดขายจริง ${base === 'last' ? mShort(lc) : 'เฉลี่ย 3 เดือน'} ${pct >= 0 ? '+' : ''}${pct}%`);
     render(); toast(n ? `ตั้งเป้าแล้ว ${fmt(n)} ช่อง` : 'ไม่มีช่องที่ต้องเปลี่ยน');
   }
   function undo() {
@@ -722,7 +725,7 @@
     if (!b) return;
     if (b.closest('#kpMonthPresets') && b.dataset.p) { if (typeof drpClose === 'function') drpClose('kpDrp'); goMonth(presetMonth(b.dataset.p)); return; }
     if (b.closest('#kpMode')) { S.mode = b.dataset.m; S.page = 1; S.st = ''; editOrder = null; render(); return; }
-    if (b.closest('#kpUnit')) { S.unit = b.dataset.u; render(); return; }
+    if (b.closest('#kpUnit')) { S.unit = b.dataset.u; S.page = 1; render(); return; }
     if (b.closest('#kpStFilter')) { S.st = b.dataset.st; S.page = 1; render(); return; }
     if (b.closest('#kpCv')) { S.cv = b.dataset.cv; render(); return; }   // (2026-11-03) สลับกราฟ รายวัน / สะสม
     if (b.id === 'kpNoT') { S.noOpen = !S.noOpen; render(); return; }
@@ -809,14 +812,15 @@
 .kp2 { display:flex; flex-direction:column; gap:16px; font-variant-numeric:tabular-nums; }
 .kp2-box, #kpCards { background:var(--bg2); border:1px solid var(--panel-line,var(--border)); border-radius:6px; box-shadow:var(--sh,none); font-variant-numeric:tabular-nums; }
 #kpCards { margin-bottom:16px; }
-.kp2-lb { display:block; font-size:14px; color:var(--text2); }
+.kp2-lb { display:block; min-height:20px; line-height:20px; font-size:14px; color:var(--text2); }
 .kp2-s { font-size:13px; color:var(--text3); font-weight:400; }
 .kp-c-good { color:var(--good); } .kp-c-bad { color:var(--bad); }
 .kp2-top { display:grid; grid-template-columns:330px minmax(0,1fr); }
 .kp2-l { padding:20px 24px; } .kp2-r { padding:20px 24px 12px; border-left:1px solid var(--border); min-width:0; }
 .kp2-big { display:block; margin:2px 0 6px; font-size:52px; font-weight:700; line-height:1.15; letter-spacing:-.02em; color:var(--text); }
 .kp2-wt { display:block; margin:6px 0 10px; font-size:24px; font-weight:700; color:var(--text); }
-.kp-saved:empty { display:none; }
+.kp2-lb .kp-saved { float:right; }
+.kp2-mid { height:100%; display:flex; align-items:center; justify-content:center; }
 .kp2-kv { display:flex; justify-content:space-between; font-size:13px; line-height:1.8; color:var(--text3); }
 .kp2-kv b { font-size:14px; font-weight:600; color:var(--text); } .kp2-kv b.kp-c-good { color:var(--good); } .kp2-kv b.kp-c-bad { color:var(--bad); }
 .kp2-l2 { margin-top:16px; padding-top:14px; border-top:1px solid var(--border); } .kp2-l2 b { display:block; font-size:24px; line-height:1.4; color:var(--text); }
@@ -862,7 +866,7 @@ td.kp2-hc .g1 { background:color-mix(in srgb,var(--good) 16%,transparent); } td.
 .kp2-ex i { display:inline-block; font-style:normal; color:var(--text3); transition:transform .15s; } .kp2-ex[aria-expanded="true"] i { transform:rotate(90deg); }
 .kp2-tb tr.kp2-sub td { height:48px; background:color-mix(in srgb,var(--text3) 7%,transparent); } .kp2-tb tr.kp2-sub td:first-child { padding-left:40px; } .kp2-sub .kp-nm { font-weight:400; }
 .kp2-pg { padding:4px 24px 14px; }
-.kp-nm { font-size:15px; font-weight:700; color:var(--text); } .kp-nmc .ui-badge { margin-left:4px; font-size:11px; font-weight:500; }
+.kp-nm { font-size:15px; font-weight:700; color:var(--text); } .kp-nmc .kp-nm { margin-right:4px; } .kp-nmc .ui-badge { margin-left:0; font-size:11px; font-weight:500; }
 .kp-nmc { white-space:normal; line-height:1.4; }
 .kp-code { display:block; margin-top:1px; font-size:12px; color:var(--text3); } .ui-dd-item .kp-code { display:inline; margin-left:6px; }
 .kp-scope-l { display:inline-flex; align-items:center; font-size:14px; font-weight:400; color:var(--text2); }
@@ -880,7 +884,7 @@ td.kp2-hc .g1 { background:color-mix(in srgb,var(--good) 16%,transparent); } td.
 .kp2-hot { padding:0 6px; border-radius:4px; background:color-mix(in srgb,var(--warn) 22%,transparent); color:var(--text); }
 .kp-in { width:92px; max-width:100%; box-sizing:border-box; height:32px; padding:4px 6px; border:1px solid var(--border); border-radius:var(--r-sm); background:var(--bg); color:var(--text);
   font:inherit; font-size:15px; font-weight:600; text-align:center; font-variant-numeric:tabular-nums; }
-.kp-in::placeholder { color:var(--text3); font-weight:400; font-size:12px; opacity:.8; }
+.kp-in::placeholder { color:var(--text3); font-weight:400; font-size:12px; opacity:1; }
 .kp-in:focus { outline:none; border-color:var(--accent); box-shadow:0 0 0 2px var(--accent-soft); }
 .kp-in:disabled { border-color:transparent; background:transparent; color:var(--text2); }
 .kp-in.is-saved { animation:kpSaved 1.3s ease; }
@@ -893,6 +897,7 @@ td.kp2-hc .g1 { background:color-mix(in srgb,var(--good) 16%,transparent); } td.
 /* ป๊อปอัป + แจ้งเตือน */
 .kp-modal-bg { position:fixed; inset:0; z-index:400; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.45); }
 .kp-modal { width:min(640px, 92vw); padding:18px 20px; border:1px solid var(--border); border-radius:12px; background:var(--bg2); box-shadow:var(--shadow-pop); color:var(--text2); font-size:13px; }
+.kp-modal.is-wide { width:min(780px, 92vw); }
 .kp-modal h3 { margin:0 0 8px; font-size:16px; font-weight:600; color:var(--text); }
 .kp-modal p { margin:0 0 14px; line-height:1.7; }
 .kp-modal-btns { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
