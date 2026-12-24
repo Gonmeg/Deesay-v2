@@ -605,9 +605,6 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
   .hm-panel { background:var(--bg2); border:1px solid var(--panel-line, var(--border)); border-radius:12px; padding:14px 16px 8px; min-width:0; box-shadow:var(--sh, none); }
   .hm-panel-h { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:6px; flex-wrap:wrap; }
   .hm-panel-h h2 { margin:0; font-size:16px; font-weight:700; color:var(--text); display:flex; align-items:center; gap:8px; }
-  .hm-grid2 { display:grid; grid-template-columns:minmax(0, 1.6fr) minmax(0, 1fr); gap:16px; align-items:stretch; }   /* (2026-11-02) กล่องแถวเดียวกันสูงเท่ากัน ขอบล่างตรงกัน */
-  .hm-grid3 { display:grid; grid-template-columns:minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr); gap:16px; align-items:stretch; }
-  @media (max-width:1200px) { .hm-grid2, .hm-grid3 { grid-template-columns:1fr; } }
   /* แถบสรุปบนสุด: ขอบไล่สีเงิน-ฟ้า · พื้นไล่แสง · เงา */
   .hm-metrics { border:1.5px solid transparent !important; background:var(--hero) padding-box, var(--hero-line) border-box !important; box-shadow:var(--sh) !important; border-radius:14px !important; overflow:visible; }
   .hm-metrics .ui-metric { background:transparent; box-shadow:1px 0 0 var(--border); padding:14px 18px 15px; }
@@ -617,44 +614,15 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
   .hm-metrics .ui-metric:hover { background:color-mix(in srgb, var(--bg3) 55%, transparent); }
   .hm-metrics .ui-metric-v { font-size:clamp(22px, 2vw, 30px); }
   .hm-metrics .ui-metric-l .ads-info-wrap { margin-left:2px; }
-  .hm-md { display:flex; flex-direction:column; align-items:flex-start; gap:4px; margin-top:6px; font-size:13px; color:var(--text3); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; }
   /* ตารางในหน้าแรก */
   .hm-tbl th, .hm-tbl td { padding:8px 10px; } .hm-tbl th.l, .hm-tbl td.l { text-align:left; } .hm-tbl td.w { white-space:normal; }
   .hm-tbl td small { display:block; margin-top:1px; color:var(--text3); font-size:12px; font-weight:400; }
   .hm-tbl tr.is-stale td, .hm-tbl tr.is-cum td { color:var(--text3); }
-  .hm-tbl tr.hm-sub-row td { color:var(--text3); font-size:12px; }
   .hm-tbl .ui-badge { margin-left:8px; font-weight:500; }
   .hm-ch-name { display:inline-flex; align-items:center; font-weight:600; color:var(--text); }
   .hm-ch-name.is-link { cursor:pointer; } .hm-ch-name.is-link:hover { text-decoration:underline; }
-  .hm-bar { display:inline-block; width:52px; height:6px; border-radius:3px; background:var(--bg3); vertical-align:middle; margin-right:8px; overflow:hidden; } .hm-bar b { display:block; height:100%; border-radius:3px; }
-  @media (max-width:1750px) { .hm-bar { display:none; } }   /* (2026-12-03) โน้ตบุ๊กจอเล็ก: ซ่อนแถบสัดส่วน (เหลือ %) ตารางพอดีกล่อง */
-  @media (max-width:1750px) { .hm-tbl.hm-chtbl th, .hm-tbl.hm-chtbl td { padding-left:5px; padding-right:5px; } .hm-chtbl .ui-badge { display:table; margin:3px 0 0 16px; padding:1px 7px; } }   /* (2026-12-24) โน้ตบุ๊ก: คอลัมน์ ออเดอร์ เคยหลุดกล่อง */
-  .hm-two { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:16px; } .hm-two.in { gap:28px; align-items:start; }
-  @media (max-width:1000px) { .hm-two { grid-template-columns:1fr; } }
   .hm-roas { font-weight:700; font-variant-numeric:tabular-nums; }
   .hm-roas.good { color:var(--good); } .hm-roas.mid { color:var(--warn); } .hm-roas.bad { color:var(--bad); }
-  .hm-rank { width:22px; color:var(--text3); }
-  .hm-adtbl { table-layout:fixed; } .hm-adtbl td.w small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .hm-adn { display:block; max-width:100%; color:var(--text); cursor:default; }
-  .hm-msg { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:13px; color:var(--text2); margin:0 0 6px; } .hm-msg b { font-size:16px; color:var(--text); } .hm-msg > span:last-child { color:var(--text3); }
-  .hm-daytag { margin-left:6px; font-size:12px; font-weight:400; color:var(--text3); }
-  /* สต็อกต้องจัดการ */
-  .hm-lv { display:flex; align-items:center; gap:6px; padding:9px 0 6px; margin-top:2px; border-bottom:1px solid var(--row-border); font-size:13px; font-weight:700; color:var(--text); }
-  .hm-ax { display:flex; justify-content:space-between; padding:6px 0 0; font-size:11px; color:var(--text3); } .hm-ax i { font-style:normal; }
-  .hm-st { padding:10px 0 11px; border-bottom:1px solid var(--row-border); } .hm-st:last-child { border-bottom:0; }
-  .hm-st-h { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
-  .hm-st-nm { font-size:14px; font-weight:600; color:var(--text); } .hm-st-nm .ui-code { color:var(--text3); font-weight:400; margin-left:8px; font-size:11px; }
-  .hm-st-f { margin-top:2px; font-size:12px; color:var(--text3); }
-  .hm-dy { font-size:24px; font-weight:700; line-height:1; white-space:nowrap; font-variant-numeric:tabular-nums; } .hm-dy small { font-size:12px; font-weight:600; margin-left:3px; }
-  .hm-dy.red { color:var(--bad); } .hm-dy.orange { color:var(--warn); }
-  .hm-tl { position:relative; height:8px; margin:9px 0 7px; border-radius:99px; background:var(--bg3); }
-  .hm-tl .fill { position:absolute; left:0; top:0; bottom:0; border-radius:99px; } .hm-tl .fill.red { background:var(--bad); } .hm-tl .fill.orange { background:var(--warn); }
-  .hm-tl .gap { position:absolute; top:0; bottom:0; background:repeating-linear-gradient(135deg, var(--bad) 0 3px, transparent 3px 6px); opacity:.55; border-radius:0 99px 99px 0; }
-  .hm-tl .unk { position:absolute; top:0; bottom:0; right:0; background:repeating-linear-gradient(90deg, var(--text3) 0 4px, transparent 4px 8px); opacity:.35; }
-  .hm-tl .eta { position:absolute; top:-4px; width:3px; height:16px; border-radius:2px; background:var(--text); transform:translateX(-50%); }
-  .hm-st-v { font-size:13px; color:var(--text2); } .hm-st-v .bad { color:var(--bad); font-weight:700; } .hm-st-v .warn { color:var(--warn); font-weight:700; } .hm-st-v .ok { color:var(--good); font-weight:700; }
-  .hm-st-v2 { margin-top:6px; font-size:13px; color:var(--text2); } .hm-st-v2 .bad { color:var(--bad); font-weight:600; }
-  .hm-src { display:inline-block; margin:2px 4px 0 4px; padding:2px 9px; border-radius:6px; background:var(--bg3); color:var(--text); } .hm-src b { font-weight:700; }
   .hm-none { padding:10px 0; font-size:13px; color:var(--text3); }
   .hm-info { font-size:12px; font-weight:400; color:var(--text3); cursor:pointer; }
   .hm-info-pop { display:none; position:absolute; top:20px; left:0; width:320px; z-index:50; padding:10px 12px; font-size:13px; line-height:1.65; white-space:normal; font-weight:400; text-align:left; }
@@ -921,7 +889,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.24-c"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.24-d"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -8208,17 +8176,13 @@ const HM_ROAS_X = ['Modern Trade', 'ตัวแทน', 'Facebook PR'], HM_ONLI
    // (2026-09-30) ห้างส่งยอดรายเดือน / ตัวแทนสั่งเป็นก้อน → ดูยอดสะสมเดือนนี้ ไม่นับเป็น "ยังไม่อัปยอด"
 function homeGo(page, ch) { const el = document.querySelector(`.nav-item[onclick*="'${page}'"]`); if (el || Auth.canPage(page) || (page === 'overview' && Auth.canPage('channel'))) { window._ovNextCh = ch || null; showPage(page, null, el); } }
 function homeIso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
-const HOME_SKEL = `  <div class="skeleton" style="height:106px;border-radius:10px;"></div><div class="hm-gap"></div><div class="skeleton" style="height:300px;border-radius:10px;"></div>`;
+const HOME_SKEL = `  <div class="skeleton" style="height:570px;border-radius:6px;"></div><div class="hm-gap"></div><div class="skeleton" style="height:520px;border-radius:6px;"></div>`;
 let _homeLatest = null, _homeBrief0 = null, _homeRange = { p: 'd', a: null, b: null };
 // (2026-12-03) กลับมาที่แท็บหลังทิ้งไว้นาน (เช่นข้ามคืน) → โหลดสรุปวันล่าสุดใหม่เอง
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && currentPage === 'home' && _homeLatest && Date.now() - (renderHome._latestAt || 0) > 30 * 60000) renderHome(); });
 // (2026-10-07 รอบ 3) หน้าแรกตามหน้าตัวอย่างที่เมฆเลือก: ปุ่มช่วงวันที่แถบบน · ตัวเลขหลัก 6 ช่อง (กดเลือกเส้นกราฟได้) · กราฟ · ตารางช่องทางแบบตัวอย่าง
 // ตัวเลขช่วงวันที่ทั้งหมดมาจาก home_trend (mv_sales_daily + mv_ad_spend_daily แหล่งเดียวกับ home_brief) → การ์ด = ตาราง = กราฟ เสมอ
-let _homeTrend = null, _homeSel = ['sales', 'ads', 'roas'], _homeView = 'm', _homeBrief = null;
-const HM_MET = {
-  sales: { label: 'ยอดขายรวม', color: '--accent' }, orders: { label: 'ออเดอร์', color: '--blue' }, aov: { label: 'AOV', color: '--purple' },
-  ads: { label: 'ค่า Ads รวม', color: '--ch-ads', cost: true }, roas: { label: '% ค่า Ads', color: '--cyan' }
-};
+let _homeTrend = null;
 function homePrevMonthStart(iso) { const d = new Date(iso + 'T00:00:00'); return homeIso(new Date(d.getFullYear(), d.getMonth() - 1, 1)); }
 function homeAdd(iso, n) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return homeIso(d); }
 function homePresetRange(p) {
@@ -8257,21 +8221,6 @@ function homeSyncNav() {
   const mx = (_homeLatest || fmtDateISO(new Date())).slice(0, 7), opts = _filterOptions && _filterOptions.months ? _filterOptions.months.slice().sort() : [];
   drpMonths('homeMonthGrid', { min: opts[0] || '2026-01', max: mx, pick: 'homePickMonth', sel: _homeRange.p === 'mon' ? _homeRange.a.slice(0, 7) : '' });
 }
-function homeToggleMetric(k) {
-  const hint = document.getElementById('homeMetricHint');
-  if (_homeView !== 'm') { _homeView = 'm'; if (!_homeSel.includes(k)) _homeSel.push(k); }
-  else if (_homeSel.includes(k)) { if (_homeSel.length > 1) _homeSel = _homeSel.filter(x => x !== k); }
-  else if (_homeSel.length >= 4) { if (hint) hint.textContent = 'เลือกได้สูงสุด 4 เส้น กดช่องที่เลือกอยู่เพื่อเอาออกก่อน'; return; }
-  else _homeSel.push(k);
-  if (hint) hint.textContent = '';
-  homeSyncChartUi(); renderHomeChart();
-}
-function homeChartView(v) { _homeView = v; homeSyncChartUi(); renderHomeChart(); }
-function homeSyncChartUi() {
-  document.querySelectorAll('#homeBody .ui-metric[data-k]').forEach(el => { const on = _homeView === 'm' && _homeSel.includes(el.dataset.k); el.classList.toggle('is-on', on); el.setAttribute('aria-pressed', on);
-    el.setAttribute('data-tip', on ? 'กดเพื่อเอาเส้นนี้ออกจากกราฟ' : 'กดเพื่อเพิ่มเส้นนี้ในกราฟ'); });
-  document.querySelectorAll('#hmView button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === _homeView));
-}
 // รวมตัวเลขจาก home_trend ในช่วงวันที่ (ตัวแทน / MT ไม่นับใน AOV)
 // ex = ช่องทางที่ไม่นับ (ใช้เทียบแบบช่องทางชุดเดียวกัน) · ROAS นับเฉพาะวันที่ยอดของช่องทางนั้นเข้าครบแล้ว (complete จาก home_trend) ทั้งยอดและค่า Ads
 function homeAgg(rows, a, b, ch, ex) {
@@ -8285,54 +8234,6 @@ function homeAgg(rows, a, b, ch, ex) {
   t.aov = t.ordX ? t.revX / t.ordX : null; t.roas = t.adsR && t.revR ? t.revR / t.adsR : null;
   return t;
 }
-function renderHomeChart() {
-  const box = document.getElementById('homeTrendBox'); if (!box) return;
-  const tr = _homeTrend, leg = document.getElementById('homeLegend');
-  if (!tr || !tr.rows) { box.innerHTML = '<div class="ui-empty"><b>ยังไม่มีข้อมูลแนวโน้ม</b>ลองกดรีเฟรชข้อมูลอีกครั้ง</div>'; if (leg) leg.innerHTML = ''; return; }
-  if (!document.getElementById('homeTrendChart')) box.innerHTML = '<canvas id="homeTrendChart"></canvas>';
-  const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
-  const { a, b } = _homeRange, n = Math.round((new Date(b) - new Date(a)) / 86400000) + 1;
-  // ช่วงไม่เกิน 1 เดือน = รายวัน (วันเดียว → ย้อนให้ดู 14 วัน) · หลายเดือน = รายเดือน (กฎเมฆ)
-  const monthly = n > 31, start = n === 1 ? homeAdd(b, -13) : a;
-  const buckets = [];
-  if (monthly) { let d = new Date(start + 'T00:00:00'); d.setDate(1); while (homeIso(d) <= b) { const s0 = homeIso(d), e0 = homeIso(new Date(d.getFullYear(), d.getMonth() + 1, 0));
-      buckets.push({ a: s0 < start ? start : s0, b: e0 > b ? b : e0, label: `${MONTHS_TH[d.getMonth()]} ${String(d.getFullYear() + 543).slice(2)}` }); d = new Date(d.getFullYear(), d.getMonth() + 1, 1); } }
-  else { for (let x = start; x <= b; x = homeAdd(x, 1)) buckets.push({ a: x, b: x, label: new Date(x + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) }); }
-  const money = v => fmt(Math.round(+v || 0));
-  const fmtK = { sales: money, ads: money, aov: money, orders: v => fmt(Math.round(+v || 0)), roas: v => v == null ? '—' : (+v).toFixed(1) + '%' + (+v > 0 ? ' (ROAS ' + (100 / v).toFixed(2) + 'x)' : '') };   // (2026-11-18) % ค่า Ads ตัวหลัก
-  const titleCb = items => { const k = buckets[items[0].dataIndex]; return monthly ? k.label : new Date(k.a + 'T00:00:00').toLocaleDateString('th-TH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); };
-  const grid = css('--grid'), t3 = css('--text3'), font = { family: 'Sarabun', size: 12 };
-  let ds = [], yScales = {};
-  if (_homeView === 'ch') {
-    ds = Object.keys(HM_CH).map(c => { const col = css(HM_CH[c][0].replace(/^var\((.*)\)$/, '$1'));
-      return { label: c, data: buckets.map(k => homeAgg(tr.rows, k.a, k.b, c).rev), borderColor: col, backgroundColor: col, _fmt: money, _tt: c === 'TikTok' }; }).filter(x => x.data.some(v => v) && (monthly || x.label !== 'Modern Trade'));   // (2026-12-08) MT ได้ยอดเป็นรายเดือน (ลงวันที่ 1) → ไม่แสดงในกราฟรายวัน
-    yScales.y = { grid: { color: grid }, border: { display: false }, ticks: { color: t3, font, maxTicksLimit: 5, callback: v => money(v) } };
-  } else {
-    const keys = Object.keys(HM_MET).filter(k => _homeSel.includes(k));
-    // (2026-11-17) ทุกกราฟต้องมีแกนตัวเลข: ยอดขายกับค่า Ads ใช้แกนเดียวกัน (หน่วยบาท เทียบขนาดกันได้จริง) · ตัวเลขหน่วยอื่น (ออเดอร์ / AOV / ROAS) แกนของตัวเอง
-    //   แสดงแกนซ้าย = กลุ่มแรก · แกนขวา = กลุ่มที่สอง (ตัวเลขสีเดียวกับเส้น) · เดิมซ่อนแกนทั้งหมดเมื่อเลือกเกิน 1 ตัว และแต่ละเส้นใช้สเกลของตัวเอง
-    const AX = { sales: 'yM', ads: 'yM', orders: 'yO', aov: 'yA', roas: 'yR' }, groups = [...new Set(keys.map(k => AX[k]))];
-    ds = keys.map(k => { const col = css(HM_MET[k].color);
-      const data = buckets.map(x => { const g = homeAgg(tr.rows, x.a, x.b); return k === 'sales' ? g.rev : k === 'orders' ? g.ord : k === 'ads' ? g.ads : k === 'aov' ? g.aov : (g.roas ? 100 / g.roas : null); });
-      return { label: HM_MET[k].label, data, borderColor: col, backgroundColor: col, yAxisID: AX[k], spanGaps: false, _fmt: fmtK[k] }; });
-    groups.forEach((gid, i) => { const ks = keys.filter(k => AX[k] === gid), k0 = ks[0];
-      yScales[gid] = { display: i < 2, position: i === 1 ? 'right' : 'left', beginAtZero: true, grid: { color: grid, display: i === 0 }, border: { display: false },
-        ticks: { color: ks.length === 1 && groups.length > 1 ? css(HM_MET[k0].color) : t3, font, maxTicksLimit: 5, callback: v => k0 === 'roas' ? (+v).toFixed(0) + '%' : fmtK[k0](v) } }; });
-  }
-  ds.forEach(d => Object.assign(d, { borderWidth: 2, cubicInterpolationMode: 'monotone', pointRadius: buckets.length > 14 ? 0 : 3, pointHoverRadius: 5, pointBackgroundColor: d.borderColor }));
-  if (leg) leg.innerHTML = ds.map(d => `<span><i${d._tt ? ' class="ui-tt"' : ''} style="--c:${d.borderColor};"></i>${d.label}</span>`).join('');
-  if (charts.homeTrendChart) charts.homeTrendChart.destroy();
-  charts.homeTrendChart = new Chart(document.getElementById('homeTrendChart'), {
-    type: 'line', data: { labels: buckets.map(k => k.label), datasets: ds },
-    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-      plugins: { legend: { display: false },
-        tooltip: { uiShare: _homeView === 'ch', itemSort: (x, y) => _homeView === 'ch' ? y.parsed.y - x.parsed.y : 0,
-          callbacks: { title: titleCb, label: c => `${c.dataset.label}: ${c.dataset._fmt(c.parsed.y)}`,
-            footer: items => _homeView === 'ch' ? 'รวมทุกช่องทาง: ' + money(items.reduce((t, i) => t + (+i.parsed.y || 0), 0)) : '' } } },
-      scales: Object.assign({ x: { grid: { color: grid, drawTicks: false }, border: { display: false }, ticks: { color: t3, font, maxRotation: 0, autoSkipPadding: 14 } } }, yScales) }
-  });
-}
-
 // ===== (2026-10-15) แผงที่มาของตัวเลขแบบใช้ร่วมทุกหน้า =====
 //  traceSales(from, to, channel?, sku?) · traceAds(from, to, channel?) · กดตัวเลขที่มี data-tsales="ช่องทาง|จาก|ถึง[|สินค้า]" / data-tads="ช่องทาง|จาก|ถึง" ได้ทุกหน้า
 const TR_SALES_SRC = 'ออเดอร์ของช่องทางนี้ในระบบ (ไฟล์ที่อัปโหลด / API ของช่องทาง) · ไม่นับยกเลิก / คืนสินค้า / พัสดุตีกลับ · หักลดหนี้ (CN) ตามบัญชี';
@@ -8427,6 +8328,13 @@ document.addEventListener('click', e => {
   else { const [ch, a, b] = t.dataset.tads.split('|'); traceAds(a, b, ch || null); }
 });
 
+// (2026-12-24) ตัววาดหน้าแรกอยู่ใน home.js (homeRender) — โหลดพร้อมข้อมูล ไม่ต้องรอกัน
+function loadHomeJs() {
+  if (window.homeRender) return Promise.resolve();
+  if (!window._homeJsP) window._homeJsP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'home.js?v=1'; s.onload = res;
+    s.onerror = () => { window._homeJsP = null; s.remove(); rej(new Error('โหลด home.js ไม่สำเร็จ')); }; document.head.appendChild(s); });
+  return window._homeJsP;
+}
 async function renderHome() {
   const el = document.getElementById('homeBody'); if (!el) return;
   document.getElementById('loadingOverlay')?.classList.add('hidden');   // หน้าแรกไม่ต้องรอข้อมูลก้อนใหญ่ของหน้าภาพรวม
@@ -8434,6 +8342,7 @@ async function renderHome() {
   if (el.dataset.loaded) el.classList.add('is-loading'); else el.innerHTML = HOME_SKEL;
   const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   let b, tr;
+  const js = loadHomeJs(); js.catch(() => {});
   try {
     // (2026-12-03) เปิดหน้าค้างไว้ > 30 นาที (เช่นข้ามคืน) → ถามวันล่าสุดใหม่ · ช่วงแบบปุ่มลัด (ไม่ใช่เลือกเอง) เลื่อนตามวันใหม่
     if (_homeLatest && Date.now() - (renderHome._latestAt || 0) > 30 * 60000) { const old = _homeLatest; _homeLatest = null; _homeBrief0 = null; renderHome._oldLatest = old; }
@@ -8445,180 +8354,15 @@ async function renderHome() {
     [b, tr] = await Promise.all([
       B === _homeLatest && _homeBrief0 ? _homeBrief0 : Auth.rpc('home_brief', { p_date: B }),
       Auth.rpc('home_trend', { p_date: B, p_days: Math.min(800, Math.max(14, n * 2, Math.round((new Date(B) - new Date(homePrevMonthStart(B))) / 86400000) + 1, n > 1 ? Math.round((new Date(B) - new Date(getPrevPeriodRange(A, B).from)) / 86400000) + 1 : 0)) }).catch(() => null)]);
+    await js;
   } catch (e) { el.classList.remove('is-loading'); el.innerHTML = `<div class="ui-empty"><b>โหลดสรุปไม่สำเร็จ</b>${esc(e.message || e)} · ลองกดรีเฟรชข้อมูลอีกครั้ง</div>`; return; }
   if (seq !== renderHome._seq) return;
-  _homeBrief = b; _homeTrend = tr; homeSyncNav();
+  _homeTrend = tr; homeSyncNav();
   if (window.pageNote) window.pageNote('home', 'trendErr', tr ? null : 'warn', 'โหลดกราฟแนวโน้ม / ป้ายเทียบไม่สำเร็จ — ตัวเลขเทียบช่วงก่อนยังไม่แสดง', 'กดรีเฟรชข้อมูลอีกครั้ง');   // (2026-12-03) เดิมเงียบ เห็นเป็น 0
 
   // (2026-11-13) ยังไม่มีข้อมูลสรุป (ดึงไม่สำเร็จ / ยังไม่มียอด) → แจ้งในหน้า ไม่ปล่อยให้หน้าค้างเปล่า
   if (!_homeRange || !_homeRange.a || !_homeRange.b) { el.classList.remove('is-loading'); el.innerHTML = '<div class="ui-empty"><b>ยังไม่มีข้อมูลสรุป</b>ระบบยังดึงยอดล่าสุดไม่ได้ · ลองเปิดหน้านี้ใหม่อีกครั้ง ถ้ายังไม่ขึ้นให้แจ้งผู้ดูแลระบบ</div>'; return; }
-  const A = _homeRange.a, B = _homeRange.b, n = Math.round((new Date(B) - new Date(A)) / 86400000) + 1, one = n === 1;
-  const money = v => fmt(Math.round(+v || 0)), pct = (x, y) => x != null && y ? (x - y) / y * 100 : null;
-  const delta = (p, inv) => p === null || !isFinite(p) ? '<span class="ui-delta flat">—</span>'
-    : `<span class="ui-delta ${Math.abs(p) < 3 ? 'flat' : ((p > 0) !== !!inv ? 'good' : 'bad')}">${p > 0 ? '▲' : p < 0 ? '▼' : ''} ${Math.abs(p).toFixed(1)}%</span>`;
-  const roasTxt = (r, stack) => r ? `<span class="ui-adp${stack ? ' is-stack' : ''}"><b class="hm-roas ${r >= 3 ? 'good' : r >= 1.5 ? 'mid' : 'bad'}">${(100 / r).toFixed(1)}%</b><small><span class="ui-adp-w">ROAS </span>${r.toFixed(2)}x</small></span>` : '<span class="ui-muted">—</span>';   // (2026-11-18) % ค่า Ads ตัวหลัก · ROAS ตัวเล็ก (สีตามเกณฑ์เดิม)
-  const dash = '<span class="ui-muted">—</span>';
-  const dShort = v => new Date(v + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
-  const dLong = v => new Date(v + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
-  // (2026-09-28) หน้าแรกแสดงทุกส่วนให้ทุกคน · ลิงก์ "ดูรายละเอียด" โชว์เฉพาะหน้าที่คนนั้นเข้าได้
-  const can = pg => { try { return Auth.canPage(pg) || (pg === 'overview' && Auth.canPage('channel')); } catch (e) { return true; } };   // (2026-12-06) สิทธิ์ 'channel' เดิม = เข้าภาพรวมยอดขายได้
-  const link = (pg, txt) => can(pg) ? `<span class="ui-link" onclick="homeGo('${pg}')">${txt || 'ดูรายละเอียด'}</span>` : '';
-  const dot = c => `<span class="ui-chdot${c === 'TikTok' ? ' ui-tt' : ''}" style="--c:${(HM_CH[c] || ['var(--ch-dealer)'])[0]};"></span>`;
-  const info = (id, html, stop) => `<span class="ads-info-wrap" style="position:relative;display:inline-block;"><span class="hm-info" onclick="${stop ? 'event.stopPropagation();' : ''}toggleFbeInfo('${id}')" aria-label="ดูคำอธิบายเพิ่มเติม">ⓘ</span><div id="${id}" class="ads-info-popover hm-info-pop" style="display:none;"${stop ? ' onclick="event.stopPropagation()"' : ''}>${html}</div></span>`;
-
-  // ช่วงที่เลือก vs ช่วงเทียบ (วันเดียว = เฉลี่ย 7 วันก่อน เหมือนเดิม · หลายวัน = วันเดียวกันของเดือนก่อน (2026-11-20))
-  const rows = tr ? tr.rows : [];
-  // (2026-10-08) ช่องทางที่ยอดยังเข้าไม่ครบถึงวันสุดท้ายของช่วง: ตัวเลขรวมแสดงเท่าที่มี · การเทียบใช้เฉพาะช่องทางที่ยอดเข้าครบ (ทั้งช่วงนี้และช่วงเทียบ)
-  const CT = (tr && tr.complete) || {}, inc = HM_ONLINE.filter(c => CT[c] && CT[c] < B);
-  const cmpX = inc.concat(HM_CUM);   // (2026-11-02) ป้ายเทียบนับเฉพาะออนไลน์ที่ยอดเข้าครบ — ตัวแทน / MT สั่งเป็นก้อน ทำให้ค่าปกติเพี้ยน
-  const cur = homeAgg(rows, A, B), curC = homeAgg(rows, A, B, null, cmpX);
-  const pR = one ? null : getPrevPeriodRange(A, B), pA = one ? homeAdd(A, -7) : pR.from, pB = one ? homeAdd(A, -1) : pR.to, pd = one ? 7 : 1;
-  const prv0 = homeAgg(rows, pA, pB, null, cmpX), prv = { rev: prv0.rev / pd, ord: prv0.ord / pd, ads: prv0.ads / pd, aov: prv0.aov, roas: prv0.roas };
-  const cmpTxt = one ? 'เทียบเฉลี่ย 7 วันก่อน' : 'เทียบเดือนก่อน';
-  const cmpLong = one ? `เทียบค่าเฉลี่ยรายวัน ${dShort(pA)} – ${dLong(pB)}` : `เทียบกับ ${dShort(pA)} – ${dLong(pB)} (ช่วงวันเดียวกันของเดือนก่อน)`;
-  const ch = b.channels || [];
-  const stOf = c => !CT[c] || CT[c] >= B ? '' : rows.some(r => r.ch === c && r.date === B && (+r.rev || +r.ord)) ? 'partial' : 'pending';
-  const stName = x => x === 'pending' ? 'Pending upload' : 'Partial';
-  const stale = inc.map(c => ({ c, s: stOf(c) }));
-  // (2026-10-16) แจ้งยอดที่ยังเข้าไม่ครบที่ปุ่มสถานะข้อมูลข้างชื่อหน้า (ที่เดียว) แทนแถบในหน้า
-  // (2026-10-19 b) เตือนแค่ข้อเท็จจริง ไม่บอกผลพ่วง · ช่องทางที่ยังไม่อัปเลย Data Guard แจ้งแล้ว (ออเดอร์ <ช่องทาง> มีถึงวันไหน)
-  const partialCh = stale.filter(x => x.s === 'partial').map(x => esc(x.c));
-  if (window.pageNote) window.pageNote('home', 'stale', partialCh.length ? 'warn' : null, `ยอด ${partialCh.join(' / ')} ของ ${dShort(B)} ยังเข้าไม่ครบ`, '');
-  // สะสมเดือนนี้: เฉพาะออนไลน์ (ไม่นับตัวแทน / MT) · แต่ละช่องทางนับถึงวันที่ยอดเข้าครบ เทียบเดือนก่อนช่วงวันเดียวกัน
-  const mS = B.slice(0, 8) + '01', pmS = homePrevMonthStart(B), pmE = homeAdd(mS, -1);
-  const T = HM_ONLINE.reduce((t, c) => { const L = CT[c] && CT[c] < B ? CT[c] : B; if (L < mS) return t;
-    const pe = homeAdd(pmS, +L.slice(8) - 1); t.mtd += homeAgg(rows, mS, L, c).rev; t.mtdp += homeAgg(rows, pmS, pe > pmE ? pmE : pe, c).rev; return t; }, { mtd: 0, mtdp: 0 });
-  const prAds = homeAgg(rows, A, B, 'Facebook PR').ads;
-
-  // (2026-11-02) หน้าตาใหม่แบบ C: แถบสรุปขอบไล่สี · ป้ายเทียบสีเขียว/แดง · ตารางช่องทางแบ่งกลุ่ม + แถวรวมเส้นเข้ม · สต็อกต้องจัดการ (แถบเวลา) · สินค้า / Ads แบบตาราง
-  const chip = (p, inv) => p === null || !isFinite(p) ? '<span class="ui-chip">—</span>'
-    : `<span class="ui-chip ${Math.abs(p) < 3 ? '' : ((p > 0) !== !!inv ? 'up' : 'dn')}">${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p).toFixed(1)}%</span>`;
-  const baseTxt = (v, onl) => `${one ? 'ปกติ' : 'ช่วงก่อน'}${onl ? 'ออนไลน์' : ''} ${v}`;
-  // (2026-12-08) ตัวเลขหลักรวมตัวแทน / MT แต่ป้ายเทียบนับเฉพาะออนไลน์ → บอกยอดที่ใช้เทียบบนการ์ดเลย
-  const cmpLbl = inc.length ? 'ยอดที่นำมาเทียบ' : 'ออนไลน์';
-  const baseCmp = (curV, cmpV, prvV, f) => Math.round(curV) !== Math.round(cmpV) ? `${cmpLbl} ${f(cmpV)}<br>${one ? 'ปกติ' : 'ช่วงก่อน'} ${f(prvV)}` : baseTxt(f(prvV), true);   // onl = ค่าเทียบนับเฉพาะออนไลน์ (บอกบนหน้าเลย ไม่ซ่อนใน ⓘ)
-  const metric = (k, label, value, d, base, inf) => `<div class="ui-metric" role="button" tabindex="0" data-k="${k}" style="--m:var(${HM_MET[k].color});" onclick="homeToggleMetric('${k}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();homeToggleMetric('${k}')}">
-      <span class="ui-metric-l"><span class="ui-tick"></span>${label}${inf || ''}</span><span class="ui-metric-v">${value}</span><span class="hm-md">${d}<span>${base}</span></span></div>`;
-
-  // ตารางช่องทาง: กลุ่มออนไลน์ / ตัวแทน + Modern Trade · แถวรวม = ตัวเลขหลักเสมอ
-  const chNames = Object.keys(HM_CH);
-  const chData = chNames.map(c => ({ c, g: homeAgg(rows, A, B, c), p: homeAgg(rows, pA, pB, c) }));
-  const chRow = ({ c, g, p }) => {
-    const cum = HM_CUM.includes(c), pg = HM_CH[c][1], sx = cum ? '' : stOf(c), st = !!sx;
-    const name = `<span class="hm-ch-name${can(pg) ? ' is-link' : ''}"${can(pg) ? ` onclick="homeGo('${pg}'${HM_CH[c][2] ? `,'${HM_CH[c][2]}'` : ''})"` : ''}>${dot(c)}${esc(c)}</span>`;
-    const tag = st ? `<span class="ui-badge warn" data-tip="${sx === 'pending' ? 'ยังไม่ได้อัปไฟล์ยอดของ ' + dShort(B) : 'ยอดของ ' + dShort(B) + ' ยังเข้าไม่ครบ (ไฟล์ที่อัปยังไม่ครอบทั้งวัน)'} · ไม่นับในการเทียบและ ROAS">${stName(sx)}</span>`
-      : cum && one ? `<span class="ui-badge is-click" onclick="homePreset('m0')" data-tip="${c === 'Modern Trade' ? 'ห้างส่งรายงานยอดเป็นรายเดือน' : 'ตัวแทนสั่งเป็นก้อน ไม่ได้สั่งทุกวัน'} กดเพื่อดูยอดเดือนนี้">ดูยอดเดือนนี้</span>` : '';
-    const share = cur.rev ? g.rev / cur.rev * 100 : 0, pp = one ? p.rev / 7 : p.rev;
-    return `<tr class="${st ? 'is-stale' : cum && one ? 'is-cum' : ''}"><td class="l">${name}${tag}</td>
-      <td class="l"><span class="hm-bar"><b style="width:${Math.min(100, share).toFixed(1)}%;background:${HM_CH[c][0]};"></b></span>${share.toFixed(0)}%</td>
-      <td class="num">${g.rev ? `<span class="pl-trace" data-tsales="${c}|${A}|${B}">${money(g.rev)}</span>` : money(g.rev)}</td>
-      <td class="num ui-muted">${cum || st ? dash : money(pp)}</td>
-      <td class="num">${cum || st ? dash : chip(pct(g.rev, pp))}</td>
-      <td class="num">${g.ads ? `<span class="pl-trace" data-tads="${c}|${A}|${B}">${money(g.ads)}</span>` : dash}</td>
-      <td class="num">${g.ads && g.rev ? roasTxt(g.roas) : dash}</td>
-      <td class="num">${fmt(g.ord)}</td></tr>` + (c === 'Facebook' && prAds ? `<tr class="hm-sub-row"><td class="l"><span class="hm-ch-name">${dot('Facebook')}Facebook PR / KOL</span><span class="ui-badge" data-tip="ค่า Ads ที่ไม่ได้ขายของโดยตรง (PR / boost โพสต์ KOL) แสดงให้เห็นค่าใช้จ่าย แต่ไม่นับใน ROAS">ไม่นับ ROAS</span></td>
-      <td class="l"></td><td class="num">${dash}</td><td class="num">${dash}</td><td class="num">${dash}</td><td class="num"><span class="pl-trace" data-tads="Facebook PR|${A}|${B}">${money(prAds)}</span></td><td class="num">${dash}</td><td class="num">${dash}</td></tr>` : '');
-  };
-  const chRows = `<tr class="ui-grp"><td colspan="8">ออนไลน์</td></tr>${chData.filter(x => !HM_CUM.includes(x.c)).map(chRow).join('')}
-    <tr class="ui-grp"><td colspan="8">ตัวแทน / Modern Trade ${info('hm-i-cum', 'ห้างส่งยอดเป็นรายเดือน ตัวแทนสั่งเป็นก้อน ดูรายวันจะไม่สะท้อนจริง<br>กด "ดูยอดเดือนนี้" เพื่อดูทั้งเดือน · ไม่นับในการเทียบ ROAS และ AOV')}</td></tr>${chData.filter(x => HM_CUM.includes(x.c)).map(chRow).join('')}`;
-
-  // Ads: ตาราง ชื่อ + สินค้า · ใช้ไป · ROAS · ภาพ / ยอดขาย / ทัก อยู่ตอนชี้เมาส์
-  const adRow = (x, tt) => { const img = tt ? x.cover : x.thumbnail_url, title = tt ? (x.title || x.item_id) : x.name;
-    const tip = `${tt ? '@' + (x.acc || '—') + '\n' : ''}ยอดขาย ${money(tt ? x.rev : x.pv)}${tt ? '' : ' · ทัก ' + fmt(+x.msg || 0)}`;
-    return `<tr><td class="l w"><span class="hm-adn ui-trunc"${img ? ` data-tip-img="${esc(img)}"` : ''} data-tip="${esc(tip)}">${esc(title)}</span><small>${esc(x.product || 'ยังไม่ได้ผูกสินค้า')}</small></td>
-      <td class="num">${money(x.spend)}</td><td class="num">${roasTxt(+x.roas, true)}</td></tr>`; };
-  const adTable = (best, worst, tt) => `<table class="ui-table hm-tbl hm-adtbl" data-no-sort data-no-page><colgroup><col><col style="width:76px"><col style="width:84px"></colgroup><thead><tr><th class="l">${tt ? 'คลิป' : 'Ads'}</th><th class="num">ใช้ไป</th><th class="num">% ค่า Ads</th></tr></thead><tbody>
-    <tr class="ui-grp good"><td colspan="3">% ค่า Ads ต่ำที่สุด (คุ้มที่สุด)</td></tr>${(best || []).map(x => adRow(x, tt)).join('') || '<tr><td colspan="3" class="l ui-muted">ไม่มี Ads ที่มียอดขาย</td></tr>'}
-    <tr class="ui-grp bad"><td colspan="3">ใช้เงินมากแต่ % ค่า Ads สูง</td></tr>${(worst || []).map(x => adRow(x, tt)).join('') || '<tr><td colspan="3" class="l ui-muted">ไม่มี</td></tr>'}</tbody></table>`;
-  const adInfo = 'คัดเฉพาะ Ads ที่ใช้เงินตั้งแต่ 300 บาท ในวันนั้น · ยอดขายและ ROAS ตามที่ Meta / TikTok นับให้ Ads นั้น<br>กลุ่ม "ใช้เงินมากแต่ ROAS ต่ำ" คัด Ads ที่ใช้เงินตั้งแต่ 1,000 และ ROAS ต่ำกว่า 2x<br>ชี้ที่ชื่อเพื่อดูภาพและยอดขาย';
-  const fbInfo = adInfo + '<br><b>สินค้า</b> ตามชีทผูก Ads กับสินค้า · "หลายสินค้า" = Campaign รวม<br><b>ทัก</b> คนที่เริ่มแชทจาก Ads นั้นในวันนั้น ยอดขายอาจมาจากคนที่ทักไว้วันก่อน<br><b>คนทัก</b> รวมทุก Ads ทุกบัญชีในวันนั้น';
-  const ttInfo = adInfo + '<br><b>สินค้า</b> สินค้าที่คลิปนั้นขายได้ในวันนั้น';
-  const dayTag = one ? '' : `<span class="hm-daytag">ของวันที่ ${dShort(B)}</span>`;
-
-  // สต็อกต้องจัดการ: ตัวเลขวัน · แถบเวลา (มีของ / ช่วงขาดของ / วันของเข้า) · สรุปสั้น — เกณฑ์เดิมทุกข้อ
-  const AX = 40, px = d => (Math.max(0, Math.min(d, AX)) / AX * 100).toFixed(1);
-  const stockL1 = (b.stock_l1 || []).map(x => { const cv = Math.max(0, +x.cover_total || 0), today = new Date(), lt = +x.lt || 0;
-    const outDay = new Date(today.getTime() + cv * 86400000);
-    const eta = x.wip_eta ? new Date(x.wip_eta + 'T00:00:00') : null, etaD = eta ? (eta - today) / 86400000 : null;
-    const gap = eta ? Math.round((eta - outDay) / 86400000) : (lt ? Math.round(lt - cv) : null);
-    const watch = x.plan_mode === 'watch' && !eta, waitEta = !eta && +x.wip > 0, cls = cv < 14 ? 'red' : 'orange';
-    const verdict = watch ? '<span class="ui-muted">ไม่มีแผนสั่งต่อ — ขายจนหมด</span>'
-      : waitEta ? `<span class="warn">รอ ETA จากจัดซื้อ</span> ต้องได้ของล็อตใหม่ก่อน ${dShort(homeIso(outDay))}`
-      : eta ? (gap > 0 ? `<span class="bad">ขาดของ ~${gap} วัน</span> หมดราว ${dShort(homeIso(outDay))} ของล็อตใหม่เข้า ${dShort(x.wip_eta)}` : `<span class="ok">ทัน</span> ของล็อตใหม่เข้า ${dShort(x.wip_eta)} ก่อนหมด (${dShort(homeIso(outDay))})`)
-      : (gap > 0 ? `<span class="bad">ยังไม่มี PO</span> สั่งวันนี้ ผลิต ~${lt} วัน ขาดของ ~${gap} วัน` : `<span class="warn">ยังไม่มี PO</span> ผลิต ~${lt || '?'} วัน ควรสั่งเร็ว ๆ นี้`);
-    const tl = `<div class="hm-tl"><b class="fill ${cls}" style="width:${px(cv)}%"></b>${eta ? (gap > 0 ? `<b class="gap" style="left:${px(cv)}%;width:${(px(etaD) - px(cv)).toFixed(1)}%"></b>` : '') + `<i class="eta" style="left:${px(etaD)}%" data-tip="ของล็อตใหม่เข้า ${dShort(x.wip_eta)}"></i>`
-      : watch ? '' : `<b class="unk" style="left:${px(cv)}%"></b>`}</div>`;
-    return `<div class="hm-st"><div class="hm-st-h"><div style="min-width:0;"><div class="hm-st-nm">${esc(x.product_name || x.parent_sku)}<span class="ui-code">${esc(x.sku)}</span></div>
-      <div class="hm-st-f">มี ${fmt(Math.round(+x.on_hand))}${+x.fg ? ` + ฝากโรงงาน ${fmt(Math.round(+x.fg))}` : ''} · ขายวันละ ~${(+x.avg_day).toFixed(0)}${+x.wip ? ` · กำลังผลิต ${fmt(Math.round(+x.wip))}` : ''}</div></div>
-      <div class="hm-dy ${cls}">${Math.floor(cv)}<small>วัน</small></div></div>${tl}<div class="hm-st-v">${verdict}</div></div>`; }).join('') || '<div class="hm-none">ทุกตัวพอขายเกิน 30 วัน</div>';
-  const stockL2 = (b.stock_l2 || []).map(x => { const cv = Math.max(0, +x.cover01 || 0), fgq = +x.fg || 0, sites = x.sites || [];
-    // เรียกจากโรงงานก่อน (ของผลิตเสร็จฝากไว้) · โรงงานไม่มีค่อยเรียกจากคลังอื่น
-    const src = fgq > 0 ? `<span class="hm-src" data-tip="ของที่ผลิตเสร็จแล้ว ฝากไว้ที่โรงงาน">โรงงาน <b>${fmt(Math.round(fgq))}</b> ชิ้น</span>`
-      : sites.length ? sites.map(z => `<span class="hm-src">${esc(String(z.site).replace(/^\d+\s*-\s*/, ''))} <b>${fmt(Math.round(+z.qty))}</b> ชิ้น</span>`).join('')
-      : '<span class="bad">โรงงานและคลังอื่นไม่มีของ</span>';
-    return `<div class="hm-st"><div class="hm-st-h"><div style="min-width:0;"><div class="hm-st-nm">${esc(x.product_name || x.parent_sku)}<span class="ui-code">${esc(x.sku)}</span></div>
-      <div class="hm-st-f">มี ${fmt(Math.round(+x.s01))} · ขายวันละ ~${(+x.avg_day || 0).toFixed(0)}</div></div><div class="hm-dy ${cv < 3 ? 'red' : 'orange'}">${Math.floor(cv)}<small>วัน</small></div></div>
-      <div class="hm-st-v2">เรียกจาก ${src}</div></div>`; }).join('') || '<div class="hm-none">คลัง 111/53 + 44/1 พอขายทุกตัว</div>';
-  const nSt = (b.stock_l1 || []).length + (b.stock_l2 || []).length;
-
-  el.classList.remove('is-loading'); el.dataset.loaded = '1'; trWarm(el);
-  // (2026-10-16) วันที่ + ช่วงที่เทียบ อยู่บรรทัดเดียวกับชื่อหน้าด้านบน (ไม่ทำหัวข้อซ้ำในหน้า)
-  const ps = document.getElementById('pageSub');
-  if (ps && currentPage === 'home') ps.innerHTML = `· ${one ? new Date(B + 'T00:00:00').toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }) + ' · เทียบเฉลี่ยรายวัน ' + dShort(pA) + ' – ' + dShort(pB)
-    : dShort(A) + ' – ' + dLong(B) + ' (' + n + ' วัน) · เทียบ ' + dShort(pA) + ' – ' + dShort(pB)} ${info('hm-i-page', '<b>ยอดขาย</b> ยอดรวม VAT สูตรเดียวกับหน้ายอดขาย<br><b>ค่า Ads</b> รวมทุกแหล่ง (Meta / TikTok / Shopee / Lazada) รวม Facebook PR / KOL<br><b>เปิดหน้า</b> แสดงเมื่อวานเสมอ ช่องทางที่ยอดยังไม่เข้าติดป้าย Pending upload / Partial<br><b>เลือกวันที่</b> ใช้ปุ่มด้านบน (วันล่าสุด / 7 วัน / 30 วัน / เดือนนี้ / เดือนก่อน) หรือเลือกเองในปฏิทิน<br><b>เทียบ</b> วันเดียวเทียบกับค่าเฉลี่ย 7 วันก่อน · หลายวันเทียบกับช่วงวันเดียวกันของเดือนก่อน · นับเฉพาะออนไลน์ (ไม่นับตัวแทน / Modern Trade ที่สั่งเป็นก้อน)<br><b>ป้ายสี</b> เขียว = ดีขึ้น · แดง = แย่ลง · เทา = เปลี่ยนไม่ถึง 3%')}`;
-  el.innerHTML = `
-    <section class="ui-metrics hm-metrics" aria-label="ตัวเลขหลัก">
-      ${metric('sales', 'ยอดขายรวม', money(cur.rev), chip(pct(curC.rev, prv.rev)), baseCmp(cur.rev, curC.rev, prv.rev, money), info('hm-i-sales', 'ยอดขายทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade · <b>ไม่รวม</b>ออเดอร์ที่ยกเลิก / คืน<br>ป้ายเทียบและค่าปกติ<b>ไม่รวม</b>ตัวแทน / Modern Trade เพราะสั่งเป็นก้อน ไม่ตรงวัน', true))}
-      ${metric('orders', 'ออเดอร์', fmt(cur.ord), chip(pct(curC.ord, prv.ord)), baseCmp(cur.ord, curC.ord, prv.ord, v => fmt(Math.round(v))), info('hm-i-ord', 'ออเดอร์ทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade · <b>ไม่รวม</b>ที่ยกเลิก / คืน และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)<br>ป้ายเทียบและค่าปกติ<b>ไม่รวม</b>ตัวแทน / Modern Trade', true))}
-      ${metric('aov', 'AOV', cur.aov ? money(cur.aov) : '—', chip(pct(curC.aov, prv.aov)), baseTxt(prv.aov ? money(prv.aov) : '—'), info('hm-i-aov', '<b>AOV (Average Order Value)</b> ราคาเฉลี่ยต่อออเดอร์ = ยอดขาย ÷ ออเดอร์<br>ไม่นับตัวแทนและ Modern Trade เพราะสั่งเป็นก้อนใหญ่ และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)', true))}
-      ${metric('ads', 'ค่า Ads รวม', money(cur.ads), chip(pct(curC.ads, prv.ads), true), baseTxt(money(prv.ads), true), info('hm-i-ads', `ค่า Ads ทุกแหล่ง (Meta / TikTok / Shopee / Lazada) <b>รวม</b>Facebook PR / KOL${prAds ? ' ' + money(prAds) : ''}<br>ป้ายเทียบและค่าปกติ<b>ไม่รวม</b>ค่า Ads ของ Modern Trade · ป้ายสีแดง = ใช้เงินมากกว่าปกติ`, true))}
-      ${metric('roas', '% ค่า Ads', cur.roas ? `<span class="ui-adp"><b>${(100 / cur.roas).toFixed(1)}%</b><small>ROAS ${cur.roas.toFixed(2)}x</small></span>` : '—', window.adPctChip(curC.roas ? 100 / curC.roas : null, prv.roas ? 100 / prv.roas : null), baseTxt(prv.roas ? (100 / prv.roas).toFixed(1) + '% · ' + prv.roas.toFixed(2) + 'x' : '—'), info('hm-i-roas', '<b>% ค่า Ads</b> = ค่า Ads ที่ใช้ขาย ÷ ยอดขายออนไลน์ (ยิ่งต่ำยิ่งดี · ป้ายเทียบเป็นจุด % ที่เปลี่ยน ลดลง = ดีขึ้น)<br>ตัวเล็กข้าง ๆ คือ <b>ROAS (Return on Ad Spend)</b> = ยอดขายออนไลน์ ÷ ค่า Ads ที่ใช้ขาย<br>ไม่นับยอดตัวแทนและ Modern Trade (สั่งเป็นก้อน) และไม่นับค่า Ads ของ Facebook PR / KOL และ Modern Trade<br>ช่องทางที่ยอดยังเข้าไม่ครบ ไม่นับทั้งยอดขายและค่า Ads', true))}
-      <div class="ui-metric is-static"><span class="ui-metric-l">สะสมเดือนนี้${info('hm-i-mtd', `ยอดขายออนไลน์ (Facebook / TikTok / Shopee / Lazada) ตั้งแต่วันที่ 1 เทียบเดือนก่อนช่วงวันเดียวกัน<br>ไม่นับตัวแทนและ Modern Trade เพราะลงยอดเป็นก้อนไม่ตรงวัน<br>แต่ละช่องทางนับถึงวันที่ยอดเข้าครบ`)}</span><span class="ui-metric-v">${money(T.mtd)}</span><span class="hm-md">${chip(pct(T.mtd, T.mtdp))}<span>เดือนก่อน ${money(T.mtdp)}</span></span></div>
-    </section>
-    <div class="ui-hint" id="homeMetricHint"></div>
-    <section class="hm-panel">
-      <div class="hm-panel-h">
-        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;"><h2>${n > 31 ? 'แนวโน้มรายเดือน' : 'แนวโน้มรายวัน'}${one ? '<span class="hm-daytag">14 วันถึงวันที่เลือก</span>' : ''}</h2>
-          <div class="ui-presets" id="hmView"><button type="button" data-v="m" onclick="homeChartView('m')">ตัวเลขที่เลือก</button><button type="button" data-v="ch" onclick="homeChartView('ch')"${n > 31 ? '' : ' data-tip="กราฟรายวัน<b>ไม่รวม</b> Modern Trade (ห้างส่งยอดเป็นรายเดือน)"'}>ยอดขายแยกช่องทาง</button></div></div>
-        <div class="ui-legend" id="homeLegend"></div></div>
-      <div class="chart-wrap" id="homeTrendBox" style="height:260px;"></div>
-    </section>
-    <div class="hm-gap"></div>
-    <div class="hm-grid2">
-      <section class="hm-panel">
-        <div class="hm-panel-h"><h2>ยอดขายแยกช่องทาง ${info('hm-i-ch', 'ยอดของช่วงวันที่เลือก แถวรวมเท่ากับตัวเลขหลักด้านบนเสมอ<br><b>สัดส่วน</b> ยอดขายของช่องทาง ÷ ยอดขายรวม<br><b>' + (one ? 'ปกติวันละ' : 'ช่วงก่อน') + '</b> ' + (one ? 'ยอดเฉลี่ยต่อวันของ 7 วันก่อน' : 'ยอดของช่วงวันเดียวกันของเดือนก่อน') + ' · แถวรวมนับเฉพาะออนไลน์' + '<br><b>Pending upload</b> ยังไม่ได้อัปไฟล์ยอดของวันนั้น · <b>Partial</b> อัปแล้วแต่ไฟล์ยังไม่ครอบทั้งวัน — ทั้งสองแบบไม่นับในการเทียบและ ROAS<br><b>Facebook PR / KOL</b> ค่า Ads ที่ไม่ได้ขายของโดยตรง แสดงค่าใช้จ่ายแต่ไม่นับใน ROAS<br><b>ROAS</b> ไม่นับยอดตัวแทนและ Modern Trade')}</h2>${link('channel', 'ดูภาพรวมทุกช่องทาง')}</div>
-        <div class="table-wrap"><table class="ui-table hm-tbl hm-chtbl" data-no-sort data-no-page>
-          <thead><tr><th class="l">ช่องทาง</th><th class="l">สัดส่วน</th><th class="num">ยอดขาย</th><th class="num">${one ? 'ปกติวันละ' : 'ช่วงก่อน'}</th><th class="num">เทียบ</th><th class="num">ค่า Ads</th><th class="num">% ค่า Ads</th><th class="num">ออเดอร์</th></tr></thead>
-          <tbody>${chRows}</tbody>
-          <tfoot><tr><td class="l">รวม</td><td class="l">100%</td><td class="num">${money(cur.rev)}</td><td class="num">${money(prv.rev)}${Math.round(cur.rev) !== Math.round(curC.rev) ? `<small style="display:block;font-weight:400;" class="ui-muted">${cmpLbl} ${money(curC.rev)}</small>` : ''}</td><td class="num">${chip(pct(curC.rev, prv.rev))}</td><td class="num">${money(cur.ads)}</td><td class="num">${roasTxt(cur.roas)}</td><td class="num">${fmt(cur.ord)}</td></tr></tfoot>
-        </table></div>
-      </section>
-      <section class="hm-panel ui-alertbox"><div class="hm-panel-h"><h2>สต็อกต้องจัดการ${one && B === _homeLatest ? '' : '<span class="hm-daytag">ข้อมูลล่าสุด</span>'}</h2><span style="display:flex;align-items:center;gap:12px;">${nSt ? `<span class="ui-muted" style="font-size:13px;">${nSt} รายการ</span>` : ''}${link('supply', 'ไป Supply Chain')}</span></div>
-        <div class="hm-lv">ทั้งบริษัท · ต้องสั่งผลิต / ตามของ ${info('hm-i-l1', 'นับของทุกคลัง รวมของที่ผลิตเสร็จฝากไว้ที่โรงงาน<br>แสดงเฉพาะตัวที่พอขายได้ไม่ถึง 30 วัน<br><b>แถบ</b> สีทึบ = ช่วงที่ยังมีของ · ลายแดง = ช่วงที่ของจะขาด · ขีดดำ = วันของล็อตใหม่เข้า · เส้นประ = ยังไม่รู้วันของเข้า')}</div>
-        ${(b.stock_l1 || []).length ? '<div class="hm-ax"><i>วันนี้</i><i>+10 วัน</i><i>+20</i><i>+30</i><i>+40</i></div>' : ''}
-        ${stockL1}
-        <div class="hm-lv">เรียกของเข้าคลัง 111/53 + 44/1 ${info('hm-i-l2', 'แสดงเฉพาะตัวที่ของในคลัง 111/53 + 44/1 พอขายได้ไม่ถึง 7 วัน<br>แนะนำเรียกของจากโรงงานก่อน (ของที่ผลิตเสร็จฝากไว้) ถ้าโรงงานไม่มีค่อยเรียกจากคลังอื่น')}</div>
-        ${stockL2}
-      </section>
-    </div>
-    <div class="hm-gap"></div>
-      <section class="hm-panel"><div class="hm-panel-h"><h2>สินค้า${dayTag} ${info('hm-i-top', `<b>ยอดขาย</b> ของ ${dShort(B)} · ป้ายสีเทียบกับยอดปกติ<br><b>ปกติวันละ</b> = ยอดขายเฉลี่ยต่อวันของ 7 วันก่อนหน้า (${dShort(homeAdd(B, -7))} – ${dShort(homeAdd(B, -1))}) คือยอดรวม 7 วัน ÷ 7<br>ช่องทางที่ยอดของวันนั้นยังเข้าไม่ครบ ไม่นับทั้งยอดวันนั้นและค่าเฉลี่ย`)}</h2>${link('skuanalysis', 'ดูทั้งหมด')}</div>
-        <div class="hm-two in"><table class="ui-table hm-tbl" data-no-sort data-no-page><thead><tr><th class="l" colspan="2">สินค้า</th><th class="num">ชิ้น</th><th class="num">ยอดขาย</th><th class="num">เทียบปกติ</th></tr></thead><tbody>
-          <tr class="ui-grp"><td colspan="5">ขายดี</td></tr>
-          ${(b.top_products || []).map((x, i) => `<tr><td class="l hm-rank">${i + 1}</td><td class="l w">${esc(x.product_name || x.parent_sku)}</td><td class="num">${fmt(Math.round(+x.qty_d || 0))}</td>
-            <td class="num"><span class="pl-trace" data-tsales="|${B}|${B}|${esc(x.parent_sku)}" data-tip="ปกติวันละ ${money(x.avg7)}">${money(x.rev_d)}</span></td><td class="num">${chip(pct(+x.rev_d, +x.avg7))}</td></tr>`).join('') || '<tr><td colspan="5" class="l ui-muted">ยังไม่มียอด</td></tr>'}
-        </tbody></table>
-        <table class="ui-table hm-tbl" data-no-sort data-no-page><thead><tr><th class="l" colspan="2">สินค้า</th><th class="num">ชิ้น</th><th class="num">ยอดขาย</th><th class="num">เทียบปกติ</th></tr></thead><tbody>
-          <tr class="ui-grp"><td colspan="5">ยอดเปลี่ยนแรง</td></tr>
-          ${(b.movers || []).map(x => `<tr><td class="l hm-rank"></td><td class="l w">${esc(x.product_name || x.parent_sku)}</td><td class="num">${x.qty_d != null ? fmt(Math.round(+x.qty_d || 0)) : ''}</td><td class="num"><span class="pl-trace" data-tsales="|${B}|${B}|${esc(x.parent_sku)}" data-tip="ปกติวันละ ${money(x.avg7)}">${money(x.rev_d)}</span></td><td class="num">${chip(+x.chg * 100)}</td></tr>`).join('') || '<tr><td colspan="5" class="l ui-muted">—</td></tr>'}
-        </tbody></table></div></section>
-    <div class="hm-gap"></div>
-    <div class="hm-two">
-      <section class="hm-panel"><div class="hm-panel-h"><h2>${dot('Facebook')}Ads Facebook ${info('hm-i-fb', fbInfo)}${dayTag}</h2>${link('fbads', 'ดูทั้งหมด')}</div>
-        ${b.fb_msg && b.fb_msg.msg_d != null ? `<div class="hm-msg">คนทักทั้งหมด <b>${fmt(+b.fb_msg.msg_d)}</b> ${chip(pct(+b.fb_msg.msg_d, +b.fb_msg.msg_avg7))}<span>ปกติ ${fmt(Math.round(+b.fb_msg.msg_avg7 || 0))}</span></div>` : ''}${adTable(b.fb_best, b.fb_worst, false)}</section>
-      <section class="hm-panel"><div class="hm-panel-h"><h2>${dot('TikTok')}Ads TikTok ${info('hm-i-tt', ttInfo)}${dayTag}</h2>${link('ttads', 'ดูทั้งหมด')}</div>${adTable(b.tt_best, b.tt_worst, true)}</section>
-    </div>`;
-  homeSyncChartUi(); renderHomeChart();
+  homeRender(b, tr);
 }
 
 // ===== MKT Tracking (2026-11-05: ย้ายไป mktlive.js · ข้อมูล = RPC mkt_tracking_page) =====
