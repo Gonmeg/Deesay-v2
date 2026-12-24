@@ -244,12 +244,13 @@
   // (2026-11-26) ปุ่มสถานะข้อมูลแบบ Dashboard: กดแล้วขึ้น แหล่งข้อมูล / ข้อมูล ณ / รอบอัปเดต (+ เรื่องที่ต้องดู ถ้าโหลดไม่สำเร็จ)
   const NOTE = {}, CHC = { tiktok: 'var(--ch-tiktok)', shopee: 'var(--ch-shopee)' };
   function note(v, rows, meta) { NOTE[v] = { rows, meta }; }
-  const ERR = { print: () => $('stPrint').title || $('stPrint').dataset.tip, summary: () => $('sumEmpty').textContent, stock: () => STK.err || $('stkEmpty').textContent, history: () => $('hisEmpty').textContent };
+  const ERR = { print: () => $('stPrint').title || $('stPrint').dataset.tip, summary: () => $('sumEmpty').textContent, stock: () => STK.err || $('stkEmpty').textContent, history: () => $('hisEmpty').textContent, track: () => $('stTrk').title };
+  window.whNote = note; window.whCopy = t => copyText(t);
   function statusPop(chip) {
     let pop = $('whDg');
     if (!pop) { pop = document.createElement('div'); pop.id = 'whDg'; pop.className = 'dg-pop'; pop.hidden = true; document.body.appendChild(pop); pop.onclick = e => e.stopPropagation(); }
     if (!pop.hidden && pop._for === chip) { pop.hidden = true; return; }
-    const v = chip.closest('.wh-page').id.slice(2), n = NOTE[v] || { rows: [], meta: '' }, bad = chip.classList.contains('bad');
+    const v = chip.dataset.v || chip.closest('.wh-page').id.slice(2), n = NOTE[v] || { rows: [], meta: '' }, bad = chip.classList.contains('bad');
     const rows = n.rows.length ? '<div class="dg-rows"><span class="hd">แหล่งข้อมูล</span><span class="hd r">ข้อมูล ณ</span><span class="hd r">อัปเดต</span>'
       + n.rows.map(([nm, ch, at, sc]) => `<span class="nm"><i style="--c:${CHC[ch] || 'var(--text3)'}"></i>${esc(nm)}</span><span class="dt">${esc(at)}</span><span class="sc">${esc(sc)}</span>`).join('') + '</div>' : '';
     const err = bad ? `<div class="its"><div class="it bad"><i></i><div><b>โหลดข้อมูลไม่สำเร็จ</b><div>${esc((ERR[v] && ERR[v]()) || 'กดค้นหาอีกครั้ง')}</div></div></div></div>` : '';
@@ -504,7 +505,8 @@
   function printedHtml(o) { const n = S.printed[o.id] || 0, t = printedAt(o), sub = t ? `<div class="wh-sub">${fmtDT(new Date(t))}</div>` : ''; return (n === 0 ? (t && t === rtsAt(o) && !((PT[S.platform] || {}).map || {})[o.id] ? '<span class="pc0">Seller Center</span>' : t ? '<span class="pc0">—</span>' : '<span class="pc0">ยังไม่พิมพ์</span>') : n === 1 ? '<span class="pc1">1</span>' : `<span class="pc2">${n}</span>`) + sub; }   // (2026-11-30) + เวลาพิมพ์ล่าสุด
   function render() {
     const cancel = S.tab === 'cancel';
-    [...$('tabs').children].forEach(b => b.classList.toggle('on', b.dataset.tab === S.tab));
+    const tk = window.WHT && WHT.on;   // (2026-12-24) เปิดแท็บติดตามพัสดุอยู่ (whtrack.js)
+    [...$('tabs').children].forEach(b => b.classList.toggle('on', tk ? b.dataset.tk === tk : b.dataset.tab === S.tab));
     $('nShip').textContent = S.counts.ship ?? ''; $('nPack').textContent = S.counts.pack ?? ''; $('nCollect').textContent = S.counts.collect ?? ''; $('nCancel').textContent = S.counts.cancel ?? '';
     const pack = S.tab === 'pack', P = packMap();
     const infoCt = `<span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>เวลายืนยัน (Confirmed time)</b><br>เวลาที่คำสั่งซื้อพร้อมให้เตรียมจัดส่งใน Shopee<br>จ่ายออนไลน์ = เวลาที่ชำระเงินสำเร็จ<br>เก็บเงินปลายทาง (COD) = เวลาที่สั่งซื้อ<br>รอบพิมพ์ ช่วงเวลา และการเรียง ใช้เวลานี้<br>ตัวเล็กด้านล่าง = เวลาที่ลูกค้าสั่ง (แสดงเมื่อต่างกันเกิน 1 นาที)</span></span>`;
@@ -715,9 +717,9 @@
     let W = 0; chans.forEach(ch => { W += ch.wait || 0; });
     return { A: T.w, B: T.p, X: T.x, W, U: T.u };
   }
-  // (2026-12-01) กดค้นหา / โหลดวันอื่น = กล่องโหลดกลางจอแบบหน้าออเดอร์วันนี้ (แต่ละแหล่งข้อมูลขึ้นเครื่องหมายเมื่อเสร็จ) · เดิมตัวเลขเก่าค้างจนดูเหมือนไม่เปลี่ยน
+  // (2026-12-01) กดค้นหา / โหลดวันอื่น = กล่องโหลดกลางจอแบบหน้าคำสั่งซื้อ (แต่ละแหล่งข้อมูลขึ้นเครื่องหมายเมื่อเสร็จ) · เดิมตัวเลขเก่าค้างจนดูเหมือนไม่เปลี่ยน
   let LDP = 0;
-  // กล่องแยกจาก #ldOv ของหน้าออเดอร์วันนี้ (ตัวนั้นปิดเองเมื่อรายการออเดอร์โหลดเสร็จ → เคยปิดกล่องนี้ไปด้วย)
+  // กล่องแยกจาก #ldOv ของหน้าคำสั่งซื้อ (ตัวนั้นปิดเองเมื่อรายการออเดอร์โหลดเสร็จ → เคยปิดกล่องนี้ไปด้วย)
   const box = () => { let o = $('ldOv2'); if (!o) { o = document.createElement('div'); o.className = 'wh-ov'; o.id = 'ldOv2'; o.innerHTML = '<div class="wh-dlg wh-ld" id="ldDlg2"></div>'; document.body.appendChild(o); } return { o, d: $('ldDlg2') }; };
   // (2026-12-23) on = false: โหลดล่วงหน้าเบื้องหลัง ยังไม่เปิดกล่อง · กดเข้าเมนูระหว่างโหลด = show() เปิดกล่องต่อจากที่โหลดไปแล้ว (เดิมเห็นหน้าว่าง ไม่บอกว่ากำลังโหลด)
   function ldPop(title, day, names, on = true) {
@@ -1205,7 +1207,9 @@
     $('roundCfgBtn').onclick = () => { $('cut1').value = cuts.c1; $('cut2').value = cuts.c2; $('roundCfg').classList.toggle('on'); };
     $('cutSave').onclick = () => { if ($('cut1').value) cuts.c1 = $('cut1').value; if ($('cut2').value) cuts.c2 = $('cut2').value; try { localStorage.setItem('wh_cuts', JSON.stringify(cuts)); } catch (e) {} $('roundCfg').classList.remove('on'); if (S.round !== 'c') setRound(S.round); };
     $('searchBtn').onclick = () => { S.sel.clear(); fillOptions(); applyFilters(); loadAll(true); };   // ใช้ช่วงเวลาที่ตั้ง + ดึงข้อมูลสดจากแพลตฟอร์ม
-    $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.tab === S.tab) return; S.tab = b.dataset.tab; S.sel.clear(); showTab(); if (!fresh(S.tab)) loadAll(); };   // สลับแท็บ = ขึ้นทันทีจากที่โหลดไว้ · เก่าเกิน 5 นาที อัปเดตเบื้องหลัง
+    $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.tk) { if (window.WHT && WHT.on !== b.dataset.tk) { WHT.show(b.dataset.tk, S.platform); render(); } return; }   // (2026-12-24) ติดตามพัสดุ = whtrack.js
+      if (window.WHT && WHT.on) { WHT.hide(); if (b.dataset.tab === S.tab) { render(); return; } } else if (b.dataset.tab === S.tab) return; S.tab = b.dataset.tab; S.sel.clear(); showTab(); if (!fresh(S.tab)) loadAll(); };   // สลับแท็บ = ขึ้นทันทีจากที่โหลดไว้ · เก่าเกิน 5 นาที อัปเดตเบื้องหลัง
     $('tbody').onclick = e => { const cp = e.target.closest('[data-copy]'); if (cp) { e.stopPropagation(); copyText(cp.dataset.copy); return; } const rm = e.target.closest('button[data-rm]'); if (rm) { const o = S.rows.find(x => x.id === rm.dataset.rm); if (o) packMove(false, [o]); return; } const tr = e.target.closest('tr.pick'); if (!tr) return; const id = tr.dataset.id; if (S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); render(); };
     $('thead').onclick = e => { if (e.target.id !== 'chkAll') return; const can = S.rows.filter(o => !o.gone); if (S.sel.size === can.length) S.sel.clear(); else S.sel = new Set(can.map(o => o.id)); render(); };
     $('pgBtns').onclick = e => { const b = e.target.closest('button'); if (b) { S.page += Number(b.dataset.p); render(); window.scrollTo(0, 0); } };
@@ -1266,7 +1270,7 @@
     if (rows.length < 2) { toast('ไม่มีข้อมูลให้ Export'); return; }
     xSave(rows, name);
   }
-  function xOrders() {   // ออเดอร์วันนี้: ทุกแถวตามตัวกรอง (ไม่ใช่แค่หน้าที่แสดง)
+  function xOrders() {   // คำสั่งซื้อ: ทุกแถวตามตัวกรอง (ไม่ใช่แค่หน้าที่แสดง)
     if (!S.rows.length) { toast('ไม่มีข้อมูลให้ Export'); return; }
     const txt = h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); };
     const rows = [['เวลาสั่ง', 'เลขคำสั่งซื้อ', 'Platform', 'ร้าน / เพจ', 'สินค้า (SKU × จำนวน)', 'จำนวนชิ้น', 'ขนส่ง', 'เลขพัสดุ']];
@@ -1294,7 +1298,7 @@
     // มีแค่สิทธิ์ Warehouse (ไม่มีหน้าอื่น) = ซ่อนปุ่มกลับหน้าหลัก เพราะหน้าหลักจะพากลับมาที่นี่อยู่ดี
     if (!(perm.is_admin || perm.pages.some(x => x !== 'warehouse') || perm.can_upload || perm.can_admin || perm.can_edit_kpi)) document.querySelector('.wh-side .home')?.remove();
     $('whoMail').textContent = perm.email || '';
-    bind();
+    bind(); if (window.WHT) setTimeout(WHT.count, 1500);   // ตัวเลขบนแท็บติดตามพัสดุ (หลังรายการหลักเริ่มโหลด)
     const now = new Date(), ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; $('sumDate').value = ymd(now);
     STK.today0 = ymd(now); $('stkDate').value = ymd(now); $('stkDate').max = ymd(now); $('stkDate').min = '2026-11-30' /* (2026-12-07) ย้อนดูได้ทุกวันตั้งแต่นับตั้งต้น */; $('upDate').value = ymd(now); $('sumDate').max = ymd(now); $('sumTo').value = ymd(now); $('sumTo').max = ymd(now); $('hisDate').max = ymd(now); $('hisTo').max = ymd(now); ['sumDate', 'stkDate', 'upDate', 'hisDate'].forEach(id => $(id)._daySync && $(id)._daySync());   // ยอดตามที่พิมพ์ดูย้อนหลังได้ 3 วัน
     ['fFrom', 'fTo', 'cut1', 'cut2'].forEach(id => tpEnhance($(id)));   // (2026-11-24) ช่องวันที่ + เวลาแบบเว็บ
