@@ -22,7 +22,7 @@
   .hn-nums .ui-metric-v { display:block; font-size:25px; line-height:1.35; font-weight:700; margin:0; }
   /* แถบสัดส่วน + คอลัมน์ช่องทาง */
   .hn-band { display:flex; height:46px; gap:2px; }
-  .hn-band span { flex:1 1 0; min-width:5px; box-sizing:border-box; display:flex; align-items:center; background:var(--c); color:#10151C; font-size:15px; font-weight:700; white-space:nowrap; overflow:hidden; }
+  .hn-band span { flex:1 1 0; min-width:5px; box-sizing:border-box; display:flex; align-items:center; background:var(--c); color:#10151C; font-size:19px; font-weight:700; white-space:nowrap; overflow:hidden; }
   .hn-band span.t { padding-left:14px; }
   body.light-theme .hn-band span { color:#fff; }
   .hn-cols { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)) minmax(0, .86fr); }
@@ -32,6 +32,7 @@
   .hn-nm .is-link { cursor:pointer; } .hn-nm .is-link:hover { text-decoration:underline; }
   .hn .ui-chdot { margin-right:8px; flex:0 0 auto; }
   .hn-rev { font-size:30px; font-weight:700; line-height:1.3; letter-spacing:-.01em; }
+  .hn-rev + .hn-md { margin-top:5px; }
   .hn-sp { display:block; width:100%; height:72px; margin-top:14px; overflow:visible; }
   .hn-ax { display:flex; justify-content:space-between; gap:6px; padding:4px 0 8px; border-bottom:1px solid var(--row-border); font-size:12px; color:var(--text3); }
   .hn-cm { display:grid; grid-template-columns:minmax(0, 1fr) auto 62px; gap:8px; align-items:center; padding:7px 0; border-bottom:1px solid var(--row-border); font-size:14px; color:var(--text2); }
@@ -48,7 +49,7 @@
   .hn-st { display:grid; grid-template-columns:64px minmax(0, 1fr); gap:16px; padding:14px 0; border-bottom:1px solid var(--row-border); }
   .hn-st:first-child { padding-top:2px; } .hn-st:last-child { border-bottom:0; }
   .hn-dy { font-size:13px; } .hn-dy b { display:block; font-size:44px; line-height:1; letter-spacing:-.02em; }
-  .hn-st .nm { font-size:16px; font-weight:700; } .hn-st .st { font-size:14px; font-weight:600; margin:1px 0 3px; } .hn-st .fx { font-size:13px; line-height:1.6; color:var(--text2); }
+  .hn-st .nm { font-size:16px; font-weight:700; line-height:1.5; } .hn-st .st { font-size:14px; font-weight:600; margin:4px 0 3px; } .hn-st .fx { font-size:13px; line-height:1.6; color:var(--text2); }
   .hn .bad { color:var(--bad); } .hn .warn:not(.ui-badge) { color:var(--warn); } .hn .ok { color:var(--good); }
   .hn-more { display:block; width:100%; margin-top:4px; padding:8px 0; border:0; background:none; font:inherit; font-size:13px; font-weight:600; color:var(--accent-text); cursor:pointer; } .hn-more:hover { text-decoration:underline; }
   .hn-sub { margin-top:14px; padding-top:16px; border-top:1px solid var(--border); }
@@ -57,7 +58,6 @@
   .hn-tb td { padding:10px 4px; border:0; border-bottom:1px solid var(--row-border); background:none; text-align:center; color:var(--text); }
   .hn-tb th.l, .hn-tb td.l { text-align:left; padding-left:0; } .hn-tb td.l { white-space:normal; overflow-wrap:anywhere; } .hn-tb tr:last-child td { border-bottom:0; }
   .hn-tb small { display:block; margin-top:2px; font-size:12px; font-weight:400; color:var(--text3); } .hn-tb th small { margin:0; }
-  .hn-tb tr.gh td { padding:12px 0 5px; font-size:13px; font-weight:600; text-align:left; }
   .hn-ad { display:flex; align-items:baseline; min-width:0; } .hn-ad > span:last-child { flex:1; min-width:0; } .hn-ad .ui-trunc, .hn-ad small { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .hn-msg { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 12px; font-size:14px; color:var(--text2); } .hn-msg b { font-size:18px; color:var(--text); }
   @media (max-width:1500px) { .hn-top { gap:20px; } .hn-main .ui-metric-v { font-size:52px; } .hn-nums .ui-metric { padding-left:14px; } .hn-nums .ui-metric-v { font-size:22px; } }
@@ -97,26 +97,29 @@
   }
 
   // ของใกล้หมด: รวมทุกเรื่องของสินค้าตัวเดียวกันไว้ที่เดียว (ผลิต / เรียกเข้าคลัง / ยอดขายเปลี่ยนแรง) — เกณฑ์เดิมจาก home_brief
-  function stockItems(b, B) {
+  function stockItems(b, B, skuRev) {
     const by = {}, get = x => by[x.sku] = by[x.sku] || { x };
     (b.stock_l1 || []).forEach(x => { get(x).l1 = x; }); (b.stock_l2 || []).forEach(x => { get(x).l2 = x; });
     const mv = {}; (b.movers || []).forEach(m => { mv[m.parent_sku] = m; });
     return Object.values(by).map(o => {
-      const x = o.x, cv = Math.max(0, +(o.l1 ? o.l1.cover_total : o.l2.cover01) || 0), lt = +x.lt || 0;
+      const x = o.x, all = o.l1 ? Math.max(0, +o.l1.cover_total || 0) : null, c01 = o.l2 ? Math.max(0, +o.l2.cover01 || 0) : null;
+      const wh = !o.l1 || (c01 != null && c01 < 3 && all >= 14);   // คลังหลักจะหมดก่อน = ขึ้นเลขของคลังหลัก (ทั้งบริษัทยังพอ)
+      const cv = wh ? c01 : all, lt = +x.lt || 0;
       const today = new Date(), out = new Date(today.getTime() + cv * 86400000), eta = o.l1 && x.wip_eta ? new Date(x.wip_eta + 'T00:00:00') : null;
       const gap = eta ? Math.round((eta - out) / 86400000) : lt ? Math.round(lt - cv) : null;
-      let st, cls = o.l1 ? (cv < 14 ? 'bad' : 'warn') : cv < 3 ? 'bad' : 'warn', stCls = cls;
-      if (!o.l1) st = 'คลัง 111/53 + 44/1 ใกล้หมด';
+      let st, cls = !wh ? (cv < 14 ? 'bad' : 'warn') : cv < 3 ? 'bad' : 'warn', stCls = cls;
+      if (wh) st = 'คลัง 111/53 + 44/1 ใกล้หมด';
       else if (x.plan_mode === 'watch' && !eta) { st = 'ไม่มีแผนสั่งต่อ ขายจนหมด'; stCls = 'ui-muted'; }
       else if (eta) { if (gap > 0) st = `ขาดของ ~${gap} วัน ของล็อตใหม่เข้า ${dShort(x.wip_eta)}`; else { st = `ทัน ของล็อตใหม่เข้า ${dShort(x.wip_eta)}`; stCls = 'ok'; } }
       else if (+x.wip > 0) st = `รอ ETA ต้องได้ของก่อน ${dShort(homeIso(out)).replace(' ', '\u00a0')}`;
       else st = gap > 0 ? `ยังไม่มี PO สั่งวันนี้ขาดของ ~${gap} วัน` : 'ยังไม่มี PO ควรสั่งเร็ว ๆ นี้';
       const f = [o.l1 ? `มี ${money(x.on_hand)}${+x.fg ? ` + ฝากโรงงาน ${money(x.fg)}` : ''} ขายวันละ ~${(+x.avg_day || 0).toFixed(0)}${+x.wip ? ` กำลังผลิต ${money(x.wip)}` : ''}` : `มี ${money(x.s01)} ขายวันละ ~${(+x.avg_day || 0).toFixed(0)}`];
+      if (wh && o.l1) f.push(`ทั้งบริษัทพอขาย ${Math.floor(all)} วัน${eta ? ` ล็อตใหม่เข้า ${dShort(x.wip_eta)}` : +x.wip > 0 ? '' : ' ยังไม่มี PO'}`);
       if (o.l2) { const s = +x.fg > 0 ? `โรงงาน ${money(x.fg)} ชิ้น` : (x.sites || []).map(z => `${esc(String(z.site).replace(/^\d+\s*-\s*/, ''))} ${money(z.qty)} ชิ้น`).join(' / ');
-        const d1 = Math.floor(Math.max(0, +x.cover01 || 0)); f.push(`${o.l1 ? `คลัง 111/53 + 44/1 เหลือ ${d1} วัน<br>` : ''}${s ? 'เรียกจาก ' + s : '<span class="bad">โรงงานและคลังอื่นไม่มีของ</span>'}`); }
-      const m = mv[x.parent_sku]; if (m) f.push(`ยอดขาย ${dShort(B)} ${+m.chg < 0 ? 'ต่ำ' : 'สูง'}กว่าปกติ ${Math.abs(+m.chg * 100).toFixed(0)}%`);
-      return { p: x.parent_sku, cv, html: `<div class="hn-st"><div class="hn-dy ${cls}"><b>${Math.floor(cv)}</b>วัน</div><div style="min-width:0;"><div class="nm" data-tip="${esc(x.sku)}">${esc(x.product_name || x.parent_sku)}</div><div class="st ${stCls}">${st}</div><div class="fx">${f.join('<br>')}</div></div></div>` };
-    }).sort((p, q) => p.cv - q.cv);
+        const d1 = Math.floor(c01); f.push(`${o.l1 && !wh ? `คลัง 111/53 + 44/1 เหลือ ${d1} วัน<br>` : ''}${s ? 'เรียกจาก ' + s : '<span class="bad">โรงงานและคลังอื่นไม่มีของ</span>'}`); }
+      const m = mv[x.parent_sku]; if (m) f.push(`ยอดขาย${b.sku_online ? 'ออนไลน์' : ''} ${dShort(B)} ${skuRev(m)} ${+m.chg < 0 ? 'ต่ำ' : 'สูง'}กว่าปกติ ${Math.abs(+m.chg * 100).toFixed(0)}%`);
+      return { p: x.parent_sku, k: Math.min(all ?? 999, c01 ?? 999), html: `<div class="hn-st"><div class="hn-dy ${cls}"><b>${Math.floor(cv)}</b>วัน</div><div style="min-width:0;"><div class="nm" data-tip="${esc(x.sku)}">${esc(x.product_name || x.parent_sku)}</div><div class="st ${stCls}">${st}</div><div class="fx">${f.join('<br>')}</div></div></div>` };
+    }).sort((p, q) => p.k - q.k);
   }
   window.homeStockMore = btn => { const box = document.getElementById('hnStMore'), on = box.hidden; box.hidden = !on; btn.textContent = on ? 'ย่อรายการ' : btn.dataset.t; btn.setAttribute('aria-expanded', on); };
 
@@ -138,27 +141,28 @@
       const pe = homeAdd(pmS, +L.slice(8) - 1); t.mtd += homeAgg(rows, mS, L, c).rev; t.mtdp += homeAgg(rows, pmS, pe > pmE ? pmE : pe, c).rev; return t; }, { mtd: 0, mtdp: 0 });
     const prAds = homeAgg(rows, A, B, 'Facebook PR').ads;
     const base = one ? 'ปกติ' : 'เดือนก่อน', cmpLbl = inc.length ? 'ยอดที่นำมาเทียบ' : 'ออนไลน์', onl = inc.length ? 'ช่องทางที่ยอดครบ ' : 'ออนไลน์';
+    const subOf = (show, used, prev) => show === used ? `${inc.length ? '' : 'ออนไลน์'}${base} ${prev}` : `${inc.length ? 'ยอดครบ' : 'ออนไลน์'} ${used} ${base} ${prev}`;   // ตัวเลขที่โชว์ ≠ ตัวที่นำมาเทียบ = เขียนตัวที่นำมาเทียบบนหน้าเสมอ
     const bk = buckets(A, B, n), sx = (c, v, k) => v ? `<span class="pl-trace" data-t${k}="${c}|${A}|${B}">${money(v)}</span>` : money(v);
 
     const ps = document.getElementById('pageSub');
     if (ps && currentPage === 'home') ps.innerHTML = `· ${one ? new Date(B + 'T00:00:00').toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }) + ' · เทียบเฉลี่ยรายวัน ' + dShort(pA) + ' – ' + dShort(pB)
-      : dShort(A) + ' – ' + dLong(B) + ' (' + n + ' วัน) · เทียบ ' + dShort(pA) + ' – ' + dShort(pB)} ${info('hm-i-page', '<b>ยอดขาย</b> ยอดรวม VAT สูตรเดียวกับหน้ายอดขาย<br><b>ค่า Ads</b> รวมทุกแหล่ง (Meta / TikTok / Shopee / Lazada) รวม Facebook PR / KOL<br><b>เปิดหน้า</b> แสดงวันล่าสุดที่ยอดเข้าแล้ว ช่องทางที่ยอดยังไม่เข้าติดป้าย Pending upload / Partial<br><b>เทียบ</b> วันเดียวเทียบกับค่าเฉลี่ย 7 วันก่อน (ปกติ) · หลายวันเทียบกับช่วงวันเดียวกันของเดือนก่อน · นับเฉพาะออนไลน์ (ไม่นับตัวแทน / Modern Trade ที่สั่งเป็นก้อน)<br><b>ป้ายสี</b> เขียว = ดีขึ้น · แดง = แย่ลง · เทา = เปลี่ยนน้อย (ไม่ถึง 3%) หรือเป็นค่าใช้จ่ายที่ไม่ตัดสินดี / แย่')}`;
+      : dShort(A) + ' – ' + dLong(B) + ' (' + n + ' วัน) · เทียบ ' + dShort(pA) + ' – ' + dShort(pB)} ${info('hm-i-page', '<b>ยอดขาย</b> ยอดรวม VAT สูตรเดียวกับหน้ายอดขาย<br><b>ค่า Ads</b> รวมทุกแหล่ง (Meta / TikTok / Shopee / Lazada) รวม Facebook PR / KOL<br><b>เปิดหน้า</b> แสดงวันล่าสุดที่ยอดเข้าแล้ว ช่องทางที่ยอดยังไม่เข้าติดป้าย Pending upload / Partial<br><b>เทียบ</b> วันเดียวเทียบกับค่าเฉลี่ย 7 วันก่อน (ปกติ) · หลายวันเทียบกับช่วงวันเดียวกันของเดือนก่อน · นับเฉพาะออนไลน์ (ไม่นับตัวแทน / Modern Trade ที่สั่งเป็นก้อน)<br><b>ป้ายสี</b> เขียว = ดีขึ้น · แดง = แย่ลง · เทา = เปลี่ยนน้อย (ไม่ถึง 3% หรือ % ค่า Ads ต่างไม่ถึง 0.5) หรือเป็นค่าใช้จ่ายที่ไม่ตัดสินดี / แย่')}`;
 
     // ---------- ตัวเลขหลัก ----------
     const num = (label, v, c, sub, inf) => `<div class="ui-metric is-static"><span class="ui-metric-l">${label}${inf}</span><span class="ui-metric-v">${v}</span><span class="hn-md">${c}<span>${sub}</span></span></div>`;
     const same = Math.round(cur.rev) === Math.round(curC.rev);
-    const nums = num('ออเดอร์', fmt(cur.ord), chip(pct(curC.ord, prv.ord)), `${onl}${base} ${money(prv.ord)}`, info('hm-i-ord', `ออเดอร์ทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade · <b>ไม่รวม</b>ที่ยกเลิก / คืน และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)<br>ป้ายเทียบ<b>ไม่รวม</b>ตัวแทน / Modern Trade (${cmpLbl} ${money(curC.ord)} ออเดอร์)`))
-      + num('AOV', cur.aov ? money(cur.aov) : '—', chip(pct(curC.aov, prv.aov)), `${base} ${prv.aov ? money(prv.aov) : '—'}`, info('hm-i-aov', '<b>AOV (Average Order Value)</b> ราคาเฉลี่ยต่อออเดอร์ = ยอดขาย ÷ ออเดอร์<br><b>ไม่รวม</b>ตัวแทนและ Modern Trade เพราะสั่งเป็นก้อนใหญ่ และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)'))
-      + num('ค่า Ads รวม', money(cur.ads), chip(pct(curC.ads, prv.ads), true), `${onl}${base} ${money(prv.ads)}`, info('hm-i-ads', `ค่า Ads ทุกแหล่ง (Meta / TikTok / Shopee / Lazada) <b>รวม</b>Facebook PR / KOL${prAds ? ' ' + money(prAds) : ''}<br>ป้ายเทียบ<b>ไม่รวม</b>ค่า Ads ของ Modern Trade · เป็นสีเทาเสมอ เพราะใช้เงินมากขึ้นไม่ได้แปลว่าแย่ ให้ดูที่ % ค่า Ads`))
-      + num('% ค่า Ads', cur.roas ? `<span data-tip="ROAS ${cur.roas.toFixed(2)}x">${(100 / cur.roas).toFixed(1)}%</span>` : '—', window.adPctChip(adp(curC.roas), adp(prv.roas)), `${base} ${adpTxt(adp(prv.roas))}`, info('hm-i-roas', `<b>% ค่า Ads</b> = ค่า Ads ที่ใช้ขาย ÷ ยอดขายออนไลน์ (ยิ่งต่ำยิ่งดี) · ป้ายเทียบบอกว่า % เปลี่ยนไปเท่าไร<br><b>ROAS (Return on Ad Spend)</b> ${cur.roas ? cur.roas.toFixed(2) + 'x' : '—'} = ยอดขายออนไลน์ ÷ ค่า Ads ที่ใช้ขาย<br><b>ไม่รวม</b>ยอดและค่า Ads ของตัวแทน / Modern Trade · ค่า Ads ของ Facebook PR / KOL · ช่องทางที่ยอดยังเข้าไม่ครบ`))
-      + (_homeRange.p === 'm0' || (A === mS && !one) ? '' : num('สะสมเดือนนี้', money(T.mtd), chip(pct(T.mtd, T.mtdp)), `ออนไลน์เดือนก่อน ${money(T.mtdp)}`, info('hm-i-mtd', 'ยอดขายออนไลน์ (Facebook / TikTok / Shopee / Lazada) ตั้งแต่วันที่ 1 เทียบเดือนก่อนช่วงวันเดียวกัน<br><b>ไม่รวม</b>ตัวแทนและ Modern Trade เพราะลงยอดเป็นก้อนไม่ตรงวัน<br>แต่ละช่องทางนับถึงวันที่ยอดเข้าครบ')));
-    const top = `<div class="hn-top"><div class="ui-metric is-static hn-main"><span class="ui-metric-l">ยอดขายรวม${info('hm-i-sales', 'ยอดขายทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade · <b>ไม่รวม</b>ออเดอร์ที่ยกเลิก / คืน<br>ป้ายเทียบ<b>ไม่รวม</b>ตัวแทน / Modern Trade เพราะสั่งเป็นก้อน ไม่ตรงวัน')}</span><span class="ui-metric-v">${money(cur.rev)}</span>
+    const nums = num('ออเดอร์', fmt(cur.ord), chip(pct(curC.ord, prv.ord)), subOf(money(cur.ord), money(curC.ord), money(prv.ord)), info('hm-i-ord', `ออเดอร์ทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade · <b>ไม่รวม</b>ที่ยกเลิก / คืน (Shopee ที่คืนยังนับเป็นออเดอร์ แต่หักเงินคืนออกจากยอดขายแล้ว) และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)<br>ป้ายเทียบ<b>ไม่รวม</b>ตัวแทน / Modern Trade (${cmpLbl} ${money(curC.ord)} ออเดอร์)`))
+      + num('AOV', cur.aov ? money(cur.aov) : '—', chip(pct(curC.aov, prv.aov)), subOf(money(cur.aov), money(curC.aov), prv.aov ? money(prv.aov) : '—').replace(/^ออนไลน์/, ''), info('hm-i-aov', '<b>AOV (Average Order Value)</b> ราคาเฉลี่ยต่อออเดอร์ = ยอดขาย ÷ ออเดอร์<br><b>ไม่รวม</b>ตัวแทนและ Modern Trade เพราะสั่งเป็นก้อนใหญ่ และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)<br>ป้ายเทียบ<b>ไม่รวม</b>ช่องทางที่ยอดยังเข้าไม่ครบ'))
+      + num('ค่า Ads รวม', money(cur.ads), chip(pct(curC.ads, prv.ads), true), subOf(money(cur.ads), money(curC.ads), money(prv.ads)), info('hm-i-ads', `ค่า Ads ทุกแหล่ง (Meta / TikTok / Shopee / Lazada) <b>รวม</b>Facebook PR / KOL${prAds ? ' ' + money(prAds) : ''}<br>ป้ายเทียบ<b>ไม่รวม</b>ค่า Ads ของ Modern Trade · เป็นสีเทาเสมอ เพราะใช้เงินมากขึ้นไม่ได้แปลว่าแย่ ให้ดูที่ % ค่า Ads`))
+      + num('% ค่า Ads', cur.roas ? `<span data-tip="ROAS ${cur.roas.toFixed(2)}x">${(100 / cur.roas).toFixed(1)}%</span>` : '—', window.adPctChip(adp(curC.roas), adp(prv.roas)), subOf(adpTxt(adp(cur.roas)), adpTxt(adp(curC.roas)), adpTxt(adp(prv.roas))).replace(/^ออนไลน์/, ''), info('hm-i-roas', `<b>% ค่า Ads</b> = ค่า Ads ที่ใช้ขาย ÷ ยอดขายออนไลน์ (ยิ่งต่ำยิ่งดี) · ป้ายเทียบบอกว่า % เปลี่ยนไปเท่าไร<br><b>ROAS (Return on Ad Spend)</b> ${cur.roas ? cur.roas.toFixed(2) + 'x' : '—'} = ยอดขายออนไลน์ ÷ ค่า Ads ที่ใช้ขาย<br><b>ไม่รวม</b>ยอดและค่า Ads ของตัวแทน / Modern Trade · ค่า Ads ของ Facebook PR / KOL · ช่องทางที่ยอดยังเข้าไม่ครบ<br>ค่า Ads บางส่วนของ Shopee (Brand / Live / Coins) ลงช้ากว่ายอดขายได้ 1–2 วัน % จะสูงขึ้นเมื่อลงครบ`))
+      + (!inc.length && (_homeRange.p === 'm0' || (A === mS && !one)) ? '' : num('สะสมเดือนนี้', money(T.mtd), chip(pct(T.mtd, T.mtdp)), `ออนไลน์เดือนก่อน ${money(T.mtdp)}`, info('hm-i-mtd', 'ยอดขายออนไลน์ (Facebook / TikTok / Shopee / Lazada) ตั้งแต่วันที่ 1 เทียบเดือนก่อนช่วงวันเดียวกัน<br><b>ไม่รวม</b>ตัวแทนและ Modern Trade เพราะลงยอดเป็นก้อนไม่ตรงวัน<br>แต่ละช่องทางนับถึงวันที่ยอดเข้าครบ')));
+    const top = `<div class="hn-top"><div class="ui-metric is-static hn-main"><span class="ui-metric-l">ยอดขายรวม${info('hm-i-sales', 'ยอดขายทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade · <b>ไม่รวม</b>ออเดอร์ที่ยกเลิก / คืน และเพจ Facebook ที่ไม่ใช่การขาย (รีวิว / เคลม / พนักงาน)<br>ป้ายเทียบ<b>ไม่รวม</b>ตัวแทน / Modern Trade เพราะสั่งเป็นก้อน ไม่ตรงวัน')}</span><span class="ui-metric-v">${money(cur.rev)}</span>
       <span class="hn-md is-row">${chip(pct(curC.rev, prv.rev))}<span>${same ? '' : `${cmpLbl} ${money(curC.rev)} `}${same ? onl : ''}${base} ${money(prv.rev)}</span></span></div><div class="hn-nums">${nums}</div></div>`;
 
     // ---------- แถบสัดส่วน + คอลัมน์ช่องทาง ----------
     const chs = HM_ONLINE.map(c => ({ c, g: homeAgg(rows, A, B, c), p: per(homeAgg(rows, pA, pB, c)) })).sort((x, y) => y.g.rev - x.g.rev), cum = ['ตัวแทน', 'Modern Trade'].map(c => ({ c, g: homeAgg(rows, A, B, c) }));
     const parts = chs.concat(cum).filter(x => x.g.rev > 0), sumP = parts.reduce((t, x) => t + x.g.rev, 0);
-    const band = parts.map(x => { const s = x.g.rev / sumP * 100, wide = s >= 9; return `<span class="${wide ? 't' : ''}" style="flex-grow:${s.toFixed(3)};--c:${HM_CH[x.c][0]};" data-tip="${esc(x.c)} ${s.toFixed(1)}% ของยอดขายรวม">${wide ? `${esc(x.c)} ${s.toFixed(0)}%` : ''}</span>`; }).join('');
+    const band = parts.map(x => { const s = x.g.rev / sumP * 100, wide = s >= 12; return `<span class="${wide ? 't' : ''}" style="flex-grow:${s.toFixed(3)};--c:${HM_CH[x.c][0]};" data-tip="${esc(x.c)} ${s.toFixed(1)}% ของยอดขายรวม">${wide ? `${esc(x.c)} ${s.toFixed(0)}%` : ''}</span>`; }).join('');
     const nmOf = c => { const [, pg, sub] = HM_CH[c], go = can(pg); return `<span${go ? ` class="is-link" onclick="homeGo('${pg}'${sub ? `,'${sub}'` : ''})"` : ''}>${dot(c)}${esc(c)}</span>`; };
     const cmp = (l, prev, v, c) => `<div class="hn-cm"><span>${l}<small>${base}</small></span><span class="v">${v}<small>${prev}</small></span>${c}</div>`;
     const col = ({ c, g, p }) => { const s = stOf(c), vals = bk.map(k => homeAgg(rows, k.a, k.b, c).rev);
@@ -166,41 +170,45 @@
         <div class="hn-rev">${sx(c, g.rev, 'sales')}</div><div class="hn-md is-row">${s ? NOCHIP : chip(pct(g.rev, p.rev))}<span>${base} ${money(p.rev)}</span></div>
         ${spark(vals, HM_CH[c][0])}<div class="hn-ax"><span>${bk[0].l}</span><span>สูงสุด ${money(Math.max(...vals))}</span><span>${bk[bk.length - 1].l}</span></div>
         ${cmp('% ค่า Ads', adpTxt(adp(p.roas)), g.ads && g.rev ? adpHtml(g.roas) : DASH, s || !g.ads ? NOCHIP : window.adPctChip(adp(g.roas), adp(p.roas)))}
-        ${cmp('ค่า Ads', money(p.ads), sx(c, g.ads, 'ads'), chip(pct(g.ads, p.ads), true))}
+        ${cmp('ค่า Ads', money(p.ads), sx(c, g.ads, 'ads'), s === 'pending' && !g.ads ? NOCHIP : chip(pct(g.ads, p.ads), true))}
         ${cmp('ออเดอร์', money(p.ord), money(g.ord), s ? NOCHIP : chip(pct(g.ord, p.ord)))}</div>`; };
+    const noMt = x => x.c === 'Modern Trade' && !x.g.rev && !x.g.ord;
     const cols = chs.map(col).join('') + `<div class="hn-col"><div class="hn-nm"><span>ไม่นับในการเทียบ</span>${info('hm-i-cum', '<b>ตัวแทน</b> สั่งเป็นก้อน ไม่ได้สั่งทุกวัน · <b>Modern Trade</b> ห้างส่งยอดเป็นรายเดือน<br>ทั้งสองช่องทาง<b>รวม</b>ในยอดขายรวมและออเดอร์ แต่<b>ไม่รวม</b>ในการเทียบ AOV และ % ค่า Ads<br><b>Facebook PR / KOL</b> ค่า Ads ที่ไม่ได้ขายของโดยตรง (PR / boost โพสต์ KOL) <b>รวม</b>ในค่า Ads รวม แต่<b>ไม่รวม</b>ใน % ค่า Ads')}</div>
-      ${cum.map(x => `<div class="hn-ob">${nmOf(x.c)}<b>${sx(x.c, x.g.rev, 'sales')}</b><small>${one ? `<span class="ui-link" onclick="homePreset('m0')">ดูยอดเดือนนี้</span>` : `${fmt(x.g.ord)} ออเดอร์`}${x.g.ads ? ` ค่า Ads ${sx(x.c, x.g.ads, 'ads')}` : ''}</small></div>`).join('')}
+      ${cum.map(x => `<div class="hn-ob">${nmOf(x.c)}<b>${noMt(x) ? '—' : sx(x.c, x.g.rev, 'sales')}</b><small>${one ? `<span class="ui-link" onclick="homePreset('m0')">ดูยอดเดือนนี้</span>` : noMt(x) ? 'ห้างยังไม่ส่งยอดช่วงนี้' : `${fmt(x.g.ord)} ออเดอร์`}${x.g.ads ? ` ค่า Ads ${sx(x.c, x.g.ads, 'ads')}` : ''}</small></div>`).join('')}
       <div class="hn-ob">${dot('Facebook')}Facebook PR / KOL<b>${sx('Facebook PR', prAds, 'ads')}</b><small>ค่า Ads</small></div></div>`;
 
     // ---------- แถวล่าง ----------
-    const dt = one ? '' : `<span class="hn-dt">ของวันที่ ${dShort(B)}</span>`, st = stockItems(b, B), inSt = new Set(st.map(x => x.p));
+    // กดดูที่มาได้เฉพาะเมื่อแผงที่มา (นับทุกช่องทาง) เท่ากับตัวเลขที่โชว์
+    const skuRev = x => x.rev_all != null && Math.round(x.rev_all) !== Math.round(x.rev_d) ? money(x.rev_d) : `<span class="pl-trace" data-tsales="|${B}|${B}|${esc(x.parent_sku)}">${money(x.rev_d)}</span>`;
+    const dt = one ? '' : `<span class="hn-dt">ของวันที่ ${dShort(B)}</span>`, st = stockItems(b, B, skuRev), inSt = new Set(st.map(x => x.p));
     const more = st.slice(ST_SHOW), moreT = `ดูอีก ${more.length} รายการ`;
     const stHtml = st.length ? st.slice(0, ST_SHOW).map(x => x.html).join('') + (more.length ? `<div id="hnStMore" hidden>${more.map(x => x.html).join('')}</div><button type="button" class="hn-more" data-t="${moreT}" aria-expanded="false" onclick="homeStockMore(this)">${moreT}</button>` : '')
       : '<div class="hm-none">ทุกตัวพอขายเกิน 30 วัน และคลัง 111/53 + 44/1 พอขายเกิน 7 วัน</div>';
-    const skuRev = x => `<span class="pl-trace" data-tsales="|${B}|${B}|${esc(x.parent_sku)}">${money(x.rev_d)}</span>`;
+    const mvInfo = `สินค้าที่ปกติขายวันละ 2,000 ขึ้นไป แล้ววันนั้นต่างจากปกติมากที่สุด (ไม่ซ้ำกับสินค้าขายดีและของใกล้หมด)<br>${b.sku_online ? '<b>เฉพาะออนไลน์</b> ไม่รวมตัวแทนและ Modern Trade' : 'นับทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade'} · ปกติ = เฉลี่ยต่อวันของ 7 วันก่อนหน้า`;
     const mv = (b.movers || []).filter(x => !inSt.has(x.parent_sku));
-    const mvHtml = mv.length ? `<div class="hn-sub"><table class="hn-tb" data-no-sort data-no-page><colgroup><col><col style="width:64px"><col style="width:58px"><col style="width:80px"></colgroup><thead><tr><th class="l">ยอดเปลี่ยนแรง</th><th>${dShort(B)}</th><th>ปกติ</th><th>เทียบ</th></tr></thead><tbody>${mv.map(x => `<tr><td class="l">${esc(x.product_name || x.parent_sku)}</td><td>${skuRev(x)}</td><td>${money(x.avg7)}</td><td>${chip(+x.chg * 100)}</td></tr>`).join('')}</tbody></table></div>` : '';
+    const mvHtml = mv.length ? `<div class="hn-sub"><table class="hn-tb" data-no-sort data-no-page><colgroup><col><col style="width:64px"><col style="width:58px"><col style="width:80px"></colgroup><thead><tr><th class="l">ยอดเปลี่ยนแรง ${info('hm-i-mv', mvInfo)}</th><th>${dShort(B)}</th><th>ปกติ</th><th>เทียบ</th></tr></thead><tbody>${mv.map(x => `<tr><td class="l">${esc(x.product_name || x.parent_sku)}</td><td>${skuRev(x)}</td><td>${money(x.avg7)}</td><td>${chip(+x.chg * 100)}</td></tr>`).join('')}</tbody></table></div>` : '';
     const prod = `<table class="hn-tb" data-no-sort data-no-page><colgroup><col><col style="width:52px"><col style="width:84px"><col style="width:86px"></colgroup><thead><tr><th class="l">สินค้า</th><th>ชิ้น</th><th>ยอดขาย<small>ปกติ</small></th><th>เทียบ</th></tr></thead><tbody>${(b.top_products || []).map(x => `<tr><td class="l">${esc(x.product_name || x.parent_sku)}</td><td>${money(x.qty_d)}</td><td><b>${skuRev(x)}</b><small>${money(x.avg7)}</small></td><td>${chip(pct(+x.rev_d, +x.avg7))}</td></tr>`).join('') || '<tr><td colspan="4" class="l ui-muted">ยังไม่มียอด</td></tr>'}</tbody></table>`;
     // Ads Facebook + TikTok ตารางเดียว · ค่าปกติ = 7 วันก่อนหน้าของ Ads / คลิปตัวนั้นเอง (days7 / spend7 / rev7 จาก home_brief)
     const adRow = x => { const tt = x._tt, title = tt ? (x.title || x.item_id) : x.name, img = tt ? x.cover : x.thumbnail_url, d7 = +x.days7 || 0, s7 = +x.spend7 || 0, r7 = +x.rev7 || 0, has = x.days7 != null;
-      const tip = `${title}\n${tt ? '@' + (x.acc || '—') + '\n' : ''}ยอดขาย ${money(tt ? x.rev : x.pv)}${tt ? '' : ' · ทัก ' + fmt(+x.msg || 0)} · ROAS ${(+x.roas || 0).toFixed(2)}x`, p7 = s7 && r7 ? s7 / r7 * 100 : null;
+      const tip = `${title}\n${tt ? '@' + (x.acc || '—') + '\n' : ''}ยอดขาย ${money(tt ? x.rev : x.pv)}${` · ${fmt(+(tt ? x.ord : x.pur) || 0)} ออเดอร์`}${tt ? '' : ' · ทัก ' + fmt(+x.msg || 0)} · ROAS ${(+x.roas || 0).toFixed(2)}x`, p7 = s7 && r7 ? s7 / r7 * 100 : null;
       const c = !has ? NOCHIP : !d7 ? '<span class="ui-chip" data-tip="7 วันก่อนหน้าไม่ได้ใช้เงิน">ใหม่</span>' : +x.roas && p7 != null ? window.adPctChip(100 / +x.roas, p7) : NOCHIP;
       return `<tr><td class="l"><span class="hn-ad">${dot(tt ? 'TikTok' : 'Facebook')}<span><span class="ui-trunc"${img ? ` data-tip-img="${esc(img)}"` : ''} data-tip="${esc(tip)}">${esc(title)}</span><small>${esc(x.product || 'ยังไม่ได้ผูกสินค้า')}</small></span></span></td>
         <td>${money(x.spend)}<small>${d7 ? money(s7 / d7) : '—'}</small></td><td>${+x.roas ? adpHtml(+x.roas) : '<span class="bad">ไม่มียอด</span>'}<small>${p7 != null ? p7.toFixed(1) + '%' : d7 ? 'ไม่มียอด' : '—'}</small></td><td>${c}</td></tr>`; };
     const mix = (f, t) => (f || []).map(x => ({ ...x, _tt: false })).concat((t || []).map(x => ({ ...x, _tt: true })));
     const best = mix(b.fb_best, b.tt_best).sort((x, y) => y.roas - x.roas || y.spend - x.spend).slice(0, 4), worst = mix(b.fb_worst, b.tt_worst).sort((x, y) => (+x.roas || 0) - (+y.roas || 0) || y.spend - x.spend).slice(0, 4);
-    const grp = (cls, t, l, none) => `<tr class="gh"><td colspan="4" class="${cls}">${t}</td></tr>${l.map(adRow).join('') || `<tr><td colspan="4" class="l ui-muted">${none}</td></tr>`}`;
-    const ads = `<table class="hn-tb" data-no-sort data-no-page><colgroup><col><col style="width:58px"><col style="width:70px"><col style="width:68px"></colgroup><thead><tr><th class="l">Ads / คลิป</th><th>ใช้ไป<small>ปกติ</small></th><th>% ค่า Ads<small>ปกติ</small></th><th>เทียบ</th></tr></thead><tbody>${grp('bad', 'ใช้เงินมากแต่ % ค่า Ads สูง', worst, 'ไม่มี')}${grp('ok', 'คุ้มที่สุด', best, 'ไม่มี Ads ที่มียอดขาย')}</tbody></table>`;
+    const grp = (cls, t, l, none) => `<tr class="ui-grp ${cls}"><td colspan="4">${t}</td></tr>${l.map(adRow).join('') || `<tr><td colspan="4" class="l ui-muted">${none}</td></tr>`}`;
+    const ads = `<table class="hn-tb" data-no-sort data-no-page><colgroup><col><col style="width:58px"><col style="width:70px"><col style="width:68px"></colgroup><thead><tr><th class="l">Ads / คลิป</th><th>ใช้ไป<small>ปกติ</small></th><th>% ค่า Ads<small>ปกติ</small></th><th>เทียบ</th></tr></thead><tbody>${grp('bad', 'ใช้เงินมากแต่ % ค่า Ads สูง', worst, 'ไม่มี')}${grp('good', 'คุ้มที่สุด', best, 'ไม่มี Ads ที่มียอดขาย')}</tbody></table>`;
     const m = b.fb_msg, msg = m && m.msg_d != null ? `<div class="hn-msg">คนทัก Facebook <b>${fmt(+m.msg_d)}</b>${chip(pct(+m.msg_d, +m.msg_avg7))}<span>ปกติ ${money(m.msg_avg7)}</span></div>` : '';
-    const adInfo = '<b>คัดเฉพาะ</b> Ads ที่ใช้เงินตั้งแต่ 300 บาทในวันนั้น · "ใช้เงินมากแต่ % ค่า Ads สูง" คือใช้ตั้งแต่ 1,000 และ % ค่า Ads เกิน 50% · แสดงกลุ่มละไม่เกิน 4 ตัว<br><b>ยอดขาย</b> ตามที่ Meta / TikTok นับให้ Ads นั้น ไม่ใช่ยอดในระบบ<br><b>ปกติ</b> = 7 วันก่อนหน้าของ Ads ตัวนั้นเอง: ค่าใช้จ่ายเฉลี่ยต่อวันที่ใช้เงิน และ % ค่า Ads รวมของ 7 วัน<br><b>เทียบ</b> % ค่า Ads เปลี่ยนไปเท่าไร ▼ เขียว = ดีขึ้น · ▲ แดง = แย่ลง · Ads ที่ใช้เงินน้อย ยอดวันเดียวแกว่งแรง<br><b>คนทัก</b> รวมทุก Ads ของ Facebook ในวันนั้น · ชี้ที่ชื่อเพื่อดูภาพและยอดขาย';
+    const adInfo = '<b>คัดเฉพาะ</b> Ads ที่ใช้เงินตั้งแต่ 300 บาทในวันนั้น · "ใช้เงินมากแต่ % ค่า Ads สูง" คือใช้ตั้งแต่ 1,000 และ % ค่า Ads เกิน 50% · แสดงกลุ่มละไม่เกิน 4 ตัว<br><b>ยอดขาย</b> ตามที่ Meta / TikTok นับให้ Ads นั้น ไม่ใช่ยอดในระบบ<br><b>ปกติ</b> = 7 วันก่อนหน้าของ Ads ตัวนั้นเอง: ค่าใช้จ่ายเฉลี่ยต่อวันที่ใช้เงิน และ % ค่า Ads รวมของ 7 วัน<br><b>เทียบ</b> % ค่า Ads เปลี่ยนไปเท่าไร ▼ เขียว = ดีขึ้น · ▲ แดง = แย่ลง · Ads ที่ใช้เงินน้อย ยอดวันเดียวแกว่งแรง ออเดอร์เดียวก็ขึ้นมาอยู่กลุ่มคุ้มได้ ให้ดูค่าปกติประกอบ<br><b>คนทัก</b> รวมทุก Ads ของ Facebook ในวันนั้น · ชี้ที่ชื่อเพื่อดูภาพและยอดขาย';
     const stInfo = '<b>ทั้งบริษัท</b> นับของทุกคลัง รวมของที่ผลิตเสร็จฝากไว้ที่โรงงาน แสดงตัวที่พอขายไม่ถึง 30 วัน<br><b>คลัง 111/53 + 44/1</b> แสดงตัวที่พอขายไม่ถึง 7 วัน แนะนำเรียกของจากโรงงานก่อน ไม่มีค่อยเรียกจากคลังอื่น<br><b>จำนวนวัน</b> = ของที่มี ÷ ยอดขายเฉลี่ยต่อวัน · ข้อมูลสต็อกเป็นของล่าสุดเสมอ ไม่ตามวันที่ที่เลือก';
-    const topInfo = `<b>ปกติ</b> = ยอดขายเฉลี่ยต่อวันของ 7 วันก่อนหน้า (${dShort(homeAdd(B, -7))} – ${dShort(homeAdd(B, -1))})<br>ช่องทางที่ยอดของวันนั้นยังเข้าไม่ครบ <b>ไม่รวม</b>ทั้งยอดวันนั้นและค่าเฉลี่ย`;
+    const skuScope = b.sku_online ? 'ยอดขายออนไลน์ (Facebook / TikTok / Shopee / Lazada) · <b>ไม่รวม</b>ตัวแทนและ Modern Trade เพราะสั่งเป็นก้อน<br>' : 'ยอดขายทุกช่องทาง <b>รวม</b>ตัวแทนและ Modern Trade<br>';
+    const topInfo = `${skuScope}<b>ปกติ</b> = ยอดขายเฉลี่ยต่อวันของ 7 วันก่อนหน้า (${dShort(homeAdd(B, -7))} – ${dShort(homeAdd(B, -1))})<br>ช่องทางที่ยอดของวันนั้นยังเข้าไม่ครบ <b>ไม่รวม</b>ทั้งยอดวันนั้นและค่าเฉลี่ย`;
 
     el.classList.remove('is-loading'); el.dataset.loaded = '1';
     const sales = tr ? `${top}<div class="hn-band">${band}</div><div class="hn-cols">${cols}</div>` : '<div class="ui-empty"><b>โหลดยอดขายไม่สำเร็จ</b>ลองเปิดหน้านี้ใหม่อีกครั้ง</div>';   // โหลดไม่ได้ = บอกตรง ๆ ไม่ขึ้นเลข 0
     el.innerHTML = `<div class="hn"><section class="hn-box" aria-label="ยอดขาย">${sales}</section>
       <div class="hn-row"><section class="hn-box"><div class="hn-h"><h2>ของใกล้หมด ${info('hm-i-l1', stInfo)}${one && B === _homeLatest ? '' : '<span class="hn-dt">ข้อมูลล่าสุด</span>'}</h2>${link('supply', 'ไป Supply Chain')}</div><div>${stHtml}</div>${mvHtml}</section>
-        <section class="hn-box"><div class="hn-h"><h2>สินค้าขายดี ${info('hm-i-top', topInfo)}${dt}</h2>${link('skuanalysis', 'ดูทั้งหมด')}</div>${prod}</section>
+        <section class="hn-box"><div class="hn-h"><h2>สินค้าขายดี ${info('hm-i-top', topInfo)}${b.sku_online ? '<span class="hn-dt">ออนไลน์</span>' : ''}${dt}</h2>${link('skuanalysis', 'ดูทั้งหมด')}</div>${prod}</section>
         <section class="hn-box"><div class="hn-h"><h2>Ads ${info('hm-i-fb', adInfo)}${dt}</h2><span style="display:flex;gap:12px;">${link('fbads', 'Facebook')}${link('ttads', 'TikTok')}</span></div>${msg}${ads}</section></div></div>`;
     if (typeof trWarm === 'function') trWarm(el);
   };
