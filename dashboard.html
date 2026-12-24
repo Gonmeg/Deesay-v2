@@ -42,7 +42,6 @@ if (window.Chart && Chart.register) Chart.register({ id: 'zoomFix', beforeEvent(
 <style>
   /* (2026-11-02) สีทั้งหมดอยู่ใน ui.css (โหมดมืด :root · โหมดสว่าง body.light-theme) */
   body.light-theme .loading-overlay { background: var(--bg); }
-  body.light-theme .crm-group-row:hover,
   body.light-theme tr:hover td { background: var(--bg3); }
   /* sticky columns พื้นหลังทึบสนิท ทั้ง dark และ light theme */
   td.sticky-col, th.sticky-col {
@@ -190,10 +189,8 @@ body.light-theme .sa-hero .ui-metric, body.light-theme .sa-strip2 .ui-metric { b
 .sa-sum { font-size:16px; font-weight:700; color:var(--text); cursor:pointer; display:flex; align-items:center; gap:8px; }
 .sa-tbl th, .sa-tbl td { padding:9px 10px; } .sa-tbl .l { text-align:left; } .sa-tbl td small { display:block; margin-top:1px; color:var(--text3); font-size:12px; font-weight:400; }
 .sa-bar { display:inline-block; width:64px; height:6px; border-radius:3px; background:var(--bg3); vertical-align:middle; margin-right:8px; overflow:hidden; } .sa-bar b { display:block; height:100%; border-radius:3px; background:var(--ch-shopee); }
-.crm-filter .crm-rec { display:flex; align-items:center; gap:8px; padding-left:14px; border-left:1px solid var(--border); font-size:13px; color:var(--text2); white-space:nowrap; }
 .nb-export { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); font-size:13px; font-weight:600; color:var(--text); }
 .crm-chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; } .crm-chips:empty { display:none; }
-.crm-gnote { margin-top:12px; padding:10px 12px; border-radius:8px; background:var(--bg3); font-size:13px; color:var(--text2); } .crm-gnote b { color:var(--text); }
 .fbe-mini { margin-top:10px; font-size:13px; color:var(--text3); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 .fbe-sub { font-size:13px; font-weight:700; color:var(--text); margin:4px 0 8px; display:flex; gap:8px; align-items:center; }
 tr.fbe-on > td { background:color-mix(in srgb, var(--ch-facebook, #1877F2) 10%, transparent); }
@@ -266,14 +263,6 @@ tr.fbe-on > td { background:color-mix(in srgb, var(--ch-facebook, #1877F2) 10%, 
   .prog-bar-wrap { flex: 1; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
   .prog-bar { height: 100%; border-radius: 3px; transition: width 0.8s ease; }
   .prog-val { font-size: 11px; color: var(--text3); font-family: 'Sarabun', sans-serif; width: 80px; text-align: right; flex-shrink: 0; }
-  .crm-groups-compact { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  @media (max-width: 700px) { .crm-groups-compact { grid-template-columns: 1fr; } }
-  .crm-group-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 0; cursor: pointer; transition: all 0.15s; }
-  .crm-group-row:hover { border-color: var(--accent); background: rgba(200,169,110,0.05); }
-  .crm-group-row.selected { border-color: var(--accent); background: rgba(200,169,110,0.08); }
-  .crm-count { font-size: 20px; font-weight: 700; font-family: 'Sarabun', sans-serif; color: var(--accent); min-width: 60px; flex-shrink: 0; text-align: right; padding-right: 4px; }
-  .crm-label { flex: 1; } .crm-label-main { font-size: 13px; font-weight: 600; } .crm-label-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
-  .crm-pct { font-size: 12px; color: var(--text3); font-family: 'Sarabun', sans-serif; width: 50px; text-align: right; }
   .sku-chip { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid var(--border); background: var(--bg3); color: var(--text2); transition: all 0.15s; font-family: 'Sarabun', sans-serif; }
   .sku-chip.selected { color: #0a0a0f; border-color: transparent; }
   .toggle-group { display:flex; gap:2px; background:var(--bg3); border-radius:6px; padding:3px; border:1px solid var(--border); }
@@ -886,7 +875,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.24-g"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.24-h"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1248,59 +1237,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
         </div>
       </div>
     </div>
-    <div class="page" id="page-crm">
-      <div class="card crm-filter" style="margin-bottom:16px;">
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-          <div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;">กรองตามสินค้าที่เคยซื้อ <span class="pr-i" data-tip="ดูเฉพาะลูกค้าที่ในประวัติเคยซื้อสินค้าที่เลือก &quot;ครบทุกตัว&quot; (ไม่ต้องซื้อพร้อมกันในออเดอร์เดียว) · เลือกได้หลายตัว" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div>
-          <div style="position:relative;flex:1;min-width:200px;">
-            <input type="text" class="ls-input" id="crmProductSearch" placeholder="พิมพ์ชื่อสินค้าหรือรหัส เช่น แป้งดำ / ZOL" oninput="debouncedFilterCrmProductDropdown()" onfocus="showCrmProductDropdown()" onblur="setTimeout(hideCrmProductDropdown,200)" style="width:100%;padding:7px 12px;">
-            <div id="crmProductDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg2);border:1px solid var(--border);border-radius:6px;max-height:220px;overflow-y:auto;z-index:999;margin-top:4px;box-shadow:0 4px 16px rgba(0,0,0,0.4);"></div>
-          </div>
-          <button class="btn btn-ghost" onclick="clearCrmProduct()" id="crmProductClearBtn" style="display:none;">✕ ล้างตัวกรอง</button>
-          <div class="crm-rec"><span>ซื้อล่าสุดไม่เกิน</span>
-            <input type="number" class="ls-input" id="crmRecencyFilter" placeholder="ทั้งหมด" min="1" oninput="debouncedOnCrmRecencyChange()" style="width:84px;text-align:center;padding:6px 8px;">
-            <span>วัน</span> <span class="pr-i" data-tip="ดูเฉพาะลูกค้าที่ซื้อครั้งล่าสุดภายในกี่วัน · เว้นว่าง = ดูทั้งหมด" style="font-size:11px;color:var(--text3);cursor:default;">ⓘ</span>
-            <button class="btn btn-ghost" onclick="clearCrmRecency()" id="crmRecencyClearBtn" style="display:none;">✕ ล้าง</button></div>
-        </div>
-        <div id="crmProductChips" class="crm-chips"></div>
-      </div>
-      <!-- (2026-11-03) หน้าตาแบบ C: แถบตัวเลข (คง id เดิม) -->
-      <section class="ui-metrics sa-hero" aria-label="ตัวเลขหลัก" style="grid-template-columns:repeat(3, minmax(0, 1fr)) !important;">
-        <div class="ui-metric is-static"><span class="ui-metric-l"><span id="crm-total-label">ลูกค้า Facebook ทั้งหมด</span> <span id="crmInfoTotal"></span></span><span class="ui-metric-v" id="crm-total">—</span><span class="sa-md"><span>นับคนละ 1 จากเบอร์โทร</span></span></div>
-        <div class="ui-metric is-static"><span class="ui-metric-l">ลูกค้าเก่าที่กลับมาซื้อ <span class="pr-i" data-tip="ลูกค้าที่เคยซื้อก่อนวันแรกของช่วงที่เลือก แล้วกลับมาซื้อในช่วงนี้ (นับคนละ 1 จากเบอร์โทร) · ไม่รวม ออเดอร์ยกเลิก / ตีกลับ" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></span><span class="ui-metric-v" id="crm-repeat">—</span><span class="sa-md"><span id="crm-repeat-pct">—% ของทั้งหมด</span></span></div>
-        <div class="ui-metric is-static" id="crm-max-card"><span class="ui-metric-l">ยอดซื้อเฉลี่ยต่อลูกค้า <span class="pr-i" data-tip="ยอดซื้อรวมของลูกค้าในช่วงที่เลือก ÷ จำนวนลูกค้า · ไม่รวมออเดอร์ยกเลิก / ตีกลับ" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></span><span class="ui-metric-v" id="crm-avg-rev">—</span><span class="sa-md"><span>ซื้อมากสุด <span id="crm-max">—</span> ครั้ง (ตลอดประวัติ)</span></span></div>
-      </section>
-      <div class="grid-2" id="crmAvgRepurchaseRow" style="display:none;margin-top:16px;">
-        <div class="card" style="border-color:rgba(74,222,128,0.3);background:rgba(74,222,128,0.04);">
-          <div class="card-title" style="color:var(--green);">อัตราการซื้อซ้ำเฉลี่ย (สินค้านี้)</div>
-          <div class="kpi-value" id="crm-avg-repurchase" style="color:var(--green);">—</div>
-          <div class="kpi-sub">เฉลี่ยจากทุกช่วงที่ลูกค้ากลับมาซื้อซ้ำจริง — ใช้กำหนดรอบโทรตาม</div>
-        </div>
-        <div class="card">
-          <div class="card-title">ลูกค้าที่ซื้อสินค้านี้ในช่วงที่เลือก <span class="pr-i" data-tip="นับเฉพาะลูกค้าที่มีออเดอร์ที่มีสินค้าที่เลือกในช่วงวันที่นี้ (เลือกหลายสินค้า = มีตัวใดตัวหนึ่ง) · ซื้อหลายออเดอร์ในวันเดียวกันนับเป็น 1 ครั้ง · ไม่รวมออเดอร์ยกเลิก / ตีกลับ · ตัวเลขด้านบนนับลูกค้าที่เคยซื้อสินค้านี้แล้วมีออเดอร์ใดก็ได้ในช่วงนี้ จึงอาจมากกว่า" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div>
-          <div class="kpi-value" id="crm-product-customers">—</div>
-          <div class="kpi-sub" id="crm-product-repeat-pct">— ซื้อซ้ำ 2+ ครั้ง</div>
-        </div>
-      </div>
-      <div class="grid-2">
-        <section class="card sa-panel"><div class="sa-ph"><h2 id="ttlCRMTrend">ลูกค้าใหม่ vs ลูกค้าเก่าที่กลับมาซื้อ (รายเดือน)</h2></div><div class="chart-wrap chart-wrap-lg"><canvas id="chartCRMTrend"></canvas></div></section>
-        <div class="card sa-panel">
-          <div class="sa-ph"><h2>แบ่งกลุ่มตามจำนวนครั้งที่ซื้อ (ตลอดประวัติ) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>จำนวนครั้งที่ซื้อ</b> = ออเดอร์ทั้งหมดของเบอร์นั้น ตั้งแต่มีข้อมูลถึงวันสุดท้ายที่เลือก<br><b>ซื้อครั้งเดียว</b> = ลูกค้าใหม่ที่ซื้อแค่ 1 ครั้ง · ลูกค้าใหม่ที่ซื้อซ้ำในช่วงนี้แล้วอยู่กลุ่ม 2 ครั้งขึ้นไป จึงน้อยกว่าลูกค้าใหม่ในกราฟด้านบน<br><b>ยอดซื้อรวม</b> = เฉพาะในช่วงที่เลือก · <b>ไม่รวม</b> ออเดอร์ยกเลิก / คืน และเพจที่ไม่ใช่ยอดขาย</span></span> <span class="sa-note">กดกลุ่มเพื่อดูรายชื่อ</span></h2></div>
-          <div id="crmGroups"></div>
-        </div>
-      </div>
-      <div class="card" id="crmDetailCard" style="display:none;margin-top:20px;">
-        <div class="section-header"><div class="section-title" id="crmDetailTitle">รายชื่อลูกค้า</div><button class="btn btn-primary" onclick="exportCRMDetail()"><i class="ui-ic ic-dl"></i> Export CSV (ทั้งหมด)</button></div>
-        <div class="table-wrap">
-          <table id="tblCRMDetail" data-no-page>
-            <thead><tr id="crmDetailHead"><th>#</th><th>เบอร์โทร</th><th>ชื่อลูกค้า</th><th>ซื้อมาแล้ว (ครั้ง)</th><th>ประวัติการซื้อในช่วงนี้ (วันที่ / โปรที่ซื้อ / ยอด)</th><th>ยอดซื้อในช่วงนี้</th><th>ซื้อล่าสุด (ในช่วงนี้)</th><th>ห่างจากวันนี้ (วัน)</th><th>สถานะรอบซื้อซ้ำ</th></tr></thead>
-            <tbody id="tbodyCRMDetail"></tbody>
-          </table>
-        </div>
-        <div id="crmDetailPager"></div>
-      </div>
-    </div>
-
+    <div class="page" id="page-crm"><div id="crm-root"></div></div>   <!-- (2026-12-24) หน้าอยู่ใน crm.js -->
     <div class="page" id="page-neverbought">
       <div class="card crm-filter" style="margin-bottom:16px;">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
@@ -2085,8 +2022,6 @@ let skuData = [];
 let filteredSkuData = [];
 let productsMap = {};      // parent_sku -> product_name
 let provinceRegionMap = {}; // province -> region
-let crmRawData = {};
-let crmDetailData = [];
 let skuRevenueAll = [];   // จาก sku_revenue table — ยอดขาย/จำนวนชิ้นที่ "แกะจากโปรแล้ว" (revenue_share ต่อ SKU จริง) แหล่งเดียวกับหน้าต้นทุนสินค้า/ยอดขายแยก SKU
 let freeSampleRows = []; // ออเดอร์ที่เป็นตัวอย่าง/รีวิวที่ส่งฟรี ไม่ใช่ยอดขายจริง — รวมจากหลายช่องทาง (TikTok revenue=0, Facebook รีวิว ฟีมิคส์) ถูกตัดออกจาก skuRevenueAll แล้ว เก็บแยกไว้โชว์ต่างหาก
 let orderIdToPromo = {};  // order_id -> sku_promotion (มาจาก orders) ใช้ label ชื่อโปรในตาราง promotion ของหน้าวิเคราะห์ SKU
@@ -2107,8 +2042,6 @@ function debounce(fn, ms = 250) {
   return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
 }
 const debouncedFilterPtAddDropdown = debounce(() => filterPtAddDropdown());
-const debouncedFilterCrmProductDropdown = debounce(() => filterCrmProductDropdown());
-const debouncedOnCrmRecencyChange = debounce(() => onCrmRecencyChange());
 const debouncedFilterNbProductDropdown = debounce(() => filterNbProductDropdown());
 const debouncedFilterFlowSkuDropdown = debounce(() => filterFlowSkuDropdown());
 const debouncedTtaCreatorAndTable = debounce(() => { renderTtaCreatorSummary(); renderTtaTable(); });
@@ -5829,98 +5762,6 @@ function renderGeo() {
   document.getElementById('upcountry-orders').textContent = fmt(upOrd) + ' ออเดอร์';
 }
 
-// ===== CRM
-let crmSelectedSKUs = [];
-let crmMaxDaysSince = null;
-
-// ลูกค้าที่ "เคยซื้อสินค้าที่เลือกไว้ครบทุกตัว" ในประวัติทั้งหมด (ไม่จำกัดช่วงวันที่ที่เลือกบนหน้าจอ, ไม่ต้องซื้อพร้อมกัน)
-// return null = ไม่ได้เลือกสินค้าอะไรเลย (ไม่ต้องกรอง)
-function getCrmEligiblePhones() {
-  if (!crmSelectedSKUs.length) return null;
-  const customers = getFbCustomerCache();
-  const selectedUpper = crmSelectedSKUs.map(s => s.toUpperCase());
-  const eligible = new Set();
-  Object.entries(customers).forEach(([phone, v]) => {
-    if (selectedUpper.every(sku => v.skus.has(sku))) eligible.add(phone);
-  });
-  return eligible;
-}
-
-function renderCRMTrendChart() {
-  let base = fbOrders.filter(r => shouldIncludeRow(r));   // เฟส 4: ออเดอร์ FB ทั้งประวัติ (โหลดเมื่อเปิดหน้า)
-  const eligiblePhones = getCrmEligiblePhones();
-  if (eligiblePhones) base = base.filter(r => eligiblePhones.has(r.phone));
-
-  const firstPurchaseByPhone = {};
-  base.forEach(r => {
-    const phone = r.phone || '';
-    if (!phone || phone.length < 5 || !r.date) return;
-    if (!firstPurchaseByPhone[phone] || r.date < firstPurchaseByPhone[phone]) firstPurchaseByPhone[phone] = r.date;
-  });
-
-  const from = getDateValue('From'), to = getDateValue('To');
-  // (2026-09-30) ช่วงไม่เกิน 1 เดือน → รายวัน (ลูกค้าใหม่ = ซื้อครั้งแรกวันนั้น · ลูกค้าเก่า = เคยซื้อก่อนวันนั้น)
-  const gCrm = effGrain('month');
-  const monthsToShow = gCrm === 'day'
-    ? (() => { const out = []; for (let t = new Date(from + 'T00:00:00'); t <= new Date(to + 'T00:00:00'); t.setDate(t.getDate() + 1)) out.push(`${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`); return out; })()
-    : getMonthsInRange(from, to);
-
-  const newByMonth = {}, returningByMonth = {};
-  monthsToShow.forEach(m => { newByMonth[m] = new Set(); returningByMonth[m] = new Set(); });
-
-  base.forEach(r => {
-    const phone = r.phone || '';
-    if (!phone || phone.length < 5 || !r.date) return;
-    const month = grainKeyOf(r.date, gCrm);
-    if (!(month in newByMonth)) return;
-    if (firstPurchaseByPhone[phone] === undefined) return;
-    const first = grainKeyOf(firstPurchaseByPhone[phone], gCrm);
-    if (first === month) newByMonth[month].add(phone);
-    else if (first < month) returningByMonth[month].add(phone);
-  });
-
-  { const t = document.getElementById('ttlCRMTrend'); if (t) t.textContent = `เทรนด์ลูกค้าใหม่ vs ลูกค้าเก่าที่กลับมาซื้อ (${gCrm === 'day' ? 'รายวัน' : 'รายเดือน'})`; }
-  const monthLabels = monthsToShow.map(m => { if (gCrm === 'day') return grainDayLabel(m); const [y, mo] = m.split('-'); return MONTHS_TH[parseInt(mo)-1] + ' ' + y; });
-  const newCounts = monthsToShow.map(m => newByMonth[m].size);
-  const returningCounts = monthsToShow.map(m => returningByMonth[m].size);
-  const returningPct = monthsToShow.map((m, i) => {
-    const total = newCounts[i] + returningCounts[i];
-    return total ? Math.round((returningCounts[i] / total) * 100) : null;
-  });
-  // (2026-11-17) เปลี่ยนจากกราฟแท่งเป็นกราฟเส้นตามกติกาทั้งเว็บ · วันท้ายที่ยังไม่มีออเดอร์เข้า (ยังไม่ได้อัปโหลด) ไม่วาดเส้น — เดิมลากลงไปที่ 0
-  { let last = monthsToShow.length - 1; while (last >= 0 && !(newCounts[last] + returningCounts[last] > 0)) last--;
-    for (let i = last + 1; i < monthsToShow.length; i++) { newCounts[i] = null; returningCounts[i] = null; returningPct[i] = null; } }
-
-  // (2026-12-19) ช่วงสุดท้ายยังไม่จบ (รายวัน = วันนี้ · รายเดือน = เดือนนี้) → เส้นประ แบบหน้าอื่น (เดิมเส้นทึบดิ่งลงเหมือนลูกค้าหาย)
-  const crmSeg = (() => { let li = monthsToShow.length - 1; while (li > 0 && newCounts[li] == null) li--; const k = String(monthsToShow[li] || ''), td = fmtDateISO(new Date());
-    return li > 0 && (gCrm === 'day' ? k >= td : k.length === 7 && k >= td.slice(0, 7)) ? { borderDash: c => c.p1DataIndex === li ? [5, 4] : undefined } : undefined; })();
-  if (charts['chartCRMTrend']) charts['chartCRMTrend'].destroy();
-  const ctx = document.getElementById('chartCRMTrend');
-  if (!ctx) return;
-  charts['chartCRMTrend'] = new Chart(ctx, {
-    data: {
-      labels: monthLabels,
-      datasets: [
-        { type: 'line', label: 'ลูกค้าใหม่', data: newCounts, backgroundColor: '#60a5fa', borderColor: '#60a5fa', borderWidth: 2, pointRadius: 2.5, tension: 0.3, yAxisID: 'y', segment: crmSeg },
-        { type: 'line', label: 'ลูกค้าเก่าที่กลับมาซื้อ', data: returningCounts, backgroundColor: '#4ade80', borderColor: '#4ade80', borderWidth: 2, pointRadius: 2.5, tension: 0.3, yAxisID: 'y', segment: crmSeg },
-        { type: 'line', label: '% ลูกค้าเก่าที่กลับมา (แกนขวา)', data: returningPct, borderColor: '#c8a96e', backgroundColor: '#c8a96e', borderWidth: 2, borderDash: [5, 4], pointRadius: 2.5, pointBackgroundColor: '#c8a96e', tension: 0.3, yAxisID: 'y2' }
-      ]
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-      plugins: {
-        legend: { labels: { color: chartLegendColor(), font: { family: 'Sarabun', size: 11 }, boxWidth: 12 } },
-        tooltip: { callbacks: { label: ctx => ctx.datasetIndex === 2 ? ` % ลูกค้าเก่าที่กลับมา: ${ctx.raw}%` : ` ${ctx.dataset.label}: ${fmt(ctx.raw)} คน` } }
-      },
-      scales: {
-        x: { ticks: { color: chartTickColor(), font: { family: 'Sarabun', size: 10 } }, grid: { color: chartGridColor() } },
-        y: { position: 'left', beginAtZero: true, ticks: { color: chartTickColor(), font: { size: 10 } }, grid: { color: chartGridColor() } },
-        y2: { position: 'right', beginAtZero: true, ticks: { color: '#c8a96e', font: { size: 10, weight: '600' }, callback: v => v + '%' }, grid: { display: false } }
-      }
-    }
-  });
-}
-
 // ===== ลูกค้า Facebook cache ที่ใช้ร่วมกัน (CRM + ลูกค้าที่ยังไม่ซื้อ) =====
 // { phone: {name, orders, rev, lastDate, skus:Set} } — สร้างครั้งเดียว ไม่สแกน allData ใหม่ทุกครั้งที่คลิกเลือก/ลบสินค้า
 let _fbCustomerCache = null;
@@ -6064,233 +5905,24 @@ function exportNbCSV(onlyActive) {
   downloadCSV(rows, `ลูกค้ายังไม่ซื้อ_${prod}${onlyActive ? '_ซื้อใน90วัน' : ''}.csv`);
 }
 
-function renderCRM() {
-  if (!fbPageReady('crm', renderCRM)) { fbMetricSkel(document.querySelector('#page-crm .sa-hero')); document.getElementById('crmGroups').innerHTML = '<div class="empty">กำลังโหลดออเดอร์ Facebook (ครั้งแรกของ session)...</div>'; return; }
-  let d = fbOrdersFiltered();   // เฟส 4
-  const eligiblePhones = getCrmEligiblePhones();
-  if (eligiblePhones) d = d.filter(r => eligiblePhones.has(r.phone));
-
-  renderCRMTrendChart();
-
-  const byPhoneAll = {};
-  d.forEach(r => {
-    const phone = r.phone || '';
-    if (!phone || phone.length < 5) return;
-    if (!byPhoneAll[phone]) byPhoneAll[phone] = { orders: [], name: r.customer_name || '', seenOrderIds: new Set() };
-    const oid = r.order_id || `${r.date}-${r.sku_promotion}-${r.revenue}`;
-    if (byPhoneAll[phone].seenOrderIds.has(oid)) return;
-    byPhoneAll[phone].seenOrderIds.add(oid);
-    byPhoneAll[phone].orders.push(r);
-    if (!byPhoneAll[phone].name && r.customer_name) byPhoneAll[phone].name = r.customer_name;
-  });
-
-  const today = new Date(); today.setHours(0,0,0,0); // ตัดเวลาออก เหลือแค่เที่ยงคืนวันนี้ (ท้องถิ่น) กัน daysSince เพี้ยนตามเวลาปัจจุบันที่กดดู
-  let byPhone = byPhoneAll;
-  if (crmMaxDaysSince !== null) {
-    byPhone = {};
-    Object.entries(byPhoneAll).forEach(([phone, v]) => {
-      const lastDate = v.orders.map(o => o.date).filter(Boolean).sort().reverse()[0];
-      if (!lastDate) return;
-      const daysSince = Math.floor((today - parseDateLocal(lastDate)) / 86400000);
-      if (daysSince <= crmMaxDaysSince) byPhone[phone] = v;
-    });
-  }
-
-  crmRawData = byPhone;
-  // (2026-12-08) นับตลอดประวัติ (ถึงวันสุดท้ายของช่วง): ซื้อครั้งแรกเมื่อไร + ซื้อมาแล้วกี่ครั้ง → "ลูกค้าเก่าที่กลับมาซื้อ" นับแบบเดียวกับกราฟ / หน้าเส้นทางซื้อซ้ำ (เดิมนับเฉพาะซื้อ 2 ครั้งในช่วงที่เลือก)
-  const crmFrom = getDateValue('From'), crmTo = getDateValue('To'), life = {};
-  fbOrders.forEach(r => { const p = r.phone || ''; if (!byPhone[p] || !r.date || r.date > crmTo || !shouldIncludeRow(r)) return;
-    const L = life[p] || (life[p] = { first: r.date, ids: new Set() }); if (r.date < L.first) L.first = r.date; L.ids.add(r.order_id || `${r.date}-${r.sku_promotion}-${r.revenue}`); });
-  const lifeN = p => Math.max((life[p] && life[p].ids.size) || 0, byPhone[p].orders.length);
-  const totalCustomers = Object.keys(byPhone).length;
-  const repeatCustomers = Object.keys(byPhone).filter(p => life[p] && life[p].first < crmFrom).length;
-  const maxPurchases = Math.max(...Object.keys(byPhone).map(lifeN), 0);
-
-  document.getElementById('crm-total-label').textContent = crmSelectedSKUs.length ? `ลูกค้าที่ซื้อ "${crmSelectedSKUs.map(skuToName).join(' / ')}"` : 'ลูกค้า Facebook ทั้งหมด';
-  document.getElementById('crm-total').textContent = fmt(totalCustomers);
-  document.getElementById('crm-repeat').textContent = fmt(repeatCustomers);
-  document.getElementById('crm-repeat-pct').textContent = fmtPct(repeatCustomers, totalCustomers) + ' ของทั้งหมด';
-  document.getElementById('crm-max').textContent = fmt(maxPurchases);
-
-  const avgRow = document.getElementById('crmAvgRepurchaseRow');
-  window._crmAvgGap = null;
-  if (crmSelectedSKUs.length) {
-    avgRow.style.display = 'grid';
-    // (2026-12-03) การ์ด "สินค้านี้" นับเฉพาะออเดอร์ที่มีสินค้าที่เลือก (เดิมนับทุกออเดอร์ของลูกค้าคนนั้น)
-    const selU = new Set(crmSelectedSKUs.map(s => s.toUpperCase()));
-    const hasSel = o => (o.sku_promotion || '').split('+').some(x => selU.has(x.trim().replace(/x\d+$/i, '').trim().toUpperCase()));
-    const selDates = c => [...new Set(c.orders.filter(hasSel).map(o => o.date).filter(Boolean))].sort();   // นับวันละ 1 ครั้ง
-    let gaps = [];
-    Object.values(byPhone).forEach(c => {
-      const dates = selDates(c);
-      for (let i = 1; i < dates.length; i++) {
-        gaps.push((new Date(dates[i]) - new Date(dates[i-1])) / 86400000);
-      }
-    });
-    const avgGap = gaps.length ? (gaps.reduce((s,v)=>s+v,0) / gaps.length) : null;
-    window._crmAvgGap = avgGap;
-    document.getElementById('crm-avg-repurchase').textContent = avgGap !== null ? avgGap.toFixed(1) + ' วัน' : 'ยังไม่มีลูกค้าซื้อซ้ำ';
-    const pc = Object.values(byPhone).map(v => selDates(v).length).filter(n => n > 0), pRep = pc.filter(n => n >= 2).length;
-    document.getElementById('crm-product-customers').textContent = fmt(pc.length);
-    document.getElementById('crm-product-repeat-pct').textContent = `${fmt(pRep)} คน ซื้อสินค้านี้ซ้ำ 2+ ครั้ง (${fmtPct(pRep, pc.length)})`;
-  } else {
-    avgRow.style.display = 'none';
-  }
-
-  const headRow = document.getElementById('crmDetailHead');
-  if (headRow) {
-    const base = '<th>#</th><th>เบอร์โทร</th><th>ชื่อลูกค้า</th><th>ซื้อมาแล้ว (ครั้ง)</th><th>ประวัติการซื้อในช่วงนี้ (วันที่ / โปรที่ซื้อ / ยอด)</th><th>ยอดซื้อในช่วงนี้</th><th>ซื้อล่าสุด (ในช่วงนี้)</th><th>ห่างจากวันนี้ (วัน)</th>';
-    headRow.innerHTML = base + (window._crmAvgGap !== null ? '<th>สถานะรอบซื้อซ้ำ</th>' : '');
-  }
-
-  const groups = {};
-  Object.entries(byPhone).forEach(([phone, v]) => {
-    const cnt = lifeN(phone);   // ซื้อมาแล้วกี่ครั้ง (ตลอดประวัติ)
-    const key = cnt <= 5 ? String(cnt) : cnt <= 10 ? '6-10' : cnt <= 20 ? '11-20' : '21+';
-    if (!groups[key]) groups[key] = [];
-    groups[key].push({ phone, ...v, life: cnt });
-  });
-  const sortedKeys = Object.keys(groups).sort((a, b) => {
-    const toNum = k => k === '21+' ? 100 : k === '11-20' ? 15 : k === '6-10' ? 8 : parseInt(k);
-    return toNum(a) - toNum(b);
-  });
-  const groupLabels = { '1':'ซื้อครั้งเดียว','2':'ซื้อมาแล้ว 2 ครั้ง','3':'ซื้อมาแล้ว 3 ครั้ง','4':'ซื้อมาแล้ว 4 ครั้ง','5':'ซื้อมาแล้ว 5 ครั้ง','6-10':'ซื้อมาแล้ว 6-10 ครั้ง','11-20':'ซื้อมาแล้ว 11-20 ครั้ง','21+':'ซื้อมาแล้ว 21+ ครั้ง' };
-
-  // (2026-11-03) กล่องสีหลายใบ → ตารางเดียว (กลุ่ม · ลูกค้า · สัดส่วน) กดแถวเพื่อดูรายชื่อ · แถวรวมล่างสุด = ลูกค้าทั้งหมด
-  const gRev = k => groups[k].reduce((a, c) => a + (c.orders || []).reduce((b, o) => b + (+o.revenue || 0), 0), 0), allRev = sortedKeys.reduce((a, k) => a + gRev(k), 0);
-  document.getElementById('crmGroups').innerHTML = sortedKeys.length ? `<table class="ui-table sa-tbl" style="width:100%;" data-no-sort data-no-page><thead><tr><th class="l">กลุ่ม</th><th class="num">ลูกค้า (คน)</th><th class="l">สัดส่วนลูกค้า</th><th class="num">ยอดซื้อรวม</th><th class="num">% ของยอด</th></tr></thead><tbody>${sortedKeys.map(k => { const n = groups[k].length, sh = totalCustomers ? n / totalCustomers * 100 : 0, rv = gRev(k);
-      return `<tr style="cursor:pointer;" onclick="showCRMDetail('${k}')" title="กดเพื่อดูรายชื่อ"><td class="l">${groupLabels[k] || 'ซื้อ ' + k + ' ครั้ง'}</td><td class="num">${fmt(n)}</td><td class="l"><span class="sa-bar"><b style="width:${Math.min(100, sh).toFixed(1)}%;background:var(--ch-facebook,#1877F2);"></b></span>${sh.toFixed(1)}%</td><td class="num">${fmt(rv)}</td><td class="num">${allRev ? (rv / allRev * 100).toFixed(1) + '%' : '—'}</td></tr>`; }).join('')}</tbody>
-    <tfoot><tr><td class="l">รวม</td><td class="num">${fmt(totalCustomers)}</td><td class="l">100%</td><td class="num">${fmt(allRev)}</td><td class="num">100%</td></tr></tfoot></table>
-    <div class="crm-gnote">${(() => { const av = document.getElementById('crm-avg-rev'); if (av) av.textContent = totalCustomers ? fmt(allRev / totalCustomers) : '—'; const rep = sortedKeys.filter(k => k !== '1'), rc = rep.reduce((a, k) => a + groups[k].length, 0), rr = rep.reduce((a, k) => a + gRev(k), 0);
-      return totalCustomers && allRev ? `ลูกค้าที่เคยซื้อมากกว่า 1 ครั้ง <b>${(rc / totalCustomers * 100).toFixed(0)}%</b> ของลูกค้า สร้างยอด <b>${(rr / allRev * 100).toFixed(0)}%</b> ของยอดซื้อทั้งหมดในช่วงนี้` : ''; })()}</div>` : '<div class="empty">ไม่มีข้อมูลลูกค้า' + (crmSelectedSKUs.length ? 'ที่ซื้อสินค้านี้' : ' Facebook') + (crmMaxDaysSince !== null ? ` (ในช่วง ${crmMaxDaysSince} วัน)` : '') + '</div>';
-
-  window._crmGroups = groups;
-  window._crmGroupLabels = groupLabels;
+// ===== CRM — (2026-12-24) หน้าแบบใหม่อยู่ใน crm.js =====
+function loadCrmJs() {
+  if (window.CrmPage) return Promise.resolve();
+  return loadCrmJs._p = loadCrmJs._p || loadSalesJs().then(() => new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'crm.js?v=1'; s.onload = res; s.onerror = () => rej(new Error('โหลดหน้า CRM ไม่สำเร็จ'));
+    document.body.appendChild(s);
+  })).catch(e => { loadCrmJs._p = null; throw e; });
 }
-
-function onCrmRecencyChange() {
-  const v = document.getElementById('crmRecencyFilter')?.value;
-  crmMaxDaysSince = v ? parseInt(v) : null;
-  document.getElementById('crmRecencyClearBtn').style.display = crmMaxDaysSince !== null ? 'inline-flex' : 'none';
-  document.getElementById('crmDetailCard').style.display = 'none';
-  renderCRM();
-}
-function clearCrmRecency() {
-  crmMaxDaysSince = null;
-  document.getElementById('crmRecencyFilter').value = '';
-  document.getElementById('crmRecencyClearBtn').style.display = 'none';
-  document.getElementById('crmDetailCard').style.display = 'none';
-  renderCRM();
-}
-
-function showCRMDetail(key) {
-  const groups = window._crmGroups, labels = window._crmGroupLabels;
-  if (!groups || !groups[key]) return;
-  document.querySelectorAll('.crm-group-row').forEach(el => el.classList.remove('selected'));
-  if (event?.currentTarget) event.currentTarget.classList.add('selected');
-  const customers = groups[key];
-  document.getElementById('crmDetailTitle').textContent = `รายชื่อลูกค้า — ${labels[key] || key} (${fmt(customers.length)} คน)${crmSelectedSKUs.length ? ' · สินค้า: ' + crmSelectedSKUs.map(skuToName).join(' / ') : ''}${crmMaxDaysSince !== null ? ' · ซื้อล่าสุดไม่เกิน ' + crmMaxDaysSince + ' วัน' : ''}`;
-  document.getElementById('crmDetailCard').style.display = 'block';
-
-  const today = new Date(); today.setHours(0,0,0,0); // ตัดเวลาออก เหลือแค่เที่ยงคืนวันนี้ (ท้องถิ่น) กัน daysSince เพี้ยนตามเวลาปัจจุบันที่กดดู
-  const avgGap = window._crmAvgGap;
-  crmDetailData = customers.map(c => {
-    const sortedOrders = [...c.orders].sort((a,b) => (a.date||'').localeCompare(b.date||''));
-    const history = sortedOrders.map(o => `${o.date||'-'} (${o.sku_promotion||'-'}, ${fmt(Math.round(parseFloat(o.revenue)||0))})`).join(' | ');
-    const revenue = sortedOrders.reduce((s, r) => s + (parseFloat(r.revenue) || 0), 0);
-    const lastDate = sortedOrders.map(r => r.date).filter(Boolean).sort().reverse()[0] || '';
-    const daysSince = lastDate ? Math.floor((today - parseDateLocal(lastDate)) / 86400000) : null;
-    let statusText = '—', statusColor = 'var(--text3)';
-    if (avgGap !== null && daysSince !== null) {
-      const diff = daysSince - avgGap;
-      if (diff >= 0) { statusText = `เกินรอบไปแล้ว ${Math.round(diff)} วัน`; statusColor = 'var(--red)'; }
-      else { statusText = `ยังไม่ถึงรอบ (อีก ${Math.round(-diff)} วัน)`; statusColor = 'var(--green)'; }
-    }
-    return { phone: c.phone, name: c.name, count: c.life || c.orders.length, history, revenue, lastDate: lastDate || '—', daysSince, statusText, statusColor };
-  }).sort((a, b) => b.count - a.count);
-
-  _crmDetAvg = avgGap; crmDetGo(1);
-  document.getElementById('crmDetailCard').scrollIntoView({ behavior: 'smooth' });
-}
-let _crmDetPg = 1, _crmDetAvg = null;
-function crmDetGo(p) {   // (2026-12-03) แบ่งหน้าแทนตัด 300 แถว + กล่องเลื่อน
-  const avgGap = _crmDetAvg, per = pgSize(), pages = Math.max(1, Math.ceil(crmDetailData.length / per)); _crmDetPg = Math.min(Math.max(1, p), pages);
-  const off = (_crmDetPg - 1) * per;
-  document.getElementById('tbodyCRMDetail').innerHTML = crmDetailData.slice(off, off + per).map((c, i) => `
-    <tr>
-      <td>${off+i+1}</td>
-      <td style="font-family:'Sarabun',sans-serif;font-size:11px;">${c.phone}</td>
-      <td>${escHtml(c.name) || '—'}</td>
-      <td>${fmt(c.count)} ครั้ง</td>
-      <td style="font-size:11px;white-space:normal;max-width:420px;">${c.history}</td>
-      <td>${fmt(c.revenue)}</td>
-      <td>${c.lastDate}</td>
-      <td>${c.daysSince !== null ? fmt(c.daysSince) + ' วัน' : '—'}</td>
-      ${avgGap !== null ? `<td style="color:${c.statusColor};font-weight:600;">${c.statusText}</td>` : ''}
-    </tr>`).join('');
-  renderPagerHtml('crmDetailPager', _crmDetPg, pages, 'crmDetGo');
-}
-
-function exportCRMDetail() {
-  if (!crmDetailData.length) return;
-  const avgGap = window._crmAvgGap;
-  const headers = ['เบอร์โทร','ชื่อลูกค้า','ซื้อมาแล้ว (ครั้ง)','ประวัติการซื้อในช่วงนี้','ยอดซื้อในช่วงนี้','ซื้อล่าสุด (ในช่วงนี้)','ห่างจากวันนี้(วัน)'];
-  if (avgGap !== null) headers.push('สถานะรอบซื้อซ้ำ');
-  const rows = [headers];
-  crmDetailData.forEach(c => {
-    const row = [c.phone, c.name, c.count, c.history, c.revenue, c.lastDate, c.daysSince ?? ''];
-    if (avgGap !== null) row.push(c.statusText);
-    rows.push(row);
-  });
-  downloadCSV(rows, 'crm_export' + (crmSelectedSKUs.length ? '_' + crmSelectedSKUs.join('-') : '') + '.csv');
-}
-
-// ===== CRM Product Search =====
-function filterCrmProductDropdown() {
-  const q = (document.getElementById('crmProductSearch')?.value || '').toLowerCase();
-  showCrmProductDropdown();
-  const list = document.getElementById('crmProductDropdown');
-  if (!list) return;
-  const allSKUs = Object.keys(productsMap).length ? Object.keys(productsMap) :
-    [...new Set(allData.flatMap(r => (r.sku_promotion||'').split('+').map(s=>s.trim().replace(/x\d+$/i,'').trim()).filter(Boolean)))].sort();
-  const filtered = allSKUs.filter(sku => {
-    const thaiName = skuToName(sku).toLowerCase();
-    return (thaiName.includes(q) || sku.toLowerCase().includes(q)) && !crmSelectedSKUs.includes(sku);
-  });
-  list.innerHTML = filtered.slice(0,25).map(sku => `
-    <div onclick="addCrmProduct('${sku}')" style="padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--border);" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
-      <div style="font-size:13px;color:var(--text);">${skuToName(sku)}</div>
-      <div style="font-size:11px;color:var(--text3);font-family:'Sarabun',sans-serif;margin-top:1px;">${sku}</div>
-    </div>`).join('') || '<div style="padding:8px 12px;color:var(--text3);font-size:12px;">ไม่พบสินค้า</div>';
-}
-function showCrmProductDropdown() { const l=document.getElementById('crmProductDropdown'); if(l) l.style.display='block'; }
-function hideCrmProductDropdown() { const l=document.getElementById('crmProductDropdown'); if(l) l.style.display='none'; }
-
-function addCrmProduct(sku) {
-  if (crmSelectedSKUs.includes(sku)) return;
-  crmSelectedSKUs.push(sku);
-  const inp = document.getElementById('crmProductSearch'); if (inp) inp.value = '';
-  renderCrmProductChips();
-  filterCrmProductDropdown();
-  document.getElementById('crmDetailCard').style.display = 'none';
-}
-function removeCrmProduct(sku) {
-  crmSelectedSKUs = crmSelectedSKUs.filter(s => s !== sku);
-  renderCrmProductChips();
-  document.getElementById('crmDetailCard').style.display = 'none';
-}
-function renderCrmProductChips() {
-  const el = document.getElementById('crmProductChips'); if (!el) return;
-  el.innerHTML = crmSelectedSKUs.map((sku, i) => `<span class="sku-chip selected" style="background:${COLORS[i%COLORS.length]};" onclick="removeCrmProduct('${sku}')">${skuToName(sku)} <span style="font-family:'Sarabun',sans-serif;font-size:11px;opacity:0.8;">(${sku})</span> ✕</span>`).join('');
-  document.getElementById('crmProductClearBtn').style.display = crmSelectedSKUs.length ? 'inline-flex' : 'none';
-}
-
-function clearCrmProduct() {
-  crmSelectedSKUs = [];
-  renderCrmProductChips();
-  document.getElementById('crmProductClearBtn').style.display = 'none';
-  document.getElementById('crmDetailCard').style.display = 'none';
-  renderCRM();
+async function renderCRM() {
+  const root = document.getElementById('crm-root'), fail = e => { console.error(e); root.innerHTML = `<div class="error-banner" style="display:block;">${ttcEsc(e.message || e)}</div>`; };
+  try {
+    await loadCrmJs(); if (currentPage !== 'crm') return;
+    window.CrmPage.shell(root);
+    if (!fbPageReady('crm', renderCRM) || !giftSkusReady(() => { if (currentPage === 'crm') renderCRM(); })) return;
+    const f = getDateValue('From'), t = getDateValue('To');
+    await ensureSalesDone();
+    if (currentPage === 'crm' && getDateValue('From') === f && getDateValue('To') === t) window.CrmPage.render({ root, from: f, to: t });
+  } catch (e) { fail(e); }
 }
 
 // ===== EXPORT HELPERS =====

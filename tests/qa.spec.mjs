@@ -152,7 +152,7 @@ test('จำลองการใช้งานทุกหน้า', async ({
     ['ค่า Ads Facebook', [['fbhub', 'ค่า Ads'], ['fbads', 'ค่า Ads Facebook รวม']]],
     ['% ค่า Ads Facebook', [['fbhub', '% ค่า Ads'], ['fbads', '% ค่า Ads']]],
     ['คนทักจาก Meta', [['fbhub', 'คนทักจาก Meta'], ['fbads', 'ทักแชท']]],
-    ['ลูกค้า Facebook', [['fbhub', 'ลูกค้า Facebook'], ['crm', 'ลูกค้า Facebook ทั้งหมด']]],
+    ['ลูกค้า Facebook', [['fbhub', 'ลูกค้า Facebook'], ['crm', 'ลูกค้า Facebook']]],
     ['ยอดขาย Shopee', [['shhub', 'ยอดขาย'], ['shads', 'ยอดขายจริง Shopee']]],
     ['ค่า Ads Shopee', [['shhub', 'ค่า Ads'], ['shads', 'ค่า Ads รวมทุกประเภท']]],
     ['% ค่า Ads Shopee', [['shhub', '% ค่า Ads'], ['shads', '% ค่า Ads']]],
