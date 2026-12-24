@@ -5919,9 +5919,9 @@ async function renderCRM() {
     await loadCrmJs(); if (currentPage !== 'crm') return;
     window.CrmPage.shell(root);
     if (!fbPageReady('crm', renderCRM) || !giftSkusReady(() => { if (currentPage === 'crm') renderCRM(); })) return;
-    const f = getDateValue('From'), t = getDateValue('To');
+    const f = getDateValue('From'), t = getDateValue('To'), seq = renderCRM._seq = (renderCRM._seq || 0) + 1;
     await ensureSalesDone();
-    if (currentPage === 'crm' && getDateValue('From') === f && getDateValue('To') === t) window.CrmPage.render({ root, from: f, to: t });
+    if (currentPage === 'crm' && seq === renderCRM._seq) window.CrmPage.render({ root, from: f, to: t });
   } catch (e) { fail(e); }
 }
 
