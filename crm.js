@@ -209,7 +209,7 @@ body .cr .cr-t tr:not([data-g]):not([data-p]):not(.hs):hover td{background:none}
     $('lst').textContent = 'รายชื่อลูกค้า: ' + selTitle(I); $('lsn').textContent = fmt(rows.length) + ' คน';
     const T = $('ls'), H = [['nm', 'ชื่อลูกค้า'], ['', 'เบอร์โทร'], ['n', 'ซื้อแล้ว'], ['', 'ซื้อล่าสุด'], ['rev', 'ยอดซื้อสะสม'], ['ago', 'ห่างจากวันนี้'], ...(st ? [['', 'รอบซื้อซ้ำของสินค้า']] : [])], q = S.sort;
     T.querySelectorAll('colgroup').forEach(x => x.remove());
-    T.insertAdjacentHTML('afterbegin', `<colgroup>${(st ? [20, 12, 9, 25, 12, 11, 11] : [22, 14, 10, 28, 13, 13]).map(x => `<col style="width:${x}%">`).join('')}</colgroup>`);
+    T.insertAdjacentHTML('afterbegin', `<colgroup>${(st ? [19, 11, 8, 23, 11, 12, 16] : [22, 14, 10, 28, 13, 13]).map(x => `<col style="width:${x}%">`).join('')}</colgroup>`);
     T.tHead.innerHTML = `<tr>${H.map(([k, l]) => `<th${k && q.k === k ? ` aria-sort="${q.d > 0 ? 'ascending' : 'descending'}"` : ''}>${k ? `<button type="button" data-crs="${k}">${l} ${q.k === k ? (q.d > 0 ? '▲' : '▼') : '⇅'}</button>` : l}</th>`).join('')}</tr>`;
     const off = (S.pg - 1) * S.per;
     T.tBodies[0].innerHTML = rows.slice(off, off + S.per).map(c => { const l = c.o[c.o.length - 1], op = S.open === c.p, x = st ? status(I, c) : null, it = itemTxt(l);
