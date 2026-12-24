@@ -178,9 +178,6 @@ body.light-theme .sa-hero .ui-metric, body.light-theme .sa-strip2 .ui-metric { b
 #page-mthub .grid-2 > .card:has(#tblMtSide.mt-fixed) { display:flex; flex-direction:column; } #page-mthub .grid-2 > .card > .table-wrap:has(#tblMtSide.mt-fixed) { flex:1; } #page-mthub #tblMtSide.mt-fixed { height:100%; }
 .sa-grid2 > .card > .chart-wrap, #page-mthub .grid-2 > .card > .chart-wrap { flex:1 0 auto; }
 .sa-grid2 > .card > .chart-wrap > canvas, #page-mthub .grid-2 > .card > .chart-wrap > canvas { position:absolute; inset:0; }
-/* (2026-11-18) ภาพรวม Facebook มี 8 การ์ด (เพิ่ม คนทักจาก Meta): จอกว้างแถวเดียว · จอปกติ 4 × 2 ไม่ให้การ์ดสุดท้ายตกไปอยู่แถวล่างตัวเดียว */
-#fbhub-ovTiles { grid-template-columns:repeat(4, minmax(0, 1fr)); }
-@media (min-width:1800px) { #fbhub-ovTiles { grid-template-columns:repeat(8, minmax(0, 1fr)); } }
 /* (2026-11-18) แถบ 3 การ์ด: % ค่า Ads กับ ROAS รวมเป็นการ์ดเดียว */
 #tta-hero .sa-md, #tta-kpis .sa-md, #shads-total-card .sa-md, #shads-kpis .sa-md { min-height:20px; }   /* (2026-12-22) เผื่อป้าย ▲▼ / ROAS ที่มาทีหลัง กันกราฟด้านล่างขยับ */
 .sa-hero.sa-hero3 { grid-template-columns:repeat(3, minmax(0, 1fr)) !important; }
@@ -889,7 +886,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.24-e"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.24-f"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1159,35 +1156,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
       </div>
     </div>
     <div class="page" id="page-fbhub">
-      <!-- (2026-10-18) แม่แบบ 1: แผงตัวเลข (รวมค่า Ads + ROAS) · กราฟ · ตารางรายเพจ / ร้าน — วาดโดย sales.js -->
-      <div id="fbhub-ov" style="margin-bottom:20px;"></div>
-
-      <div class="section-divider"><span>Promotion / SKU</span></div><!-- (2026-12-03) ตัวกรองเพจย้ายไปแถบบน (Sub-channel) -->
-
-      <div class="card" style="margin-bottom:20px;">
-        <div class="section-header">
-          <div class="section-title">Top 20 Promotion (รูปแบบที่ลูกค้าสั่งจริง)</div>
-          <button class="btn btn-ghost" onclick="exportTable('tblTopSKUFb')"><i class="ui-ic ic-dl"></i> Export CSV</button>
-        </div>
-        <div class="table-wrap">
-          <table id="tblTopSKUFb">
-            <thead><tr><th>#</th><th onclick="setPromoSort('sku')" style="cursor:pointer;">Promotion (SKU) ⇅</th><th onclick="setPromoSort('name')" style="cursor:pointer;">ชื่อสินค้า (ไทย) ⇅</th><th onclick="setPromoSort('rev')" style="cursor:pointer;">ยอดขาย ⇅</th><th onclick="setPromoSort('ord')" style="cursor:pointer;">ออเดอร์ ⇅</th><th onclick="setPromoSort('aov')" style="cursor:pointer;">AOV ⇅</th><th onclick="setPromoSort('share')" style="cursor:pointer;">สัดส่วน % ⇅</th><th>vs ช่วงก่อน <span class="pr-i" data-tip="เทียบกับช่วงวันเดียวกันของเดือนก่อน เช่น เลือก 1–4 ธ.ค. เทียบกับ 1–4 พ.ย. · เลือกเต็มเดือน เทียบเต็มเดือนก่อน · ช่วงก่อนยาวเท่าวันที่ยอดเข้าครบ (แบบเดียวกับการ์ดด้านบน) · ★ NEW = ช่วงก่อนไม่มียอด">ⓘ</span></th><th>Ranking <span class="pr-i" data-tip="อันดับขึ้น / ลงกี่ขั้น เทียบกับอันดับในช่วงวันเดียวกันของเดือนก่อน · NEW = ช่วงก่อนไม่ติดอันดับ">ⓘ</span></th></tr></thead>
-            <tbody id="tbodyTopSKUFb"><tr><td colspan="9"><span class="skeleton" style="width:60%;"></span></td></tr></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="card" style="margin-bottom:20px;">
-        <div class="section-header">
-          <div class="section-title">Top 20 สินค้าเดี่ยว (จำนวนชิ้นที่ขาย)</div>
-          <button class="btn btn-ghost" onclick="exportTable('tblTopProductFb')"><i class="ui-ic ic-dl"></i> Export CSV</button>
-        </div>
-        <div class="table-wrap">
-          <table id="tblTopProductFb">
-            <thead><tr><th>#</th><th onclick="setProdSort('sku')" style="cursor:pointer;">SKU ⇅</th><th onclick="setProdSort('name')" style="cursor:pointer;">ชื่อสินค้า ⇅</th><th onclick="setProdSort('qty')" style="cursor:pointer;">จำนวนชิ้น ⇅</th><th onclick="setProdSort('share')" style="cursor:pointer;">สัดส่วน % ⇅</th><th>vs ช่วงก่อน <span class="pr-i" data-tip="เทียบกับช่วงวันเดียวกันของเดือนก่อน เช่น เลือก 1–4 ธ.ค. เทียบกับ 1–4 พ.ย. · เลือกเต็มเดือน เทียบเต็มเดือนก่อน · ช่วงก่อนยาวเท่าวันที่ยอดเข้าครบ (แบบเดียวกับการ์ดด้านบน) · ★ NEW = ช่วงก่อนไม่มียอด">ⓘ</span></th><th>Ranking <span class="pr-i" data-tip="อันดับขึ้น / ลงกี่ขั้น เทียบกับอันดับในช่วงวันเดียวกันของเดือนก่อน · NEW = ช่วงก่อนไม่ติดอันดับ">ⓘ</span></th></tr></thead>
-            <tbody id="tbodyTopProductFb"><tr><td colspan="7"><span class="skeleton" style="width:60%;"></span></td></tr></tbody>
-          </table>
-        </div>
-      </div>
+      <div id="fbhub-ov" style="margin-bottom:20px;"></div><!-- (2026-12-24) ทั้งหน้าวาดโดย fbhub.js -->
 
       <div class="card" style="margin-bottom:20px;display:none;" data-hidden-reason="ซ่อนไว้ก่อน 2026-09-03: attribution ยังไม่ validate — เปิดคืนโดยลบ display:none และ uncomment renderRealPromoAndUpsell()">
         <div class="section-header">
@@ -3247,6 +3216,14 @@ function loadSalesJs() {
   });
   return window._salesJsP;
 }
+// (2026-12-24) หน้าภาพรวม Facebook — โหลดหลัง sales.js (ใช้ตัวช่วยร่วมกัน)
+function loadFbHubJs() {
+  if (window.FbHub) return Promise.resolve();
+  return loadFbHubJs._p = loadFbHubJs._p || loadSalesJs().then(() => new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'fbhub.js?v=1'; s.onload = res; s.onerror = () => rej(new Error('โหลดหน้าภาพรวม Facebook ไม่สำเร็จ'));
+    document.body.appendChild(s);
+  })).catch(e => { loadFbHubJs._p = null; throw e; });
+}
 async function renderOverview() {
   // (2026-10-18) แม่แบบ 1 "ภาพรวมยอดขาย" (รวมหน้าแยกตาม Channel แล้ว)
   const root = document.getElementById('ov-root');
@@ -3332,18 +3309,21 @@ async function renderChannel() {
 // หมายเหตุ: ค่าโฆษณามีระดับความละเอียดแค่ channel รวม (Facebook/TikTok/Shopee/Lazada)
 // Google Sheet ต้นทางไม่มีคอลัมน์ sub_channel เลยแสดงค่าโฆษณา/ROAS ได้แค่ระดับ Facebook รวม ไม่ใช่รายsub-channel
 async function renderFbHub() {
-  const shell = hubShell('fbhub');   // (2026-11-05) โครงหน้าก่อน (พร้อมกับโหลดยอดขาย)
-  if (!(await hubPrepare('fbhub'))) return;
-  await shell;
-  // (2026-10-18) แม่แบบ 1: แผงตัวเลข + กราฟ + ตารางรายเพจ อยู่ใน sales.js (กราฟ / ตาราง Sub-Channel เดิมเอาออกแล้ว)
-  // (2026-11-18) การ์ด "คนทักจาก Meta" — ชุดข้อมูลเดียวกับการ์ด "ทักแชท" หน้า Facebook Ads (fb_ads_page) ตัวเลขจึงเท่ากันเสมอ
-  { const f = getDateValue('From'), t = getDateValue('To'), k = f + '|' + t;
-    // วาดหน้าก่อน (ใช้ข้อมูลคนทักที่มีอยู่แล้วถ้าเป็นช่วงเดิม) แล้วค่อยเติมเมื่อข้อมูลคนทักมา ไม่ให้ทั้งหน้ารอ
-    renderHubOverview('fbhub', null, renderFbHub._msgK === k ? renderFbHub._msg : undefined);
-    if (renderFbHub._msgK !== k) fbMsgData(f, t).then(m => m, e => { console.warn('fb msg', e.message); return null; }).then(m => {
-      if (currentPage !== 'fbhub' || getDateValue('From') !== f || getDateValue('To') !== t) return;
-      renderFbHub._msgK = k; renderFbHub._msg = m; renderHubOverview('fbhub', null, m); }); }
-  renderPromotion('Fb', 'Facebook');
+  // (2026-12-24) หน้าแบบใหม่อยู่ใน fbhub.js · วางโครงหน้าก่อน (พร้อมกับโหลดยอดขาย)
+  const root = document.getElementById('fbhub-ov'), fail = e => { root.innerHTML = `<div class="error-banner" style="display:block;">${ttcEsc(e.message || e)}</div>`; };
+  const js = loadFbHubJs().then(() => { if (currentPage === 'fbhub') window.FbHub.shell(root); return true; }).catch(e => { console.error(e); fail(e); return false; });
+  if (!(await hubPrepare('fbhub')) || !(await js)) return;
+  const f = getDateValue('From'), t = getDateValue('To'), k = f + '|' + t, seq = (renderFbHub._seq = (renderFbHub._seq || 0) + 1);
+  const alive = () => currentPage === 'fbhub' && seq === renderFbHub._seq && getDateValue('From') === f && getDateValue('To') === t;
+  // ค่า Ads ในเครื่องเก่าเกิน 15 นาที → โหลดใหม่ (กติกาเดียวกับหน้าภาพรวมช่องทางอื่น)
+  // ทุกรอบที่วาดระหว่างโหลดรอคำขอเดียวกัน ไม่ให้วาดหน้าด้วยค่า Ads ว่าง
+  if (!adRawData.length || Date.now() - (fetchAdData._at || 0) > 15 * 60000) await (renderFbHub._ads = renderFbHub._ads || fetchAdData().finally(() => { renderFbHub._ads = null; }));
+  if (!alive()) return;
+  const draw = msg => { try { window.FbHub.render({ root, from: f, to: t, sub: document.getElementById('filterSubChannel').value, ads: adRawData.filter(r => r.channel === 'Facebook'), adsPR: adRawData.filter(r => r.channel === 'Facebook PR'), msg }); } catch (e) { console.error(e); fail(e); } };
+  // วาดหน้าก่อน แล้วค่อยเติมคนทักเมื่อข้อมูลมา ไม่ให้ทั้งหน้ารอ
+  const M = renderFbHub._m = renderFbHub._m && renderFbHub._m.k === k && Date.now() - renderFbHub._m.at < 15 * 60000 ? renderFbHub._m : { k, at: Date.now(), p: fbMsgData(f, t) };
+  draw(M.v);
+  if (!M.v) M.p.then(m => (M.v = m), e => { console.warn('fb msg', e.message); if (renderFbHub._m === M) renderFbHub._m = null; return null; }).then(m => { if (alive()) draw(m); });
   // renderRealPromoAndUpsell() — ซ่อนตาราง "Top Promotion ของจริง / Upsell" ไว้ก่อน (เงื่อนไข attribution ยังไม่ validate) โค้ดคงไว้
 }
 
@@ -3750,7 +3730,8 @@ async function fbMsgData(from, to) {   // (2026-12-08) เลือกวัน�
   const rows = d => ((d && d.daily) || []).map(r => ({ date: String(r.d).slice(0, 10), msg: +r.msg_started || 0, spend: +r.spend || 0 }));
   const pr = getPrevPeriodRange(from, to);
   const [c, p] = await Promise.all([get(from === to ? dayAdd(to, -13) : from, to), pr && pr.from ? get(pr.from, pr.to).catch(() => null) : null]);
-  return { cur: rows(c), prev: rows(p) };
+  const po = d => ((d && d.daily_po) || []).map(r => ({ date: String(r.d).slice(0, 10), page: r.page, msg: +r.msg_started || 0 }));   // (2026-12-24) รายเพจ
+  return { cur: rows(c), prev: rows(p), poCur: po(c), poPrev: po(p) };
 }
 // ตัวอย่าง / รีวิวที่ส่งฟรี (ตัวเลขเดิมของการ์ดเดิม) — แสดงในแผงตัวเลขแบบดูอย่างเดียว ไม่เป็นเส้นในกราฟ
 function ttFreeSampleTile(from, to) {
