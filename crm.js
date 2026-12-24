@@ -167,7 +167,7 @@ body .cr .cr-t tr:not([data-g]):not([data-p]):not(.hs):hover td{background:none}
       if ((x = t('[data-crx]'))) { exportX(I, x.dataset.crx); return; }
       if ((x = t('[data-crc]'))) { const [r, c] = x.dataset.crc.split(',').map(v => v === '' ? null : +v); pick(I, { r, c }); return; }
       if ((x = t('[data-crs]'))) { const k = x.dataset.crs; S.sort = { k, d: S.sort.k === k ? -S.sort.d : -1 }; S.pg = 1; S.open = null; drawList(I); return; }
-      if (t('tr[data-p]') && String(getSelection())) return;   // กำลังลากเลือกข้อความ เช่น คัดลอกเบอร์โทร
+      if (t('tr[data-p]') && !t('.cr-nm') && String(getSelection())) return;   // กำลังลากเลือกข้อความ เช่น คัดลอกเบอร์โทร
       if ((x = t('tr[data-p]'))) { S.open = S.open === x.dataset.p ? null : x.dataset.p; drawList(I); const b = [...root.querySelectorAll('tr[data-p]')].find(r => r.dataset.p === x.dataset.p); if (b) b.querySelector('button').focus({ preventScroll: true }); return; }
       if ((x = t('tr[data-g]'))) { pick(I, { g: +x.dataset.g }); $('lsbox').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       if (t('[data-crmore]')) { S.more = !S.more; drawProd(I); }
