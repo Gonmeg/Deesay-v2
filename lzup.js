@@ -249,7 +249,7 @@
   }
 
   // ───── โหลด / แสดง (เมนู Upload) ─────
-  // (2026-12-01 รอบ 2) รายการออเดอร์ + รายการเตรียมสินค้าย้ายไปเมนู "ออเดอร์วันนี้" (Platform: Lazada) · เมนู Upload เหลือแค่อัปไฟล์ + สถานะของแต่ละร้าน
+  // (2026-12-01 รอบ 2) รายการออเดอร์ + รายการเตรียมสินค้าย้ายไปเมนู "คำสั่งซื้อ" (Platform: Lazada) · เมนู Upload เหลือแค่อัปไฟล์ + สถานะของแต่ละร้าน
   async function get(day, force) {
     const c = L.cache[day];
     if (!force && c && Date.now() - c.got < 60000) return c.j;
@@ -266,7 +266,7 @@
       L.data = j; render();
       $('stUp').textContent = 'Updated ' + new Date().toTimeString().slice(0, 5);
     } catch (e) { $('stUp').textContent = '1 alert'; $('stUp').classList.add('bad'); $('stUp').title = e.message; $('lzUpSt').textContent = 'โหลดข้อมูลไม่ได้: ' + e.message; $('lzUpSt').className = 'wh-sub bad'; }
-    if (typeof window.whAfterLz === 'function') window.whAfterLz('lazada');   // ให้เมนูออเดอร์วันนี้ (Lazada) โหลดใหม่
+    if (typeof window.whAfterLz === 'function') window.whAfterLz('lazada');   // ให้เมนูคำสั่งซื้อ (Lazada) โหลดใหม่
   }
   const fmtT = v => { if (!v) return '—'; const d = new Date(String(v).replace(' ', 'T')); return isNaN(d) ? '—' : `${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   const UPI = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>';
@@ -298,7 +298,7 @@
   async function del(shop) {
     if (L.busy) return;
     const day = $('upDate').value || ymd(new Date()), x = ((L.data || {}).shops || {})[shop];
-    const ok = await uiConfirm(`ลบรายการ ${shop}`, { text: `วันที่ส่ง ${day} · ${num(x ? x.n : 0)} ออเดอร์\nลบออกจากเมนูออเดอร์วันนี้ / สต็อกวันนี้ / สรุปการจัดส่ง\nยอดขายที่เข้าไปแล้วไม่ถูกลบ — ถ้าอัปผิดร้าน ให้ Upload ไฟล์ที่ถูกที่ร้านที่ถูกแทน`, ok: 'ลบ', tone: 'bad' });
+    const ok = await uiConfirm(`ลบรายการ ${shop}`, { text: `วันที่ส่ง ${day} · ${num(x ? x.n : 0)} ออเดอร์\nลบออกจากเมนูคำสั่งซื้อ / สต็อกวันนี้ / สรุปการจัดส่ง\nยอดขายที่เข้าไปแล้วไม่ถูกลบ — ถ้าอัปผิดร้าน ให้ Upload ไฟล์ที่ถูกที่ร้านที่ถูกแทน`, ok: 'ลบ', tone: 'bad' });
     if (!ok) return;
     L.busy = true; const st = $('lzUpSt');
     try { const n = await Auth.rpc('wh_lazada_del', { p_date: day, p_shop: shop }); st.textContent = `ลบรายการ ${shop} แล้ว · ${num(n)} ออเดอร์`; st.className = 'wh-sub ok'; delete L.cache[day]; await load(true); }
@@ -311,7 +311,7 @@
     $('lzShops').addEventListener('change', e => { const f = e.target.closest('input[type=file]'); if (!f || !f.files[0]) return; const file = f.files[0]; f.value = ''; upload(f.dataset.shop, file); });
   }
   const tsec = v => { if (!v) return 0; const d = new Date(String(v).replace(' ', 'T')); return isNaN(d) ? 0 : Math.floor(d.getTime() / 1000); };
-  // เมนูออเดอร์วันนี้ (Platform: Lazada): ออเดอร์ของวันนั้นในรูปแบบเดียวกับ TikTok / Shopee
+  // เมนูคำสั่งซื้อ (Platform: Lazada): ออเดอร์ของวันนั้นในรูปแบบเดียวกับ TikTok / Shopee
   async function orders(d, force) {
     const [j] = await Promise.all([get(d, force), products()]);
     return { names: { ...L.names }, orders: (j.orders || []).map(o => ({ id: o.id, shop: o.shop, st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: o.car || 'Lazada (ไม่ระบุขนส่ง)', tracking: o.trk || '', cod: false, lines: [{ sku: o.sku, pname: o.shop }] })) };
