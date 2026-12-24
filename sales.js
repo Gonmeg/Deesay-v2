@@ -16,20 +16,20 @@
   'use strict';
   const M = {
     rev: { k: 'rev', name: 'ยอดขาย', c: '--accent', tip: 'ยอดขายทุกช่องทาง <b>รวม</b>ตัวแทน / Modern Trade<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และ CN<br>ป้ายเทียบนับรวมทุกช่องทางเหมือนกัน · แหล่งเดียวกับทุกหน้า (ตารางสรุปยอดขาย)' },
-    ord: { k: 'ord', name: 'ออเดอร์', c: '--blue', tip: 'จำนวนออเดอร์ทุกช่องทาง <b>รวม</b>ตัวแทน / Modern Trade<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)' },
-    aov: { k: 'aov', name: 'AOV', c: '--purple', tip: '<b>AOV (Average Order Value)</b> ยอดขาย ÷ ออเดอร์<br><b>ไม่รวม</b> ตัวแทน / Modern Trade เพราะสั่งลอตใหญ่ และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)' },
-    cust: { k: 'cust', name: 'ลูกค้า Facebook', c: '--cyan', tip: 'เบอร์โทรไม่ซ้ำ นับเฉพาะ Facebook / Line<br><b>ไม่รวม</b> TikTok / Shopee / Lazada (ไม่ส่งเบอร์โทรจริงมา) และตัวแทน / Modern Trade' },
+    ord: { k: 'ord', name: 'ออเดอร์', c: '--blue', tip: 'จำนวนออเดอร์ทุกช่องทาง <b>รวม</b>ตัวแทน / Modern Trade<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และออเดอร์ 0 บาท (เช่น สินค้าสำหรับรีวิว)' },
+    aov: { k: 'aov', name: 'AOV', c: '--purple', tip: '<b>AOV (Average Order Value)</b> ยอดขาย ÷ ออเดอร์<br><b>ไม่รวม</b> ตัวแทน / Modern Trade เพราะสั่งซื้อเป็นล็อตใหญ่ และออเดอร์ 0 บาท (เช่น สินค้าสำหรับรีวิว)' },
+    cust: { k: 'cust', name: 'ลูกค้า Facebook', c: '--cyan', tip: 'จำนวนหมายเลขโทรศัพท์ที่ไม่ซ้ำ นับเฉพาะ Facebook / Line<br><b>ไม่รวม</b> TikTok / Shopee / Lazada (ไม่เปิดเผยหมายเลขโทรศัพท์) และตัวแทน / Modern Trade' },
     msg: { k: 'msg', name: 'คนทักจาก Meta', c: '--purple', tip: '<b>คนทักจาก Meta</b> จำนวนคนที่เริ่มคุยจาก Ads (Meta นับ) รวมทุกประเภท Ads<br>ตัวเลขเดียวกับการ์ด "ทักแชท" ในหน้า Facebook Ads<br><b>บาท / การทัก</b> = ค่า Ads Facebook ทั้งหมด ÷ จำนวนคนทัก<br>เลือกดูเฉพาะเพจ = ไม่แสดง (ดูรายเพจได้ที่หน้า Facebook Ads)' },
     ads: { k: 'ads', name: 'ค่า Ads', c: '--red', tip: '' },
     roas: { k: 'roas', name: '% ค่า Ads', c: '--green', tip: '<b>% ค่า Ads</b> = ค่า Ads ÷ ยอดขาย (ยิ่งต่ำยิ่งดี) · ตัวเล็กข้าง ๆ คือ <b>ROAS (Return on Ad Spend)</b> = ยอดขาย ÷ ค่า Ads<br><b>ไม่รวม</b> ค่า Ads ที่ไม่ได้ขายของโดยตรง (Facebook PR / KOL)<br>ตัวเลขและเส้นในกราฟนับถึงวันล่าสุดที่ทั้งยอดขายและค่า Ads เข้าครบ' },
-    canc: { k: 'canc', name: 'ยกเลิก / คืน', c: '--orange', tip: 'ยอดออเดอร์ที่ยกเลิก / คืน<br><b>ไม่รวม</b> ตัวแทน / Modern Trade<br>% = ยอดยกเลิก ÷ (ยอดขาย + ยอดยกเลิก)<br>Shopee / Lazada: ยอดยกเลิกของเดือนที่ยังไม่ปิดมากับไฟล์ปิดเดือนจากบัญชี' }
+    canc: { k: 'canc', name: 'ยกเลิก / คืน', c: '--orange', tip: 'ยอดออเดอร์ที่ยกเลิก / คืน<br><b>ไม่รวม</b> ตัวแทน / Modern Trade<br>% = ยอดยกเลิก ÷ (ยอดขาย + ยอดยกเลิก)<br>Shopee / Lazada: ยอดยกเลิกของเดือนที่ยังไม่ปิด อ้างอิงไฟล์ปิดเดือนของฝ่ายบัญชี' }
   };
   const metList = o => o.hub ? (o.ch === 'Facebook' ? [M.rev, M.ord, M.msg, M.aov, M.ads, M.roas, M.canc, M.cust] : [M.rev, M.ord, M.aov, M.ads, M.roas, M.canc])   /* (2026-11-18) Facebook: คนทักจาก Meta ต่อจากออเดอร์ (ติ๊กดูกราฟได้) · ลูกค้า Facebook ไว้ท้ายสุด */ : [M.rev, M.ord, M.aov, M.cust, M.canc];
   const tipOf = (o, m) => !o.hub ? m.tip
     : m.k === 'rev' ? `ยอดขาย ${esc(o.ch)} ทุก${o.ch === 'Facebook' ? 'เพจขาย' : 'ร้าน'}<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และ CN${o.ch === 'Facebook' ? ' · เพจที่ไม่ใช่ยอดขาย Deesay (ตัวแทน / Modern Trade / เคลม / รีวิว / ใช้ภายใน / เพจ Fasai)' : ''} · แหล่งเดียวกับทุกหน้า (ตารางสรุปยอดขาย)`   /* (2026-12-08) บอกเพจที่ไม่นับ */
     : m.k === 'ads' ? (o.adsTip || 'ค่า Ads ของช่องทางนี้').replace(/\n/g, '<br>') + '<br>% = ค่า Ads ÷ ยอดขาย'
-    : m.k === 'aov' ? '<b>AOV (Average Order Value)</b> ยอดขาย ÷ ออเดอร์<br><b>ไม่รวม</b> ออเดอร์ 0 บาท (เช่น ของแจกรีวิว)'
-    : m.k === 'ord' ? 'จำนวนออเดอร์<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และออเดอร์ 0 บาท (เช่น ของแจกรีวิว)' : m.tip;
+    : m.k === 'aov' ? '<b>AOV (Average Order Value)</b> ยอดขาย ÷ ออเดอร์<br><b>ไม่รวม</b> ออเดอร์ 0 บาท (เช่น สินค้าสำหรับรีวิว)'
+    : m.k === 'ord' ? 'จำนวนออเดอร์<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และออเดอร์ 0 บาท (เช่น สินค้าสำหรับรีวิว)' : m.tip;
   const CH_ORDER = ['TikTok', 'Shopee', 'Facebook', 'ตัวแทน', 'Modern Trade', 'Lazada'];
   const CH_VAR = { TikTok: '--ch-tiktok', Shopee: '--ch-shopee', Facebook: '--ch-facebook', Lazada: '--ch-lazada', 'ตัวแทน': '--ch-dealer', 'Modern Trade': '--ch-mt' };
   const SUB_PAL = ['--accent', '--blue', '--purple', '--cyan', '--green', '--orange', '--pink'];   // สีเพจ / ร้าน (ตรงกันทั้งกราฟและตาราง) · เกิน 7 = รวมเป็น "อื่น ๆ"
@@ -226,7 +226,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
       plugins: { legend: { display: false }, tooltip: {
         itemSort: S.mode === 'channel' ? (a, b) => (b.raw || 0) - (a.raw || 0) : undefined,
         callbacks: {
-          title: it => { const i = it[0].dataIndex; return lbl[i] + (i > capIdx ? ' · ยอดยังเข้าไม่ครบ' : ''); },
+          title: it => { const i = it[0].dataIndex; return lbl[i] + (i > capIdx ? ' · ข้อมูลยังไม่ครบถ้วน' : ''); },
           label: it => { const d = it.dataset; let name = d.label;
             if (d._prev) name = d.label.replace('ช่วงก่อน · ', '');
             return name + ': ' + vfmt(d._k, it.raw); } } } },
@@ -293,6 +293,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
   const OV_METS = ['ord', 'aov', 'cust', 'canc'];
   const PEAKS = 3;   // จำนวนวันที่ยอดสูงสุดที่เขียนตัวเลขกำกับบนกราฟ
   const mdot = c => `<span class="ui-chdot${c === 'TikTok' ? ' ui-tt' : ''}" style="--c:var(${CH_VAR[c] || '--text2'})"></span>`;
+  const chipS = (...a) => chipOf(...a).replace('▲ ', '+').replace('▼ ', '−');   // ป้ายแบบเดียวกับหน้าแรก (+ / −)
   const signed = v => (Math.round(v) > 0 ? '+' : Math.round(v) < 0 ? '−' : '') + fmt(Math.abs(v));
   const mLbl = b => MONTHS_TH[parseInt(b.slice(5, 7)) - 1] + ' ' + String(parseInt(b.slice(0, 4)) + 543).slice(2);
 
@@ -321,7 +322,9 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .ov2-nums .ov2-pick b{display:block;font-size:24px;line-height:1.35}
 .ov2-lb .ads-info-wrap{margin-left:4px}
 .ov2-pick:hover .ov2-lb{color:var(--text)}
-.ov2-nums .ov2-pick:hover{background:color-mix(in srgb,var(--bg3) 45%,transparent)}
+.ov2-pick[aria-disabled="true"]{cursor:default}
+body.light-theme .ov2 .ov-pend{color:#92570A}
+.ov2-nums .ov2-pick:not([aria-disabled="true"]):hover{background:color-mix(in srgb,var(--bg3) 45%,transparent)}
 .ov2-nums .ov2-pick[aria-pressed="true"]::before{content:"";position:absolute;left:0;right:0;top:-1px;height:3px;background:var(--m)}
 .ov2-th{padding:20px 24px 14px}
 .ov2-wrap{overflow-x:auto}
@@ -366,7 +369,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
         <div class="ov2-onl" id="ovOnl"><span class="ov2-lb">เฉพาะออนไลน์</span><b>—</b><span class="ov2-d">&nbsp;</span></div></div>
         <div class="ov2-r"><div class="ov2-h"><h2 id="ovTitle">ยอดขายรายวัน</h2><div class="ov-leg" id="ovLegend"></div></div><div class="ov2-chart"><canvas id="ovChart"></canvas></div></div></div>
         <div class="ov2-nums">${OV_METS.map(k => pick(k, '', `<span class="ov2-lb">${M[k].name}${fbeInfoIcon('ov-i-' + k, tipOf(o, M[k]))}</span><b id="ov-v-${k}">—</b><span class="ov2-d" id="ov-d-${k}">&nbsp;</span>`)).join('')}</div></section>
-      <section class="ov2-box" id="ovTblCard"><div class="ov2-h ov2-th"><h2>ยอดขายแยกตามช่องทาง <span id="ovTblI"></span></h2><div class="ov2-h"><span class="ov2-sm" id="ovCmpTxt"></span><button class="btn btn-ghost" type="button" data-ovexport><i class="ui-ic ic-dl"></i> Export</button></div></div>
+      <section class="ov2-box" id="ovTblCard"><div class="ov2-h ov2-th"><h2><span id="ovTblH">ยอดขายแยกตามช่องทาง</span> <span id="ovTblI"></span></h2><div class="ov2-h"><span class="ov2-sm" id="ovCmpTxt"></span><button class="btn btn-ghost" type="button" data-ovexport><i class="ui-ic ic-dl"></i> Export</button></div></div>
         <div class="ov2-wrap"><table class="ov2-tb" id="ovTbl" data-no-sort data-no-page><thead id="ovThead"><tr><th>ช่องทาง</th></tr></thead><tbody id="ovTbody">${blank}</tbody></table></div></section></div>`;
   }
 
@@ -386,13 +389,13 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     const list = opt && opt.list; if (!list || !list.length) return;
     const pts = ch.getDatasetMeta(0).data, g = ch.ctx, ar = ch.chartArea, bg = css('--bg2'), ink = css('--text'), dim = css('--text3');
     // จุดบนเส้นถี่พอให้รู้ว่าป้ายทับเส้นไหม (เส้นช่วงนี้หนักกว่าเส้นเดือนก่อน)
-    const lines = ch.data.datasets.map((_, di) => { const q = ch.getDatasetMeta(di).data, pt = []; for (let i = 1; i < q.length; i++) if (!q[i].skip && !q[i - 1].skip) for (let t = 0; t < 1; t += .125) pt.push([q[i - 1].x + (q[i].x - q[i - 1].x) * t, q[i - 1].y + (q[i].y - q[i - 1].y) * t]); return { pt, w: di ? 2 : 5 }; });
+    const lines = ch.data.datasets.map((_, di) => { const q = ch.getDatasetMeta(di).data, pt = []; for (let i = 1; i < q.length; i++) if (!q[i].skip && !q[i - 1].skip) for (let t = 0; t < 1; t += .125) pt.push([q[i - 1].x + (q[i].x - q[i - 1].x) * t, q[i - 1].y + (q[i].y - q[i - 1].y) * t]); return { pt, w: di ? 4 : 5 }; });
     g.save(); g.textBaseline = 'top'; g.lineJoin = 'round';
     const hit = (a, b) => a.x < b.x + b.w + 6 && a.x + a.w + 6 > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
     const cand = list.filter(p => pts[p.i]).map(p => { const pt = pts[p.i];
       g.font = '600 13px Sarabun, sans-serif'; const w1 = g.measureText(p.a).width; g.font = '400 12px Sarabun, sans-serif'; const w = Math.max(w1, g.measureText(p.b).width), h = p.b ? 34 : 18, up = pt.y - h - 9;
       return [[pt.x - w / 2, up], [pt.x - 10, up], [pt.x - w + 10, up], [pt.x + 11, pt.y - 9], [pt.x - w - 11, pt.y - 9], [pt.x - w / 2, pt.y + 12]].map(([x, y]) => { const q = { p, pt, x, y, w, h };
-        q.c = (x < ar.left - 14 || x + w > ar.right + 6 || y < 0 || y + h > ar.bottom ? 1000 : 0) + lines.reduce((s, l) => s + l.pt.reduce((n, t) => n + (t[0] > x - 3 && t[0] < x + w + 3 && t[1] > y - 2 && t[1] < y + h + 2 ? l.w : 0), 0), 0); return q; }); });
+        q.c = (x < ar.left + 4 || x + w > ar.right + 6 || y < 0 || y + h > ar.bottom ? 1000 : 0) + lines.reduce((s, l) => s + l.pt.reduce((n, t) => n + (t[0] > x - 3 && t[0] < x + w + 3 && t[1] > y - 2 && t[1] < y + h + 2 ? l.w : 0), 0), 0); return q; }); });
     // ป้ายมีไม่เกิน 3 อัน จุดละ 6 ตำแหน่ง → ลองทุกแบบแล้วเลือกแบบที่ทับน้อยที่สุด (อันที่ยังทับมากไม่เขียน)
     let best = null; const walk = (i, got, c) => { if (best && c >= best.c) return; if (i === cand.length) { best = { c, got }; return; } cand[i].forEach(q => walk(i + 1, [...got, q], c + q.c + (got.some(u => hit(q, u)) ? 500 : 0))); };
     walk(0, [], 0);
@@ -404,31 +407,33 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 
   function drawOvChart(I) {
     const { S, ctx } = I, cv = document.getElementById('ovChart'); if (!ctx || !cv || !window.Chart) return;
-    const { B, cur, prv, cust, prvCust, capIdx, showPrev, chLines, PW } = ctx, k = S.k || 'rev', m = M[k];
-    document.querySelectorAll('#ov-root [data-ovk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ovk === k));
+    const { B, cur, prv, cust, prvCust, capIdx, showPrev, chLines, PW } = ctx, k = ctx.na[S.k] ? 'rev' : S.k || 'rev', m = M[k];   // ตัวเลขที่ช่องทางนี้ไม่มี (เช่น ลูกค้า ของ TikTok) → กลับไปเส้นยอดขาย
+    document.querySelectorAll('#ov-root [data-ovk]').forEach(b => { b.setAttribute('aria-pressed', b.dataset.ovk === k); b.setAttribute('aria-disabled', !!ctx.na[b.dataset.ovk]); });
     const lbl = B.list.map(b => B.monthly ? mLbl(b) : dLbl(b));
     document.getElementById('ovTitle').textContent = m.name + (/[A-Za-z]$/.test(m.name) ? ' ' : '') + (B.monthly ? 'รายเดือน' : 'รายวัน') + (ctx.one ? ` (14 วันถึง ${lbl[lbl.length - 1]})` : '');
     const data = k === 'cust' ? cust : cur[k], pdata = prv ? (k === 'cust' ? prvCust : prv[k]) : null, col = css(k === 'rev' ? '--text' : m.c);
     const ds = [{ label: m.name, data: data || [], borderColor: col, backgroundColor: col, borderWidth: 2.4, pointRadius: 0, pointHoverRadius: 4, tension: 0, spanGaps: false, segment: { borderDash: c => c.p1DataIndex > capIdx ? [5, 5] : undefined }, _k: k, _inv: k === 'canc' }];
     if (showPrev && S.cmp && pdata) ds.push({ label: PW + ' · ' + m.name, data: pdata, borderColor: css('--text3'), borderWidth: 1.4, borderDash: [4, 5], pointRadius: 0, pointHoverRadius: 3, tension: 0, _prev: true, _prevTitles: (ctx.prevLbl || []).map(x => x ? PW + ' · ' + x : PW), _k: k });
-    // เขียนตัวเลขเฉพาะยอดขายรายวัน: วันที่ยอดสูงกว่าวันก่อนและวันถัดไป พร้อมช่องทางที่ขายมากที่สุดของวันนั้น
+    // เขียนตัวเลขเฉพาะยอดขายรายวัน: วันที่ยอดสูงกว่าวันก่อนและวันถัดไป และเกินค่าเฉลี่ย 20% พร้อมช่องทางที่ขายมากที่สุดของวันนั้น
     const peaks = [];
     if (k === 'rev' && !B.monthly && data && data.length >= 10) {
-      data.map((v, i) => [v || 0, i]).filter(x => x[0] > 0 && x[1] <= capIdx && x[0] >= (data[x[1] - 1] || 0) && x[0] >= (data[x[1] + 1] || 0)).sort((a, b) => b[0] - a[0]).some(([v, i]) => {
+      const avg = data.reduce((t, v) => t + (v || 0), 0) / data.length;
+      data.map((v, i) => [v || 0, i]).filter(x => x[0] >= avg * 1.2 && x[0] > 0 && x[1] > 0 && x[1] < capIdx && x[0] >= (data[x[1] - 1] || 0) && x[0] >= (data[x[1] + 1] || 0)).sort((a, b) => b[0] - a[0]).some(([v, i]) => {
         if (peaks.every(p => Math.abs(p.i - i) > 1)) { const top = [...chLines].sort((a, b) => (b.d[i] || 0) - (a.d[i] || 0))[0]; peaks.push({ i, a: lbl[i] + ' ' + fmt(v), b: top && chLines.length > 1 ? top.c + ' ' + fmt(top.d[i]) : '' }); }
         return peaks.length >= PEAKS; });
     }
     document.getElementById('ovLegend').innerHTML = showPrev ? `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" data-ovcmp ${S.cmp ? 'checked' : ''} style="accent-color:var(--accent);">เส้นประ = ${PW}</label>` : '';
     const cb = document.querySelector('#ovLegend [data-ovcmp]'); if (cb) cb.onchange = () => { S.cmp = cb.checked; drawOvChart(I); };
     if (I.chart) I.chart.destroy();
+    const oldTip = cv.parentElement.querySelector(':scope > .ui-ctip'); if (oldTip) oldTip.remove();
     I.chart = new Chart(cv, { type: 'line', data: { labels: lbl, datasets: ds }, plugins: [peakPlugin], options: {
       responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, animation: false, layout: { padding: { top: 22, right: 6 } },
       plugins: { legend: { display: false }, ovPeaks: { list: peaks }, tooltip: { callbacks: {
-        title: it => { const i = it[0].dataIndex; return lbl[i] + (i > capIdx ? ' · ยอดยังเข้าไม่ครบ' : ''); },
+        title: it => { const i = it[0].dataIndex; return lbl[i] + (i > capIdx ? ' · ข้อมูลยังไม่ครบถ้วน' : ''); },
         label: it => it.dataset.label.replace(PW + ' · ', '') + ': ' + (it.raw == null ? '—' : fmt(it.raw)),
-        afterBody: it => { if (k !== 'rev' || chLines.length < 2) return []; const i = it[0].dataIndex; return chLines.map(x => [x.c, x.d[i] || 0]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(x => '   ' + x[0] + ': ' + fmt(x[1])); } } } },
-      scales: { x: { grid: { display: false }, ticks: { color: css('--text3'), maxRotation: 0, autoSkip: true, maxTicksLimit: 10 } },
-        y: { beginAtZero: true, border: { display: false }, grid: { color: css('--grid') || 'rgba(127,127,127,.12)' }, ticks: { color: css('--text3'), maxTicksLimit: 5, callback: v => fmt(v) } } } } });
+        footer: it => { if (k !== 'rev' || chLines.length < 2) return []; const i = it[0].dataIndex; return ['แยกตามช่องทาง'].concat(chLines.map(x => [x.c, x.d[i] || 0]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).map(x => x[0] + ': ' + fmt(x[1]))); } } } },
+      scales: { x: { grid: { display: false }, ticks: { color: css('--text3'), font: { family: 'Sarabun', size: 12 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 10 } },
+        y: { beginAtZero: true, border: { display: false }, grid: { color: css('--grid') || 'rgba(127,127,127,.12)' }, ticks: { color: css('--text3'), font: { family: 'Sarabun', size: 12 }, maxTicksLimit: 5, callback: v => fmt(v) } } } } });
   }
 
   // ตารางช่องทาง: rows = [{ ch, sub?, name, t, cu, pv, ... }] ใช้ทั้งวาดหน้าและ Export
@@ -442,18 +447,18 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     return Object.keys(by).map(k => { const g = by[k], r = mk(g, { ch: k, name: k });
       r.wait = k === 'Modern Trade' && !r.t.rev && r.pv > 0;   // ห้างส่งยอดเป็นรายเดือน: เดือนนี้ยังไม่มีไฟล์
       r.subs = Object.keys(g.subs).map(s => mk(g.subs[s], { ch: k, sub: s, name: (typeof MT_STORE_NAMES !== 'undefined' && MT_STORE_NAMES[s]) || subLbl(k, s), wait: r.wait })).filter(s => s.has).sort((a, b) => b.t.rev - a.t.rev || b.pv - a.pv);
-      r.open = r.subs.length > 1 || (r.subs.length === 1 && r.subs[0].sub !== NOSUB && r.subs[0].sub !== k && !sub);
+      r.open = r.subs.length > 1;   // ร้านเดียว = ตัวเลขซ้ำกับแถวช่องทาง ไม่ต้องกาง
       return r; }).filter(r => r.has).sort((a, b) => b.t.rev - a.t.rev || b.pv - a.pv);
   }
   const ovPct = r => !r.pv || r.pv < r.cu * 0.1 ? null : (r.cu - r.pv) / r.pv * 100;   // ช่วงก่อนน้อยกว่า 10% ของช่วงนี้ = ข้อมูลไม่พอเทียบ (กติกาเดียวกับ cmpBadge)
 
   function ovTableHtml(I, c, rows, total, totCmp) {
     const { S } = I, { from, to, ch, sub, P, noCmp, B, capIdx, vec, vecP, PW } = c;
-    const mx = Math.max(1, ...rows.map(r => r.d), total.d), mn = Math.max(0, ...rows.map(r => -r.d), -total.d), sp = mx + mn, z = noCmp ? 0 : mn / sp * 92 + 4;   // เส้นกลาง (%) · เผื่อขอบข้างละ 4%
+    const ds = [total.d, ...rows.flatMap(r => [r.d, ...(r.open ? r.subs.map(s => s.d) : [])])], mx = Math.max(1, ...ds), mn = Math.max(0, ...ds.map(d => -d)), sp = mx + mn, z = noCmp ? 0 : mn / sp * 86 + 7;   // เส้นกลาง (%) · เผื่อขอบข้างละ 7%
     const shMax = Math.max(1, ...rows.map(r => r.t.rev));
     const bar = (r, v, isTot) => noCmp ? isTot ? '<td></td>' : `<td class="z" style="--z:4%"><i style="left:4%;width:${(Math.max(0, r.t.rev) / shMax * 92).toFixed(2)}%;--c:var(${v})"></i></td>`
-      : `<td class="z" style="--z:${z.toFixed(2)}%">${r.d ? `<i style="left:${(r.d > 0 ? z : z + r.d / sp * 92).toFixed(2)}%;width:max(2px,${(Math.abs(r.d) / sp * 92).toFixed(2)}%);--c:var(${v})${r.wait ? ';opacity:.32' : ''}"></i>` : ''}${r.wait && !r.sub ? '<em>รอข้อมูล<br>จากห้าง</em>' : ''}</td>`;
-    const chip = r => { const p = ovPct(r); return p == null || r.wait ? '<span class="ui-chip">—</span>' : chipOf(p); };
+      : `<td class="z" style="--z:${z.toFixed(2)}%">${r.d ? `<i style="left:${(r.d > 0 ? z : z + r.d / sp * 86).toFixed(2)}%;width:max(2px,${(Math.abs(r.d) / sp * 86).toFixed(2)}%);--c:var(${v})${r.wait ? ';opacity:.32' : ''}"></i>` : ''}${r.wait && !r.sub && !isTot && z < 70 ? '<em>รอข้อมูล<br>จากห้าง</em>' : ''}</td>`;
+    const chip = r => { const p = ovPct(r); return p == null || r.wait ? '<span class="ui-chip">—</span>' : chipS(p); };
     const canc = (r) => { const pend = P && P.chs.includes(r.ch);
       if (isBulkChannel(r.ch)) return '<span class="ov-mute">—</span>';
       if (!r.t.co) return pend ? '<small>รอไฟล์ปิดเดือน</small>' : '0';
@@ -461,8 +466,8 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     const cells = (r, isTot) => { const v = isTot ? '--text2' : CH_VAR[r.ch] || '--text2', named = !r.sub || r.sub !== NOSUB, s = r.sub && named ? r.sub : sub, tr = (val, mode) => named ? tS(val, isTot ? ch : r.ch, from, to, s, mode) : fmt(val);
       const a = isTot || r.ch === 'Modern Trade' && !B.monthly ? null : vec(r.ch, r.sub), p = a && vecP ? vecP(r.ch, r.sub) : null;
       const mi = a ? a.reduce((b, x, i) => (x || 0) > (a[b] || 0) ? i : b, 0) : 0, tip = a && a[mi] ? `สูงสุด ${B.monthly ? mLbl(B.list[mi]) : dLbl(B.list[mi])} ${fmt(a[mi])}` : 'ไม่มียอดขายในช่วงนี้';
-      return `<td>${r.wait ? '<b class="v">—</b>' : `<b class="v">${tr(r.t.rev)}</b><small>${pct1(total.t.rev ? r.t.rev / total.t.rev : 0)}</small>`}</td>${bar(r, v, isTot)}${noCmp ? '' : `<td><b>${signed(r.d)}</b><br>${isTot ? totCmp : chip(r)}</td>`}
-        <td${a ? ` data-tip="${esc(tip)}"` : ''}>${a ? sparkSvg(a, p, capIdx, v, r.name + ' ' + tip) : ''}</td><td>${r.wait ? '—' : tr(r.t.ord, 'orders')}</td><td>${r.aov ? fmt(r.aov) : '<span class="ov-mute">—</span>'}</td><td>${isTot ? `${fmt(r.t.cr)}<small>${pct1(r.t.cpct)}</small>` : canc(r)}</td>`; };
+      return `<td>${r.wait ? '<b class="v">—</b>' : `<b class="v">${tr(r.t.rev)}</b><small>${pct1(total.t.rev ? r.t.rev / total.t.rev : 0)}</small>`}</td>${bar(r, v, isTot)}${noCmp ? '' : `<td><b>${signed(r.d)}</b><br>${isTot && !r.wait ? totCmp : chip(r)}</td>`}
+        <td${a ? ` data-tip="${esc(tip)}"` : ''}>${a ? sparkSvg(a, p, capIdx, v, r.name + ' ' + tip) : ''}</td><td>${r.wait ? '—' : tr(r.t.ord, 'orders')}</td><td>${r.aov ? fmt(r.aov) : '<span class="ov-mute">—</span>'}</td><td>${isTot && !isBulkChannel(r.ch) ? `${fmt(r.t.cr)}<small>${pct1(r.t.cpct)}</small>` : canc(r)}</td>`; };
     return rows.map(r => { const open = r.open && (S.open[r.ch] != null ? S.open[r.ch] : !!ch), unit = r.ch === 'Facebook' ? 'เพจ' : 'ร้าน';
       return `<tr data-ovch="${esc(r.ch)}"${open ? ' class="ov2-open"' : ''}><td><button type="button" class="ov2-ch" ${r.open ? `aria-expanded="${open}"` : 'disabled'}><i>${r.open ? '›' : ''}</i>${mdot(r.ch)}<span>${esc(r.ch)}${r.open ? `<small>${r.subs.length} ${unit}</small>` : ''}</span></button></td>${cells(r)}</tr>`
         + (r.open ? r.subs.map(s => `<tr class="ov2-sub pg-child" data-ovp="${esc(r.ch)}"${open ? '' : ' style="display:none;"'}><td title="${esc(s.name)}"><span class="ov2-nm">${esc(s.name)}</span></td>${cells(s)}</tr>`).join('') : ''); }).join('')
@@ -491,7 +496,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
         const J = root._ov;
         if (e.target.closest('[data-ovexport]')) { ovExport(J); return; }
         const t = e.target.closest('[data-ovk]');
-        if (t && !e.target.closest('.ads-info-wrap')) { J.S.k = t.dataset.ovk; drawOvChart(J); return; }
+        if (t && !e.target.closest('.ads-info-wrap')) { if (J.ctx && !J.ctx.na[t.dataset.ovk]) { J.S.k = t.dataset.ovk; drawOvChart(J); } return; }
         const b = e.target.closest('.ov2-ch[aria-expanded]'); if (b) { const tr = b.closest('tr'), c2 = tr.dataset.ovch, open = b.getAttribute('aria-expanded') !== 'true';
           J.S.open[c2] = open; b.setAttribute('aria-expanded', open); tr.classList.toggle('ov2-open', open);
           root.querySelectorAll('tr.ov2-sub').forEach(r => { if (r.dataset.ovp === c2) r.style.display = open ? '' : 'none'; }); }
@@ -505,46 +510,50 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 
     const rowsAll = salesRows(from, to, ch, sub), R = cmpRange(from, to, ch), P = cancelPending(to, ch), noCmp = !!(R.none || R.noPrev);
     noteSalesStatus(page, R, P);
-    const one = from === to, CF = one ? dayAdd(to, -13) : from, B = buckets(CF, to), PW = B.monthly ? 'ช่วงก่อน' : 'เดือนก่อน', cut = !noCmp && R.ct < to;
+    const one = from === to, CF = one ? dayAdd(to, -13) : from, B = buckets(CF, to), PW = !B.monthly && prevShiftN(from, to) === 1 ? 'เดือนก่อน' : 'ช่วงก่อน';
     const cRows = noCmp ? [] : salesRows(R.cf, R.ct, ch, sub), pRows = noCmp ? [] : salesRows(R.pf, R.pt, ch, sub), T = tot(rowsAll), cC = tot(cRows), cP = tot(pRows);
     // ป้ายเทียบ: ตัวเลขใหญ่นับถึงวันสุดท้ายที่เลือก แต่เทียบถึงวันที่ยอดเข้าครบ → เขียนยอดของช่วงที่เทียบไว้ข้างป้ายเสมอ
-    const chipT = (a, b) => { const x = noCmp ? { text: '—', tip: R.tip } : cmpBadge(a, b, R.tip); return x.text === '—' ? `<span class="ui-chip" title="${esc(x.tip || '')}">—</span>` : chipOf((a - b) / b * 100, false, x.tip); };
-    const cmpD = (a, b) => { const c = chipT(a, b); return noCmp ? `<span title="${esc(R.tip || '')}">${R.noPrev ? 'ไม่มีข้อมูลช่วงก่อน' : 'รอข้อมูล ' + R.late.join(' / ')}</span>` : />—</.test(c) ? c : `${c}<span>${cut ? `ถึง ${dLbl(R.ct)} ${fmt(a)}<br>` : ''}${PW} ${fmt(b)}</span>`; };
+    const chipT = (a, b, Q = R) => { const x = Q.none || Q.noPrev ? { text: '—', tip: Q.tip } : cmpBadge(a, b, Q.tip); return x.text === '—' ? `<span class="ui-chip" title="${esc(x.tip || '')}">—</span>` : chipS((a - b) / b * 100, false, x.tip); };
+    const cmpD = (a, b, Q = R) => { const c = chipT(a, b, Q); return Q.none || Q.noPrev ? `<span title="${esc(Q.tip || '')}">${Q.noPrev ? 'ไม่มีข้อมูลช่วงก่อน' : 'รอข้อมูล ' + Q.late.join(' / ')}</span>` : />—</.test(c) ? c : `${c}<span>${Q.ct < to ? `ถึง ${dLbl(Q.ct)} ${fmt(a)}<br>` : ''}${PW} ${fmt(b)}</span>`; };
     const totCmp = chipT(cC.rev, cP.rev);
 
     root.querySelector('.ov2').classList.remove('ov2-sk');
     const revTip = ch ? `ยอดขายของ ${esc(ch)}<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และ CN` : M.rev.tip;
     el('ovRevL').innerHTML = (ch ? 'ยอดขาย ' + esc(sub ? subLbl(ch, sub) : ch) : 'ยอดขายรวม') + ' ' + fbeInfoIcon('ov-i-rev', revTip);
-    el('ovRevV').textContent = fmt(T.rev); el('ovRevD').innerHTML = cmpD(cC.rev, cP.rev);
+    const c0 = { from, to, ch, sub, R, noCmp, rowsAll }, rows = ovRows(c0), mt = rows.find(r => r.wait), waitAll = !!mt && ch === mt.ch, waitTxt = '<span class="ov-pend">รอข้อมูลจากห้าง</span>';
+    el('ovRevV').textContent = waitAll ? '—' : fmt(T.rev);
+    el('ovRevD').innerHTML = waitAll ? `${waitTxt}<span>${PW} ${fmt(cP.rev)}</span>` : cmpD(cC.rev, cP.rev) + (mt ? `<span class="ov-pend">รอข้อมูล Modern Trade (${PW} ${fmt(mt.pv)})</span>` : '');   // ผลต่างรวมนับ Modern Trade ที่ยังไม่มีไฟล์ = บอกบนหน้าเลย
     const on = l => sumOf(l.filter(r => ONLINE_CHS.includes(r.channel)), 'net_revenue'), onl = el('ovOnl');
     onl.style.display = ch ? 'none' : '';
-    if (!ch) onl.innerHTML = `<span class="ov2-lb">เฉพาะออนไลน์ ${fbeInfoIcon('ov-i-onl', '<b>รวม</b> TikTok / Shopee / Facebook / Lazada<br><b>ไม่รวม</b> ตัวแทน และ Modern Trade เพราะสั่งซื้อเป็นล็อตใหญ่ ไม่ได้สั่งทุกวัน')}</span><b>${fmt(on(rowsAll))}</b><span class="ov2-d">${cmpD(on(cRows), on(pRows))}</span>`;
+    if (!ch) onl.innerHTML = `<span class="ov2-lb">เฉพาะออนไลน์ ${fbeInfoIcon('ov-i-onl', '<b>รวม</b> TikTok / Shopee / Facebook / Lazada<br><b>ไม่รวม</b> ตัวแทน และ Modern Trade เพราะสั่งซื้อเป็นล็อตใหญ่ ไม่มีคำสั่งซื้อทุกวัน')}</span><b>${fmt(on(rowsAll))}</b><span class="ov2-d">${cmpD(on(cRows), on(pRows))}</span>`;
     const custOk = !ch || ch === 'Facebook', put = (k, v, d) => { el('ov-v-' + k).textContent = v; el('ov-d-' + k).innerHTML = d; };
-    put('ord', fmt(T.ord), cmpD(cC.ord, cP.ord));
+    put('ord', waitAll ? '—' : fmt(T.ord), waitAll ? waitTxt : cmpD(cC.ord, cP.ord));
     put('aov', T.aov ? fmt(T.aov) : '—', T.aov ? cmpD(cC.aov, cP.aov) : '<span>ไม่คำนวณ AOV ของช่องทางนี้</span>');
-    put('cust', custOk ? '…' : '—', custOk ? '&nbsp;' : '<span title="ช่องทางนี้ไม่ส่งเบอร์โทรจริงมา">นับเฉพาะ Facebook</span>');
-    put('canc', fmt(T.cr), `<span>${pct1(T.cpct)} ของยอดก่อนหักยกเลิก</span>${P ? `<span class="ov-pend">ยังไม่รวม ${P.chs.join(' / ')} ${P.mon}</span>` : ''}`);
+    put('cust', custOk ? '…' : '—', custOk ? '&nbsp;' : '<span title="ช่องทางนี้ไม่เปิดเผยหมายเลขโทรศัพท์">นับเฉพาะ Facebook</span>');
+    put('canc', isBulkChannel(ch) ? '—' : fmt(T.cr), isBulkChannel(ch) ? '<span>ไม่มียอดยกเลิกของช่องทางนี้</span>' : `<span>${pct1(T.cpct)} ของยอดก่อนหักยกเลิก</span>${P ? `<span class="ov-pend">ยังไม่รวม ${P.chs.join(' / ')} ${P.mon}</span>` : ''}`);
 
     // กราฟ: รายวัน (≤ 1 เดือน) / รายเดือน · เส้นประหลังวันที่ยอดเข้าครบ · วันที่ยังไม่มียอดเลยไม่วาดเส้น
-    const capIdx = !R.cut ? B.list.length : R.none ? (one ? B.list.length - 2 : -1) : B.monthly ? B.list.length - 2 : B.list.indexOf(R.ct);
+    const capIdx = !R.cut ? B.list.length : B.monthly ? B.list.length - 2 : one || !R.none ? B.list.indexOf(R.ct) : -1;
     const src = one ? salesRows(CF, to, ch, sub) : rowsAll, cur = series(src, B);
     const empty = B.list.map((_, i) => !B.monthly && R.cut && !R.none && i > capIdx && !(cur.rev[i] > 0) && !(cur.ord[i] > 0)), hide = a => a.map((v, i) => empty[i] ? null : v);
     ['rev', 'ord', 'aov', 'canc'].forEach(k => { cur[k] = hide(cur[k]); });
-    const pr = getPrevPeriodRange(from, to), showPrev = !B.monthly && !R.noPrev && !one && !!pr.from, PL = showPrev ? prevDayList(from, to) : [];
+    const pr = getPrevPeriodRange(from, to), PL = B.monthly || R.noPrev || one || !pr.from ? [] : prevDayList(from, to), showPrev = PL.some(Boolean);
     const PB = { monthly: false, list: PL.map((d, i) => d || '-' + i), key: r => r.date }, prevRows = showPrev ? salesRows(pr.from, pr.to, ch, sub) : [], noDay = a => a.map((v, i) => PL[i] ? v : null);
     let prv = null; if (showPrev) { prv = series(prevRows, PB); ['rev', 'ord', 'aov', 'canc'].forEach(k => { prv[k] = noDay(prv[k]); }); }
     const pickV = (list, BB, c2, s2) => series(list.filter(r => r.channel === c2 && (!s2 || (r.sub_channel || NOSUB) === s2)), BB).rev;
-    const c = { from, to, ch, sub, R, P, noCmp, rowsAll, B, capIdx, PW, vec: (a, b) => hide(pickV(src, B, a, b)), vecP: showPrev ? (a, b) => noDay(pickV(prevRows, PB, a, b)) : null };
+    const c = { ...c0, P, B, capIdx, PW, vec: (a, b) => hide(pickV(src, B, a, b)), vecP: showPrev ? (a, b) => noDay(pickV(prevRows, PB, a, b)) : null };
     const chLines = ch ? [] : CH_ORDER.filter(x => cur.ch[x]).map(x => ({ c: x, d: cur.ch[x] }));
-    I.ctx = { B, cur, prv, cust: null, prvCust: null, capIdx, showPrev, one, PW, chLines, prevLbl: PL.map(d => d ? dLbl(d) : '') };
+    if (waitAll) cur.rev = cur.rev.map(() => null);
+    I.ctx = { B, cur, prv, cust: null, prvCust: null, capIdx, showPrev, one, PW, na: { cust: !custOk, aov: !T.aov, canc: isBulkChannel(ch) }, chLines, prevLbl: PL.map(d => d ? dLbl(d) : '') };
     drawOvChart(I);
 
-    const rows = ovRows(c), total = { ch: ch || '', name: 'รวม', t: T, cu: cC.rev, pv: cP.rev, d: cC.rev - cP.rev, aov: T.aov };
+    const total = { wait: waitAll, ch: ch || '', name: 'รวม', t: T, cu: cC.rev, pv: cP.rev, d: cC.rev - cP.rev, aov: T.aov };
     I.exp = { rows, total, from, to, R, PW, noCmp };
     const rng = (a, b) => a === b ? dLbl(a) : `${dLbl(a)} – ${dLbl(b)}`;
     el('ovCmpTxt').textContent = noCmp ? '' : `เทียบ ${rng(R.cf, R.ct)} กับ ${rng(R.pf, R.pt)}`;
+    el('ovTblH').textContent = 'ยอดขายแยกตาม' + (ch === 'Facebook' ? 'เพจ' : ch && ch !== 'ตัวแทน' ? 'ร้าน' : 'ช่องทาง');
     el('ovTblI').innerHTML = fbeInfoIcon('ov-i-tbl', (noCmp ? '' : `<b>แถบสี</b> ผลต่างของยอดขายเทียบ${PW} ขวาของเส้นกลาง = เพิ่มขึ้น · ซ้าย = ลดลง<br><b>ผลต่าง</b> นับถึงวันที่ยอดเข้าครบทุกช่องทาง (${dLbl(R.ct)}) · ทุกแถวรวมกัน = แถวรวม<br>`)
-      + `<b>กราฟเล็ก</b> ยอดขาย${B.monthly ? 'รายเดือน' : 'รายวัน'} แต่ละแถวใช้สเกลของตัวเอง${showPrev ? ' · เส้นประ = เดือนก่อน' : ''}<br><b>รวม</b> ตัวแทน และ Modern Trade · <b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และ CN<br><b>Modern Trade</b> ห้างส่งยอดเป็นรายเดือน ระหว่างรอข้อมูล ผลต่างจะแสดงเป็นลดลงเต็มจำนวน<br><b>AOV</b> และ <b>ยกเลิก / คืน</b> ไม่รวมตัวแทน และ Modern Trade`);
+      + `<b>กราฟเล็ก</b> ยอดขาย${B.monthly ? 'รายเดือน' : 'รายวัน'} แต่ละแถวใช้สเกลของตัวเอง${showPrev ? ` · เส้นประ = ${PW}` : ''}<br><b>รวม</b> ตัวแทน และ Modern Trade · <b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และ CN<br><b>Modern Trade</b> ห้างส่งยอดเป็นรายเดือน ระหว่างรอข้อมูล ผลต่างจะแสดงเป็นลดลงเต็มจำนวน<br><b>AOV</b> และ <b>ยกเลิก / คืน</b> ไม่รวมตัวแทน และ Modern Trade`);
     const w = noCmp ? [21, 14, 20, 21, 8, 7, 9] : [17, 11, 19, 10, 21, 7, 6, 9];
     el('ovTbl').querySelectorAll('colgroup').forEach(x => x.remove());
     el('ovTbl').insertAdjacentHTML('afterbegin', `<colgroup>${w.map(x => `<col style="width:${x}%">`).join('')}</colgroup>`);
@@ -555,15 +564,16 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     // ลูกค้า Facebook: ยอดรวม (ไม่ซ้ำทั้งช่วง) + เส้นกราฟ — ขึ้นทีหลังไม่บล็อกส่วนอื่น
     if (custOk) {
       try {
+        const RF = cmpRange(from, to, 'Facebook'), noF = RF.none || RF.noPrev;   // เทียบถึงวันที่ยอด Facebook ครบ ไม่ต้องรอช่องทางอื่น
         const [n, nc, np, ser, pser] = await Promise.all([
           fetchUniqueCustomers(from, to, 'Facebook', sub),
-          noCmp ? null : fetchUniqueCustomers(R.cf, R.ct, 'Facebook', sub), noCmp ? null : fetchUniqueCustomers(R.pf, R.pt, 'Facebook', sub),
+          noF ? null : fetchUniqueCustomers(RF.cf, RF.ct, 'Facebook', sub), noF ? null : fetchUniqueCustomers(RF.pf, RF.pt, 'Facebook', sub),
           supaRpc('fb_customers_series', { p_from: CF, p_to: to, p_sub: sub || null, p_month: B.monthly }),
           showPrev ? supaRpc('fb_customers_series', { p_from: pr.from, p_to: pr.to, p_sub: sub || null, p_month: false }) : null]);
         if (!alive()) return;
-        put('cust', n || salesRows(from, to, 'Facebook', sub).length ? fmt(n) : '—', cmpD(nc, np));
+        put('cust', n || salesRows(from, to, 'Facebook', sub).length ? fmt(n) : '—', cmpD(nc, np, RF));
         const m = Object.fromEntries((ser || []).map(x => [x[0], x[1]]));
-        I.ctx.cust = B.list.map((b, i) => !B.monthly && i > capIdx ? null : (m[b] || 0));
+        I.ctx.cust = B.list.map((b, i) => !B.monthly && b > RF.ct ? null : (m[b] || 0));
         if (pser) { const pm = Object.fromEntries(pser.map(x => [x[0], x[1]])); I.ctx.prvCust = PL.map(d => d ? (pm[d] || 0) : null); }
         if (S.k === 'cust') drawOvChart(I);
       } catch (e) { if (alive()) put('cust', '—', '&nbsp;'); console.warn('customers', e.message); }
@@ -649,7 +659,7 @@ body.light-theme .ov .ui-metrics .ui-metric{box-shadow:1px 0 0 #EDF0F4}
     const custOk = !ch || ch === 'Facebook';
     const vals = { rev: fmt(total.rev), ord: fmt(total.ord), aov: total.aov ? fmt(total.aov) : '—', cust: custOk ? '…' : '—', canc: fmt(total.cr) };
     const deltas = { rev: badge(cC && cC.rev, cP && cP.rev), ord: badge(cC && cC.ord, cP && cP.ord), aov: badge(cC && cC.aov, cP && cP.aov),
-      cust: custOk ? '&nbsp;' : '<span title="ช่องทางนี้ไม่ส่งเบอร์โทรจริงมา">นับได้เฉพาะ Facebook</span>',
+      cust: custOk ? '&nbsp;' : '<span title="ช่องทางนี้ไม่เปิดเผยหมายเลขโทรศัพท์">นับได้เฉพาะ Facebook</span>',
       canc: `<span>${pct1(total.cpct)} ของยอดก่อนตัดออก</span>${P ? `<span class="ov-pend">ยังไม่รวม ${P.chs.join(' / ')} ${P.mon}</span>` : ''}` };
     const totCmp = (() => { if (noCmp || !cP || !cP.rev || cP.rev < cC.rev * 0.1) return { t: '—', cls: '' }; return { t: chipOf((cC.rev - cP.rev) / cP.rev * 100), cls: '' }; })();
 
