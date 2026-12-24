@@ -197,9 +197,6 @@ tr.fbe-on > td { background:color-mix(in srgb, var(--ch-facebook, #1877F2) 10%, 
 .fbe-rep { display:flex; align-items:center; gap:10px; padding:8px 4px; border-bottom:1px solid var(--row-border); color:var(--text); text-decoration:none; font-size:13px; }
 .fbe-rep:hover { background:var(--bg3); } .fbe-rep-m { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .fbe-rep-t { color:var(--text3); font-size:12px; white-space:nowrap; }
 .fbe-ptbl { width:100%; } .fbe-ptbl th, .fbe-ptbl td { padding:8px 6px; } .fbe-ptbl td.l { white-space:normal; min-width:120px; }
-.fm-tbl th, .fm-tbl td { padding:8px 8px; } .fm-tbl .fm-ch { font-size:12px; white-space:normal; max-width:84px; line-height:1.3; vertical-align:bottom; }
-.fm-tbl td.fm-rh { white-space:nowrap; font-weight:600; } .fm-tbl td.fm-rh small { display:block; font-weight:400; color:var(--text3); font-size:12px; }
-.fm-tbl td.fm-c { text-align:center; font-weight:600; min-width:62px; border-radius:6px; } .fm-tbl td.fm-o { color:var(--text3); font-weight:400; }
 .flow-chip { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:var(--bg3); color:var(--text); font-size:13px; cursor:pointer; border:1px solid var(--border); }
 .flow-chip:hover { border-color:var(--bad); } .flow-chip span { color:var(--text3) !important; font-size:11px !important; }
 /* (2026-11-25) CPAS ราย Ads · รายวัน (ท้ายหน้า Shopee Ads) */
@@ -875,7 +872,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.25-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.25-b"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1315,37 +1312,9 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
     </div>
 
     <div class="page" id="page-flow">
-      <div class="card" style="margin-bottom:16px;">
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-          <div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;">เลือกสินค้าที่ต้องการดู:</div>
-          <div style="position:relative;flex:1;min-width:180px;">
-            <input type="text" id="flowSkuSearch" placeholder="ค้นหาสินค้าเพิ่มเติม..." oninput="debouncedFilterFlowSkuDropdown()" onfocus="showFlowSkuDropdown()" onblur="setTimeout(hideFlowSkuDropdown,200)" style="width:100%;padding:7px 12px;">
-            <div id="flowSkuDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg2);border:1px solid var(--border);border-radius:6px;max-height:220px;overflow-y:auto;z-index:999;margin-top:4px;box-shadow:0 4px 16px rgba(0,0,0,0.4);"></div>
-          </div>
-          <button class="btn btn-ghost btn-sm" onclick="resetFlowTopSKUs()" style="white-space:nowrap;">↺ Top 10 อัตโนมัติ</button>
-          <label class="kp-chk" data-tip="ของแถม = สินค้าที่ตั้งสถานะ ของแถม (GWP) ในหน้าสินค้า &amp; ราคา เช่น แปรงคาบูกิ ลิปกลอสสีใส คุชชั่นแถม · ปกติไม่นับ เพราะลูกค้าไม่ได้เลือกซื้อเอง" style="font-size:13px;color:var(--text2);display:inline-flex;gap:6px;align-items:center;white-space:nowrap;"><input type="checkbox" id="flowGift" onchange="flowIncludeGifts=this.checked;flowSelectedSKUs=[];renderFlowPage()"> รวมของแถม</label>
-          <button class="btn btn-primary" onclick="renderFlowPage()"><i class="ui-ic ic-search"></i> วิเคราะห์</button>
-        </div>
-        <div id="flowSkuChips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);min-height:70px;"></div>
-        <div style="font-size:11px;color:var(--text3);margin-top:6px;">เลือกได้หลายตัว (ต้องมีอย่างน้อย 2) — กดที่ชื่อเพื่อเอาออก · เริ่มต้น = 10 สินค้าที่ลูกค้ากลับมาซื้อบ่อยสุด</div>
-      </div>
-      <!-- (2026-11-03) หน้าตาแบบ C: แถบตัวเลข (ภาษาง่าย) · ตาราง "ซื้อแล้วซื้ออะไรต่อ" แบบสีเข้ม-อ่อน แทน Sankey · ตาราง "แนะนำขายต่อ" แทนรายการ Transition -->
-      <section class="ui-metrics sa-hero" id="flowKPIs" aria-label="ตัวเลขหลัก"><div class="ui-metric is-static"><span class="ui-metric-l">ครั้งที่ลูกค้ากลับมาซื้อ</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">ซื้อสินค้าเดิมซ้ำ</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">กลับมาซื้อตัวเดิมมากสุด</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">ซื้อต่อกันบ่อยสุด</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div></section>
-      <section class="card sa-panel" style="margin-bottom:16px;">
-        <div class="sa-ph"><h2>ซื้อแล้ว ครั้งต่อไปซื้ออะไร <span id="flowMxInfo"></span></h2><button class="btn btn-ghost" onclick="exportTable('tblFlowMx')"><i class="ui-ic ic-dl"></i> Export CSV</button></div>
-        <div id="flowSankeyWrap" style="min-height:560px;"><div class="empty">กำลังโหลด…</div></div>
-      </section>
-      <section class="card sa-panel">
-        <div class="sa-ph"><h2>แนะนำขายต่อ <span class="sa-scope">ลูกค้าที่ซื้อสินค้านี้ ครั้งต่อไปมักซื้ออะไร (ไม่นับตัวเดิม)</span> <span id="flowRecInfo"></span></h2><button class="btn btn-ghost" onclick="exportTable('tblFlowDetail')"><i class="ui-ic ic-dl"></i> Export CSV</button></div>
-        <div class="table-wrap">
-          <table id="tblFlowDetail" class="ui-table" data-no-page>
-            <thead><tr><th class="l">สินค้าที่ซื้อ</th><th class="num">กลับมาซื้อ (ครั้ง)</th><th class="num">ซื้อตัวเดิมซ้ำ</th><th class="l">ซื้อต่อบ่อยสุด อันดับ 1</th><th class="l">อันดับ 2</th><th class="l">อันดับ 3</th></tr></thead>
-            <tbody id="tbodyFlowDetail"><tr><td colspan="6" class="empty">—</td></tr></tbody>
-          </table>
-        </div>
-      </section>
+      <!-- (2026-12-25) หน้าเส้นทางซื้อซ้ำแบบใหม่ — โครงและตัวเลขวาดโดย flow.js -->
+      <div id="flow-root"></div>
     </div>
-
 
     <div class="page" id="page-fbengage">
       <!-- (2026-11-03) หน้าตาแบบ C: แถบตัวเลขรวมทั้งช่วงที่เลือก (เดิมเป็นวันล่าสุดวันเดียว) · กราฟเส้นไม่ระบายทับกัน · ตารางแยกตามเพจ แทนการ์ด "เพจต่ำสุด" · คำอธิบายเทคนิคย้ายเข้า ⓘ -->
@@ -2043,7 +2012,6 @@ function debounce(fn, ms = 250) {
 }
 const debouncedFilterPtAddDropdown = debounce(() => filterPtAddDropdown());
 const debouncedFilterNbProductDropdown = debounce(() => filterNbProductDropdown());
-const debouncedFilterFlowSkuDropdown = debounce(() => filterFlowSkuDropdown());
 const debouncedTtaCreatorAndTable = debounce(() => { renderTtaCreatorSummary(); renderTtaTable(); });
 const debouncedRenderTtaCampaignTable = debounce(() => renderTtaCampaignTable());
 const debouncedTtaClipSearch = debounce(() => { ttaPage = 1; renderTtaTable(); });
@@ -4689,8 +4657,6 @@ function fbOrdersFiltered() {
   const from = getDateValue('From'), to = getDateValue('To'), sub = document.getElementById('filterSubChannel').value;
   return fbOrders.filter(r => r.date && r.date >= from && r.date <= to && (!sub || r.sub_channel === sub) && shouldIncludeRow(r));
 }
-// (2026-12-03) ระหว่างโหลดออเดอร์ Facebook ครั้งแรก: ช่องตัวเลขบนสุดเป็นแถบกำลังโหลด (คงขนาดเดิม ไม่ยุบกล่อง)
-function fbMetricSkel(sec) { if (sec) sec.querySelectorAll('.ui-metric-v').forEach(v => { v.innerHTML = '<span class="ui-skel" style="display:inline-block;width:120px;height:1em;vertical-align:middle;"></span>'; }); }
 function fbPageReady(page, rerender) {
   if (_fbOrdersLoaded) return true;
   ensureFbOrders().then(() => { if (currentPage === page) rerender(); }).catch(e => showError('โหลดออเดอร์ Facebook ไม่สำเร็จ: ' + e.message));
@@ -6430,14 +6396,8 @@ function generateSummaryExtra(page) {
   setTimeout(() => { el.textContent = lines.join('\n') || 'ไม่มีข้อมูลเพียงพอสำหรับสรุป'; }, 300);
 }
 
-// ===== FLOW PAGE (Product Repurchase Path — Facebook only) =====
-let flowSelectedSKUs = [];
-let _flowTransitions = null;
-let _flowTopSKUs = [];
-let _flowAllSKUs = [];
-
 // (2026-11-03) ของแถม (สถานะ GWP ในหน้าสินค้า & ราคา) ไม่นับเป็นสินค้าที่ลูกค้าเลือกซื้อ — เดิมแปรงคาบูกิ / ลิปกลอสสีใส / คุชชั่นแถม ติดอันดับ ทำให้ผลเพี้ยน
-let _giftSkus = null, flowIncludeGifts = false;
+let _giftSkus = null;
 function giftSkusReady(cb) {
   if (_giftSkus) return true;
   const headers = { apikey: window.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + authJwt() };
@@ -6446,181 +6406,24 @@ function giftSkusReady(cb) {
     .catch(() => { _giftSkus = new Set(); cb(); });
   return false;
 }
-function computeFlowTransitions(fromDate, toDate) {
-  const fbRows = fbOrders.filter(r => r.phone && r.phone.length >= 5 && shouldIncludeRow(r));   // เฟส 4
-  const byPhone = {};
-  fbRows.forEach(r => {
-    if (!byPhone[r.phone]) byPhone[r.phone] = [];
-    byPhone[r.phone].push(r);
-  });
-  Object.values(byPhone).forEach(arr => arr.sort((a,b) => (a.date||'').localeCompare(b.date||'')));
-
-  function getSkus(str) {
-    if (!str) return [];
-    return [...new Set(str.split('+').map(p => { const m = p.trim().match(/^(.+?)x\d+$/i); return (m?m[1]:p).trim(); }).filter(Boolean))].filter(s => flowIncludeGifts || !_giftSkus || !_giftSkus.has(s));
-  }
-
-  // (2026-11-03) 1 ครั้ง = ลูกค้าคนเดิมกลับมาสั่งออเดอร์ถัดไป · ออเดอร์ที่มีหลายสินค้า: นับทุกคู่ (สินค้าในออเดอร์ก่อน × สินค้าในออเดอร์ถัดไป) แต่ตัวหาร % = จำนวนครั้งที่กลับมาซื้อ (ไม่ใช่จำนวนคู่)
-  const skuFreq = {}, transitions = {}, custs = new Set(); let nTrans = 0, repeatAny = 0;
-  Object.values(byPhone).forEach(orders => {
-    for (let i = 0; i < orders.length - 1; i++) {
-      const curr = orders[i], next = orders[i+1];
-      if (fromDate && next.date < fromDate) continue;
-      if (toDate && next.date > toDate) continue;
-      const srcSkus = getSkus(curr.sku_promotion);
-      const tgtSkus = getSkus(next.sku_promotion);
-      if (!srcSkus.length || !tgtSkus.length) continue;   // ออเดอร์ที่มีแต่ของแถม ไม่นับ
-      nTrans++; custs.add(curr.phone); if (srcSkus.some(s => tgtSkus.includes(s))) repeatAny++;
-      srcSkus.forEach(src => {
-        skuFreq[src] = (skuFreq[src]||0) + 1;
-        tgtSkus.forEach(tgt => {
-          if (!transitions[src]) transitions[src] = {};
-          transitions[src][tgt] = (transitions[src][tgt]||0) + 1;
-        });
-      });
-    }
-  });
-  const allSkus = Object.entries(skuFreq).sort((a,b)=>b[1]-a[1]).map(([s])=>s);
-  const topSKUs = allSkus.slice(0,10);
-  return { transitions, topSKUs, allSkus, freq: skuFreq, nTrans, repeatAny, nCust: custs.size };
+// ===== เส้นทางซื้อซ้ำ (2026-12-25): โค้ดหน้าอยู่ flow.js =====
+function loadFlowJs() {
+  if (window.FlowPage) return Promise.resolve();
+  return loadFlowJs._p = loadFlowJs._p || loadSalesJs().then(() => new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'flow.js?v=1'; s.onload = res; s.onerror = () => rej(new Error('โหลดหน้าเส้นทางซื้อซ้ำไม่สำเร็จ'));
+    document.body.appendChild(s);
+  })).catch(e => { loadFlowJs._p = null; throw e; });
 }
-
-function filterFlowSkuDropdown() {
-  showFlowSkuDropdown();
-  const q = (document.getElementById('flowSkuSearch')?.value||'').toLowerCase();
-  const list = document.getElementById('flowSkuDropdown');
-  if (!list) return;
-  const filtered = _flowAllSKUs.filter(sku =>
-    !flowSelectedSKUs.includes(sku) &&
-    (sku.toLowerCase().includes(q) || skuToName(sku).toLowerCase().includes(q))
-  );
-  list.innerHTML = filtered.slice(0,25).map(sku => `
-    <div onclick="addFlowSKU('${sku}')" style="padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--border);" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
-      <div style="font-size:12px;color:var(--text);">${skuToName(sku)}</div>
-      <div style="font-size:11px;color:var(--text3);font-family:'Sarabun',sans-serif;">${sku}</div>
-    </div>`).join('') || '<div style="padding:8px 12px;color:var(--text3);font-size:12px;">ไม่พบสินค้า</div>';
-}
-function showFlowSkuDropdown() { const l=document.getElementById('flowSkuDropdown'); if(l) l.style.display='block'; }
-function hideFlowSkuDropdown() { const l=document.getElementById('flowSkuDropdown'); if(l) l.style.display='none'; }
-
-function addFlowSKU(sku) {
-  if (flowSelectedSKUs.includes(sku)) return;
-  flowSelectedSKUs.push(sku);
-  const inp = document.getElementById('flowSkuSearch'); if (inp) inp.value = '';
-  hideFlowSkuDropdown();
-  renderFlowSkuChips();
-  if (_flowTransitions) { renderFlowSankey(); renderFlowTable(); }
-}
-
-function resetFlowTopSKUs() {
-  flowSelectedSKUs = [..._flowTopSKUs];
-  renderFlowSkuChips();
-  if (_flowTransitions) { renderFlowSankey(); renderFlowTable(); }
-}
-
-function renderFlowSkuChips() {
-  const el = document.getElementById('flowSkuChips'); if (!el) return;
-  if (!flowSelectedSKUs.length) { el.innerHTML = '<span style="font-size:11px;color:var(--text3);">ยังไม่ได้เลือกสินค้า</span>'; return; }
-  el.innerHTML = flowSelectedSKUs.map((sku, i) => {
-    const c = COLORS[i % COLORS.length];
-    return `<span class="flow-chip" onclick="removeFlowSKU('${sku}')" title="${sku} · กดเพื่อเอาออก">${skuToName(sku)} <span>✕</span></span>`;
-  }).join('');
-}
-
-function removeFlowSKU(sku) {
-  if (flowSelectedSKUs.length <= 2) return;
-  flowSelectedSKUs = flowSelectedSKUs.filter(s => s !== sku);
-  renderFlowSkuChips();
-  if (_flowTransitions) { renderFlowSankey(); renderFlowTable(); }
-}
-
-
-const dShortTh = iso => iso ? new Date(iso + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) : '';
-let _flowFreq = {};
-function renderFlowPage() {
-  if (!giftSkusReady(renderFlowPage)) return;
-  if (!fbPageReady('flow', renderFlowPage)) { fbMetricSkel(document.getElementById('flowKPIs')); return; }   // (2026-12-03) เดิมแทนทั้งแถบด้วยกล่องข้อความ กว้างครึ่งเดียว
-  const from = getDateValue('From');
-  const to = getDateValue('To');
-  const { transitions, topSKUs, allSkus, freq, nTrans, repeatAny, nCust } = computeFlowTransitions(from, to);
-  _flowTransitions = transitions; _flowFreq = freq || {};
-  _flowTopSKUs = topSKUs;
-  _flowAllSKUs = allSkus;
-
-  const validSelected = flowSelectedSKUs.filter(s => allSkus.includes(s));
-  flowSelectedSKUs = validSelected.length >= 2 ? validSelected : [...topSKUs];
-  renderFlowSkuChips();
-
-  // (2026-11-03) แถบตัวเลข: หน่วย = ครั้งที่กลับมาซื้อ (ออเดอร์ถัดไป) ไม่ใช่จำนวนคู่สินค้า
-  const fq = s => _flowFreq[s] || 0;
-  let bestSku = '', bestRate = 0; topSKUs.forEach(s => { const r = fq(s) >= 30 ? ((transitions[s] || {})[s] || 0) / fq(s) : 0; if (r > bestRate) { bestRate = r; bestSku = s; } });
-  let bestPair = null; topSKUs.forEach(a => Object.entries(transitions[a] || {}).forEach(([b, c]) => { if (a !== b && (!bestPair || c > bestPair.c)) bestPair = { a, b, c }; }));
-  const cellF = (label, value, sub, inf) => `<div class="ui-metric is-static"><span class="ui-metric-l">${label}${inf ? ' ' + fbeInfoIcon(inf[0], inf[1]) : ''}</span><span class="ui-metric-v" data-fit>${value}</span><span class="sa-md"><span>${sub}</span></span></div>`;
-  const howTip = '<b>นับยังไง</b> เรียงออเดอร์ของลูกค้าแต่ละคน (เบอร์โทรเดียวกัน) ตามวันที่ แล้วดูคู่ "ออเดอร์ก่อน → ออเดอร์ถัดไป" · 1 ครั้ง = ลูกค้ากลับมาสั่งออเดอร์ถัดไป 1 ออเดอร์ (นับตามวันที่ของออเดอร์ถัดไป ในช่วงที่เลือก)<br>ออเดอร์ที่มีหลายสินค้า: เช่น ครั้งก่อนซื้อ แป้งดำ + ลิปฟิกซ์ ครั้งต่อไปซื้อ แป้งดำ → นับ แป้งดำ→แป้งดำ และ ลิปฟิกซ์→แป้งดำ อย่างละ 1 ครั้ง<br><b>ไม่รวม</b> ออเดอร์ยกเลิก / ตีกลับ · เพจที่ไม่นับยอด · ของแถม (ติ๊ก "รวมของแถม" ถ้าต้องการนับ) · Facebook / Line เท่านั้น';
-  document.getElementById('flowKPIs').innerHTML =
-    cellF('ครั้งที่ลูกค้ากลับมาซื้อ', fmt(nTrans || 0), `ลูกค้า ${fmt(nCust || 0)} คน · ${dShortTh(from)} – ${dShortTh(to)}`, ['flow-i-n', howTip]) +
-    cellF('ซื้อสินค้าเดิมซ้ำ', nTrans ? Math.round(repeatAny / nTrans * 100) + '%' : '—', `${fmt(repeatAny || 0)} ครั้ง จาก ${fmt(nTrans || 0)}`, ['flow-i-r', 'จากครั้งที่ลูกค้ากลับมาซื้อทั้งหมด มีกี่ % ที่ออเดอร์ถัดไปมีสินค้าอย่างน้อย 1 ตัวเหมือนออเดอร์ก่อน']) +
-    cellF('กลับมาซื้อตัวเดิมมากสุด', bestSku ? skuToName(bestSku) : '—', bestSku ? `${Math.round(bestRate * 100)}% ของครั้งที่กลับมาซื้อหลังซื้อตัวนี้` : '&nbsp;', ['flow-i-b', 'เทียบเฉพาะสินค้าที่มีลูกค้ากลับมาซื้อตั้งแต่ 30 ครั้ง กันสินค้าที่ขายน้อยแล้ว % สูงเกินจริง']) +
-    cellF('ซื้อต่อกันบ่อยสุด', bestPair ? `${skuToName(bestPair.a)} → ${skuToName(bestPair.b)}` : '—', bestPair ? `${fmt(bestPair.c)} ครั้ง · ${Math.round(bestPair.c / (fq(bestPair.a) || 1) * 100)}% ของคนที่ซื้อ ${skuToName(bestPair.a)}` : '&nbsp;', ['flow-i-p', 'คู่สินค้าต่างกันที่ลูกค้าซื้อครั้งก่อน แล้วครั้งต่อไปซื้ออีกตัว บ่อยที่สุด (ไม่นับซื้อตัวเดิมซ้ำ)']);
-  if (window.UI && UI.fit) UI.fit();
-  renderFlowSankey();
-  renderFlowTable();
-}
-
-function getFlowTooltip() {
-  let tip = document.getElementById('flowTooltip');
-  if (!tip) {
-    tip = document.createElement('div');
-    tip.id = 'flowTooltip';
-    tip.style.cssText = 'position:fixed;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px;color:var(--text);font-family:Sarabun,sans-serif;pointer-events:none;display:none;z-index:9999;box-shadow:0 4px 16px rgba(0,0,0,0.4);white-space:nowrap;';
-    document.body.appendChild(tip);
-  }
-  return tip;
-}
-window._showFlowTip = function(e, key) {
-  const f = window._flowPathData?.[key]; if (!f) return;
-  const tip = getFlowTooltip();
-  tip.innerHTML = `<span style="color:${f.srcColor};font-weight:600;">${f.srcName}</span><span style="color:var(--text3);margin:0 8px;">→</span><span style="color:${f.tgtColor};font-weight:600;">${f.tgtName}</span><span style="color:var(--text3);margin-left:12px;">${f.cnt.toLocaleString()} ครั้ง (${f.pct}%)</span>${f.isSelf?'<span style="margin-left:8px;color:var(--green);"><i class="ui-ic ic-refresh"></i> ซื้อซ้ำ</span>':''}`;
-  tip.style.display = 'block';
-  tip.style.left = (e.clientX + 14) + 'px';
-  tip.style.top = (e.clientY - 10) + 'px';
-};
-window._moveFlowTip = function(e) {
-  const tip = document.getElementById('flowTooltip'); if (!tip || tip.style.display==='none') return;
-  tip.style.left = (e.clientX + 14) + 'px'; tip.style.top = (e.clientY - 10) + 'px';
-};
-window._hideFlowTip = function() { const tip = document.getElementById('flowTooltip'); if (tip) tip.style.display = 'none'; };
-
-// (2026-11-03) แทน Sankey: ตาราง "ซื้อแล้ว ครั้งต่อไปซื้ออะไร" — แถว = สินค้าที่ซื้อครั้งก่อน · คอลัมน์ = สินค้าที่ซื้อครั้งต่อไป · % ของแถว (รวมแถวละ 100% กับคอลัมน์ "สินค้าอื่น")
-// สีเข้ม = % สูง · กรอบเขียว = ซื้อตัวเดิมซ้ำ · ชี้ที่ช่องเพื่อดูจำนวนครั้ง
-function renderFlowSankey() {
-  const wrap = document.getElementById('flowSankeyWrap'); if (!wrap || !_flowTransitions) return;
-  wrap.style.minHeight = '';   // (2026-12-08) จองความสูงไว้ระหว่างโหลด (กันหน้าเด้ง) · วาดแล้วใช้ความสูงจริง
-  const skus = flowSelectedSKUs;
-  if (skus.length < 2) { wrap.innerHTML = '<div class="empty">เลือกอย่างน้อย 2 สินค้า</div>'; return; }
-  const rowTot = s => _flowFreq[s] || 0;
-  const rows = skus.filter(s => rowTot(s) > 0).sort((a, b) => rowTot(b) - rowTot(a));
-  if (!rows.length) { wrap.innerHTML = '<div class="empty">ไม่พบการกลับมาซื้อในช่วงที่เลือก — ลองขยายช่วงวันที่</div>'; return; }
-  const cols = rows.slice();
-  const heat = (p, self) => { const a = Math.min(0.85, p / 40); return `background:color-mix(in srgb, var(--ch-facebook, #1877F2) ${Math.round(a * 100)}%, transparent);${a > 0.45 ? 'color:#fff;' : ''}${self ? 'box-shadow:inset 0 0 0 2px var(--good);' : ''}`; };
-  const short = s => ttcEsc(skuToName(s));
-  const body = rows.map(r => { const tot = rowTot(r);
-    return `<tr><td class="l fm-rh">${short(r)}<small>กลับมาซื้อ ${fmt(tot)} ครั้ง</small></td>${cols.map(c => { const n = _flowTransitions[r][c] || 0, p = tot ? n / tot * 100 : 0;
-      return `<td class="num fm-c" style="${n ? heat(p, r === c) : ''}" data-tip="${ttcEsc('ซื้อ ' + skuToName(r) + ' แล้วกลับมาซื้อ ' + fmt(tot) + ' ครั้ง · ออเดอร์ถัดไปมี ' + skuToName(c) + ' ' + fmt(n) + ' ครั้ง (' + p.toFixed(1) + '%)')}">${n ? Math.round(p) + '%' : '<span class="ui-muted">·</span>'}</td>`; }).join('')}</tr>`; }).join('');
-  wrap.innerHTML = `<div class="table-wrap"><table id="tblFlowMx" class="ui-table fm-tbl" data-no-sort data-no-page>
-    <thead><tr><th class="l">ซื้อครั้งก่อน ↓ · ครั้งต่อไป →</th>${cols.map(c => `<th class="num fm-ch">${short(c)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
-  const mi = document.getElementById('flowMxInfo'); if (mi) mi.innerHTML = fbeInfoIcon('flow-i-mx', 'อ่านทีละแถว: ทุกครั้งที่ลูกค้าซื้อสินค้าในแถวนั้นแล้วกลับมาซื้อ ออเดอร์ถัดไปมีสินค้าในคอลัมน์กี่ %<br>ออเดอร์ถัดไปมีได้หลายสินค้า แต่ละแถวจึงรวมกันเกิน 100% ได้<br>สีเข้ม = ซื้อต่อกันบ่อย · กรอบเขียว = ซื้อตัวเดิมซ้ำ · ชี้ที่ช่องเพื่อดูจำนวนครั้ง');
-}
-
-// (2026-11-03) แนะนำขายต่อ: ต่อสินค้า 1 แถว — กลับมาซื้อกี่ครั้ง · ซื้อตัวเดิมซ้ำกี่ % · 3 สินค้าที่ซื้อต่อบ่อยสุด (นับทุกสินค้า ไม่จำกัดเฉพาะที่เลือก)
-function renderFlowTable() {
-  const tb = document.getElementById('tbodyFlowDetail'); if (!tb || !_flowTransitions) return;
-  const pick = (t, n) => { const p = n.tot ? t[1] / n.tot * 100 : 0; return `<td class="l">${ttcEsc(skuToName(t[0]))} <span class="ui-chip">${p.toFixed(0)}%</span></td>`; };
-  tb.innerHTML = flowSelectedSKUs.filter(s => _flowTransitions[s]).map(s => { const m = _flowTransitions[s], tot = _flowFreq[s] || 0, self = m[s] || 0;
-    const top = Object.entries(m).filter(([k]) => k !== s).sort((a, b) => b[1] - a[1]).slice(0, 3), n = { tot };
-    return { s, tot, row: `<tr><td class="l"><b>${ttcEsc(skuToName(s))}</b><small class="ui-muted" style="margin-left:6px;">${ttcEsc(s)}</small></td><td class="num">${fmt(tot)}</td><td class="num">${tot ? (self / tot * 100).toFixed(0) + '%' : '—'}</td>${[0, 1, 2].map(i => top[i] ? pick(top[i], n) : '<td class="l ui-muted">—</td>').join('')}</tr>` }; })
-    .sort((a, b) => b.tot - a.tot).map(x => x.row).join('') || '<tr><td colspan="6" class="empty">ไม่มีข้อมูล</td></tr>';
-  const ri = document.getElementById('flowRecInfo'); if (ri) ri.innerHTML = fbeInfoIcon('flow-i-rec', '% = ทุกครั้งที่ลูกค้าซื้อสินค้านั้นแล้วกลับมาซื้อ ออเดอร์ถัดไปมีสินค้านี้กี่ %<br>ใช้ดูว่าควรเสนอสินค้าอะไรต่อให้ลูกค้าที่เพิ่งซื้อ (เช่น ทักไปเสนอ / จัดเซ็ต / ตั้งโปรซื้อคู่)');
+async function renderFlowPage() {
+  const root = document.getElementById('flow-root'), fail = e => { console.error(e); root.innerHTML = `<div class="error-banner" style="display:block;">${ttcEsc(e.message || e)}</div>`; };
+  try {
+    await loadFlowJs(); if (currentPage !== 'flow') return;
+    window.FlowPage.shell(root);
+    if (!fbPageReady('flow', renderFlowPage) || !giftSkusReady(() => { if (currentPage === 'flow') renderFlowPage(); })) return;
+    const f = getDateValue('From'), t = getDateValue('To'), seq = renderFlowPage._seq = (renderFlowPage._seq || 0) + 1;
+    await ensureSalesDone();
+    if (currentPage === 'flow' && seq === renderFlowPage._seq) window.FlowPage.render({ root, from: f, to: t });
+  } catch (e) { fail(e); }
 }
 
 // ===== (2026-10-02) Data Guard — ทุกหน้าบอกว่าข้อมูลที่ใช้มาครบไหม (ผลตรวจอัตโนมัติทุกชั่วโมงจาก RPC data_status) =====
