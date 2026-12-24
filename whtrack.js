@@ -25,7 +25,7 @@
     file: { tabs: [['chk', 'ต้องตรวจสอบ'], ['move', 'อยู่ระหว่างขนส่ง'], ['late', 'ล่าช้าผิดปกติ'], ['back', 'รอรับของคืน'], ['ok', 'ส่งสำเร็จ'], ['got', 'รับของคืนแล้ว']], chk: ['late', 'back'],
       pill: { move: ['อยู่ระหว่างขนส่ง', ''], late: ['ล่าช้าผิดปกติ', 'bad'], back: ['รอรับของคืน', 'cod'], ok: ['ส่งสำเร็จ', ''], got: ['รับของคืนแล้ว', ''] } },
   };
-  const ST = k => ({ rows: null, at: null, got: 0, err: '', busy: false, s: 'chk', shop: k === 'auto' ? 'tt' : '', pay: '', car: '', mon: '', view: 'list', sum: null, sumAt: 0, sumErr: '', sumBusy: false, q: [], page: 1, open: new Set(), ev: {} });
+  const ST = k => ({ rows: null, at: null, got: 0, err: '', busy: false, s: 'chk', shop: k === 'auto' ? 'tt' : '', pay: '', car: '', mon: '', view: 'list', sum: null, sumAt: 0, sumErr: '', sumBusy: false, sumOpen: new Set(), keep: null, q: [], page: 1, open: new Set(), ev: {} });
   const X = { on: null, auto: ST('auto'), file: ST('file'), size: 25, cnt: null, up: false, bound: false };
   try { const n = Number(localStorage.getItem('wh_track_size')); if ([25, 50, 100, 500].includes(n)) X.size = n; } catch (e) {}
 
@@ -46,10 +46,12 @@
   }
   // สรุปรายเดือน: [เดือนที่สั่งซื้อ, ร้าน, ขนส่ง, สถานะ, จำนวน]
   async function loadSum(k, force) {
-    const c = X[k]; if (c.sumBusy || (!force && c.sum && Date.now() - c.sumAt < 5 * 60e3)) return;
+    const c = X[k]; if (c.sumBusy) { if (force) c.sumAgain = true; return; }
+    if (!force && c.sum && c.sumAt >= (c.got || 0) && Date.now() - c.sumAt < 5 * 60e3) return;   // รายการใหม่กว่าสรุป = ดึงสรุปใหม่ ให้จำนวนตรงกัน
     c.sumBusy = true; if (X.on === k) draw();
     try { c.sum = await Auth.rpc('wh_track_sum', { p_kind: k }) || []; c.sumAt = Date.now(); c.sumErr = ''; } catch (e) { c.sumErr = e.message || 'โหลดข้อมูลไม่สำเร็จ'; }
-    c.sumBusy = false; if (X.on === k) draw();
+    c.sumBusy = false; if (c.sumAgain) { c.sumAgain = false; return loadSum(k, true); }
+    if (X.on === k) draw();
   }
   const monOf = t => { if (!t) return ''; const d = D(t); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}`; };
   const monName = m => m ? `${MON[Number(m.slice(5)) - 1]} ${Number(m.slice(0, 4)) + 543}` : 'ไม่ระบุ';
@@ -84,7 +86,7 @@
   function drawFilters(k) {
     const c = X[k], pick = f => v => { c[f] = v; c.page = 1; c.open.clear(); draw(); };
     $('tkShopL').textContent = k === 'auto' ? 'Platform' : 'ร้าน';
-    dd('tkShop', k === 'auto' ? [['tt', 'TikTok'], ['sp', 'Shopee'], ['', 'ทุก Platform']] : [['', 'ทุกร้าน'], ...FILES.map(s => [s, nameOf(s)])], c.shop, v => { c.shop = v; c.car = ''; c.mon = ''; c.page = 1; c.open.clear(); draw(); });
+    dd('tkShop', k === 'auto' ? [['', 'ทุก Platform'], ['tt', 'TikTok'], ['sp', 'Shopee'], ['sm', 'Shopee Mall'], ['s24', 'Shopee 24hr']] : [['', 'ทุกร้าน'], ...FILES.map(s => [s, nameOf(s)])], c.shop, v => { c.shop = v; c.keep = null; c.car = ''; c.mon = ''; c.page = 1; c.open.clear(); draw(); });
     const n = f => { const m = {}; let all = 0; (c.rows || []).forEach(o => { if (!inTab(k, o, c.s) || !pass(k, o, f)) return; const v = f === 'pay' ? (o.cod ? 'cod' : 'paid') : f === 'mon' ? monOf(o.t) : carN(o.car); m[v] = (m[v] || 0) + 1; all++; }); return [m, all]; };
     const [pm, pa] = n('pay'), [cm, ca] = n('car'), [mm, ma] = n('mon');
     if (c.mon && !mm[c.mon]) mm[c.mon] = 0;
@@ -147,10 +149,10 @@
   }
   function chip(k) {
     const c = X[k], el = $('stTrk'), rows = [], ats = [];
-    if (k === 'auto') (c.shop === 'tt' ? ['tt'] : c.shop ? ['sm', 's24'] : ['tt', 'sm', 's24']).forEach(s => { const a = c.at && c.at[s]; if (a) ats.push(new Date(a)); rows.push([s === 'tt' ? 'TikTok' : nameOf(s), s === 'tt' ? 'tiktok' : 'shopee', a ? fDT(a) : '—', 'ทุกชั่วโมง']); });
+    if (k === 'auto') ['tt', 'sm', 's24'].filter(s => shopHit(k, s, c.shop)).forEach(s => { const a = c.at && c.at[s]; if (a) ats.push(new Date(a)); rows.push([s === 'tt' ? 'TikTok' : nameOf(s), s === 'tt' ? 'tiktok' : 'shopee', a ? fDT(a) : '—', 'ทุกชั่วโมง']); });
     else FILES.forEach(s => { const a = c.at && c.at[s]; if (a) ats.push(new Date(a.at)); rows.push([nameOf(s), SHOP[s][1].toLowerCase(), a ? fDT(a.at) : '—', 'ตามไฟล์ที่ Upload']); });
     const t = ats.length ? new Date(k === 'auto' ? Math.min(...ats) : Math.max(...ats)) : null, stale = k === 'auto' && t && Date.now() - t > 3 * 36e5;   // ดึงเองทุกชั่วโมง ขาดเกิน 3 ชั่วโมง = แจ้ง
-    const err = c.err || (stale ? 'สถานะขนส่งไม่อัปเดตตั้งแต่ ' + fDT(t) + ' กรุณาแจ้งผู้ดูแลระบบ' : '');
+    const err = c.err || (c.view === 'sum' && c.sumErr) || (stale ? 'สถานะขนส่งไม่อัปเดตตั้งแต่ ' + fDT(t) + ' กรุณาแจ้งผู้ดูแลระบบ' : '');
     el.classList.toggle('bad', !!err); el.title = err;
     el.textContent = err ? '1 alert' : c.busy ? (c.rows ? 'กำลังอัปเดต…' : 'กำลังโหลด…') : t ? 'Updated ' + (k === 'file' || t.toDateString() !== new Date().toDateString() ? fDT(t) : fT(t)) : 'ยังไม่มีข้อมูล';
     if (window.whNote) window.whNote('track', rows, '');
@@ -172,36 +174,50 @@
     if (sum) drawSum(k); else drawTable();
   }
 
-  // ───── สรุปรายเดือน: เดือนที่สั่งซื้อ × ขนส่ง × สถานะ · กดตัวเลขที่ยังไม่เสร็จสิ้น = เปิดรายการ ─────
+  // ───── สรุปรายเดือน: เดือนที่สั่งซื้อ → ช่องทางการขาย → ขนส่ง (กดแถวช่องทางเพื่อกาง) · กดตัวเลขที่ยังไม่เสร็จสิ้น = เปิดรายการ ─────
   const SUM = {
     auto: { fin: [['ok', 'ส่งสำเร็จ'], ['ret', 'คืนถึงร้านแล้ว'], ['lost', 'สูญหาย / เสียหาย']], open: [['move', 'อยู่ระหว่างขนส่ง'], ['late', 'ล่าช้าผิดปกติ'], ['fail', 'ส่งไม่สำเร็จ'], ['back', 'กำลังตีกลับ']] },
     file: { fin: [['ok', 'ส่งสำเร็จ'], ['got', 'รับของคืนแล้ว'], ['lost', 'สูญหาย / เสียหาย']], open: [['move', 'อยู่ระหว่างขนส่ง'], ['late', 'ล่าช้าผิดปกติ'], ['back', 'รอรับของคืน']] },
   };
   const SUMI = {
-    auto: info('สรุปรายเดือน', 'จำนวนพัสดุแยกตามเดือนที่สั่งซื้อและขนส่ง<br>คงเหลือ = พัสดุที่ยังไม่เสร็จสิ้น<br>เสร็จสิ้น (%) = (ส่งสำเร็จ + คืนถึงร้านแล้ว + สูญหาย / เสียหาย) ÷ ทั้งหมด<br><b>รวม</b> พัสดุที่ขนส่งรับแล้ว รวมสินค้าตัวอย่าง<br><b>ไม่รวม</b> พัสดุที่ยังรอขนส่งเข้ารับ และการขอคืนสินค้าหลังได้รับแล้ว<br>สูญหาย / เสียหาย = ขนส่งแจ้งเกิน 14 วันแล้ว (ภายใน 14 วันนับในล่าช้าผิดปกติ เพื่อติดตามเคลม)<br>แสดงตั้งแต่ พ.ย. 2569<br>กดตัวเลขที่มีเส้นประเพื่อดูรายการ'),
-    file: info('สรุปรายเดือน', 'จำนวนพัสดุแยกตามเดือนที่สั่งซื้อและขนส่ง ตามไฟล์ที่ Upload<br>คงเหลือ = พัสดุที่ยังไม่เสร็จสิ้น<br>เสร็จสิ้น (%) = (ส่งสำเร็จ + รับของคืนแล้ว + สูญหาย / เสียหาย) ÷ ทั้งหมด<br><b>ไม่รวม</b> คำสั่งซื้อที่ยังไม่จัดส่ง และที่ยกเลิกก่อนมีเลขพัสดุ<br>กดตัวเลขที่มีเส้นประเพื่อดูรายการ'),
+    auto: info('สรุปรายเดือน', 'จำนวนพัสดุแยกตามเดือนที่สั่งซื้อและช่องทางการขาย · กดชื่อช่องทางเพื่อดูแยกขนส่ง<br>คงเหลือ = พัสดุที่ยังไม่เสร็จสิ้น<br>เสร็จสิ้น (%) = (ส่งสำเร็จ + คืนถึงร้านแล้ว + สูญหาย / เสียหาย) ÷ ทั้งหมด<br><b>รวม</b> พัสดุที่ขนส่งรับแล้ว รวมสินค้าตัวอย่าง<br><b>ไม่รวม</b> พัสดุที่ยังรอขนส่งเข้ารับ และการขอคืนสินค้าหลังได้รับแล้ว<br>สูญหาย / เสียหาย = ขนส่งแจ้งเกิน 14 วันแล้ว (ภายใน 14 วันนับในล่าช้าผิดปกติ เพื่อติดตามเคลม)<br>แสดงตั้งแต่ พ.ย. 2569<br>กดตัวเลขที่มีเส้นประเพื่อดูรายการ'),
+    file: info('สรุปรายเดือน', 'จำนวนพัสดุแยกตามเดือนที่สั่งซื้อและช่องทางการขาย ตามไฟล์ที่ Upload · กดชื่อช่องทางเพื่อดูแยกขนส่ง<br>คงเหลือ = พัสดุที่ยังไม่เสร็จสิ้น<br>เสร็จสิ้น (%) = (ส่งสำเร็จ + รับของคืนแล้ว + สูญหาย / เสียหาย) ÷ ทั้งหมด<br><b>ไม่รวม</b> คำสั่งซื้อที่ยังไม่จัดส่ง และที่ยกเลิกก่อนมีเลขพัสดุ<br>สูญหาย / เสียหาย = คำสั่งซื้อเกิน 60 วันแล้ว (ภายใน 60 วันนับในล่าช้าผิดปกติ เพื่อติดตามเคลม)<br>แสดงตั้งแต่ พ.ย. 2569<br>กดตัวเลขที่มีเส้นประเพื่อดูรายการ'),
   };
-  function sumRows(k) {   // → [{ m, car: '' = รวมเดือน, n: {สถานะ: จำนวน}, all, left }] เดือนใหม่อยู่บน
-    const c = X[k], M = {}, S = SUM[k], add = (o, s, n) => { o.n[s] = (o.n[s] || 0) + n; o.all += n; if (S.open.some(x => x[0] === s)) o.left += n; }, mk = (m, car) => ({ m, car, n: {}, all: 0, left: 0 }), T = mk('', '');
-    (c.sum || []).forEach(([m, shop, raw, s, n]) => { if (!shopHit(k, shop, c.shop)) return; const car = carN(raw), g = M[m] ??= { t: mk(m, ''), c: {} }; add(g.t, s, n); add(g.c[car] ??= mk(m, car), s, n); add(T, s, n); });
-    const out = []; Object.keys(M).sort().reverse().forEach(m => { out.push(M[m].t, ...Object.values(M[m].c).sort((a, b) => b.all - a.all)); });
+  const chName = s => s === 'tt' ? 'TikTok' : nameOf(s);
+  function sumRows(k) {   // → แถวเรียง เดือนใหม่บน → ช่องทาง → ขนส่ง · { m, shop: '' = รวมเดือน, car: '' = รวมช่องทาง, n: {สถานะ: จำนวน}, all, left }
+    const c = X[k], M = {}, S = SUM[k], mk = (m, shop, car) => ({ m, shop, car, n: {}, all: 0, left: 0 }), T = mk('', '', '');
+    const add = (o, s, n) => { o.n[s] = (o.n[s] || 0) + n; o.all += n; if (S.open.some(x => x[0] === s)) o.left += n; };
+    (c.sum || []).forEach(([m, shop, raw, s, n]) => {
+      if (!shopHit(k, shop, c.shop)) return;
+      const car = carN(raw), g = M[m] ??= { t: mk(m, '', ''), h: {} }, h = g.h[shop] ??= { t: mk(m, shop, ''), c: {} };
+      [T, g.t, h.t, h.c[car] ??= mk(m, shop, car)].forEach(o => add(o, s, n));
+    });
+    const out = [];
+    Object.keys(M).sort().reverse().forEach(m => {
+      out.push(M[m].t);
+      (k === 'auto' ? ['tt', 'sm', 's24'] : FILES).filter(s => M[m].h[s]).forEach(s => out.push(M[m].h[s].t, ...Object.values(M[m].h[s].c).sort((a, b) => b.all - a.all)) && (out[out.length - 1].end = true));
+    });
     return { rows: out, T };
   }
   const pct = r => r.all ? (r.left ? Math.min(99.9, Math.floor((r.all - r.left) / r.all * 1000) / 10) : 100).toFixed(1) + '%' : '—';
   function drawSum(k) {
     const c = X[k], S = SUM[k], { rows, T } = sumRows(k);
-    $('tkSumHead').innerHTML = `<tr><th rowspan="2" class="l">เดือนที่สั่งซื้อ / ขนส่ง</th><th rowspan="2">ทั้งหมด</th><th colspan="${S.fin.length}" class="g1">เสร็จสิ้น</th><th colspan="${S.open.length + 1}" class="g1">ยังไม่เสร็จสิ้น</th><th rowspan="2" class="g1">เสร็จสิ้น (%)</th></tr><tr>${S.fin.map((x, i) => `<th class="${i ? '' : 'g1'}">${x[1]}</th>`).join('')}${S.open.map((x, i) => `<th class="${i ? '' : 'g1'}">${x[1]}</th>`).join('')}<th>คงเหลือ</th></tr>`;
-    const go = (r, s, v) => !v ? '—' : r === T ? num(v) : `<button type="button" class="tk-go" data-m="${esc(r.m)}" data-c="${esc(r.car)}" data-s="${s}">${num(v)}</button>`;
-    const tds = r => `<td>${num(r.all)}</td>${S.fin.map((x, i) => `<td class="${i ? '' : 'g1'}">${r.n[x[0]] ? num(r.n[x[0]]) : '—'}</td>`).join('')}${S.open.map((x, i) => `<td class="${i ? '' : 'g1'}${r.n[x[0]] && x[0] !== 'move' ? ' tk-long' : ''}">${go(r, x[0], r.n[x[0]])}</td>`).join('')}<td><b>${r.left ? num(r.left) : '—'}</b></td><td class="g1">${r.all && !r.left ? '<span class="ui-chip up">เรียบร้อย</span>' : pct(r)}</td>`;
-    $('tkSumBody').innerHTML = rows.map(r => r.car ? `<tr><td class="l tk-car">${esc(r.car)}</td>${tds(r)}</tr>` : `<tr class="tk-mon"><td class="l">${monName(r.m)}</td>${tds(r)}</tr>`).join('') + (rows.length ? `<tr class="ui-sum"><td class="l">รวมทุกเดือน</td>${tds(T)}</tr>` : '');
+    $('tkSumHead').innerHTML = `<tr><th rowspan="2" class="l">เดือนที่สั่งซื้อ / ช่องทางการขาย</th><th rowspan="2">ทั้งหมด</th><th colspan="${S.fin.length}" class="g1">เสร็จสิ้น</th><th colspan="${S.open.length + 1}" class="g1">ยังไม่เสร็จสิ้น</th><th rowspan="2" class="g1">เสร็จสิ้น (%)</th></tr><tr>${S.fin.map((x, i) => `<th class="${i ? '' : 'g1'}">${x[1]}</th>`).join('')}${S.open.map((x, i) => `<th class="${i ? '' : 'g1'}">${x[1]}</th>`).join('')}<th>คงเหลือ</th></tr>`;
+    const go = (r, s, v) => !v ? '—' : r === T ? num(v) : `<button type="button" class="tk-go" data-m="${esc(r.m)}" data-h="${r.shop}" data-c="${esc(r.car)}" data-s="${s}">${num(v)}</button>`;
+    const tds = r => `<td>${num(r.all)}</td>${S.fin.map((x, i) => `<td class="${i ? '' : 'g1'}">${r.n[x[0]] ? num(r.n[x[0]]) : '—'}</td>`).join('')}${S.open.map((x, i) => `<td class="${i ? '' : 'g1'}${r === T ? '' : x[0] === 'back' && r.n.back ? ' tk-warn' : r.n[x[0]] && x[0] !== 'move' ? ' tk-long' : ''}">${go(r, x[0], r.n[x[0]])}</td>`).join('')}<td><b>${r.left ? num(r.left) : '—'}</b></td><td class="g1">${r.all && !r.left ? '<span class="ui-chip up">เรียบร้อย</span>' : pct(r)}</td>`;
+    const opn = r => c.sumOpen.has(r.m + r.shop), chs = rows.filter(r => r.shop && !r.car), allOpen = chs.length > 0 && chs.every(opn);
+    $('tkSumBody').innerHTML = rows.filter(r => !r.car || opn(r)).map(r => !r.shop ? `<tr class="tk-mon"><td class="l">${monName(r.m)}</td>${tds(r)}</tr>`
+      : r.car ? `<tr class="tk-carr${r.end ? ' end' : ''}"><td class="l tk-car">${esc(r.car)}</td>${tds(r)}</tr>`
+      : `<tr class="tk-ch${opn(r) ? ' op' : ''}" data-k="${r.m + r.shop}"><td class="l"><button type="button" class="tk-x" aria-expanded="${opn(r)}"><i></i>${chName(r.shop)}</button></td>${tds(r)}</tr>`).join('') + (rows.length ? `<tr class="ui-sum"><td class="l">รวมทุกเดือน</td>${tds(T)}</tr>` : '');
+    $('tkSumX').textContent = allOpen ? 'ซ่อนขนส่ง' : 'แสดงขนส่งทั้งหมด'; $('tkSumX').hidden = !chs.length;
     $('tkSumI').innerHTML = SUMI[k];
     const e = $('tkSumEmpty'); e.style.display = rows.length ? 'none' : 'block'; e.textContent = c.sumErr ? 'โหลดข้อมูลไม่สำเร็จ: ' + c.sumErr : c.sum ? (k === 'file' ? 'ยังไม่มีไฟล์ · กด Upload ไฟล์ เพื่อเริ่มติดตามพัสดุ' : 'ไม่มีข้อมูล') : 'กำลังโหลด…';
     $('tkXls').disabled = !rows.length;
   }
   function excelSum(k) {
     const S = SUM[k], { rows, T } = sumRows(k), cols = [...S.fin, ...S.open], d = new Date(); if (!rows.length) return;
-    const line = (r, a, b) => [a, b, r.all, ...cols.map(x => r.n[x[0]] || 0), r.left, r.all ? Math.floor((r.all - r.left) / r.all * 1000) / 10 : ''];
-    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['เดือนที่สั่งซื้อ', 'ขนส่ง', 'ทั้งหมด', ...cols.map(x => x[1]), 'คงเหลือ', 'เสร็จสิ้น (%)'], ...rows.map(r => line(r, monName(r.m), r.car || 'รวม')), line(T, 'รวมทุกเดือน', '')]), 'data');
+    const line = (r, ...a) => [...a, r.all, ...cols.map(x => r.n[x[0]] || 0), r.left, r.all ? Math.floor((r.all - r.left) / r.all * 1000) / 10 : ''];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['เดือนที่สั่งซื้อ', 'ช่องทางการขาย', 'ขนส่ง', 'ทั้งหมด', ...cols.map(x => x[1]), 'คงเหลือ', 'เสร็จสิ้น (%)'], ...rows.map(r => line(r, monName(r.m), r.shop ? chName(r.shop) : 'รวม', r.car || 'รวม')), line(T, 'รวมทุกเดือน', '', '')]), 'data');
     XLSX.writeFile(wb, `สรุปพัสดุรายเดือน_${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.xlsx`);
   }
 
@@ -339,8 +355,17 @@
     $('tkBody').onkeydown = e => { const tr = e.target.closest('tr.pick'); if (e.key === 'Enter' && tr && e.target === tr) { const key = tr.dataset.k; toggle(tr); const n = [...$('tkBody').querySelectorAll('tr.pick')].find(x => x.dataset.k === key); if (n) n.focus(); } };
     let qT; $('tkQ').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { if (!X.on) return; const c = X[X.on]; c.qt = $('tkQ').value; c.q = [...new Set(c.qt.toUpperCase().split(/[\s,;]+/).filter(x => x.length >= 3))]; c.page = 1; draw(); }, 200); });
     $('tkQ').addEventListener('paste', e => { const t = (e.clipboardData || window.clipboardData).getData('text'); if (!/[\r\n\t]/.test(t)) return; e.preventDefault(); $('tkQ').value += t.replace(/[\r\n\t]+/g, ' ').trim() + ' '; $('tkQ').dispatchEvent(new Event('input')); });
-    $('tkView').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; X[X.on].view = b.dataset.v; draw(); if (b.dataset.v === 'sum') loadSum(X.on); };
-    $('tkSumBody').onclick = e => { const b = e.target.closest('.tk-go'); if (!b) return; const c = X[X.on]; Object.assign(c, { view: 'list', s: b.dataset.s, mon: b.dataset.m, car: b.dataset.c, pay: '', q: [], qt: '', page: 1 }); c.open.clear(); $('tkQ').value = ''; draw(); window.scrollTo(0, 0); };
+    $('tkView').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; const c = X[X.on], v = b.dataset.v; if (c.view === v) return;
+      // สรุปรายเดือน เปิดมาเห็นทุกช่องทาง · กลับไปรายการ = ตัวกรองเดิม (ถ้าไม่ได้เลือกใหม่ระหว่างดูสรุป)
+      if (v === 'sum') { c.keep = c.shop; c.shop = ''; } else if (!c.shop && c.keep) c.shop = c.keep;
+      c.view = v; c.page = 1; draw(); if (b.dataset.v === 'sum') loadSum(X.on); };
+    $('tkSumX').onclick = () => { const c = X[X.on], K = sumRows(X.on).rows.filter(r => r.shop && !r.car).map(r => r.m + r.shop), all = K.every(x => c.sumOpen.has(x)); K.forEach(x => c.sumOpen[all ? 'delete' : 'add'](x)); draw(); };
+    $('tkSumBody').onclick = e => {
+      const c = X[X.on], b = e.target.closest('.tk-go'), r = e.target.closest('.tk-ch');
+      if (!b) { if (r) { const x = r.dataset.k; c.sumOpen[c.sumOpen.has(x) ? 'delete' : 'add'](x); draw(); } return; }
+      if (b.dataset.h) c.shop = b.dataset.h; Object.assign(c, { view: 'list', s: b.dataset.s, mon: b.dataset.m, car: b.dataset.c, pay: '', q: [], qt: '', page: 1 }); c.open.clear(); $('tkQ').value = ''; draw(); window.scrollTo(0, 0);
+      if (c.sumAt > c.got) load(X.on, true);   // สรุปใหม่กว่ารายการ = ดึงรายการใหม่ ให้จำนวนตรงกับที่กด
+    };
     $('tkGo').onclick = () => load(X.on, true); $('tkXls').onclick = excel; $('tkHis').onclick = history;
     $('tkUpB').onclick = () => { if (!X.up) $('tkUp').click(); };
     $('tkUp').onchange = e => { const f = [...e.target.files]; e.target.value = ''; upload(f); };
@@ -348,7 +373,7 @@
   }
   function show(k, plat) {
     if (!X.bound) bind();
-    if (!X.on && k === 'auto' && /^(tiktok|shopee)$/.test(plat || '')) X.auto.shop = plat === 'shopee' ? 'sp' : 'tt';   // เปิดครั้งแรก = Platform ที่กำลังดูอยู่
+    if (!X.on && k === 'auto' && X.auto.view === 'list' && /^(tiktok|shopee)$/.test(plat || '')) Object.assign(X.auto, { shop: plat === 'shopee' ? 'sp' : 'tt', mon: '', car: '', page: 1 });   // เปิดครั้งแรก = Platform ที่กำลังดูอยู่
     X.on = k; $('v-print').classList.add('tk-on'); $('tkQ').value = X[k].qt || ''; $('tkUpSt').textContent = '';
     draw(); load(k); if (X[k].view === 'sum') loadSum(k);
   }
