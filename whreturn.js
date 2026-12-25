@@ -1,0 +1,225 @@
+// whreturn.js (2026-12-25) — หน้า Warehouse: รับสินค้าตีกลับ
+// สแกนเลขพัสดุ → ระบบหาคำสั่งซื้อ (ช่องทาง ร้าน สินค้า ยอด) → กรอกจำนวนที่ได้รับจริง สภาพดี / ชำรุด · ขาด = ระบบคิดให้
+// เก็บที่ตาราง wh_ret ผ่าน RPC wh_ret_scan / wh_ret_save / wh_ret_void / wh_ret_claim / wh_ret_day (สิทธิ์ wh_can_use) · แก้ / ยกเลิกเก็บแถวเดิมไว้
+// ช่วงทดลอง: ชีทตีกลับและหน้าสต็อกวันนี้ยังเป็นตัวจริง ข้อมูลที่ลงที่นี่ยังไม่ส่งต่อให้หน้าอื่น (กันนับซ้ำ)
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const num = v => Number(v || 0).toLocaleString('en-US'), dash = v => v ? num(v) : '—';
+  const amt = v => v == null ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+  const p2 = n => String(n).padStart(2, '0'), ymd = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`, hm = d => `${p2(d.getHours())}:${p2(d.getMinutes())}`, today = () => ymd(new Date());
+  const TH_M = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const thd = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return `${d} ${TH_M[m - 1]} ${String(y + 543).slice(2)}`; };
+  const days = s => Math.max(0, Math.round((new Date(today()) - new Date(ymd(new Date(s)))) / 864e5));
+  const info = (t, b) => `<span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>${t}</b><br>${b}</span></span>`;
+  // ช่องทาง: [ป้าย Platform, สีป้าย, ชื่อร้าน]
+  const SH = { tt: ['TikTok', 'tt', 'Deesay'], ft: ['TikTok', 'tt', 'Fasai'], sm: ['Shopee', 'shp', 'Shopee Mall'], s24: ['Shopee', 'shp', 'Shopee 24hr'], fs: ['Shopee', 'shp', 'Fasai'], lm: ['Lazada', '', 'Lazada Mall'], l24: ['Lazada', '', 'Lazada 24hr'], fb: ['Facebook', 'fb', 'Facebook'], dl: ['ตัวแทน', 'oth', 'ตัวแทน'], mt: ['Modern Trade', 'oth', 'Modern Trade'], ot: ['อื่นๆ', 'oth', 'อื่นๆ'] };
+  const logo = s => `<span class="lz-logo ${(SH[s] || SH.ot)[1]}">${(SH[s] || SH.ot)[0]}</span>`;
+  const SRC = [['mt', 'Modern Trade'], ['dl', 'ตัวแทน'], ['fb', 'Facebook'], ['tt', 'TikTok Deesay'], ['ft', 'TikTok Fasai'], ['sm', 'Shopee Mall'], ['s24', 'Shopee 24hr'], ['fs', 'Shopee Fasai'], ['lm', 'Lazada Mall'], ['l24', 'Lazada 24hr'], ['ot', 'อื่นๆ']];
+  const TYPE = { fail: ['ส่งไม่สำเร็จ', 'cod'], cust: ['ลูกค้าขอคืนสินค้า', 'bad'], cancel: ['ยกเลิกหลังจัดส่ง', 'cod'] };
+  const LOST = 'พัสดุสูญหาย', RS = ['สินค้าไม่ครบ', 'เปิดใช้แล้ว', 'ชำรุด / เสียหายระหว่างขนส่ง', 'ไม่ใช่สินค้าของร้าน', 'กล่องเปล่า', LOST, 'อื่นๆ'];
+  const C = { day: null, rows: [], claims: [], wait: [], names: {}, skus: [], tab: 'day', shop: '', page: 1, size: 10, seq: 0, got: 0, busy: false, find: 0,
+    f: null, miss: null, pick: null, pend: null };   // f = แบบฟอร์มที่เปิดอยู่ · miss = เลขที่หาไม่พบ · pick = พัสดุเดียวหลายคำสั่งซื้อ · pend = ส่งแล้วยังไม่รู้ผล
+  const toast = msg => { const t = $('whToast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 3500); };
+  const sum = (L, k) => L.reduce((a, x) => a + (Number(x[k]) || 0), 0), miss = x => Math.max(0, x.sent - (Number(x.good) || 0) - (Number(x.bad) || 0)), lack = L => L.reduce((a, x) => a + miss(x), 0);
+  // เครื่องสแกนพิมพ์ตามภาษาแป้นพิมพ์: ค้างภาษาไทยอยู่ = แปลงกลับเป็นอังกฤษให้
+  const KB = (() => { const th = 'ๅ/-ภถุึคตจ' + 'ๆไำพะัีรนย' + 'ฟหกดเ้่าส' + 'ผปแอิืท' + '+๑๒๓๔ู฿๕๖๗' + '๐"ฎฑธํ๊ณฯญ' + 'ฤฆฏโฌ็๋ษศ' + '()ฉฮฺ์?', en = '1234567890QWERTYUIOPASDFGHJKLZXCVBNM', m = {}; [...th].forEach((c, i) => { m[c] = en[i % en.length]; }); return m; })();
+  const norm = v => { let s = String(v || '').replace(/\s/g, ''); if (/[\u0E00-\u0E7F]/.test(s)) s = [...s].map(c => KB[c] || c).join(''); return s.toUpperCase(); };
+
+  function dd(el, items, value, onPick, ph) {
+    const cur = items.find(x => x[0] === value);
+    el.innerHTML = `<button type="button" class="ui-dd-btn${cur ? '' : ' ph'}"><span>${esc(cur ? cur[1] : ph || items[0][1])}</span></button><div class="ui-dd-menu">${items.map(([v, l]) => `<button type="button" class="ui-dd-item" data-v="${esc(v)}" aria-selected="${v === value}">${esc(l)}</button>`).join('')}</div>`; el._pick = onPick;
+  }
+
+  // ───── สแกน / ค้นหา ─────
+  const dirty = () => !!C.f && (C.f.edit || C.f.touched);
+  function reset(focus) { C.f = C.miss = C.pick = null; $('retQ').value = ''; draw(); if (focus !== false) $('retQ').focus(); }
+  async function find(raw, trk) {   // trk = เลขพัสดุที่หาไม่พบ แล้วมาค้นด้วยเลขคำสั่งซื้อ (ผูกเลขให้)
+    const q = norm(raw); if (!q || C.busy) return;
+    if (C.pend) { toast('รายการก่อนหน้ายังไม่รู้ผล กดส่งอีกครั้งก่อน'); return; }
+    if (dirty()) { toast('พัสดุก่อนหน้ายังไม่ได้บันทึก กดบันทึกหรือล้างก่อน'); $('retQ').value = C.f.q || ''; return; }
+    if (q.length < 6) { toast('เลขสั้นเกินไป ตรวจแล้วลองใหม่'); return; }
+    const my = ++C.find; $('retGo').disabled = true; $('retGo').textContent = 'กำลังค้นหา…';
+    try {
+      const j = await Auth.rpc('wh_ret_scan', { p_q: q }); if (my !== C.find) return;
+      const L = j.orders || [], byOrder = L.length > 0 && L.every(o => o.order_id === q); C.f = C.miss = C.pick = null;
+      if (!trk) $('retQ').value = q;
+      if (!L.length) { C.miss = trk ? { trk, ord: q } : { trk: q, ord: '', got: j.got }; draw(); if ($('retOrd')) { $('retOrd').focus(); $('retOrd').select(); } if (trk) toast(`ไม่พบคำสั่งซื้อ ${q}`); return; }
+      const T = trk || (byOrder ? null : q);
+      if (L.length > 1) { C.pick = { trk: T, L }; draw(); return; }
+      openOrder(L[0], T, trk || q);
+    } catch (e) { if (my === C.find) toast('ค้นหาไม่สำเร็จ: ' + e.message); }
+    finally { if (my === C.find) { $('retGo').disabled = false; $('retGo').textContent = 'ค้นหา'; } }
+  }
+  function openOrder(o, trk, q) {
+    const got = o.got || [], lost = got.find(g => g.kind === 'lost'), same = got.find(g => g.kind === 'got' && (g.trk || null) === (trk || null));
+    C.pick = C.miss = null;
+    C.f = { q, o, trk, shop: o.shop, order: o.order_id, items: (o.items || []).map(([sku, n]) => ({ sku, sent: n, good: '', bad: '' })), reason: '', note: '', claim: null, touched: false, edit: null, batch: crypto.randomUUID(), rep: lost ? lost.id : null, same, other: got.filter(g => g.kind === 'got' && g !== same), lost };
+    draw(); if (!same) $('retQ').select();
+  }
+  function openEdit(r) {
+    if (C.pend) { toast('รายการก่อนหน้ายังไม่รู้ผล กดส่งอีกครั้งก่อน'); return; } if (dirty()) { toast('พัสดุก่อนหน้ายังไม่ได้บันทึก กดบันทึกหรือล้างก่อน'); return; }
+    C.pick = C.miss = null; const i = r.info || {};
+    C.f = { q: r.trk || r.order_id || '', o: r.order_id ? { ...i, order_id: r.order_id, shop: r.shop } : null, trk: r.trk, shop: r.shop, order: r.order_id, day: r.day, items: r.items.map(x => ({ ...x, sent: r.order_id ? x.sent : 0, good: x.good || '', bad: x.bad || '' })), reason: r.reason || '', note: r.note || '', claim: r.claim ? true : null, touched: true, edit: r, batch: crypto.randomUUID(), rep: r.id, other: [] }; if (!r.claim && prob(C.f)) C.f.claim = false;   // เดิมเลือกไม่เคลมไว้ = คงไว้
+    $('retQ').value = C.f.q; draw(); $('retCard').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+  const openFree = trk => { C.pick = C.miss = null; C.f = { q: trk || '', o: null, trk: trk || null, shop: '', order: null, items: [], reason: '', note: '', claim: null, touched: false, edit: null, batch: crypto.randomUUID(), rep: null, other: [], add: true }; draw(); };
+
+  // ───── แบบฟอร์ม ─────
+  const F = (l, v) => `<div><small>${l}</small><div class="v">${v}</div></div>`;
+  const recv = f => sum(f.items, 'good') + sum(f.items, 'bad'), any = f => f.items.some(x => x.good !== '' || x.bad !== '');
+  const prob = f => any(f) && (sum(f.items, 'bad') > 0 || (f.order && lack(f.items) > 0)), claimOn = f => f.claim === null ? prob(f) : f.claim;
+  const autoRs = f => !any(f) ? '' : !recv(f) ? 'กล่องเปล่า' : f.order && lack(f.items) ? 'สินค้าไม่ครบ' : sum(f.items, 'bad') ? 'เปิดใช้แล้ว' : '';
+  const reasonOf = f => f.reason || autoRs(f);
+  function draw() {
+    const f = C.f, b = $('retBody'); b.innerHTML = C.miss ? missHtml() : C.pick ? pickHtml() : f ? formHtml(f) : '';
+    if (f) { const s = $('retSrc'); if (s) dd(s, SRC, f.shop, v => { f.shop = v; f.touched = true; dd(s, SRC, v, s._pick); }, 'เลือกที่มา'); calc(); if (f.add && $('retAddIn')) $('retAddIn').focus(); }
+  }
+  const missHtml = () => `<div class="wh-note err" style="margin-top:14px">ไม่พบเลขพัสดุ <b>${esc(C.miss.trk)}</b> ในระบบ${C.miss.got ? ` · เลขนี้รับแบบไม่มีคำสั่งซื้อไว้แล้วเมื่อ ${thd(C.miss.got[0].day)}` : ''}</div>
+    <div class="rt-2"><div><b>ค้นหาจากเลขคำสั่งซื้อ</b><span class="wh-sub">ดูเลขได้จากใบปะหน้าหรือใบในกล่อง ระบบจะผูกเลขพัสดุนี้กับคำสั่งซื้อให้</span><div class="rr"><input class="wh-in" id="retOrd" placeholder="เลขคำสั่งซื้อ" value="${esc(C.miss.ord)}" autocomplete="off" aria-label="เลขคำสั่งซื้อ"><button class="wh-btn pri" type="button" data-a="ord">ค้นหา</button></div></div>
+    <div><b>รับแบบไม่มีคำสั่งซื้อ</b><span class="wh-sub">สำหรับสินค้าจากห้าง ตัวแทน หรือพัสดุที่ไม่ทราบเลขคำสั่งซื้อ เลือกที่มาและกรอกสินค้าเอง</span><div class="rr"><button class="wh-btn" type="button" data-a="free">กรอกสินค้า</button></div></div></div>`;
+  const pickHtml = () => `<div class="rt-o"><div class="ch"><b>พัสดุนี้มี ${C.pick.L.length} คำสั่งซื้อ</b><span class="wh-sub">เลือกและบันทึกทีละคำสั่งซื้อ</span></div><table class="wh-t"><thead><tr><th>ช่องทาง</th><th class="l">เลขคำสั่งซื้อ</th><th class="l">สินค้าในคำสั่งซื้อ</th><th>ยอดคำสั่งซื้อ</th><th></th></tr></thead><tbody>${C.pick.L.map((o, i) => { const g = (o.got || []).find(x => x.kind === 'got'); return `<tr><td>${logo(o.shop)}</td><td class="l"><b>${esc(o.order_id)}</b></td><td class="l">${esc((o.items || []).map(x => x.join(' x')).join(', '))}</td><td>${amt(o.amt)}</td><td>${g ? '<span class="wh-pill good">รับแล้ว</span>' : `<button class="wh-link" type="button" data-pick="${i}">เลือก</button>`}</td></tr>`; }).join('')}</tbody></table></div>`;
+  function formHtml(f) {
+    const o = f.o, i = o || {}, ty = TYPE[i.type], who = g => `${thd(g.day)} โดย ${esc(String(g.by || '—').split('@')[0])}`;
+    const top = o ? `<div class="ch">${logo(f.shop)}<b>${esc(i.page && f.shop === 'fb' ? i.page : (SH[f.shop] || SH.ot)[2])}</b>${ty ? `<span class="wh-pill ${ty[1]}">${ty[0]}</span>` : ''}${f.edit ? `<span class="wh-pill">แก้ไขรายการวันที่ ${thd(f.day)}</span>` : ''}</div>
+      <div class="rt-f">${F('เลขคำสั่งซื้อ', esc(f.order))}${F('เลขพัสดุขาส่ง', `${esc(i.trk || '—')}<span class="wh-sub">${esc(i.carrier || '')}</span>`)}${f.trk && i.trk && f.trk !== i.trk ? F('เลขพัสดุขากลับ ' + info('เลขพัสดุขากลับ', 'เลขที่สแกน ต่างจากเลขขาส่ง<br>Flash ออกเลขใหม่ให้พัสดุตีกลับบางชิ้น ระบบจับคู่จากไฟล์ค่าส่งของ Flash'), `${esc(f.trk)}<span class="wh-sub">${esc(i.ret ? i.carrier || '' : '')}</span>`) : ''}${F('วันที่สั่งซื้อ', i.date ? thd(i.date) : '—')}${F('ยอดคำสั่งซื้อ ' + info('ยอดคำสั่งซื้อ', 'ยอดที่ผู้ซื้อชำระของทั้งคำสั่งซื้อ<br>TikTok / Shopee <b>รวม</b>ค่าจัดส่งที่ผู้ซื้อจ่าย จึงอาจต่างจากยอดขายสินค้าในหน้าอื่น'), `<b class="amt">${amt(i.amt)}</b><span class="wh-sub">${esc(i.cod || i.pay === 'COD' ? 'เก็บเงินปลายทาง' : i.pay || '')}</span>`)}</div>`
+      : `<div class="ch"><b>รับแบบไม่มีคำสั่งซื้อ</b>${f.edit ? `<span class="wh-pill">แก้ไขรายการวันที่ ${thd(f.day)}</span>` : ''}</div><div class="mvt-bar"><div class="f" style="width:230px"><label>ที่มา</label><div class="ui-dd wh-sel" id="retSrc"></div></div><div class="f" style="width:280px"><label for="retTrk">เลขพัสดุ (ถ้ามี)</label><input class="wh-in" id="retTrk" value="${esc(f.trk || '')}" autocomplete="off" maxlength="40"></div></div>`;
+    const nt = f.same ? `<div class="wh-note err">พัสดุนี้บันทึกการรับคืนแล้วเมื่อ ${who(f.same)} <button class="wh-link" type="button" data-a="goto" data-day="${esc(f.same.day)}">แสดงรายการวันนั้น</button></div>` : f.lost ? `<div class="wh-note">คำสั่งซื้อนี้เคยลงว่าไม่ได้รับพัสดุเมื่อ ${who(f.lost)} เมื่อบันทึกการรับคืน ระบบจะใช้รายการใหม่แทน</div>` : f.other.length ? `<div class="wh-note">คำสั่งซื้อนี้เคยรับคืนด้วยพัสดุอื่นแล้วเมื่อ ${f.other.map(who).join(', ')} ตรวจจำนวนก่อนบันทึก</div>` : '';
+    if (f.same) return `<div class="rt-o">${top}</div>${nt}`;
+    return `<div class="rt-o">${top}</div>${nt}<table class="wh-t rt-t"><thead><tr><th>#</th><th class="l">${o ? 'สินค้าในคำสั่งซื้อ' : 'สินค้า'}</th>${o ? '<th>จำนวนที่ส่ง</th>' : ''}<th>รับคืน สภาพดี ${info('รับคืน สภาพดี', 'สินค้าที่พร้อมขายต่อ')}</th><th>รับคืน ชำรุด / เปิดใช้แล้ว ${info('รับคืน ชำรุด / เปิดใช้แล้ว', 'สินค้าที่ขายต่อไม่ได้<br><b>ไม่รวม</b>ในสินค้าพร้อมขาย')}</th>${o ? `<th>ขาด ${info('ขาด', 'จำนวนที่ส่ง − สภาพดี − ชำรุด / เปิดใช้แล้ว')}</th>` : ''}<th class="xc"></th></tr></thead>
+      <tbody id="retItems">${f.items.map((x, n) => `<tr data-i="${n}"><td class="no">${n + 1}</td><td class="l"><b>${esc(x.sku)}</b><span class="wh-sub">${esc(C.names[x.sku] || '')}${o && !x.sent ? ' · ไม่อยู่ในคำสั่งซื้อ' : ''}</span></td>${o ? `<td>${dash(x.sent)}</td>` : ''}<td><input class="wh-in q" inputmode="numeric" data-k="good" value="${x.good}" placeholder="0" autocomplete="off" aria-label="${esc(x.sku)} สภาพดี"></td><td><input class="wh-in q" inputmode="numeric" data-k="bad" value="${x.bad}" placeholder="0" autocomplete="off" aria-label="${esc(x.sku)} ชำรุด / เปิดใช้แล้ว"></td>${o ? '<td class="ms"></td>' : ''}<td>${x.sent ? '' : `<button type="button" class="x" data-x="${n}" aria-label="ลบ ${esc(x.sku)}">✕</button>`}</td></tr>`).join('') || `<tr><td colspan="${o ? 7 : 5}" class="wh-sub" style="padding:16px">${o ? 'คำสั่งซื้อนี้ไม่มีรายการสินค้าในระบบ เพิ่มสินค้าที่ได้รับด้านล่าง' : 'เพิ่มสินค้าที่ได้รับด้านล่าง'}</td></tr>`}</tbody><tfoot id="retFoot"></tfoot></table>
+      <div class="rt-lk">${f.add ? `<div class="rt-add"><input class="wh-in" id="retAddIn" placeholder="พิมพ์ SKU หรือชื่อสินค้า" autocomplete="off" aria-label="เพิ่มสินค้า"><div class="mv-pop" id="retPop" hidden></div></div>` : `<button class="wh-link" type="button" data-a="add">+ เพิ่มสินค้า${o ? 'ที่ไม่อยู่ในคำสั่งซื้อ' : ''}</button>`}</div>
+      <div class="mvt-bar rt-b"><div class="f" id="retRsF" style="width:230px"><label>สาเหตุ</label><div class="ui-dd wh-sel" id="retRs"></div></div><div class="f" style="flex:1;min-width:220px"><label for="retNote">หมายเหตุ</label><input class="wh-in" id="retNote" maxlength="300" value="${esc(f.note)}" placeholder="ระบุเพิ่มเติม (ถ้ามี)" autocomplete="off"></div>
+      <label class="ck" id="retCkF"><input type="checkbox" id="retCk">ส่งเข้ารายการเคลม</label>${o && !f.edit ? '<button class="wh-btn" type="button" data-a="lost">ไม่ได้รับพัสดุ</button>' : ''}<button class="wh-btn" type="button" data-a="clr">${f.edit ? 'ยกเลิกการแก้ไข' : 'ล้าง'}</button>${o ? '<button class="wh-btn" type="button" data-a="all">รับครบทุกชิ้น</button>' : ''}<button class="wh-btn pri" type="button" id="retSave">บันทึกการรับคืน</button></div>`;
+  }
+  function calc() {   // เติมผลรวม / สาเหตุ โดยไม่วาดช่องกรอกใหม่ (เคอร์เซอร์ไม่หลุด)
+    const f = C.f; if (!f || f.same || !$('retFoot')) return; const o = !!f.o, on = any(f), lk = lack(f.items), pb = prob(f), lock = C.busy || !!C.pend;
+    if (o) [...$('retItems').children].forEach(tr => { const x = f.items[tr.dataset.i], m = tr.querySelector('.ms'); if (!x || !m) return; const n = miss(x); m.textContent = on && n ? num(n) : '—'; m.classList.toggle('neg', on && n > 0); });
+    $('retFoot').innerHTML = f.items.length ? `<tr><td></td><td class="l">รวม ${num(f.items.length)} รายการ</td>${o ? `<td>${num(sum(f.items, 'sent'))}</td>` : ''}<td>${dash(sum(f.items, 'good'))}</td><td>${dash(sum(f.items, 'bad'))}</td>${o ? `<td class="${on && lk ? 'neg' : ''}">${on && lk ? num(lk) : '—'}</td>` : ''}<td></td></tr>` : '';
+    const show = pb || f.reason || f.claim; $('retRsF').style.display = show ? '' : 'none'; $('retCkF').style.display = show ? '' : 'none'; $('retCk').checked = claimOn(f);
+    dd($('retRs'), RS.map(r => [r, r]), reasonOf(f), v => { f.reason = v; f.touched = true; calc(); }, 'เลือกสาเหตุ');
+    const s = $('retSave'); s.textContent = C.busy ? 'กำลังบันทึก…' : C.pend ? 'ส่งอีกครั้ง' : f.edit ? 'บันทึกการแก้ไข' : 'บันทึกการรับคืน'; $('retBody').querySelectorAll('input, button').forEach(e => { e.disabled = lock; }); s.disabled = C.busy || (!C.pend && !on);
+    $('retQ').disabled = $('retGo').disabled = $('retNo').disabled = lock;
+  }
+  const rk = (s, q) => s === q ? 0 : s.startsWith(q) ? 1 : 2;   // รหัสตรงเป๊ะขึ้นก่อน (พิมพ์ ZOL02 ต้องไม่ได้ MNZOL02)
+  function pop() {   // รายการสินค้าให้เลือกเพิ่ม
+    const el = $('retPop'), q = $('retAddIn').value.trim().toUpperCase(), L = C.skus.filter(s => !C.f.items.some(x => x.sku === s) && (!q || s.includes(q) || C.names[s].toUpperCase().includes(q))).sort((a, b) => rk(a, q) - rk(b, q)).slice(0, 40);
+    el.innerHTML = L.length ? L.map((s, i) => `<button type="button" data-s="${esc(s)}" class="${i ? '' : 'on'}"><b>${esc(s)}</b><span>${esc(C.names[s])}</span></button>`).join('') : '<div class="wh-sub" style="padding:8px 10px">ไม่พบสินค้า</div>'; el.hidden = false; el.scrollTop = 0;
+  }
+  function addSku(s) { const f = C.f; f.items.push({ sku: s, sent: 0, good: '', bad: '' }); f.touched = true; f.add = false; draw(); const i = $('retItems').querySelector(`tr[data-i="${f.items.length - 1}"] input`); if (i) i.focus(); }
+
+  // ───── บันทึก ─────
+  async function send() {   // เน็ตหลุด = ส่งชุดเดิมซ้ำด้วยเลขชุดเดิม เซิร์ฟเวอร์ไม่ลงซ้ำ
+    const p = C.pend; if (!p || C.busy) return; C.busy = true; calc(); let err = null, j = null;
+    try { const x = await Auth.client.rpc('wh_ret_save', p.args); err = x.error; j = x.data; } catch (e) { err = e; } C.busy = false;
+    if (err && !/^[0-9A-Z]{5}$/.test(err.code || '')) { calc(); toast('ยังไม่รู้ว่าบันทึกสำเร็จหรือไม่ กดส่งอีกครั้ง (ไม่ลงซ้ำ)'); return; }
+    C.pend = null; if (err) { calc(); toast('บันทึกไม่สำเร็จ: ' + err.message); return; }
+    if (p.args.p_kind === 'got') { C.tab = 'day'; C.page = 1; }
+    const next = p.rest; $('retQ').disabled = $('retGo').disabled = $('retNo').disabled = false; reset(); toast(j && j.dup ? 'รายการนี้บันทึกไว้แล้ว ไม่ลงซ้ำ' : p.msg); await load(p.day);
+    if (next && !C.f && !C.miss && !$('retQ').value) { await find(next); if (C.pick && C.pick.L.every(o => (o.got || []).some(g => g.kind === 'got'))) reset(); }   // พัสดุเดียวหลายคำสั่งซื้อ: เปิดรายการที่เหลือต่อ
+  }
+  async function save(kind) {
+    if (C.busy) return; if (C.pend) return send(); const f = C.f; if (!f) return; const lost = kind === 'lost';
+    if (C.auto && !f.edit && C.day !== today()) { await load(today()); $('retDate').value = today(); if (C.day !== today()) { toast('โหลดวันที่ใหม่ไม่สำเร็จ ลองอีกครั้ง'); return; } }   // เปิดหน้าค้างข้ามคืน
+    const day = f.edit ? f.day : C.day; if (!day) { toast('รอโหลดข้อมูลก่อน'); return; }
+    if (!f.edit && $('retDate').value !== day) { toast('เปลี่ยนวันที่แล้ว กดค้นหาก่อนบันทึก'); return; }
+    if (!f.o && !f.shop) { toast('เลือกที่มาของสินค้า'); $('retSrc').querySelector('button').focus(); return; }
+    const claim = lost || claimOn(f), trk = f.o ? f.trk : norm($('retTrk').value) || null;
+    if (!lost && !recv(f) && !claim) { toast('ยังไม่ได้กรอกจำนวนที่รับคืน ถ้าเป็นกล่องเปล่าให้เลือกส่งเข้ารายการเคลม'); return; }
+    if (!lost && !f.o && !recv(f)) { toast('กรอกจำนวนที่ได้รับ'); return; }
+    const over = f.o ? f.items.filter(x => (Number(x.good) || 0) + (Number(x.bad) || 0) > x.sent) : f.items.filter(x => (Number(x.good) || 0) + (Number(x.bad) || 0) > 1000), ask = [];
+    if (lost) ask.push(`${f.order} ขนส่งแจ้งคืนหรือสูญหาย แต่คลังไม่ได้รับ ระบบจะส่งเข้ารายการเคลม`); else if (over.length) ask.push(f.o ? `${over.map(x => x.sku).join(', ')} รับคืนมากกว่าจำนวนที่ส่ง` : `${over.map(x => x.sku).join(', ')} จำนวนมากกว่า 1,000 ชิ้น`);
+    if (!f.edit && day !== today()) ask.push(`ลงย้อนหลังเป็นวันที่ ${thd(day)}`);
+    if (ask.length) { C.busy = true; let ok = false; try { ok = await uiConfirm(lost ? 'ไม่ได้รับพัสดุ' : 'ยืนยันบันทึก', { text: ask.join(' · '), ok: 'บันทึก' }); } finally { C.busy = false; } if (!ok) return; }
+    const rest = C.f.multi, pb = prob(f);
+    C.pend = { day: f.edit ? C.day : day, rest, msg: lost ? 'ส่งเข้ารายการเคลมแล้ว' : f.edit ? 'แก้ไขแล้ว' : `บันทึกแล้ว ${num(recv(f))} ชิ้น`,
+      args: { p_batch: f.batch, p_day: day, p_kind: lost ? 'lost' : 'got', p_trk: trk || (lost && f.o.trk) || null, p_order: f.order, p_shop: f.shop || null, p_items: f.items.map(x => ({ sku: x.sku, sent: x.sent, good: Number(x.good) || 0, bad: Number(x.bad) || 0 })), p_reason: lost ? LOST : pb || claim || f.reason ? reasonOf(f) : null, p_note: f.note, p_claim: claim, p_replaces: f.rep } };
+    await send();
+  }
+
+  // ───── ตารางล่าง ─────
+  const TABS = [['day', 'รับแล้ว', 'rows'], ['claim', 'รอเคลม', 'claims'], ['wait', 'ขนส่งแจ้งคืนแล้ว รอรับ', 'wait']];
+  const plist = r => r.items.filter(x => r.order_id ? x.sent : true).map(x => `${x.sku} x${num(r.order_id ? x.sent : Number(x.good) + Number(x.bad))}`).join(', ') || r.items.map(x => `${x.sku} x${num(Number(x.good) + Number(x.bad))}`).join(', ');
+  const plat = s => (SH[s] || SH.ot)[0], rlack = r => r.order_id ? lack(r.items) : 0;
+  const result = r => r.kind === 'lost' ? ['ไม่ได้รับพัสดุ', 'bad'] : r.reason && (r.claim || rlack(r) || sum(r.items, 'bad')) ? [r.reason, 'bad'] : rlack(r) ? ['สินค้าไม่ครบ', 'bad'] : sum(r.items, 'bad') ? ['ชำรุด / เปิดใช้แล้ว', 'bad'] : r.order_id ? ['ครบ', 'good'] : ['รับแล้ว', ''];
+  const CL = { open: ['รอเคลม', 'cod'], paid: ['ได้รับเงินเคลม', 'good'], reject: ['เคลมไม่ได้', ''] };
+  const trkCell = (t, o) => `<td class="l"><b>${esc(t || '—')}</b><span class="wh-sub">${esc(o || 'ไม่มีคำสั่งซื้อ')}</span></td>`;
+  const list = () => C[TABS.find(t => t[0] === C.tab)[2]].filter(r => !C.shop || plat(r.shop) === C.shop);
+  function drawList() {
+    const L = list(), w = C.tab === 'wait', cl = C.tab === 'claim', pages = Math.max(1, Math.ceil(L.length / C.size)); C.page = Math.min(Math.max(1, C.page), pages); const V = L.slice((C.page - 1) * C.size, C.page * C.size);
+    $('retTabs').innerHTML = TABS.map(([k, t, a]) => `<button type="button" data-t="${k}" class="${C.tab === k ? 'on' : ''}">${k === 'day' ? (!C.day || C.day === today() ? 'รับแล้ววันนี้' : `รับแล้ว ${thd(C.day)}`) : t}<small${k === 'wait' && C[a].length ? ' class="bad"' : ''}>${C.day ? num(C[a].length) : ''}</small></button>`).join('');
+    dd($('retShop'), [['', 'ทุกช่องทาง'], ...[...new Set(SRC.map(x => plat(x[0])))].map(x => [x, x])], C.shop, v => { C.shop = v; C.page = 1; drawList(); });
+    $('retN').textContent = C.day ? `${num(L.length)} พัสดุ` : ''; const it = L.flatMap(r => Array.isArray(r.items) ? r.items : []);
+    $('retM').textContent = !C.day || !L.length ? '' : w ? `ยอดคำสั่งซื้อรวม ${amt(sum(L, 'amt'))}` : cl ? `ยอดคำสั่งซื้อรวม ${amt(L.reduce((a, r) => a + (Number((r.info || {}).amt) || 0), 0))}` : `สภาพดี ${num(sum(it, 'good'))} ชิ้น · ชำรุด / เปิดใช้แล้ว ${num(sum(it, 'bad'))} ชิ้น · ขาด ${num(L.reduce((a, r) => a + rlack(r), 0))} ชิ้น`;
+    const none = (n, t) => `<tr><td colspan="${n}" class="wh-sub" style="padding:18px">${C.day ? t : 'กำลังโหลด…'}</td></tr>`;
+    $('retList').innerHTML = w ? `<thead><tr><th>ขนส่งแจ้งคืนถึงร้าน</th><th>ค้าง ${info('ค้าง', 'จำนวนวันนับจากวันที่ขนส่งแจ้งว่าคืนถึงร้าน<br>สีแดง = เกิน 3 วัน')}</th><th>ช่องทาง</th><th class="l">เลขพัสดุ / เลขคำสั่งซื้อ</th><th class="l">สินค้าในคำสั่งซื้อ</th><th>ยอดคำสั่งซื้อ</th><th></th></tr></thead><tbody>${V.map(r => { const d = new Date(r.at); return `<tr><td>${thd(ymd(d))} ${hm(d)}</td><td class="${days(d) > 3 ? 'neg' : ''}">${num(days(d))} วัน</td><td>${logo(r.shop)}</td>${trkCell(r.trk, r.order_id)}<td class="l">${esc(r.items || '—')}</td><td>${amt(r.amt)}</td><td><button class="wh-link" type="button" data-open="${esc(r.order_id)}">บันทึก</button></td></tr>`; }).join('') || none(7, 'ไม่มีพัสดุค้างรับ')}</tbody>`
+      : cl ? `<thead><tr><th>วันที่บันทึก</th><th>ค้าง ${info('ค้าง', 'จำนวนวันนับจากวันที่บันทึก')}</th><th>ช่องทาง</th><th class="l">เลขพัสดุ / เลขคำสั่งซื้อ</th><th class="l">สินค้าในคำสั่งซื้อ</th><th>ยอดคำสั่งซื้อ</th><th>สาเหตุ</th><th class="l">หมายเหตุ</th><th></th></tr></thead><tbody>${V.map(r => `<tr><td>${thd(r.day)}</td><td>${num(days(r.day + 'T00:00'))} วัน</td><td>${logo(r.shop)}</td>${trkCell(r.trk, r.order_id)}<td class="l">${esc(plist(r))}</td><td>${amt((r.info || {}).amt)}</td><td><span class="wh-pill bad">${esc(result(r)[0])}</span></td><td class="l">${esc(r.note || '—')}</td><td class="ac"><button class="wh-link" type="button" data-cl="${r.id}">บันทึกผลเคลม</button>${r.kind === 'lost' ? `<button class="wh-link bad" type="button" data-rm="${r.id}">ยกเลิก</button>` : ''}</td></tr>`).join('') || none(9, 'ไม่มีรายการรอเคลม')}</tbody>`
+      : `<thead><tr><th>เวลา</th><th>ช่องทาง</th><th class="l">เลขพัสดุ / เลขคำสั่งซื้อ</th><th class="l">สินค้า</th><th>ยอดคำสั่งซื้อ</th><th>สภาพดี</th><th>ชำรุด / เปิดใช้แล้ว</th><th>ขาด</th><th>ผลการรับ</th><th>เคลม</th><th>โดย</th><th></th></tr></thead><tbody>${V.map(r => { const b = sum(r.items, 'bad'), k = rlack(r), s = result(r), c = CL[r.claim]; return `<tr title="${esc(r.note || '')}"><td>${hm(new Date(r.at))}</td><td>${logo(r.shop)}</td>${trkCell(r.trk, r.order_id)}<td class="l">${esc(plist(r))}${r.note ? `<span class="wh-sub">${esc(r.note)}</span>` : ''}</td><td>${amt((r.info || {}).amt)}</td><td>${dash(sum(r.items, 'good'))}</td><td class="${b ? 'neg' : ''}">${dash(b)}</td><td class="${k ? 'neg' : ''}">${dash(k)}</td><td><span class="wh-pill ${s[1]}">${esc(s[0])}</span></td><td>${c ? `<span class="wh-pill ${c[1]}">${c[0]}</span>${r.claim === 'paid' ? `<span class="wh-sub">${amt(r.claim_amt)}</span>` : ''}` : '—'}</td><td>${esc(String(r.by_email || '—').split('@')[0])}</td><td class="ac"><button class="wh-link" type="button" data-ed="${r.id}">แก้ไข</button><button class="wh-link bad" type="button" data-rm="${r.id}">ยกเลิก</button></td></tr>`; }).join('') || none(12, 'ยังไม่มีรายการของวันนี้')}</tbody>`;
+    $('retPgInfo').textContent = L.length ? `${num((C.page - 1) * C.size + 1)}–${num(Math.min(L.length, C.page * C.size))} จาก ${num(L.length)}` : '';
+    $('retPgBtns').innerHTML = pages > 1 ? `<button class="wh-btn sm" data-p="-1" ${C.page <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${C.page} / ${pages}</span><button class="wh-btn sm" data-p="1" ${C.page >= pages ? 'disabled' : ''}>ถัดไป ›</button>` : '';
+    [...$('retPgSize').children].forEach(b => b.classList.toggle('on', Number(b.dataset.v) === C.size)); $('retXl').disabled = !L.length;
+  }
+  function excel() {
+    const L = list(), nm = { day: `รับสินค้าตีกลับ_${C.day}`, claim: `ตีกลับรอเคลม_${today()}`, wait: `ตีกลับรอรับ_${today()}` }[C.tab], a = C.tab === 'wait'
+      ? [['ขนส่งแจ้งคืนถึงร้าน', 'ช่องทาง', 'ร้าน', 'เลขพัสดุ', 'เลขคำสั่งซื้อ', 'สินค้าในคำสั่งซื้อ', 'ยอดคำสั่งซื้อ'], ...L.map(r => { const d = new Date(r.at); return [`${ymd(d)} ${hm(d)}`, plat(r.shop), SH[r.shop][2], r.trk, r.order_id, r.items, r.amt]; })]
+      : [['วันที่', 'เวลา', 'ช่องทาง', 'ร้าน', 'เลขพัสดุ', 'เลขคำสั่งซื้อ', 'SKU', 'จำนวนที่ส่ง', 'สภาพดี', 'ชำรุด / เปิดใช้แล้ว', 'ขาด', 'ยอดคำสั่งซื้อ', 'สาเหตุ', 'หมายเหตุ', 'เคลม', 'ยอดเคลม', 'โดย'],
+        ...L.flatMap(r => r.items.map((x, i) => [r.day, hm(new Date(r.at)), plat(r.shop), (r.info || {}).page || SH[r.shop][2], r.trk || '', r.order_id || '', x.sku, r.order_id ? x.sent : '', x.good, x.bad, r.order_id ? miss(x) : '', i ? '' : (r.info || {}).amt ?? '', r.reason || '', r.note || '', r.claim ? CL[r.claim][0] : '', i ? '' : r.claim_amt ?? '', r.by_email || '']))];   // ยอดเงินอยู่บรรทัดแรกของแต่ละพัสดุ (รวมคอลัมน์แล้วไม่นับซ้ำ)
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(a), 'data'); XLSX.writeFile(wb, nm + '.xlsx');
+  }
+  function claimDlg(r) {
+    let v = 'paid'; $('dlg').className = 'wh-dlg'; $('dlg').innerHTML = `<h2>บันทึกผลเคลม</h2><div class="s">${esc(r.trk || '')} · ${esc(r.order_id || 'ไม่มีคำสั่งซื้อ')} · ยอดคำสั่งซื้อ ${amt((r.info || {}).amt)}</div>
+      <div class="mvt-bar"><span class="wh-seg" id="rcSeg"><button type="button" data-v="paid" class="on">ได้รับเงินเคลม</button><button type="button" data-v="reject">เคลมไม่ได้</button></span></div>
+      <div class="mvt-bar"><div class="f" id="rcAmtF" style="width:180px"><label for="rcAmt">ยอดเงินที่ได้รับ (บาท)</label><input class="wh-in" id="rcAmt" inputmode="decimal" autocomplete="off"></div><div class="f" style="flex:1;min-width:200px"><label for="rcNote">หมายเหตุ</label><input class="wh-in" id="rcNote" maxlength="300" placeholder="เช่น เลขที่เคลม" autocomplete="off"></div></div>
+      <div class="wh-act" style="margin-top:14px"><button class="wh-btn" type="button" id="rcNo">ปิด</button><button class="wh-btn pri" type="button" id="rcOk">บันทึก</button></div>`;
+    $('ov').classList.add('on'); $('rcAmt').focus(); $('rcNo').onclick = () => $('ov').classList.remove('on');
+    $('rcSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; v = b.dataset.v; [...$('rcSeg').children].forEach(x => x.classList.toggle('on', x === b)); $('rcAmtF').style.display = v === 'paid' ? '' : 'none'; };
+    $('rcOk').onclick = async () => { const n = $('rcAmt').value.replace(/,/g, '').trim(); if (v === 'paid' && !(/^\d+(\.\d{1,2})?$/.test(n) && Number(n) > 0)) { toast('กรอกยอดเงินที่ได้รับ'); $('rcAmt').focus(); return; }
+      $('rcOk').disabled = true; try { await Auth.rpc('wh_ret_claim', { p_id: r.id, p_claim: v, p_amt: v === 'paid' ? Number(n) : null, p_note: $('rcNote').value }); $('ov').classList.remove('on'); toast('บันทึกผลเคลมแล้ว'); load(C.day); } catch (e) { $('rcOk').disabled = false; toast('ไม่สำเร็จ: ' + e.message); } };
+  }
+
+  async function load(day) {
+    const my = ++C.seq, st = $('stRet'); st.textContent = 'กำลังโหลด…'; st.classList.remove('bad'); st.title = '';
+    try {
+      const j = await Auth.rpc('wh_ret_day', { p_day: day }); if (my !== C.seq) return;
+      C.names = {}; (j.skus || []).forEach(([s, n]) => { C.names[s] = n || ''; }); C.skus = Object.keys(C.names); C.rows = j.rows || []; C.claims = j.claims || []; C.wait = j.wait || [];
+      if (C.day !== day) C.page = 1; C.day = day; C.auto = day === today(); C.got = Date.now(); $('retBtn').classList.remove('dirty'); st.textContent = 'Updated ' + hm(new Date());
+      $('retBack').style.display = C.auto ? 'none' : ''; $('retBack').textContent = `ลงย้อนหลัง ${thd(day)}`; drawList();
+    } catch (e) { if (my !== C.seq) return; st.textContent = '1 alert'; st.classList.add('bad'); st.title = 'โหลดข้อมูลไม่ได้: ' + e.message; if (!C.day) $('retList').innerHTML = '<tbody><tr><td class="wh-sub" style="padding:18px">โหลดข้อมูลไม่ได้ กดค้นหาอีกครั้ง</td></tr></tbody>'; }
+  }
+
+  function init() {
+    const t = today(), q = $('retQ'), B = $('retBody'); $('retDate').value = t; $('retDate').max = t; $('retDate').min = '2026-12-01';
+    $('retDate').addEventListener('change', () => $('retBtn').classList.add('dirty')); $('retBtn').onclick = () => { if ($('retDate').value) load($('retDate').value); };
+    q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); find(q.value); } }; $('retGo').onclick = () => find(q.value);
+    $('retNo').onclick = () => { if (dirty()) { toast('พัสดุก่อนหน้ายังไม่ได้บันทึก กดบันทึกหรือล้างก่อน'); return; } $('retQ').value = ''; openFree(''); };
+    B.addEventListener('input', e => { const i = e.target, f = C.f; if (i.id === 'retAddIn') { pop(); return; } if (!f) return;
+      if (i.id === 'retNote') { f.note = i.value; f.touched = true; } if (i.id === 'retTrk') f.touched = true; if (i.id === 'retCk') { f.claim = i.checked; f.touched = true; calc(); }
+      if (i.dataset.k) { const v = i.value.replace(/\D/g, '').slice(0, 5); if (v !== i.value) i.value = v; f.items[i.closest('tr').dataset.i][i.dataset.k] = v; f.touched = true; calc(); } });
+    B.addEventListener('focusin', e => { if (e.target.classList.contains('q')) e.target.select(); if (e.target.id === 'retAddIn') pop(); });
+    B.addEventListener('focusout', e => { if (e.target.id === 'retAddIn') setTimeout(() => { if ($('retPop') && document.activeElement !== $('retAddIn')) $('retPop').hidden = true; }, 150); });
+    B.addEventListener('mousedown', e => { const b = e.target.closest('#retPop button[data-s]'); if (b) { e.preventDefault(); addSku(b.dataset.s); } });
+    B.addEventListener('keydown', e => { const i = e.target;
+      if (i.id === 'retOrd' && e.key === 'Enter') { e.preventDefault(); find(i.value, C.miss.trk); return; }
+      if (i.id === 'retAddIn') { const L = [...$('retPop').querySelectorAll('button')], n = L.findIndex(b => b.classList.contains('on'));
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && L.length) { e.preventDefault(); const k = (n + (e.key === 'ArrowDown' ? 1 : L.length - 1)) % L.length; L.forEach((b, x) => b.classList.toggle('on', x === k)); L[k].scrollIntoView({ block: 'nearest' }); }
+        if (e.key === 'Enter') { e.preventDefault(); if (L[n]) addSku(L[n].dataset.s); } if (e.key === 'Escape') { C.f.add = false; draw(); } return; }
+      if (e.key === 'Enter' && i.dataset.k) { e.preventDefault(); const L = [...B.querySelectorAll('input.q')], n = L.indexOf(i); (L[n + 1] || $('retSave')).focus(); } });
+    B.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || C.busy) return; const f = C.f, a = b.dataset.a;
+      if (b.id === 'retSave') { save(); return; } if (b.dataset.pick) { const P = C.pick; openOrder(P.L[b.dataset.pick], P.trk, P.trk || q.value); if (C.f && P.L.length > 1) C.f.multi = P.trk; return; }
+      if (b.dataset.x) { f.items.splice(Number(b.dataset.x), 1); f.touched = true; draw(); return; }
+      if (a === 'ord') find($('retOrd').value, C.miss.trk); if (a === 'free') openFree(C.miss.trk); if (a === 'add') { f.add = true; draw(); } if (a === 'clr') reset(); if (a === 'lost') save('lost');
+      if (a === 'all') { f.items.forEach(x => { if (x.sent) { x.good = String(x.sent); x.bad = ''; } }); f.reason = ''; f.claim = null; f.touched = true; draw(); $('retSave').focus(); }
+      if (a === 'goto') { $('retDate').value = b.dataset.day; reset(false); C.tab = 'day'; load(b.dataset.day); } });
+    $('retTabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { C.tab = b.dataset.t; C.page = 1; drawList(); } };
+    $('retPgSize').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { C.size = Number(b.dataset.v); C.page = 1; drawList(); } };
+    $('retPgBtns').onclick = e => { const b = e.target.closest('[data-p]'); if (b) { C.page += Number(b.dataset.p); drawList(); } }; $('retXl').onclick = excel;
+    $('retList').onclick = async e => { const b = e.target.closest('button'); if (!b) return; const by = id => C.rows.find(r => r.id === Number(id)) || C.claims.find(r => r.id === Number(id));
+      if (b.dataset.open) { if (dirty()) { toast('พัสดุก่อนหน้ายังไม่ได้บันทึก กดบันทึกหรือล้างก่อน'); return; } const w = C.wait.find(x => x.order_id === b.dataset.open); await find(w.trk.split(', ')[0] || w.order_id); $('retCard').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+      if (b.dataset.ed) openEdit(by(b.dataset.ed)); if (b.dataset.cl) claimDlg(by(b.dataset.cl));
+      if (b.dataset.rm) { const r = by(b.dataset.rm); if (C.f && C.f.rep === r.id) { toast('กำลังแก้ไขรายการนี้อยู่'); return; } if (await uiConfirm('ยกเลิกรายการ', { text: `${r.trk || r.order_id || 'ไม่มีเลขพัสดุ'} · ${plist(r)}`, ok: 'ยกเลิกรายการ', cancel: 'ปิด', tone: 'bad' })) { try { await Auth.rpc('wh_ret_void', { p_id: r.id }); toast('ยกเลิกรายการแล้ว'); } catch (x) { toast('ไม่สำเร็จ: ' + x.message); } load(C.day); } } };
+    drawList();
+  }
+  let ready = false;
+  window.WHRET = { show() { if (!ready) { ready = true; init(); } if (Date.now() - C.got > 5 * 60000 && !C.busy && !C.pend) load(C.day && !C.auto ? C.day : $('retDate').value = today()); if (!C.f) $('retQ').focus(); } };
+})();

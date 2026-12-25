@@ -1156,7 +1156,7 @@
     document.querySelectorAll('.wh-side a[data-view]').forEach(a => a.classList.toggle('on', a.dataset.view === v));
     document.querySelectorAll('.wh-page').forEach(p => p.classList.toggle('on', p.id === 'v-' + v));
     if ($('ldOv2')) $('ldOv2').classList.remove('on');   // กล่องของเมนูก่อนหน้า
-    if (v === 'summary') { loadSummary(); if (SC.ld) SC.ld.show(); } if (v === 'history') loadHistory(); if (v === 'stock') { loadStock(); if (STK.ld) STK.ld.show(); } if (v === 'upload' && window.LZ) LZ.show(); if (v === 'upload' && window.FBW) FBW.show(); if (v === 'upload' && window.FSW) FSW.show(); if (v === 'cod' && window.WHCOD) WHCOD.show(); if (v === 'move' && window.WHMOVE) WHMOVE.show();   // สรุป: ใช้ผลเดิมถ้ายังไม่เกิน 5 นาที · ประวัติ: อ่านจากตารางเรา เร็วอยู่แล้ว
+    if (v === 'summary') { loadSummary(); if (SC.ld) SC.ld.show(); } if (v === 'history') loadHistory(); if (v === 'stock') { loadStock(); if (STK.ld) STK.ld.show(); } if (v === 'upload' && window.LZ) LZ.show(); if (v === 'upload' && window.FBW) FBW.show(); if (v === 'upload' && window.FSW) FSW.show(); if (v === 'cod' && window.WHCOD) WHCOD.show(); if (v === 'move' && window.WHMOVE) WHMOVE.show(); if (v === 'ret' && window.WHRET) WHRET.show();   // สรุป: ใช้ผลเดิมถ้ายังไม่เกิน 5 นาที · ประวัติ: อ่านจากตารางเรา เร็วอยู่แล้ว
   }
   function bind() {
     document.querySelectorAll('.wh-side a[data-view]').forEach(a => a.onclick = () => setView(a.dataset.view));
