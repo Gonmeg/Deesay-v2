@@ -1,13 +1,13 @@
 // fbads.js — หน้า Facebook Ads (Meta) แบบใหม่ (2026-12-25)
 //   บน: % ค่า Ads + ยอดขายจริง / ค่า Ads / ทักแชท | กราฟรายวัน → ผลรายวัน (ตาราง / กราฟ Traffic) → ค่า Ads แยกตามสินค้า (กางดูโพสต์) → โพสต์ Ads / รูปแบบ Ads → Ads PR / KOL
 // ที่มา: RPC fb_ads_page(p_from, p_to) · ยอดขายจริง = ออเดอร์ Facebook ในระบบ (mv_sales_daily) · "Meta นับ" = ตัวเลขจาก Meta
-// Conversion = Ads ของเพจขาย ใช้คิด % ค่า Ads · PR = ที่เหลือ (boost โพสต์ KOL / เพจอื่น / บัญชี PR / Modern Trade) ไม่หารยอดขาย · CPAS อยู่หน้า Shopee Ads
+// Conversion = Ads ของเพจขาย ใช้คิด % ค่า Ads · PR = ที่เหลือ (boost โพสต์ KOL / เพจอื่น / บัญชี PR) ไม่หารยอดขาย · Ads Modern Trade แยกอีกถัง (MT) · CPAS อยู่หน้า Shopee Ads
 // ตัวเลขเทียบเดือนก่อน + ตารางสินค้า / รูปแบบ นับถึงวันล่าสุดที่ทั้งยอดขายและค่า Ads เข้าครบ (_ct) — วันที่ค่า Ads ยังไม่เข้าทำให้ % ต่ำกว่าจริง
 // ใช้ตัวช่วย window._ovKit จาก sales.js (โหลดหลัง sales.js เสมอ) + METRIC_CONFIGS / makeChart ของ dashboard.html
 (function () {
   'use strict';
   const K = window._ovKit, { esc, css, chipS } = K;
-  let _data = null, _dc = null, _dcPrev = null, _prevData = null, _prevRange = null, _ct = '', _seq = 0, _filterAccount = '', _filterObjective = '';
+  let _data = null, _dc = null, _dcPrev = null, _prevData = null, _prevRange = null, _ct = '', _seq = 0, _last = '', _filterAccount = '', _filterObjective = '';
   const OBJ_TH = { OUTCOME_SALES: 'ยอดขาย', OUTCOME_ENGAGEMENT: 'การมีส่วนร่วม', OUTCOME_TRAFFIC: 'คลิกเข้าเว็บ', OUTCOME_LEADS: 'ลูกค้าเป้าหมาย', OUTCOME_AWARENESS: 'การรับรู้', OUTCOME_APP_PROMOTION: 'แอป', MESSAGES: 'ข้อความ', CONVERSIONS: 'คอนเวอร์ชัน', LINK_CLICKS: 'คลิกลิงก์', POST_ENGAGEMENT: 'การมีส่วนร่วม', REACH: 'การเข้าถึง', VIDEO_VIEWS: 'ยอดวิว' };
   const obj = o => OBJ_TH[o] || o || '—';
   const money = n => n ? fmt(n) : '—';
@@ -83,7 +83,7 @@
     revenue: 'ออเดอร์ Facebook ในระบบ <b>ไม่รวม</b> ยกเลิก / คืน · กดตัวเลขเพื่อดูแยกตามเพจ', spend_conv: 'ค่า Ads จาก Meta เฉพาะ Conversion (Ads ของเพจขาย) <b>ไม่รวม</b> PR และ CPAS · กดตัวเลขเพื่อดูแยกตามเพจและคอนเทนต์',
     acos: '% ค่า Ads = ค่า Ads Conversion ÷ ยอดขายจริงของวันเดียวกัน ยิ่งต่ำยิ่งดี', roas: 'ROAS = ยอดขายจริง ÷ ค่า Ads Conversion', ctr: 'CTR = คลิกลิงก์ ÷ Impressions', cpm: 'CPM = ค่า Ads ต่อการแสดงผล 1,000 ครั้ง', cpc: 'CPC = ค่า Ads ÷ คลิกลิงก์', er: 'ER = Engagement ÷ Impressions', frequency: 'ความถี่ = Impressions ÷ Reach', cpr: 'ค่า Ads ÷ Reach × 1,000 ยิ่งต่ำยิ่งดี',
     cost_per_msg: 'ค่า Ads ÷ จำนวนทักแชทที่ Meta นับ ยิ่งต่ำยิ่งดี', msg_started: 'จำนวนการเริ่มสนทนาจาก Ads ที่ Meta นับ', purchases: 'จำนวนซื้อที่ Meta นับ ต่ำกว่าออเดอร์จริง เพราะลูกค้าส่วนใหญ่ปิดการขายในแชท', roas_meta: 'ค่า Ads ÷ มูลค่าซื้อที่ Meta นับ ไม่ใช่ยอดขายจริงในระบบ ยิ่งต่ำยิ่งดี', cvr: M.cvr.tip,
-    reach: 'จำนวนคนที่เห็น Ads บวกกันทุก Ads และทุกวัน คนเดียวกันจึงอาจถูกนับหลายครั้ง', sales: 'ออเดอร์ Facebook ของสินค้านั้นในระบบ <b>ไม่รวม</b> ยกเลิก / คืน', acosr: 'ค่า Ads ÷ ยอดขายจริงของสินค้า ยิ่งต่ำยิ่งดี · ขีด = เดือนก่อน', pmeta: 'ค่า Ads ÷ มูลค่าซื้อที่ Meta นับ ไม่ใช่ยอดขายจริงในระบบ ยิ่งต่ำยิ่งดี'
+    reach: 'จำนวนคนที่เห็น Ads บวกกันทุก Ads และทุกวัน คนเดียวกันจึงอาจถูกนับหลายครั้ง', sales: 'ออเดอร์ Facebook ของสินค้านั้นในระบบ <b>ไม่รวม</b> ยกเลิก / คืน', acosr: 'ค่า Ads (รวม PR) ÷ ยอดขายจริงของสินค้า ยิ่งต่ำยิ่งดี · ขีด = เดือนก่อน', pmeta: 'ค่า Ads ÷ มูลค่าซื้อที่ Meta นับ ไม่ใช่ยอดขายจริงในระบบ ยิ่งต่ำยิ่งดี'
   };
   function registerMetrics() {
     if (typeof METRIC_CONFIGS === 'undefined' || typeof metricState === 'undefined' || METRIC_CONFIGS.fbaAds) return;
@@ -126,10 +126,10 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
 .fa-b{display:block;position:relative;height:8px;margin:5px 10px 0;background:var(--bg3)}.fa-b i{position:absolute;left:0;top:0;bottom:0;background:var(--ch-facebook)}.fa-b i.r{background:var(--red)}.fa-b u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--text)}
 .fa-x{display:flex;align-items:center;max-width:100%;border:0;background:none;padding:0;font:inherit;font-weight:700;line-height:1.7;text-align:left;color:var(--text);cursor:pointer}.fa-x>i{flex:none;width:18px;font-style:normal;font-weight:400;color:var(--text3);transition:transform .15s;transform-origin:4px 50%}.fa-x[aria-expanded="true"]>i{transform:rotate(90deg)}.fa-in{padding-left:18px}
 .fa-p{display:flex;align-items:center;gap:12px;min-width:0}.fa-th{flex:none;display:flex;align-items:center;justify-content:center;width:38px;height:42px;border-radius:4px;background:var(--bg3);overflow:hidden;color:var(--text3)}.fa-th img{display:block;width:100%;height:100%;object-fit:cover}.fa-p>span:last-child{flex:1;min-width:0}.fa-p a.n,.fa-p b.n{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;line-height:1.7;color:var(--text);text-decoration:none}.fa-p a.n:hover{text-decoration:underline}.fa-p small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.6}
-.fa-e{display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.6}.fa-t .fa-e a{color:var(--text)!important}.fa-lk{border:0;border-bottom:1px solid var(--text3);background:none;padding:0;font:inherit;font-size:13px;color:var(--text);cursor:pointer}.fa-lk:hover{border-color:var(--text)}.fa-warn{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--yellow,#F0B429);color:#1a1a1a;font-size:11px;font-weight:700;cursor:default}
+.fa-e{display:inline-block;max-width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.6}.fa-k{display:flex;align-items:center;justify-content:center;gap:2px}.fa-k>a:first-child,.fa-k>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fa-t .fa-k a,.fa-t .fa-e a{color:var(--text)!important}.fa-lk{border:0;border-bottom:1px solid var(--text3);background:none;padding:0;font:inherit;font-size:13px;color:var(--text);cursor:pointer}.fa-lk:hover{border-color:var(--text)}.fa-warn{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--yellow,#F0B429);color:#1a1a1a;font-size:11px;font-weight:700;cursor:default}
 .fa-ft{display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding:12px 24px 16px;font-size:13px;color:var(--text3)}.fa-ft u{display:inline-block;width:2px;height:14px;margin:0 7px 0 0;vertical-align:-2px;background:var(--text)}.fa.sk .fa-pg{height:62px}.fa.sk #fba-tDaily th,.fa.sk #fba-tPr th{height:50px}.fa.sk #fba-tAds th{height:50px}.fa-t tr.pad td{border-color:transparent}.fa-pg:not(:empty){padding:0 24px 16px}.fa-pg>div{margin-top:10px!important}
 .fa-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--border)}.fa-2>div{padding:16px 24px 14px;min-width:0}.fa-2>div+div{border-left:1px solid var(--border)}.fa-2 .ov2-chart{height:220px}.fa-2 b{font-size:14px}.fa-ln{border-top:1px solid var(--border);padding-top:18px}
-.fa-t td.empty{padding:28px 24px;text-align:center;color:var(--text3)}.fa-err{padding:14px 24px;color:var(--red);font-size:14px}
+.fa-t.wait td{color:transparent!important}.fa-t.wait td *{visibility:hidden}.fa .ov2-chart{position:relative}.fa .ov2-chart[data-empty] canvas{visibility:hidden}.fa .ov2-chart[data-empty]::after{content:attr(data-empty);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text3)}.fa-t td.empty{padding:28px 24px;text-align:center;color:var(--text3)}.fa-err{padding:14px 24px;color:var(--red);font-size:14px}
 .fa.sk .ov2-big,.fa.sk .fa-kv b,.fa.sk .fa-n>b{color:var(--text3);opacity:.5}.fa [hidden]{display:none!important}
 @media (max-width:1100px){.fa-top,.fa-2{grid-template-columns:minmax(0,1fr)}.fa-top>div+div,.fa-2>div+div{border-left:0;border-top:1px solid var(--border)}}
 @media (max-width:700px){.fa .ov2-nums{grid-template-columns:minmax(0,1fr)}.fa-n{border-left:0;border-top:1px solid var(--border)}}`;
@@ -138,30 +138,30 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
   const metBtn = (pg, tbl) => `<div class="fa-pn"><button class="fa-bt" id="${pg}MetricsBtn" onclick="toggleMetricsPanel('${pg}')">คอลัมน์ <span id="${pg}-metric-count"></span></button><div id="${pg}-metrics-panel" class="metrics-panel" style="display:none;"><div style="font-size:12px;color:var(--text3);margin-bottom:8px;">ลาก ⠿ เพื่อสลับลำดับ · เลือกเพื่อแสดงหรือซ่อน</div><div id="${pg}-metrics-checks"></div><div style="display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);"><button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="resetMetrics('${pg}')">ค่าแนะนำ</button><button class="btn btn-ghost" style="flex:1;justify-content:center;" onclick="allMetrics('${pg}')">เลือกทั้งหมด</button></div></div></div><button class="fa-bt" data-faexp="${tbl}">Export</button>`;
   const segH = (attr, list, on) => `<div class="fa-s">${list.map(([k, l]) => `<button type="button" data-${attr}="${k}" aria-pressed="${k === on}">${l}</button>`).join('')}</div>`;
   const TOPTIP = {
-    pct: '<b>% ค่า Ads</b> = ค่า Ads Conversion ÷ ยอดขายจริง Facebook ยิ่งต่ำยิ่งดี<br><b>รวม</b> ยอดขายจากลูกค้าที่ไม่ได้มาจาก Ads<br><b>ไม่รวม</b> ค่า Ads PR / KOL และ CPAS (อยู่หน้า Shopee Ads)<br>นับถึงวันล่าสุดที่ทั้งยอดขายและค่า Ads เข้าครบ',
-    rev: 'ออเดอร์ Facebook ในระบบ ช่วงวันที่ที่เลือก<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน และเพจที่ไม่ใช่ยอดขาย Deesay (ตัวแทน / Modern Trade / เคลม / รีวิว / ใช้ภายใน / เพจ Fasai)<br><b>เลือกเพจ</b> = เฉพาะออเดอร์ของเพจนั้น <b>ไม่รวม</b> LINE และ Telesales<br><b>เลือก Objective</b> = แยกยอดขายไม่ได้',
+    pct: '<b>% ค่า Ads</b> = ค่า Ads Conversion ÷ ยอดขายจริง Facebook ยิ่งต่ำยิ่งดี<br><b>รวม</b> ยอดขายจากลูกค้าที่ไม่ได้มาจาก Ads และค่า Ads งาน KOL ที่ใช้เพจขาย<br><b>ไม่รวม</b> ค่า Ads PR (boost โพสต์จากเพจ KOL เพจอื่น และบัญชี PR) Ads Modern Trade และ CPAS (อยู่หน้า Shopee Ads)<br>นับถึงวันล่าสุดที่ทั้งยอดขายและค่า Ads เข้าครบ',
+    rev: 'ออเดอร์ Facebook ในระบบ ช่วงวันที่ที่เลือก<br><b>รวม</b> LINE<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน Telesales LINE My Shop และเพจที่ไม่ใช่ยอดขาย Deesay (ตัวแทน / Modern Trade / เคลม / รีวิว / ใช้ภายใน / เพจ Fasai)<br><b>เลือกเพจ</b> = เฉพาะออเดอร์ของเพจนั้น <b>ไม่รวม</b> LINE<br><b>เลือก Objective</b> = แยกยอดขายไม่ได้',
     msg: 'จำนวนการเริ่มสนทนาจาก Ads ที่ Meta นับ<br><b>รวม</b> Ads Conversion และ PR ตัวเลขเดียวกับหน้าภาพรวม Facebook<br><b>ไม่รวม</b> CPAS และคนที่ทักเองโดยไม่ผ่าน Ads<br>ตารางผลรายวันนับเฉพาะ Conversion จึงต่ำกว่าเล็กน้อย',
     cpm: 'ค่า Ads Facebook รวม ÷ ทักแชท ยิ่งต่ำยิ่งดี<br><b>รวม</b> Ads Conversion และ PR · <b>ไม่รวม</b> CPAS',
     g: '<b>% ค่า Ads</b> = ค่า Ads Conversion ÷ ยอดขายจริงของแต่ละวัน ยิ่งต่ำยิ่งดี<br>แสดงถึงวันล่าสุดที่ทั้งยอดขายและค่า Ads เข้าครบ<br><b>ไม่รวม</b> ค่า Ads PR · เส้นประ = ช่วงวันเดียวกันของเดือนก่อน',
     day: 'เฉพาะ Ads Conversion (Ads ของเพจขาย) <b>ไม่รวม</b> PR และ CPAS<br>ยอดขายจริง = ออเดอร์ Facebook ทั้งช่องทาง<br>แถวรวม: % ค่า Ads และ ROAS นับถึงวันล่าสุดที่ทั้งยอดขายและค่า Ads เข้าครบ<br><b>เลือกเพจ</b> = ตัวเลขจาก Meta <b>รวม</b> Ads PR ของเพจนั้นในวันที่มี Conversion ด้วย และไม่มีข้อมูล Engagement / วิดีโอ',
-    prod: 'ค่า Ads จาก Meta <b>รวม</b> Conversion และ PR · <b>ไม่รวม</b> CPAS<br>จับคู่สินค้าจากชื่อคอนเทนต์กับชีท Ads ของทีม · คอนเทนต์ที่ใช้หลายสินค้าแบ่งตามยอดขาย Facebook ของสินค้าในกลุ่ม<br><b>Ads รวม ไม่ระบุสินค้า</b> = ชีทระบุว่ารวม หรือยังไม่มีคอนเทนต์ในชีท<br><b>สินค้าที่ไม่มี Ads</b> = ยอดขาย Facebook ของสินค้าอื่นที่ไม่มีค่า Ads ในช่วงนี้<br>กดชื่อสินค้าเพื่อดูโพสต์ · กดค่า Ads เพื่อดูที่มา',
-    ads: '1 แถว = 1 โพสต์ รวมทุก Ads ที่ใช้โพสต์เดียวกัน<br><b>รวม</b> Conversion และ PR · <b>ไม่รวม</b> CPAS<br><b>% ค่า Ads (Meta นับ)</b> สีแดง = สูงกว่าค่าเฉลี่ยของ Ads Conversion เกิน 30%<br><b>ผลงานต่ำกว่าเฉลี่ย</b> = โพสต์ Conversion ที่ใช้ค่า Ads ตั้งแต่ 1% ของทั้งหมด และ % ค่า Ads (Meta นับ) สูงกว่าค่าเฉลี่ย<br><b>KOL</b> มาจากชื่อ Ads ที่ทีมตั้ง · <b>รอตรวจสอบ</b> = ชื่อ KOL ของเพจเดียวกันไม่ตรงกัน',
-    type: 'รูปแบบชิ้นงานที่ Meta ระบุ <b>รวม</b> Conversion และ PR · <b>ไม่รวม</b> CPAS<br>Ads ที่สร้างจากโพสต์เดิม Meta ระบุได้แค่วิดีโอหรือภาพ อัลบั้มจึงอาจนับเป็นภาพ<br><b>ยังไม่ทราบ</b> = ระบบยังไม่ได้อ่านรูปแบบของ Ads นั้น',
-    pr: 'Ads ที่ไม่ได้ใช้กับเพจขายโดยตรง: boost โพสต์ KOL เพจอื่น บัญชี PR และ Modern Trade<br>วัดผลด้วยการเข้าถึง <b>ไม่รวม</b> ใน % ค่า Ads ด้านบน'
+    prod: 'ค่า Ads จาก Meta <b>รวม</b> Conversion PR และ Ads Modern Trade · <b>ไม่รวม</b> CPAS จึงสูงกว่า % ค่า Ads ด้านบนที่นับเฉพาะ Conversion<br>จับคู่สินค้าจากชื่อคอนเทนต์กับชีท Ads ของทีม · คอนเทนต์ที่ใช้หลายสินค้าแบ่งตามยอดขาย Facebook ของสินค้าในกลุ่ม<br><b>Ads รวม ไม่ระบุสินค้า</b> = ชีทระบุว่ารวม หรือยังไม่มีคอนเทนต์ในชีท<br><b>สินค้าที่ไม่มี Ads ระบุ</b> = ยอดขาย Facebook ของสินค้าที่ชีทไม่ได้ระบุ Ads ในช่วงนี้ อาจอยู่ใน Ads รวม<br>กดชื่อสินค้าเพื่อดูโพสต์ · กดค่า Ads เพื่อดูที่มา',
+    ads: '1 แถว = 1 โพสต์ รวมทุก Ads ที่ใช้โพสต์เดียวกัน<br><b>รวม</b> Conversion PR และ Ads Modern Trade · <b>ไม่รวม</b> CPAS<br><b>% ค่า Ads (Meta นับ)</b> สีแดง = สูงกว่าค่าเฉลี่ยของ Ads Conversion เกิน 30%<br><b>ผลงานต่ำกว่าเฉลี่ย</b> = โพสต์ Conversion ที่ใช้ค่า Ads ตั้งแต่ 1% ของทั้งหมด และ % ค่า Ads (Meta นับ) สูงกว่าค่าเฉลี่ย หรือไม่มียอดซื้อที่ Meta นับ<br><b>KOL</b> มาจากชื่อ Ads ที่ทีมตั้ง · <b>รอตรวจสอบ</b> = ชื่อ KOL ของเพจเดียวกันไม่ตรงกัน',
+    type: 'รูปแบบชิ้นงานที่ Meta ระบุ <b>รวม</b> Conversion PR และ Ads Modern Trade · <b>ไม่รวม</b> CPAS<br>Ads ที่สร้างจากโพสต์เดิม Meta ระบุได้แค่วิดีโอหรือภาพ อัลบั้มจึงอาจนับเป็นภาพ<br><b>ยังไม่ทราบ</b> = ระบบยังไม่ได้อ่านรูปแบบของ Ads นั้น',
+    pr: 'Ads จากบัญชี PR และ Ads ที่ boost โพสต์จากเพจ KOL หรือเพจอื่น <b>รวม</b> Ads จากบัญชี PR ที่ใช้เพจ Deesay<br><b>ไม่รวม</b> Ads งาน KOL ที่ใช้เพจขาย (นับเป็น Conversion) CPAS และ Ads Modern Trade<br>วัดผลด้วยการเข้าถึง และไม่นำไปคิด % ค่า Ads ด้านบน'
   };
   const blank = n => Array.from({ length: n }, () => '<tr><td>&nbsp;</td></tr>').join('');
   function shell() {
     const el = document.getElementById('page-fbads'); if (!el) return null;
     injectCss(); if (el.dataset.built) return el; el.dataset.built = '1';
-    const kv = (id, l, t) => `<div><div class="p"><span class="ov2-lb">${l}${info(id, t)}</span><b id="fba-${id}">—</b></div><div class="p"><small id="fba-${id}s">&nbsp;</small><span id="fba-${id}c"></span></div></div>`;
-    const num = (id, l, t) => `<div class="fa-n"><span class="ov2-lb">${l}${info(id, t)}</span><b id="fba-${id}">—</b><div class="ov2-d" id="fba-${id}c">&nbsp;</div></div>`;
+    const kv = (id, l, t) => `<div><div class="p"><span class="ov2-lb">${l}${info('k' + id, t)}</span><b id="fba-${id}">—</b></div><div class="p"><small id="fba-${id}s">&nbsp;</small><span id="fba-${id}c"></span></div></div>`;
+    const num = (id, l, t) => `<div class="fa-n"><span class="ov2-lb">${l}${info('n' + id, t)}</span><b id="fba-${id}">—</b><div class="ov2-d" id="fba-${id}c">&nbsp;</div></div>`;
     const tb = (id, n, f) => `<div class="fa-w"><table class="fa-t" id="fba-t${id}" data-no-sort data-no-page><thead><tr><th>&nbsp;</th></tr></thead><tbody>${blank(n)}</tbody><tfoot>${blank(f || 0)}</tfoot></table></div>`;
     const sel = (id, opts) => `<select id="${id}" aria-label="${opts[0]}">${opts.map((o, i) => typeof o === 'string' ? (i ? `<option value="${o}">${o}</option>` : `<option value="">${o}</option>`) : `<option value="${o[0]}">${o[1]}</option>`).join('')}</select>`;
     const opt = ks => ks.map(k => `<option value="${k}">${mdef(k).label}</option>`).join('');
     el.innerHTML = `<div class="ov2 fa sk"><div class="ov2-box fa-err" id="fba-err" hidden></div>
       <section class="ov2-box fa-top" aria-label="ตัวเลขหลัก"><div><span class="ov2-lb">% ค่า Ads${info('pct', TOPTIP.pct)}</span><b class="ov2-big" id="fba-pct">—</b><div class="ov2-d" id="fba-pctc">&nbsp;</div><div class="ov2-sm" id="fba-cmp">&nbsp;</div>
         <div class="fa-kv">${kv('rev', 'ยอดขายจริง Facebook', TOPTIP.rev)}${kv('ads', 'ค่า Ads Facebook รวม', '<span id="fba-adstip"></span>')}${kv('msg', 'ทักแชท', TOPTIP.msg)}${kv('cpm', 'ค่า Ads ต่อการทัก', TOPTIP.cpm)}</div></div>
-        <div class="fa-r"><div class="ov2-h"><h2><span id="fba-gt">% ค่า Ads รายวัน</span>${info('g', TOPTIP.g)}</h2><div class="fa-ac"><span class="fa-lg" id="fba-lg1">&nbsp;</span>${segH('famoney', [['pct', '% ค่า Ads'], ['money', 'ยอดขาย / ค่า Ads']], S.money)}</div></div><div class="ov2-chart"><canvas id="chartFbaDaily"></canvas></div></div></section>
+        <div class="fa-r"><div class="ov2-h"><h2><span id="fba-gt">% ค่า Ads รายวัน</span>${info('g', TOPTIP.g)}</h2>${segH('famoney', [['pct', '% ค่า Ads'], ['money', 'ยอดขาย / ค่า Ads']], S.money)}</div><div class="fa-lg" id="fba-lg1" style="min-height:24px;margin:2px 0 6px">&nbsp;</div><div class="ov2-chart"><canvas id="chartFbaDaily"></canvas></div></div></section>
       <section class="ov2-box"><div class="ov2-h ov2-th"><h2>ผลรายวัน${info('day', TOPTIP.day)}<span class="ov2-sm" id="fba-dcap" style="font-weight:400">เฉพาะ Ads Conversion</span></h2><div class="fa-ac">${segH('faview', [['tbl', 'ตาราง'], ['traf', 'กราฟ Traffic']], S.view)}<div class="fa-ac" id="fba-dact">${metBtn('fbaDaily', 'daily')}</div></div></div>
         <div id="fba-vtbl">${tb('Daily', 7, 2)}<div class="fa-ft"><span id="fba-dft">&nbsp;</span></div><div class="fa-pg" id="fbaPagerdaily"></div></div>
         <div id="fba-vtraf" hidden><div class="ov2-nums">${num('imp', 'Impressions', 'จำนวนครั้งที่ Ads แสดงผล <b>รวม</b> คนเดิมที่เห็นซ้ำ<br>เฉพาะ Ads Conversion <b>ไม่รวม</b> PR')}${num('lc', 'คลิกลิงก์', 'จำนวนคลิกลิงก์จาก Ads Conversion <b>ไม่รวม</b> PR')}${num('ctr', 'CTR', 'คลิกลิงก์ ÷ Impressions ของ Ads Conversion <b>ไม่รวม</b> PR')}${num('rate', 'ทักแชทต่อ 100 คลิก', 'จำนวนทักแชท ÷ คลิกลิงก์ × 100 ของ Ads Conversion <b>ไม่รวม</b> PR')}</div>
@@ -200,12 +200,14 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
   function syncUi() {
     const P = document.getElementById('page-fbads'), on = (a, v) => P.querySelectorAll(`[data-${a}]`).forEach(b => b.setAttribute(a === 'fatab' ? 'aria-selected' : 'aria-pressed', b.dataset[a] === v));
     on('fatab', S.tab); on('faview', S.view); on('famoney', S.money); on('faseg', S.ads.seg);
-    $('pads').hidden = S.tab !== 'ads'; $('ptype').hidden = S.tab !== 'type'; $('vtbl').hidden = $('dact').hidden = S.view !== 'tbl'; $('vtraf').hidden = S.view !== 'traf';
+    $('pads').hidden = S.tab !== 'ads'; $('ptype').hidden = S.tab !== 'type'; $('vtbl').hidden = $('dact').querySelector('.fa-pn').hidden = S.view !== 'tbl'; $('vtraf').hidden = S.view !== 'traf';
   }
 
   // ===== โหลดข้อมูล =====
   const getPage = (f, t) => window.sigCachedRpc ? sigCachedRpc('fb_ads_page', { p_from: f, p_to: t }, 'fb_ads_page_check') : supaRpc('fb_ads_page', { p_from: f, p_to: t });
   const capOf = rows => roasCapOf(rows.map(r => ({ date: String(r.d).slice(0, 10), rev: +r.revenue || 0, ads: +r.spend_conv || 0 })));
+  // ยอดถึงวันล่าสุดที่ทั้งยอดขายและค่า Ads ของทั้งช่องทางเข้าครบ (ไม่ใช้วันสุดท้ายที่เพจนั้นมี Ads เพราะเพจที่หยุดใช้ Ads กลางเดือนจะตัดยอดขายหาย)
+  const capF = rows => { const cap = capOf(_data.daily || []).cap; if (!cap) return { cap: null, rev: 0, ads: 0 }; const x = rows.filter(r => String(r.d).slice(0, 10) <= cap); return { cap, rev: sumK(x, 'revenue'), ads: sumK(x, 'spend_conv') }; };
   async function load() {
     const el = shell(); if (!el) return;
     registerMetrics();
@@ -214,7 +216,7 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
       const [d] = await Promise.all([getPage(from, to), loadKolReview()]);
       if (seq !== _seq) return;
       if (!d) throw new Error('ไม่มีข้อมูล หรือไม่มีสิทธิ์ดูหน้านี้');
-      const same = _data && _data.from === d.from && _data.to === d.to;
+      const same = _last === d.from + d.to; _last = d.from + d.to;
       _data = d; _dc = _dcPrev = _prevData = _prevRange = null; _ct = ''; if (!same) { S.prod.open = null; S.daily.pg = S.ads.pg = S.pr.pg = 1; }
       fillFilters(d); $('err').hidden = true; el.firstElementChild.classList.remove('sk');
       render();
@@ -225,8 +227,8 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
       const [c, p] = await Promise.allSettled([ct < to ? getPage(from, ct) : d, hasPrev ? getPage(pr.from, pr.to) : null]);
       if (seq !== _seq) return;
       [c, p].forEach(x => { if (x.status === 'rejected') console.warn('fbads', x.reason && x.reason.message); });
-      if (c.status === 'fulfilled' && c.value) { _dc = c.value; _ct = ct; } else _dc = d;
-      if (p.status === 'fulfilled' && p.value) { _prevData = p.value; _prevRange = pr; if (_ct) _dcPrev = p.value; }
+      _ct = ct; const okC = c.status === 'fulfilled' && c.value; _dc = okC ? c.value : d;
+      if (p.status === 'fulfilled' && p.value) { _prevData = p.value; _prevRange = pr; if (okC) _dcPrev = p.value; }
       renderLate();
     } catch (e) {
       if (seq !== _seq) return; console.error('fbads', e);
@@ -259,7 +261,10 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
   const fbaSubMatch = (sub, page) => /(^|[^a-z])fb([^a-z]|$)/i.test(sub) && fbaKey(sub) !== '' && fbaKey(sub) === fbaKey(page);
   function dailyRows(src) {
     const d = src || _data; if (!d) return [];
-    if (!_filterAccount && !_filterObjective) return d.daily || [];
+    if (!_filterAccount && !_filterObjective) {   // ค่า Ads รวม = Conversion + PR · ไม่รวม Ads Modern Trade (ถัง MT) ให้เท่าหน้าภาพรวม Facebook
+      const mt = {}; (d.daily_bucket || []).forEach(r => { if (r.bucket === 'MT') mt[r.d] = +r.spend || 0; });
+      return (d.daily || []).map(r => mt[r.d] ? { ...r, spend: (+r.spend || 0) - mt[r.d] } : r);
+    }
     const M = {}, keys = ['spend', 'spend_conv', 'impressions', 'reach', 'clicks', 'link_clicks', 'msg_started', 'purchases', 'purchase_value'];
     (d.daily || []).forEach(r => { M[r.d] = { d: r.d, revenue: 0 }; keys.forEach(k => { M[r.d][k] = 0; }); });
     (d.daily_po || []).forEach(r => { if (_filterAccount && r.page !== _filterAccount) return; if (_filterObjective && (r.objective || 'ไม่ระบุ') !== _filterObjective) return;
@@ -272,8 +277,8 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
   // (2026-12-15) ยอดของช่วงนี้ (ถึงวันที่ยอดขายและค่า Ads เข้าครบ) กับช่วงวันเดียวกันของเดือนก่อน · ตัวกรองเพจ / Objective เดียวกัน · null = ไม่เทียบ
   function fbaCmp(RC) {
     if (!_prevData || !_prevRange || typeof _salesDone === 'undefined' || !((_salesDone && _salesDone.complete) || {}).Facebook) return null;
-    const from = getDateValue('From'), to = getDateValue('To'), R0 = cmpRange(from, to, 'Facebook'); if (R0.none || R0.noPrev) return null;
-    const ct = RC && RC.cap && RC.cap < R0.ct ? RC.cap : R0.ct; if (!ct || ct < from) return null;
+    const from = _data.from, to = _data.to, R0 = cmpRange(from, to, 'Facebook'); if (R0.none || R0.noPrev) return null;
+    let ct = RC && RC.cap && RC.cap < R0.ct ? RC.cap : R0.ct; if (_ct && _ct < ct) ct = _ct; if (!ct || ct < from) return null;
     const pr = getPrevPeriodRange(from, ct); if (pr.from < _prevRange.from || pr.to > _prevRange.to) return null;
     const sum = (rows, f, t) => { const o = { spend: 0, spend_conv: 0, revenue: 0, msg_started: 0, link_clicks: 0, purchases: 0, purchase_value: 0 };
       rows.forEach(r => { const d = String(r.d).slice(0, 10); if (d < f || d > t) return; Object.keys(o).forEach(k => { o[k] += +r[k] || 0; }); }); return o; };
@@ -300,7 +305,7 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
   function drawTop() {
     const d = _data, rows = dailyRows(), noRev = !!_filterObjective, T = {}; ['spend', 'spend_conv', 'msg_started', 'revenue'].forEach(k => { T[k] = sumK(rows, k); });
     const bk = {}; (d.by_bucket || []).forEach(b => { bk[b.bucket] = +b.spend; }); if (filtered()) { bk.Conversion = T.spend_conv; bk.PR = Math.max(0, T.spend - T.spend_conv); }
-    const all = (bk.Conversion || 0) + (bk.PR || 0), RC = capOf(rows), C0 = fbaCmp(RC), C = _cmp = C0 && +C0.C.spend > 0 ? C0 : null, pc = noRev ? null : RC.cap ? ratio(RC.ads, RC.rev) : ratio(T.spend_conv, T.revenue), last = rows.reduce((m, r) => String(r.d) > m ? String(r.d).slice(0, 10) : m, '');
+    const all = (bk.Conversion || 0) + (bk.PR || 0), RC = capF(rows), C0 = fbaCmp(RC), C = _cmp = C0 && +C0.C.spend > 0 ? C0 : null, pc = noRev ? null : RC.cap ? ratio(RC.ads, RC.rev) : ratio(T.spend_conv, T.revenue), last = rows.reduce((m, r) => String(r.d) > m ? String(r.d).slice(0, 10) : m, '');
     const put = (id, v, sub, ch) => { $(id).textContent = v; if ($(id + 's')) $(id + 's').innerHTML = sub || '&nbsp;'; $(id + 'c').innerHTML = ch || (id === 'pct' ? '&nbsp;' : ''); };
     const rng = C ? `${dR(C.R.cf, C.R.ct)} เทียบ ${dR(C.R.pf, C.R.pt)}` : '', was = v => C ? 'เดือนก่อน ' + v : '';
     const pC = C && ratio(C.C.spend_conv, C.C.revenue), pP = C && ratio(C.P.spend_conv, C.P.revenue), cC = C && C.C.msg_started ? C.C.spend / C.C.msg_started : null, cP = C && C.P.msg_started ? C.P.spend / C.P.msg_started : null;
@@ -312,11 +317,11 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
     $('cmp').textContent = C ? `เทียบ ${dR(C.R.pf, C.R.pt)}${C.R.cut ? ` · นับถึง ${dLbl(C.R.ct)}` : ''}` : RC.cap && RC.cap < last && !noRev ? `% ค่า Ads นับถึง ${dLbl(RC.cap)}` : '\u00a0';
     // Ads ที่ผูกกับงานในไฟล์ทีม KOL (ชุดเดียวกับหน้า KOL)
     const KP = 'KOL (boost โพสต์ KOL)', kj = d.kol_job || {}, ks = +kj.spend || 0, boost = +(((d.by_page || []).find(p => p.page === KP) || {}).spend) || 0, free = Math.max(0, boost - (+((kj.by_page || {})[KP]) || 0));
-    $('adstip').innerHTML = `<b>รวม</b> Conversion (Ads ของเพจขาย ใช้คิด % ค่า Ads) และ PR (boost โพสต์ KOL เพจอื่น บัญชี PR Modern Trade)<br><b>ไม่รวม</b> CPAS (อยู่หน้า Shopee Ads)${ks || boost ? `<br>ทุกเพจ: เป็น Ads งาน KOL ${fmt(ks)} (เท่าหน้า KOL)${free >= 1 ? ` · boost ที่ยังผูกงาน KOL ไม่ได้ ${fmt(free)}` : ''}` : ''}`;
+    $('adstip').innerHTML = `<b>รวม</b> Conversion (Ads ของเพจขาย ใช้คิด % ค่า Ads) และ PR (boost โพสต์จากเพจ KOL เพจอื่น และบัญชี PR)<br><b>ไม่รวม</b> CPAS (อยู่หน้า Shopee Ads) และ Ads Modern Trade<br><b>เลือกเพจ</b> = รวม PR ของเพจนั้นด้วย${ks || boost ? `<br>ทุกเพจ: เป็น Ads งาน KOL ${fmt(ks)} (เท่าหน้า KOL)${free >= 1 ? ` · boost ที่ยังผูกงาน KOL ไม่ได้ ${fmt(free)}` : ''}` : ''}`;
   }
 
   // ===== กราฟ =====
-  const isMonthly = () => { const f = getDateValue('From'), t = getDateValue('To'); return Math.round((new Date(t) - new Date(f)) / 864e5) + 1 > 31; };
+  const isMonthly = () => { const f = _data.from, t = _data.to; return Math.round((new Date(t) - new Date(f)) / 864e5) + 1 > 31; };
   function chartRows(rows) {
     if (!isMonthly()) return rows;
     const by = {}; rows.forEach(r => { const m = String(r.d).slice(0, 7), o = by[m] || (by[m] = { d: m, revenue: r.revenue == null ? null : 0 }); ['spend_conv', 'spend_all', ...SUM_D].forEach(k => { if (r[k] != null) o[k] = (+o[k] || 0) + (+r[k] || 0); }); if (r.revenue != null) o.revenue += +r.revenue || 0; });
@@ -333,43 +338,44 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
   // (2026-11-20) แถวของเดือนก่อนที่คู่กับแต่ละวันในกราฟ (ตามตัวกรองเพจ / Objective เดียวกัน) · null = ยังไม่มีข้อมูลเทียบ / ปิดเส้นประ
   function prevPairs(daily) {
     if (!_prevData || !cmpOn() || !daily.length || isMonthly()) return null;
-    const from = getDateValue('From'), to = getDateValue('To'); if (!cmpDaily(from, to)) return null;
-    const by = {}; dailyRows(_prevData).forEach(r => { by[r.d] = r; });
+    const from = _data.from, to = _data.to; if (!cmpDaily(from, to)) return null;
+    const by = {}; convRows(_prevData).forEach(r => { by[r.d] = r; });
     const dates = prevPairDates(daily.map(r => r.d), from, to);
     return { dates, rows: dates.map(d => d ? by[d] || null : null) };
   }
   window.fbaCmpRedraw = () => { if (_data) { drawMoney(); drawTraffic(); drawPrCharts(); document.querySelectorAll('#page-fbads .ui-cmp-tg input').forEach(x => { x.checked = cmpOn(); }); } };
-  const grain = () => isMonthly() ? 'รายเดือน' : 'รายวัน', has = () => cmpDaily(getDateValue('From'), getDateValue('To'));
+  const grain = () => isMonthly() ? 'รายเดือน' : 'รายวัน', has = () => cmpDaily(_data.from, _data.to);
   const legend = (id, items, note) => { $(id).innerHTML = items.map(([l, c]) => `<span><i style="--c:var(${c})"></i>${l}</span>`).join('') + (has() ? cmpToggleHtml('fbaCmpRedraw') : '') + (note ? `<span>${note}</span>` : ''); };
   function mDs(ds, n, lastD) {
     // (2026-12-19) รายวัน: วันสุดท้ายเป็นวันนี้ (ยังไม่จบวัน ยอดยังเข้าไม่ครบ) = ช่วงสุดท้ายเป็นเส้นประ — เดิมเส้นทึบดิ่งลงเหมือนยอดตก
     if (!isMonthly()) { if (n > 1 && lastD && String(lastD).slice(0, 10) >= fmtDateISO(new Date())) ds.forEach(d => { if (!d.borderDash) d.segment = { borderDash: c => c.p1DataIndex === n - 1 ? [5, 4] : undefined }; }); return ds; }
     if (n < 2) return ds;
-    const to = getDateValue('To'), [yy, mm] = to.slice(0, 7).split('-').map(Number), endM = `${to.slice(0, 7)}-${String(new Date(yy, mm, 0).getDate()).padStart(2, '0')}`, part = to < endM || to >= fmtDateISO(new Date());
+    const to = _data.to, [yy, mm] = to.slice(0, 7).split('-').map(Number), endM = `${to.slice(0, 7)}-${String(new Date(yy, mm, 0).getDate()).padStart(2, '0')}`, part = to < endM || to >= fmtDateISO(new Date());
     ds.forEach(d => { d.pointRadius = 3; if (part) d.segment = { borderDash: c => c.p1DataIndex === n - 1 ? [5, 4] : undefined }; });
     return ds;
   }
   // lines = [{ l, c (ตัวแปรสี), v: ค่า, p: ค่าเดือนก่อน }] · f = รูปแบบตัวเลข
   function draw(id, labels, lines, f, foot, lastD, tick) {
-    const cv = document.getElementById(id); if (!cv || !cv.offsetParent) return; const one = labels.length < 2, g = css('--text3');
-    const ds = lines.map(x => ({ label: x.l, data: x.v, borderColor: css(x.c), backgroundColor: css(x.c), borderWidth: 2.3, tension: 0, pointRadius: one ? 4 : 0, pointHoverRadius: 4, spanGaps: false }));
-    mDs(ds, labels.length, lastD); lines.forEach((x, i) => { if (x.p) ds.push({ label: 'เดือนก่อน · ' + x.l, data: x.p, borderColor: lines.length > 1 ? css(x.c) : g, backgroundColor: lines.length > 1 ? css(x.c) : g, borderWidth: 1.4, borderDash: [4, 4], tension: 0, pointRadius: one ? 3 : 0, pointHoverRadius: 3, _prev: true }); });
+    const cv = document.getElementById(id); if (!cv || !cv.offsetParent) return; const box = cv.parentElement, none = !lines.some(x => (x.v || []).some(v => +v) || (x.p || []).some(v => +v)); if (none) box.dataset.empty = 'ไม่มีข้อมูลในช่วงนี้'; else delete box.dataset.empty; const one = labels.length < 2, g = css('--text3');
+    const ds = lines.map(x => ({ label: x.l, data: x.v, borderColor: css(x.c), backgroundColor: css(x.c), borderWidth: 2.3, tension: 0, pointRadius: one ? 4 : 0, pointHoverRadius: 4, spanGaps: false, _k: x.l, _inv: x.inv }));
+    mDs(ds, labels.length, lastD); lines.forEach((x, i) => { if (x.p) ds.push({ label: x.l, _k: x.l, _prevTitles: (x.dt || []).map(d => d ? 'เดือนก่อน · ' + dLbl(d) : 'เดือนก่อน'), data: x.p, borderColor: lines.length > 1 ? css(x.c) : g, backgroundColor: lines.length > 1 ? css(x.c) : g, borderWidth: 1.4, borderDash: [4, 4], tension: 0, pointRadius: one ? 3 : 0, pointHoverRadius: 3, _prev: true }); });
     const ax = { color: g, font: { family: 'Sarabun', size: 12 } };
     makeChart(id, 'line', labels, ds, { options: { animation: false, interaction: { mode: 'index', intersect: false }, layout: { padding: { top: 6, right: 6 } } }, legend: { display: false },
       scales: { x: { grid: { display: false }, border: { display: false }, ticks: { ...ax, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 } }, y: { beginAtZero: true, border: { display: false }, grid: { color: css('--grid') || 'rgba(127,127,127,.12)' }, ticks: { ...ax, maxTicksLimit: 5, callback: tick || f } } },
       tooltip: { callbacks: { label: it => `${it.dataset.label}: ${it.raw == null ? '—' : f(it.raw)}`, footer: its => foot ? foot(its[0].dataIndex) : '' } } });
   }
   function drawMoney() {
-    const raw = convRows(), cd = completeDaily(raw), rows = chartRows(cd.rows), PP = prevPairs(rows), la = adsLastIdx(rows), noRev = !!_filterObjective, pct = S.money === 'pct', pv = f => PP ? PP.rows.map(r => r ? f(r) : null) : null, one = r => ratio(+r.spend_conv, +r.revenue), L = (rows[rows.length - 1] || {}).d;
+    const raw = convRows(), noRev = !!_filterObjective, pct = S.money === 'pct', cap = capF(raw).cap, cd = noRev ? { rows: raw, cut: 0 } : completeDaily(raw), rows = chartRows(pct && isMonthly() && cap ? cd.rows.filter(r => String(r.d).slice(0, 10) <= cap) : cd.rows), PP = prevPairs(rows), la = adsLastIdx(rows), pv = f => PP ? PP.rows.map(r => r ? f(r) : null) : null, one = r => ratio(+r.spend_conv, +r.revenue), L = (rows[rows.length - 1] || {}).d;
     $('gt').textContent = (pct ? '% ค่า Ads ' : 'ยอดขายและค่า Ads ') + grain();
-    const lastP = pct ? la : rows.length - 1, foot = i => { const r = rows[i]; return r && +r.spend_conv && +r.revenue ? `ยอดขายจริง ${fmt(r.revenue)}\nค่า Ads Conversion ${fmt(r.spend_conv)}\n% ค่า Ads ${p1(one(r))} · ROAS ${(r.revenue / r.spend_conv).toFixed(2)}` : ''; };
+    const lastP = pct ? la : rows.length - 1, foot = i => { const r = rows[i]; return r && +r.spend_conv && +r.revenue ? (pct ? `ยอดขายจริง ${fmt(r.revenue)}\nค่า Ads Conversion ${fmt(r.spend_conv)}\n` : `% ค่า Ads ${p1(one(r))} · `) + `ROAS ${(r.revenue / r.spend_conv).toFixed(2)}` : ''; };
     const note = noRev ? 'ยอดขายแยกตาม Objective ไม่ได้' : cd.cut > 0 && cd.lastDate ? `ยอดขายเข้าถึง ${dLbl(cd.lastDate)}` : '';
     legend('lg1', pct ? [['% ค่า Ads', '--red']] : [['ยอดขายจริง', '--ch-facebook'], ['ค่า Ads Conversion', '--red']], note);
     const lab = rows.map(r => lbl(r.d));
-    if (pct) draw('chartFbaDaily', lab, [{ l: '% ค่า Ads', c: '--red', v: rows.map((r, i) => i > lastP ? null : one(r)), p: pv(one) }], p1, foot, L, v => v + '%');
-    else draw('chartFbaDaily', lab, [{ l: 'ยอดขายจริง', c: '--ch-facebook', v: rows.map(r => noRev ? null : +r.revenue), p: noRev ? null : pv(r => +r.revenue) }, { l: 'ค่า Ads Conversion', c: '--red', v: rows.map((r, i) => i > la ? null : +r.spend_conv || 0), p: pv(r => +r.spend_conv || 0) }], v => fmt(v), foot, L);
+    if (pct) draw('chartFbaDaily', lab, [{ l: '% ค่า Ads', inv: true, dt: PP && PP.dates, c: '--red', v: rows.map((r, i) => i > lastP ? null : one(r)), p: pv(one) }], p1, foot, L, v => v + '%');
+    else draw('chartFbaDaily', lab, [{ l: 'ยอดขายจริง', inv: false, dt: PP && PP.dates, c: '--ch-facebook', v: rows.map(r => noRev ? null : +r.revenue), p: noRev ? null : pv(r => +r.revenue) }, { l: 'ค่า Ads Conversion', inv: null, dt: PP && PP.dates, c: '--red', v: rows.map((r, i) => i > la ? null : +r.spend_conv || 0), p: pv(r => +r.spend_conv || 0) }], v => fmt(v), foot, L);
   }
   const vf = k => k === 'ctr' || k === 'er' ? v => (v * 100).toFixed(2) + '%' : k === 'acos' ? p1 : k === 'roas' || k === 'frequency' ? v => (+v).toFixed(2) : v => fmt(v);
+  const invOf = k => INV(k) ? true : isMoney(k) && k !== 'revenue' || k === 'frequency' ? null : false;
   const kc = k => isMoney(k) && k !== 'revenue' || k === 'acos' ? '--red' : '--ch-facebook';
   function drawTraffic() {
     if (S.view !== 'traf') return;
@@ -378,19 +384,20 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
     put('imp', T.impressions, fmt, x => x.impressions); put('lc', T.link_clicks, fmt, x => x.link_clicks); put('ctr', q(T.link_clicks, T.impressions, 100), v => v.toFixed(2) + '%', x => q(x.link_clicks, x.impressions, 100)); put('rate', q(T.msg_started, T.link_clicks, 100), v => v.toFixed(1), x => q(x.msg_started, x.link_clicks, 100));
     const rows = chartRows(all), PP = prevPairs(rows), la = adsLastIdx(rows), lab = rows.map(r => lbl(r.d)), L = (rows[rows.length - 1] || {}).d;
     [['chartFbaTrafL', 'fbaTrafL', 'lg2'], ['chartFbaTrafR', 'fbaTrafR', 'lg3']].forEach(([id, s, lg]) => { const k = document.getElementById(s).value, na = filtered() && NO_PO.includes(k) || _filterObjective && ['revenue', 'roas', 'acos'].includes(k), g = r => { const v = mdef(k).val(r); return (k === 'roas' || k === 'acos') && !v ? null : v; };
-      legend(lg, [[mdef(k).label, kc(k)]], na ? 'ไม่มีข้อมูลเมื่อเลือกตัวกรอง' : ''); draw(id, lab, [{ l: mdef(k).label, c: kc(k), v: rows.map((r, i) => na || i > la ? null : g(r)), p: PP && !na ? PP.rows.map(r => r ? g(r) : null) : null }], vf(k), null, L); });
+      legend(lg, [[mdef(k).label, kc(k)]], na ? 'ไม่มีข้อมูลเมื่อเลือกตัวกรอง' : ''); draw(id, lab, [{ l: mdef(k).label, inv: invOf(k), dt: PP && PP.dates, c: kc(k), v: rows.map((r, i) => na || i > la ? null : g(r)), p: PP && !na ? PP.rows.map(r => r ? g(r) : null) : null }], vf(k), null, L); });
   }
 
   // ===== ตารางกลาง: C = คอลัมน์ [{ k, l, tip, w, v (ค่าเรียง), h (html), x (ค่าใน Export) }] =====
   const typeN = t => typeTh(t).replace(/^— /, '');
   const strip = h => { const t = document.createElement('div'); t.innerHTML = h; t.querySelectorAll('.fa-pen,.fa-warn,.fba-pen').forEach(x => x.remove()); return t.textContent.replace(/\s+/g, ' ').trim(); };
+  const wait = (T, on) => T.classList.toggle('wait', on);   // ช่วงวันที่ใหม่ยังโหลดไม่เสร็จ: ซ่อนตัวเลขเดิม คงความสูงไว้
   const TBL = {};   // id → { el, C, rows (เรียงแล้วทุกแถว), foot, draw, name } ไว้ให้ Export ออกครบทุกหน้า
   function head(id, C) {
     const q = S[id], T = $(TBL[id].el), W = C.reduce((s, c) => s + c.w, 0); T.style.minWidth = W + 'px';
     T.tHead.innerHTML = `<tr>${C.map(c => `<th style="width:${(c.w / W * 100).toFixed(2)}%"${q.k === c.k ? ` aria-sort="${q.d > 0 ? 'ascending' : 'descending'}"` : ''}${c.tip ? ` data-tip="${esc(c.tip)}"` : ''}>${c.v ? `<button type="button" data-fas="${id}|${c.k}">${c.l}\u00a0${q.k === c.k ? (q.d > 0 ? '▲' : '▼') : '⇅'}</button>` : c.l}</th>`).join('')}</tr>`;
   }
   function sorted(id, C, rows) {
-    const q = S[id]; let c = C.find(x => x.k === q.k && x.v); if (!c) { c = C.find(x => (x.k === 'spend' || x.k === 'spend_conv') && x.v) || C.find(x => x.v); if (!c) return rows; q.k = c.k; q.d = -1; }
+    const q = S[id]; let c = C.find(x => x.k === q.k && x.v); if (!c) return rows.slice().sort((a, b) => id === 'daily' ? (a.d < b.d ? 1 : -1) : b.spend - a.spend);   // คอลัมน์ที่เรียงอยู่ถูกซ่อน
     const V = new Map(rows.map(r => [r, c.v(r)])), no = v => v == null || v === '' || typeof v === 'number' && !isFinite(v);
     return rows.slice().sort((a, b) => { const x = V.get(a), y = V.get(b); if (no(x) || no(y)) return no(x) ? (no(y) ? 0 : 1) : -1; return (typeof x === 'string' ? x.localeCompare(String(y), 'th') : x - y) * q.d; });
   }
@@ -415,9 +422,9 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
   const none = (T, n, msg) => { T.tBodies[0].innerHTML = `<tr><td colspan="${n}" class="empty">${msg}</td></tr>`; T.tFoot.innerHTML = ''; };
 
   // ===== ผลรายวัน =====
-  const dayTot = rows => { const t = addUp(rows), RC = capOf(rows); t._cap = _filterObjective ? null : RC.cap ? { rev: RC.rev, ads: RC.ads } : { rev: t.revenue, ads: t.spend_conv }; return t; };
+  const dayTot = (rows, prev) => { const t = addUp(rows), RC = prev ? {} : capF(rows); t._cap = _filterObjective ? null : RC.cap ? { rev: RC.rev, ads: RC.ads } : { rev: t.revenue, ads: t.spend_conv }; return t; };
   function dayCols() {
-    const RC = capOf(dailyRows()), avg = ratio(RC.ads, RC.rev), mx = Math.max(avg || 0, ...convRows().map(r => ratio(+r.spend_conv, +r.revenue) || 0).filter(v => v < 150)) * 1.08;
+    const RC = capF(dailyRows()), avg = ratio(RC.ads, RC.rev), mx = Math.max(avg || 0, ...convRows().map(r => ratio(+r.spend_conv, +r.revenue) || 0).filter(v => v < 150)) * 1.08;
     const pr = r => r._cap !== undefined ? r._cap && ratio(r._cap.ads, r._cap.rev) : ratio(+r.spend_conv, +r.revenue), na = k => filtered() && NO_PO.includes(k), link = (r, k, v) => r._l || !v || v === '—' ? v : `<span class="pl-trace" data-fbday="${r.d}" data-fbk="${k}">${v}</span>`;
     return [{ k: 'd', l: 'วันที่', w: 176, v: r => r.d, h: r => r._l || `<b>${dLbl(r.d)}</b>`, x: r => r._l ? strip(r._l) : r.d }].concat(cols('fbaDaily').map(k =>
       k === 'acos' ? mcol(k, { w: 130, v: r => pr(r), h: r => { const v = pr(r); return v == null ? DASH : r._l ? p1(v) : `<b>${p1(v)}</b>${bar(v, mx, 1, avg)}`; }, x: r => { const v = pr(r); return v == null ? '' : p1(v); } })
@@ -431,10 +438,10 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
     t.rows = sorted('daily', C, rows); head('daily', C); const pg = paged('daily', t.rows); T.tBodies[0].innerHTML = pg.map(r => tr(C, r)).join('') + pad('daily', pg.length, C.length); footDaily();
   }
   function footDaily() {
-    const rows = convRows(); if (!rows.length) return; const C = dayCols(), X0 = _cmp && _cmp.R, f = [{ ...dayTot(rows), _l: `รวม ${dR(getDateValue('From'), String(rows[rows.length - 1].d).slice(0, 10))}` }]; TBL.daily.C = C;
-    if (X0) f.push({ ...dayTot(inR(convRows(_prevData), X0.pf, X0.pt)), _l: `เดือนก่อน ${dR(X0.pf, X0.pt)}` });
+    const rows = convRows(); if (!rows.length) return; const C = dayCols(), X0 = _cmp && _cmp.R, f = [{ ...dayTot(rows), _l: `รวม ${dR(_data.from, String(rows[rows.length - 1].d).slice(0, 10))}` }]; TBL.daily.C = C;
+    if (X0) f.push({ ...dayTot(inR(convRows(_prevData), X0.pf, X0.pt), true), _l: `เดือนก่อน ${dR(X0.pf, X0.pt)}` });
     TBL.daily.foot = f; $('tDaily').tFoot.innerHTML = f.map((r, i) => tr(C, r, i ? 'pv' : 'sum')).join('');
-    const RC = capOf(dailyRows()), a = ratio(RC.ads, RC.rev), last = rows[rows.length - 1].d; $('dft').innerHTML = a == null || _filterObjective ? '&nbsp;' : `<u></u>เฉลี่ยทั้งช่วง ${p1(a)}${RC.cap < last ? ` · นับถึง ${dLbl(RC.cap)}` : ''}`;
+    const RC = capF(dailyRows()), a = ratio(RC.ads, RC.rev), last = rows[rows.length - 1].d; $('dft').innerHTML = a == null || _filterObjective ? '&nbsp;' : `<u></u>เฉลี่ยทั้งช่วง ${p1(a)}${RC.cap < last ? ` · นับถึง ${dLbl(RC.cap)}` : ''}`;
   }
 
   // ===== สินค้า / รูปแบบ (ใช้ข้อมูลที่ตัดถึงวันที่เข้าครบ + เดือนก่อนช่วงเดียวกัน) =====
@@ -445,18 +452,18 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
         : k === 'acosr' || k === 'pmeta' ? { k, l: X[k], tip: TIPS[k], w: 142, v: r => ratio(+r.spend, k === 'acosr' ? +r.sales : +r.purchase_value), h: r => { const f = z => z && ratio(+z.spend, k === 'acosr' ? +z.sales : +z.purchase_value), v = f(r), main = k === o.main; return v == null ? DASH : r._sum || r._ad || !main ? p1(v) : `<b>${p1(v)}</b>${bar(v, o.mxP, 1, f(r._p))}`; } }
           : k === 'cmp' ? { k, l: X[k], tip: `ผลต่างของ ${X[o.main]} เทียบช่วงวันเดียวกันของเดือนก่อน หน่วยเป็นจุด · เขียว = ลดลง`, w: 110, v: r => o.diff(r), h: r => { const d = o.diff(r); if (d != null) return chip(d, 0, { inv: 1, pt: 1, tip: `เดือนก่อน ${p1(o.pc(r._p))}` }); return _dcPrev && !r._ad && !r._none && !r._sum && !r._grp && o.pc(r) != null && !(r._p && +r._p.spend) ? '<small>เดือนก่อนไม่มี Ads</small>' : DASH; }, x: r => { const d = o.diff(r); return d == null ? '' : +d.toFixed(1); } }
             : k === 'share' ? { k, l: X[k], w: 84, v: r => +r.spend, h: r => r._none ? DASH : o.tot ? p1(+r.spend / o.tot * 100) : DASH }
-              : k === 'campaigns' || k === 'ads' ? { k, l: X[k], w: 74, v: r => +r[k], h: r => r._none || r[k] == null ? DASH : fmt(r[k]) } : mcol(k, { h: r => r._none || k === 'thruplay' && r.creative_type && r.creative_type !== 'video' ? DASH : mdef(k).fmt(r) }));
+              : k === 'campaigns' || k === 'ads' ? { k, l: X[k], w: 74, v: r => +r[k], h: r => r._none || r[k] == null || o.trace && (r._sum || r._grp) ? DASH : fmt(r[k]) } : mcol(k, { h: r => r._none || k === 'thruplay' && r.creative_type && r.creative_type !== 'video' ? DASH : mdef(k).fmt(r) }));
   }
   const SUM_P = ['spend', 'sales', 'campaigns', 'ads', 'impressions', 'reach', 'clicks', 'link_clicks', 'msg_started', 'purchases', 'purchase_value', 'thruplay'], addP = rows => { const o = {}; SUM_P.forEach(k => { o[k] = sumK(rows, k); }); return o; };
   TBL.prod = { el: 'tProd', name: 'product', draw: () => drawProd() };
   function prodRows(d) { return (d.by_product || []).map(r => ({ ...r, _k: r.parent_sku || '__shared', sales: r.parent_sku ? +r.sales || 0 : null })); }
   function drawProd() {
-    const T = $('tProd'); if (!_dc) { TBL.prod.C = null; return; }
+    const T = $('tProd'); wait(T, !_dc); if (!_dc) { TBL.prod.C = null; $('pcap').innerHTML = $('pft').innerHTML = '&nbsp;'; return; }
     const list = prodRows(_dc), prev = new Map((_dcPrev ? prodRows(_dcPrev) : []).map(r => [r._k, r])); list.forEach(r => { r._p = prev.get(r._k); });
     const tot = sumK(list, 'spend'), rev = sumK(_dc.daily || [], 'revenue'), known = list.filter(r => r.parent_sku), shared = list.find(r => !r.parent_sku), small = known.filter(r => +r.spend < tot * .01), main = small.length > 1 ? known.filter(r => !small.includes(r)) : known, pc = r => r ? ratio(+r.spend, +r.sales) : null;
     const grp = small.length > 1 ? { ...addP(small), _grp: small, _k: '__small' } : null, rows = grp ? main.concat(grp) : main, S1 = addP(list), left = rev - S1.sales, sumR = { ...S1, sales: rev, _sum: 1 };
     const o = { tot, main: 'acosr', pc, trace: 1, mxS: Math.max(1, ...rows.map(r => +r.spend), shared ? +shared.spend : 0), mxP: Math.min(150, Math.max(1, ...rows.concat(rows.map(r => r._p || {})).map(r => pc(r) || 0)) * 1.08), diff: r => { const a = r._sum || r._grp || r._ad ? null : pc(r), b = pc(r._p); return a == null || b == null ? null : a - b; } };
-    const nm = r => r._sum ? 'รวม' : r._none ? '<span class="fa-g fa-in">สินค้าที่ไม่มี Ads</span>' : r._k === '__shared' ? '<span class="fa-g fa-in">Ads รวม ไม่ระบุสินค้า</span>' : r._ad ? postCell(r) : r._ch ? `<b style="font-weight:600">${esc(skuName(r.parent_sku))}</b> <small>${esc(r.parent_sku)}</small>`
+    const nm = r => r._sum ? 'รวม' : r._none ? '<span class="fa-g fa-in">สินค้าที่ไม่มี Ads ระบุ</span>' : r._k === '__shared' ? '<span class="fa-g fa-in">Ads รวม ไม่ระบุสินค้า</span>' : r._ad ? postCell(r) : r._ch ? `<b style="font-weight:600">${esc(skuName(r.parent_sku))}</b> <small>${esc(r.parent_sku)}</small>`
       : `<button type="button" class="fa-x" data-faopen="${esc(r._k)}" aria-expanded="${S.prod.open === r._k}"><i>▸</i><span>${r._grp ? `สินค้าอื่น ${r._grp.length} รายการ` : `${esc(skuName(r.parent_sku))} <small>${esc(r.parent_sku)}</small>`}</span></button>`;
     const C = [{ k: 'n', l: 'สินค้า', w: 270, h: nm, x: r => r._grp ? `สินค้าอื่น ${r._grp.length} รายการ` : r.parent_sku ? `${skuName(r.parent_sku)} (${r.parent_sku})` : strip(nm(r)) }].concat(sumCols('fbaProd', o));
     const R1 = sorted('prod', C, rows), kids = r => r._grp ? sorted('prod', C, r._grp).map(x => tr(C, { ...x, _ch: 1 }, 'child')).join('') : postKids(C, r), bot = [shared, left >= 1 ? { sales: left, _none: 1 } : null].filter(Boolean);
@@ -472,7 +479,7 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
   }
   TBL.type = { el: 'tType', name: 'format', draw: () => drawType() };
   function drawType() {
-    const T = $('tType'); if (!_dc) { TBL.type.C = null; return; }
+    const T = $('tType'); wait(T, !_dc); if (!_dc) { TBL.type.C = null; $('tcap').innerHTML = '&nbsp;'; return; }
     const key = r => r.creative_type || 'unknown', prev = new Map(((_dcPrev || {}).by_type || []).map(r => [key(r), r])), rows = (_dc.by_type || []).map(r => ({ ...r, creative_type: key(r), _p: prev.get(key(r)) })), pc = r => r ? ratio(+r.spend, +r.purchase_value) : null;
     const sumR = { ...addP(rows), _sum: 1, _p: _dcPrev ? addP(_dcPrev.by_type || []) : null }, o = { tot: sumR.spend, main: 'pmeta', pc, mxS: Math.max(1, ...rows.map(r => +r.spend)), mxP: Math.min(200, Math.max(1, ...rows.concat(rows.map(r => r._p || {})).map(r => pc(r) || 0)) * 1.08), diff: r => { const a = pc(r), b = pc(r._p); return a == null || b == null ? null : a - b; } };
     const C = [{ k: 'n', l: 'รูปแบบ', w: 170, v: r => typeN(r.creative_type), h: r => r._sum ? 'รวม' : `<b>${typeN(r.creative_type)}</b>` }].concat(sumCols('fbaType', o));
@@ -483,46 +490,48 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
   // ===== โพสต์ Ads =====
   const thumb = u => `<span class="fa-th">${/^https:\/\//.test(u || '') ? `<img loading="lazy" decoding="async" src="${ttcEscAttr(u)}" class="zoom-thumb" alt="">` : '<i class="ui-ic ic-image"></i>'}</span>`;
   function postCell(a) {
-    const link = postUrl(a.post_id), nm = esc(a.name || a.ad_id || ''), sub = [a._ad ? typeN(a.creative_type) : a.bucket, a._ad && a.kol_name, a.page_name || a.page, !a._ad && a._n > 1 && `รวม ${a._n} Ads`].filter(Boolean).map(esc).join(' · ');
+    const link = postUrl(a.post_id), nm = esc(a.name || a.ad_id || ''), sub = [a._ad ? typeN(a.creative_type) : a.page_name || a.page, a._ad ? a.kol_name : a.bucket, a._ad && (a.page_name || a.page), !a._ad && a._n > 1 && `รวม ${a._n} Ads`].filter(Boolean).map(esc).join(' · ');
     return `<span class="fa-p">${thumb(a.thumbnail_url)}<span>${link ? `<a class="n" href="${ttcEscAttr(link)}" target="_blank" rel="noopener" title="${esc(a.name || '')} · เปิดโพสต์บน Facebook">${nm}</a>` : `<b class="n" title="${esc(a.name || '')}">${nm}</b>`}<small title="${sub}">${sub}</small></span></span>`;
   }
   TBL.ads = { el: 'tAds', name: 'posts', draw: () => drawAds() };
   function drawAds() {
     placeCvr();
     const T = $('tAds'), val = id => document.getElementById(id).value, q = val('fbaAdsSearch').toLowerCase().trim(), tf = val('fbaAdsType'), pf = val('fbaAdsProduct'), base = filteredAds(), has1 = s => String(s || '').toLowerCase().includes(q);
-    const cv = (_data.ads || []).filter(a => a.bucket === 'Conversion' && (!_filterAccount || a.page === _filterAccount) && (!_filterObjective || (a.objective || 'ไม่ระบุ') === _filterObjective)), cs = sumK(cv, 'spend'), avg = ratio(cs, sumK(cv, 'purchase_value')), pm = a => ratio(+a.spend, +a.purchase_value);
+    const CR = addUp(convRows()), cs = CR.spend_conv, avg = ratio(cs, CR.purchase_value), pm = a => ratio(+a.spend, +a.purchase_value);
     let L = base; if (q) L = L.filter(a => has1(a.name) || has1(a.campaign) || has1(a.kol_name) || has1(productLabel(a))); if (tf) L = L.filter(a => (a.creative_type || 'unknown') === tf); if (pf) L = L.filter(a => pf === '__shared' ? !(a.parent_skus || []).length : (a.parent_skus || []).includes(pf));
     const isK = a => !!(a.kol_name || !a.own_page), F = { all: () => true, low: a => a.bucket === 'Conversion' && avg != null && +a.spend >= cs * .01 && (pm(a) == null || pm(a) > avg), kol: isK, house: a => !isK(a), review: needsReview };
     const rows = groupAdsByPost(L).filter(F[S.ads.seg]), t = TBL.ads;
-    const C = [{ k: 'n', l: 'โพสต์', w: 206, v: r => r.name || '', h: postCell, x: r => r.name || r.ad_id }, { k: 'sku', l: 'สินค้า', w: 130, v: productLabel, h: a => a.parent_skus ? `<span class="fa-e" style="font-size:13px">${esc(productLabel(a))}</span>` : '<span class="fa-g">ไม่ระบุ</span>' }, { k: 'kol', l: 'KOL', w: 108, v: a => a.kol_name || '', h: a => `<span class="fa-e">${kolCell(a)}</span>` }, { k: 'type', l: 'รูปแบบ', w: 66, v: a => typeN(a.creative_type), h: a => typeN(a.creative_type) }]
-      .concat(cols('fbaAds').map(k => k === 'roas_meta' ? mcol(k, { w: 94, l: '% ค่า Ads (Meta\u00a0นับ)', v: pm, h: a => { const v = pm(a); return v == null ? DASH : `<span${a.bucket === 'Conversion' && avg && v > avg * 1.3 ? ' class="bad"' : ''}>${p1(v)}</span>`; } }) : k === 'period' ? mcol(k, { w: 120 }) : mcol(k, { w: k === 'spend' ? 104 : 80 })));
+    const C = [{ k: 'n', l: 'โพสต์', w: 206, v: r => r.name || '', h: postCell, x: r => r.name || r.ad_id }, { k: 'sku', l: 'สินค้า', w: 130, v: productLabel, h: a => a.parent_skus ? `<span class="fa-e" style="font-size:13px">${esc(productLabel(a))}</span>` : '<span class="fa-g">ไม่ระบุ</span>' }, { k: 'kol', l: 'KOL', w: 108, v: a => a.kol_name || '', h: a => `<span class="fa-k">${kolCell(a)}</span>` }, { k: 'type', l: 'รูปแบบ', w: 66, v: a => typeN(a.creative_type), h: a => typeN(a.creative_type) }]
+      .concat(cols('fbaAds').map(k => k === 'roas_meta' ? mcol(k, { w: 104, l: '% ค่า Ads (Meta\u00a0นับ)', v: pm, h: a => { const v = pm(a); return v == null ? DASH : `<span${a.bucket === 'Conversion' && avg && v > avg * 1.3 ? ' class="bad"' : ''}>${p1(v)}</span>`; } }) : k === 'period' ? mcol(k, { w: 120 }) : mcol(k, { w: k === 'spend' ? 104 : k === 'cvr' ? 70 : 80 })));
     const mx = Math.max(1, ...rows.map(r => +r.spend)), sc = C.find(c => c.k === 'spend'); if (sc) sc.h = r => `<b>${fmt(r.spend)}</b>${bar(+r.spend, mx)}`;
     t.C = C; t.rows = sorted('ads', C, rows); t.foot = []; head('ads', C); const pg = paged('ads', t.rows); if (!rows.length) none(T, C.length, 'ไม่มีโพสต์ตามเงื่อนไข'); else T.tBodies[0].innerHTML = pg.map(r => tr(C, r)).join('') + pad('ads', pg.length, C.length);
-    const ln = _data.list_note || {}; $('acap').textContent = `${fmt(rows.length)} โพสต์${avg == null ? '' : ` · % ค่า Ads (Meta นับ) เฉลี่ย ${p1(avg)}`}${+ln.ads_total > +ln.ads_shown ? ` · แสดง ${fmt(ln.ads_shown)} จาก ${fmt(ln.ads_total)} Ads ที่ใช้ค่า Ads สูงสุด` : ''}`;
+    const ln = _data.list_note || {}; $('acap').textContent = `${fmt(rows.length)} โพสต์${avg == null ? '' : ` · % ค่า Ads (Meta นับ) เฉลี่ย ${p1(avg)}`}${+ln.ads_total > +ln.ads_shown ? ` · แสดง ${fmt(ln.ads_shown)} จาก ${fmt(ln.ads_total)} Ads ที่ใช้ค่า Ads สูงสุด` : ''}${filtered() ? ' · ' + [_filterAccount, _filterObjective && obj(_filterObjective)].filter(Boolean).join(' · ') : ''}`;
   }
 
   // ===== PR / KOL =====
   const prDays = d => ((d || {}).daily_bucket || []).filter(r => r.bucket === 'PR');
   function drawPrTop() {
-    const d = _data, pr = prDays(d), T = addUp(pr), days = pr.filter(r => +r.spend > 0).length, nA = (d.ads || []).filter(a => a.bucket === 'PR').length, L = _prevData && _prevRange && _ct ? { c: addUp(inR(pr, d.from, _ct)), p: addUp(inR(prDays(_prevData), _prevRange.from, _prevRange.to)) } : null, cr = x => x.reach ? x.spend / x.reach * 1000 : null;
+    const d = _data, pr = prDays(d), T = addUp(pr), days = pr.filter(r => +r.spend > 0).length, nA = +((d.by_bucket || []).find(b => b.bucket === 'PR') || {}).ads || 0, L = _prevData && _prevRange && _ct ? { c: addUp(inR(pr, d.from, _ct)), p: addUp(inR(prDays(_prevData), _prevRange.from, _prevRange.to)) } : null, cr = x => x.reach ? x.spend / x.reach * 1000 : null;
     const put = (id, v, f, get, o) => { $(id).textContent = v == null ? '—' : f(v); const a = L && get(L.c), b = L && get(L.p); $(id + 'c').innerHTML = a != null && b ? chip(a, b, o) + `<span>เดือนก่อน ${f(b)}</span>` : '&nbsp;'; };
     put('ps', T.spend, fmt, x => x.spend, { neu: 1 }); put('pr', T.reach, fmt, x => x.reach); put('pc', cr(T), fmt, cr, { inv: 1 }); put('pe', T.post_engagement, fmt, x => x.post_engagement);
-    $('prcap').textContent = `ไม่รวมใน % ค่า Ads ด้านบน${filtered() ? ' · แสดงทุกเพจ' : ''}`; $('prtip').innerHTML = `ค่า Ads ที่ไม่ได้ใช้กับเพจขายโดยตรง <b>รวม</b> boost โพสต์ KOL เพจอื่น บัญชี PR และ Modern Trade<br><b>ไม่รวม</b> Conversion และ CPAS<br>${fmt(nA)} Ads${days ? ` · เฉลี่ย ${fmt(T.spend / days)} ต่อวันที่มีค่า Ads` : ''}`;
+    $('prcap').textContent = `ไม่รวมใน % ค่า Ads ด้านบน${filtered() ? ' · แสดงทุกเพจ' : ''}`; $('prtip').innerHTML = `<b>รวม</b> Ads จากบัญชี PR และ boost โพสต์จากเพจ KOL หรือเพจอื่น<br><b>ไม่รวม</b> Conversion CPAS และ Ads Modern Trade<br>${fmt(nA)} Ads${days ? ` · เฉลี่ย ${fmt(T.spend / days)} ต่อวันที่มีค่า Ads` : ''}`;
   }
   function drawPrCharts() {
     const by = {}; prDays(_data).forEach(r => { by[r.d] = r; }); const zero = {}; SUM_D.forEach(k => { zero[k] = 0; }); const full = (_data.daily || []).map(r => ({ ...zero, ...(by[r.d] || {}), d: r.d, _all: +r.spend || 0 })), rows = chartRows(full), la = isMonthly() ? rows.length - 1 : full.reduce((m, r, i) => r._all > 0 ? i : m, -1), k = document.getElementById('fbaPrMetric').value, L = (rows[rows.length - 1] || {}).d, lab = rows.map(r => lbl(r.d));
-    let pv = null; if (_prevData && cmpOn() && has() && !isMonthly()) { const bp = {}; prDays(_prevData).forEach(r => { bp[r.d] = r; }); const ds = prevPairDates(rows.map(r => r.d), getDateValue('From'), getDateValue('To')); pv = ds.map(x => x && _prevRange && x <= _prevRange.to ? bp[x] || zero : null); }
+    let pv = null, pd = null; if (_prevData && cmpOn() && has() && !isMonthly()) { const bp = {}; prDays(_prevData).forEach(r => { bp[r.d] = r; }); const ds = prevPairDates(rows.map(r => r.d), _data.from, _data.to); pd = ds; pv = ds.map(x => x && _prevRange && x <= _prevRange.to ? bp[x] || zero : null); }
     const rate = k => /^(cpr|cpm|er|cpe)$/.test(k), g = (k, r) => { const v = M[k].val(r); return rate(k) && !v ? null : v; };
-    [['chartFbaPr', 'spend', 'lg4'], ['chartFbaPrM', k, 'lg5']].forEach(([id, m, lg]) => { const c = kc(m), l = m === 'spend' ? 'ค่า Ads PR' : M[m].label; legend(lg, [[grain(), c]]); draw(id, lab, [{ l, c, v: rows.map((r, i) => i > la ? null : g(m, r)), p: pv && pv.map(r => r ? g(m, r) : null) }], vf(m), null, L); });
+    [['chartFbaPr', 'spend', 'lg4'], ['chartFbaPrM', k, 'lg5']].forEach(([id, m, lg]) => { const c = kc(m), l = m === 'spend' ? 'ค่า Ads PR' : M[m].label; legend(lg, [[grain(), c]]); draw(id, lab, [{ l, inv: invOf(m), dt: pd, c, v: rows.map((r, i) => i > la ? null : g(m, r)), p: pv && pv.map(r => r ? g(m, r) : null) }], vf(m), null, L); });
   }
   TBL.pr = { el: 'tPr', name: 'pr_kol', draw: () => drawPr() };
   function drawPr() {
     const T = $('tPr'), t = TBL.pr, by = {}, SK = SUM_D;
     (_data.ads || []).filter(a => a.bucket === 'PR').forEach(a => { const key = a.page_name || a.kol_name || (a.page_id ? 'เพจ ' + a.page_id : a.account || 'ไม่ระบุ'), o = by[key] = by[key] || { name: key, page_id: a.page_id, own: !!a.own_page, link: a.own_page ? null : a.kol_link, ads: 0 }; o.ads++; SK.forEach(k => { o[k] = (o[k] || 0) + (+a[k] || 0); }); });
-    const rows = Object.values(by), sumR = { _sum: 1, ads: sumK(rows, 'ads') }; SK.forEach(k => { sumR[k] = sumK(rows, k); }); const mx = k => Math.max(1, ...rows.map(r => +r[k] || 0)), mS = mx('spend'), mR = mx('reach');
-    const nm = o => o._sum ? `รวม ${fmt(rows.length)} เพจ` : `<span class="fa-e">${o.page_id ? `<a href="${ttcEscAttr(/^https?:\/\//.test(o.link || '') ? o.link : 'https://www.facebook.com/' + o.page_id)}" target="_blank" rel="noopener" style="color:var(--text);font-weight:700;text-decoration:none">${esc(o.name)}</a>` : `<b>${esc(o.name)}</b>`} <small>${o.own ? 'เพจของเรา' : 'KOL / เพจอื่น'}</small>${o.page_id && !o.own ? warnIcon(o.page_id, o.name) + PEN('page', o.page_id, o.link && !/facebook\.com\/\d+$/.test(o.link) ? o.link : '', o.name) : ''}</span>`;
-    const C = [{ k: 'n', l: 'เพจ / KOL', w: 260, v: r => r.name, h: nm, x: r => r._sum ? strip(nm(r)) : r.name }].concat(cols('fbaPr').map(k => k === 'ads' ? { k, l: 'Ads', w: 64, v: r => r.ads, h: r => fmt(r.ads) } : k === 'share' ? { k, l: X.share, w: 84, v: r => +r.spend, h: r => sumR.spend ? p1(r.spend / sumR.spend * 100) : DASH } : k === 'spend' || k === 'reach' ? mcol(k, { w: 130, h: r => r._sum ? fmt(r[k]) : `<b>${fmt(r[k])}</b>${bar(+r[k], k === 'spend' ? mS : mR)}` }) : mcol(k)));
-    t.C = C; t.rows = sorted('pr', C, rows); t.foot = rows.length ? [sumR] : []; head('pr', C); const pg = paged('pr', t.rows); if (!rows.length) return none(T, C.length, 'ไม่มี Ads PR ในช่วงนี้'); T.tBodies[0].innerHTML = pg.map(r => tr(C, r)).join('') + pad('pr', pg.length, C.length); T.tFoot.innerHTML = tr(C, sumR, 'sum');
+    const rows = Object.values(by), sumR = { _sum: 1, ads: sumK(rows, 'ads') }; SK.forEach(k => { sumR[k] = sumK(rows, k); }); const all = addUp(prDays(_data)), nAll = +((_data.by_bucket || []).find(b => b.bucket === 'PR') || {}).ads || 0, nP = rows.length; let rest = null;   // ช่วงยาว รายการมีเฉพาะ Ads ที่ใช้ค่า Ads สูงสุด → ส่วนที่เหลือรวมเป็น 1 แถว ให้ยอดรวมเท่าตัวเลขด้านบน
+    if (all.spend - sumR.spend >= 1) { rest = { _rest: 1, ads: Math.max(0, nAll - sumR.ads) }; SK.forEach(k => { rest[k] = Math.max(0, all[k] - sumR[k]); sumR[k] += rest[k]; }); sumR.ads += rest.ads; }
+    const mx = k => Math.max(1, ...rows.map(r => +r[k] || 0)), mS = mx('spend'), mR = mx('reach');
+    const nm = o => o._sum ? (rest ? 'รวม' : `รวม ${fmt(nP)} เพจ`) : o._rest ? '<span class="fa-g">Ads อื่นที่ไม่ได้แสดงรายเพจ</span>' : `<span class="fa-e">${o.page_id ? `<a href="${ttcEscAttr(/^https?:\/\//.test(o.link || '') ? o.link : 'https://www.facebook.com/' + o.page_id)}" target="_blank" rel="noopener" style="color:var(--text);font-weight:700;text-decoration:none">${esc(o.name)}</a>` : `<b>${esc(o.name)}</b>`} <small>${o.own ? 'เพจของเรา' : 'KOL / เพจอื่น'}</small>${o.page_id && !o.own ? warnIcon(o.page_id, o.name) + PEN('page', o.page_id, o.link && !/facebook\.com\/\d+$/.test(o.link) ? o.link : '', o.name) : ''}</span>`;
+    const C = [{ k: 'n', l: 'เพจ / KOL', w: 260, v: r => r.name, h: nm, x: r => r._sum || r._rest ? strip(nm(r)) : r.name }].concat(cols('fbaPr').map(k => k === 'ads' ? { k, l: 'Ads', w: 64, v: r => r.ads, h: r => fmt(r.ads) } : k === 'share' ? { k, l: X.share, w: 84, v: r => +r.spend, h: r => sumR.spend ? p1(r.spend / sumR.spend * 100) : DASH } : k === 'spend' || k === 'reach' ? mcol(k, { w: 130, h: r => r._sum || r._rest ? fmt(r[k]) : `<b>${fmt(r[k])}</b>${bar(+r[k], k === 'spend' ? mS : mR)}` }) : mcol(k)));
+    t.C = C; t.rows = sorted('pr', C, rows); t.foot = rows.length ? [rest, sumR].filter(Boolean) : []; head('pr', C); const pg = paged('pr', t.rows); if (!rows.length) return none(T, C.length, 'ไม่มี Ads PR ในช่วงนี้'); T.tBodies[0].innerHTML = pg.map(r => tr(C, r)).join('') + pad('pr', pg.length, C.length); T.tFoot.innerHTML = (rest ? tr(C, rest) : '') + tr(C, sumR, 'sum');
   }
 
   // (2026-10-15 v2) แผงที่มาของตัวเลข: แสดงเฉพาะตัวเลขที่กด · Ads มีรูปปก (ชี้แล้วเห็นใหญ่) · ข้อความยาวขึ้นบรรทัดใหม่
@@ -534,20 +543,20 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
     const b = document.getElementById('trBody');
     let d; try { d = await Auth.rpc('fb_ads_day_detail', { p_date: day }); } catch (e) { b.innerHTML = `<div class="tr-warn">โหลดไม่สำเร็จ: ${ttcEsc(e.message)}</div>`; return; }
     if (!d) { b.innerHTML = '<div class="tr-warn">ไม่มีสิทธิ์ดูข้อมูลนี้</div>'; return; }
-    const m = v => fmt(Math.round(+v || 0)), sp = +d.spend || 0, sa = +d.sales || 0, dt = ttcEsc(thShort(day));
+    const m = v => fmt(Math.round(+v || 0)), sp = +d.spend || 0, sa = +d.sales || 0, dt = ttcEsc(thShort(day)) + (_filterAccount ? ' · ทุกเพจ' : ''), hit = on => on ? ' style="background:var(--bg3);font-weight:700"' : '';   // มีตัวกรองเพจ: แผงแสดงทุกเพจ เน้นแถวของเพจที่เลือก
     const card = (t, v, meta) => `<div class="tr-card"><div class="tr-card-t">${t}</div><div class="tr-card-v">${v}</div><div class="tr-card-m">${meta.map(x => `<span>${x}</span>`).join('')}</div></div>`;
     const src = rows => `<div class="tr-src"><div class="tr-src-h">แหล่งที่มา</div><dl class="tr-dl">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div>`;
-    const SRC_ADS = ['ค่า Ads', 'Meta Marketing API · เฉพาะ Ads Conversion (ยิงให้เพจขาย)'], SRC_SALES = ['ยอดขาย', 'ออเดอร์ Facebook ในระบบ (ไม่นับยกเลิก / ตีกลับ) ชุดเดียวกับหน้าภาพรวม'];
+    const SRC_ADS = ['ค่า Ads', 'ข้อมูลจาก Meta · เฉพาะ Ads Conversion (Ads ของเพจขาย)'], SRC_SALES = ['ยอดขาย', 'ออเดอร์ Facebook ในระบบ (ไม่นับยกเลิก / ตีกลับ) ชุดเดียวกับหน้าภาพรวม'];
     if (key === 'revenue') {
       b.innerHTML = card(`ยอดขายจริง Facebook · ${dt}`, m(sa), [`${fmt(d.orders || 0)} ออเดอร์`])
         + `<section class="tr-part"><div class="tr-sec"><span>แยกตามเพจขาย</span></div><table class="tr-tb" data-no-sort data-no-page><thead><tr><th>เพจขาย (จากไฟล์ออเดอร์)</th><th>ออเดอร์</th><th>ยอดขาย</th></tr></thead><tbody>
-          ${(d.sales_by_page || []).map(x => `<tr><td ${W1}>${ttcEsc(x[0])}</td><td>${fmt(x[2])}</td><td>${m(x[1])}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">ยังไม่มีออเดอร์วันนี้</td></tr>'}</tbody></table></section>` + src([SRC_SALES]);
+          ${(d.sales_by_page || []).map(x => `<tr${hit(_filterAccount && fbaSubMatch(x[0], _filterAccount))}><td ${W1}>${ttcEsc(x[0])}</td><td>${fmt(x[2])}</td><td>${m(x[1])}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">ยังไม่มีออเดอร์วันนี้</td></tr>'}</tbody></table></section>` + src([SRC_SALES]);
       return;
     }
     b.innerHTML = card(`ค่า Ads Conversion · ${dt}`, m(sp), [`${fmt(d.contents || 0)} คอนเทนต์`, `${fmt(d.ads || 0)} Ads`, `${fmt(d.campaigns || 0)} Campaign`])
       + `<section class="tr-part"><div class="tr-sec"><span>แยกตามเพจ · บัญชีโฆษณา</span></div><table class="tr-tb" data-no-sort data-no-page><thead><tr><th>เพจ · บัญชี</th><th>Ads</th><th>ทักแชท</th><th>ค่า Ads</th></tr></thead><tbody>
-        ${(d.by_page || []).map(x => `<tr><td ${W1}>${ttcEsc(x[0])}<div style="font-size:11px;color:var(--text3);">${ttcEsc(x[1])}</div></td><td>${fmt(x[3])}</td><td>${fmt(x[4])}</td><td>${m(x[2])}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">ไม่มี Ads Conversion วันนี้</td></tr>'}</tbody></table></section>
-      <section class="tr-part"><div class="tr-sec"><span>คอนเทนต์ที่ใช้เงินมากสุด</span><span style="font-weight:400;color:var(--text3);">20 อันดับแรก</span></div>${contentTable(d.top || [], x => `${x[9] ? ttcEsc(x[9]) + ' · ' : ''}${fmt(x[1])} Ads · ${x[8] > 1 ? fmt(x[8]) + ' Campaign' : ttcEsc(x[2] || '')}`)}</section>` + src([SRC_ADS, ['คอนเทนต์', 'ยุบ Ads ที่ชื่อคอนเทนต์เดียวกันในเพจเดียวกัน (รวม Copy) เป็นแถวเดียว · ชื่อเดียวกันคนละเพจ = คนละคอนเทนต์']]);
+        ${(d.by_page || []).map(x => `<tr${hit(_filterAccount && x[0] === _filterAccount)}><td ${W1}>${ttcEsc(x[0])}<div style="font-size:11px;color:var(--text3);">${ttcEsc(x[1])}</div></td><td>${fmt(x[3])}</td><td>${fmt(x[4])}</td><td>${m(x[2])}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">ไม่มี Ads Conversion วันนี้</td></tr>'}</tbody></table></section>
+      <section class="tr-part"><div class="tr-sec"><span>คอนเทนต์ที่มีค่า Ads สูงสุด</span><span style="font-weight:400;color:var(--text3);">20 อันดับแรก</span></div>${contentTable(d.top || [], x => `${x[9] ? ttcEsc(x[9]) + ' · ' : ''}${fmt(x[1])} Ads · ${x[8] > 1 ? fmt(x[8]) + ' Campaign' : ttcEsc(x[2] || '')}`)}</section>` + src([SRC_ADS, ['คอนเทนต์', 'ยุบ Ads ที่ชื่อคอนเทนต์เดียวกันในเพจเดียวกัน (รวม Copy) เป็นแถวเดียว · ชื่อเดียวกันคนละเพจ = คนละคอนเทนต์']]);
   }
   // ตารางคอนเทนต์ (ใช้ร่วมทุกแผง): รูปปก · ทักแชท · ค่า Ads · ยอดขาย (Meta นับ) · ROAS (Meta นับ)
   // แถว = [content, n_ads, campaign/n_camp, spend, msg, purchase_value, purchases, thumb, ...]
@@ -562,18 +571,18 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
     let d; try { d = await Auth.rpc('fb_ads_product_detail', { p_from: from, p_to: to, p_sku: sku }); } catch (e) { b.innerHTML = `<div class="tr-warn">โหลดไม่สำเร็จ: ${ttcEsc(e.message)}</div>`; return; }
     d = d || {};
     const m = v => fmt(Math.round(+v || 0)), top = d.top || [];
-    b.innerHTML = `<div class="tr-card"><div class="tr-card-t">ค่า Ads · ${ttcEsc(sku ? skuName(sku) : 'Ads รวม (ไม่ผูกสินค้า)')}</div><div class="tr-card-v">${m(d.total)}</div>
+    b.innerHTML = `<div class="tr-card"><div class="tr-card-t">ค่า Ads · ${ttcEsc(sku ? skuName(sku) : 'Ads รวม ไม่ระบุสินค้า')}</div><div class="tr-card-v">${m(d.total)}</div>
         <div class="tr-card-m"><span>${ttcEsc(thShort(from))} – ${ttcEsc(thShort(to))}</span><span>${fmt(d.contents || 0)} คอนเทนต์ · ${fmt(d.ads || 0)} Ads</span></div></div>
-      <section class="tr-part"><div class="tr-sec"><span>คอนเทนต์ที่ใช้เงินมากสุด</span><span style="font-weight:400;color:var(--text3);">${top.length < (d.contents || 0) ? '20 อันดับแรก · ดูครบที่ตาราง Ads ด้านล่าง' : 'ทั้งหมด'}</span></div>
+      <section class="tr-part"><div class="tr-sec"><span>คอนเทนต์ที่มีค่า Ads สูงสุด</span><span style="font-weight:400;color:var(--text3);">${top.length < (d.contents || 0) ? '20 อันดับแรก · รายการทั้งหมดอยู่ในตารางโพสต์ Ads' : 'ทั้งหมด'}</span></div>
         ${contentTable(top, x => `${x[8] ? ttcEsc(x[8]) + ' · ' : ''}${fmt(x[1])} Ads${x[2] > 1 ? ' · ' + fmt(x[2]) + ' Campaign' : ''}`)}</section>
       <div class="tr-src"><div class="tr-src-h">วิธีคิด</div><dl class="tr-dl"><dt>ผูกสินค้า</dt><dd>ชื่อคอนเทนต์ (ชื่อ Ads) เทียบชีท Ads ของทีม · คอนเทนต์ที่ยังไม่มีในชีท = Ads รวม</dd>
-        <dt>แบ่งกลุ่ม</dt><dd>คอนเทนต์ที่ผูกหลายสินค้า แบ่งตามสัดส่วนยอดขาย Facebook ของสินค้าในกลุ่ม ช่วงวันที่เดียวกัน</dd><dt>ค่า Ads</dt><dd>Meta Marketing API · Conversion + PR · ยุบ Ads ชื่อคอนเทนต์เดียวกันในเพจเดียวกันเป็นแถวเดียว</dd></dl></div>`;
+        <dt>แบ่งกลุ่ม</dt><dd>คอนเทนต์ที่ผูกหลายสินค้า แบ่งตามสัดส่วนยอดขาย Facebook ของสินค้าในกลุ่ม ช่วงวันที่เดียวกัน</dd><dt>ค่า Ads</dt><dd>ข้อมูลจาก Meta · Conversion + PR · ยุบ Ads ชื่อคอนเทนต์เดียวกันในเพจเดียวกันเป็นแถวเดียว</dd></dl></div>`;
   }
   function fillProductFilter() {
     const sel = document.getElementById('fbaAdsProduct'); if (!sel || !_data) return;
     const cur = sel.value, set = new Set(); let shared = false;
     (_data.ads || []).forEach(a => { (a.parent_skus || []).forEach(x => set.add(x)); if (!(a.parent_skus || []).length) shared = true; });
-    sel.innerHTML = '<option value="">ทุกสินค้า</option>' + [...set].sort((a, b) => skuName(a).localeCompare(skuName(b), 'th')).map(x => `<option value="${ttcEscAttr(x)}">${ttcEsc(skuName(x))}</option>`).join('') + (shared ? '<option value="__shared">Ads รวม (ไม่ผูกสินค้า)</option>' : '');
+    sel.innerHTML = '<option value="">ทุกสินค้า</option>' + [...set].sort((a, b) => skuName(a).localeCompare(skuName(b), 'th')).map(x => `<option value="${ttcEscAttr(x)}">${ttcEsc(skuName(x))}</option>`).join('') + (shared ? '<option value="__shared">Ads รวม ไม่ระบุสินค้า</option>' : '');
     if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
   }
   // ===== KOL: แสดง + ✏️ แก้ลิงก์เพจ (เฉพาะคนที่มีสิทธิ์จัดการสินค้า/แอดมิน) =====
@@ -581,7 +590,7 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
   const PEN = (kind, key, cur, label) => canEditKol() && key ? ` <button class="fba-pen" data-kind="${kind}" data-key="${ttcEscAttr(key)}" data-cur="${ttcEscAttr(cur || '')}" data-label="${ttcEscAttr(label || '')}" title="แก้ลิงก์เพจ KOL" style="border:none;background:none;cursor:pointer;color:var(--text3);font-size:12px;padding:0 2px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-1px;"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>` : '';
   function kolCell(a) {
     const nm = a.kol_name || (!a.own_page && a.page_id ? 'เพจ KOL (ไม่ทราบชื่อ)' : '');
-    const name = nm ? `<a href="${ttcEscAttr(a.kol_link || ('https://www.facebook.com/' + (a.page_id || '')))}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none;" title="เปิดเพจ KOL">${ttcEsc(nm)}</a>`
+    const name = nm ? `<a href="${ttcEscAttr(a.kol_link || ('https://www.facebook.com/' + (a.page_id || '')))}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none;" title="${ttcEscAttr(nm)} · เปิดเพจ KOL">${ttcEsc(nm)}</a>`
                     : `<span style="color:var(--text3);" title="ไม่ได้ระบุ KOL = โพสต์ของเพจเราเอง">in-house</span>`;
     return name + (needsReview(a) ? warnIcon(a.page_id, a.kol_name) : '') + (needsReview(a) ? PEN('page', a.page_id, '', a.kol_name) : (a.post_id ? PEN('post', a.post_id, a.kol_source === 'post' ? a.kol_link : '', a.name) : ''));
   }
@@ -590,7 +599,7 @@ body .fa .fa-t tr:hover td{background:none}body .fa .fa-t tr.op td{background:co
     m = document.createElement('div'); m.id = 'fbaKolModal';
     m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9500;display:none;align-items:center;justify-content:center;padding:20px;';
     m.innerHTML = `<div style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;width:100%;max-width:420px;padding:20px 22px;font-family:'Sarabun',sans-serif;">
-      <div style="font-size:16px;font-weight:700;color:var(--text);">ใครเป็นเจ้าของโพสต์นี้</div>
+      <div style="font-size:16px;font-weight:700;color:var(--text);">ระบุ KOL ของโพสต์</div>
       <div id="fbaKolSub" style="font-size:12px;color:var(--text3);margin:2px 0 14px;"></div>
       <label style="font-size:12px;color:var(--text2);">ลิงก์เพจ Facebook ของ KOL</label>
       <input id="fbaKolInput" class="ls-input" placeholder="https://www.facebook.com/…" style="width:100%;margin:6px 0 4px;padding:9px 12px;font-size:13px;">
