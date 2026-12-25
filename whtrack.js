@@ -3,7 +3,7 @@
 //   ติดตามพัสดุจากไฟล์ (file) = TikTok Fasai · Shopee Fasai · Lazada Mall · Lazada 24hr · ทีมอัปไฟล์คำสั่งซื้อย้อนหลัง 30 วัน ทุก ~3 วัน
 //     อัปไฟล์ที่นี่ = อัปเดตสถานะพัสดุอย่างเดียว (wh_track_put) ไม่ตัดสต็อก ไม่เพิ่มยอดขาย (คนละทางกับเมนู Upload)
 //     ระบบดูเองว่าเป็นไฟล์ร้านไหน: หัวคอลัมน์ = Platform · เทียบเลขคำสั่งซื้อกับที่ระบบรู้จัก (wh_track_shop) = ร้าน
-//   รับของคืนแล้ว = เลขคำสั่งซื้ออยู่ในชีทตีกลับและเคลมสินค้า (fb_return_orders)
+//   รับของคืนแล้ว = เลขคำสั่งซื้ออยู่ในหน้ารับสินค้าตีกลับ หรือชีทตีกลับและเคลมสินค้า (fb_return_orders)
 //   เก็บเฉพาะเลขคำสั่งซื้อ / เลขพัสดุ / ขนส่ง / สถานะ / ยอด ไม่อ่านชื่อ ที่อยู่ เบอร์ลูกค้าในไฟล์
 (function () {
   'use strict';
@@ -20,8 +20,8 @@
   const SHOP = { tt: ['tt', 'TikTok', 'Deesay'], sm: ['shp', 'Shopee', 'Mall'], s24: ['shp', 'Shopee', '24hr'], ft: ['tt', 'TikTok', 'Fasai'], fs: ['shp', 'Shopee', 'Fasai'], lm: ['', 'Lazada', 'Mall'], l24: ['', 'Lazada', '24hr'] };
   const FILES = ['ft', 'fs', 'lm', 'l24'], nameOf = s => SHOP[s][1] + ' ' + SHOP[s][2], logo = s => `<span class="lz-logo ${SHOP[s][0]}">${SHOP[s][1]}</span>`;
   const V = {
-    auto: { tabs: [['chk', 'ต้องตรวจสอบ'], ['move', 'อยู่ระหว่างขนส่ง'], ['late', 'ล่าช้าผิดปกติ'], ['fail', 'ส่งไม่สำเร็จ'], ['back', 'กำลังตีกลับ'], ['ok', 'ส่งสำเร็จ'], ['ret', 'คืนถึงร้านแล้ว']], chk: ['late', 'back', 'fail'],
-      pill: { move: ['อยู่ระหว่างขนส่ง', ''], late: ['ล่าช้าผิดปกติ', 'bad'], fail: ['ส่งไม่สำเร็จ', 'bad'], back: ['กำลังตีกลับ', 'cod'], ok: ['ส่งสำเร็จ', ''], ret: ['คืนถึงร้านแล้ว', ''] } },
+    auto: { tabs: [['chk', 'ต้องตรวจสอบ'], ['move', 'อยู่ระหว่างขนส่ง'], ['late', 'ล่าช้าผิดปกติ'], ['fail', 'ส่งไม่สำเร็จ'], ['back', 'กำลังตีกลับ'], ['ok', 'ส่งสำเร็จ'], ['ret', 'คืนถึงร้านแล้ว รอรับ'], ['done', 'คลังดำเนินการแล้ว']], chk: ['late', 'back', 'fail'],
+      pill: { move: ['อยู่ระหว่างขนส่ง', ''], late: ['ล่าช้าผิดปกติ', 'bad'], fail: ['ส่งไม่สำเร็จ', 'bad'], back: ['กำลังตีกลับ', 'cod'], ok: ['ส่งสำเร็จ', ''], ret: ['คืนถึงร้านแล้ว รอรับ', 'cod'], d_got: ['รับคืนแล้ว', 'good'], d_open: ['รอเคลม', 'cod'], d_paid: ['ได้รับยอดเคลมแล้ว', 'good'], d_reject: ['เคลมไม่ได้', ''] } },
     file: { tabs: [['chk', 'ต้องตรวจสอบ'], ['move', 'อยู่ระหว่างขนส่ง'], ['late', 'ล่าช้าผิดปกติ'], ['back', 'รอรับของคืน'], ['ok', 'ส่งสำเร็จ'], ['got', 'รับของคืนแล้ว']], chk: ['late', 'back'],
       pill: { move: ['อยู่ระหว่างขนส่ง', ''], late: ['ล่าช้าผิดปกติ', 'bad'], back: ['รอรับของคืน', 'cod'], ok: ['ส่งสำเร็จ', ''], got: ['รับของคืนแล้ว', ''] } },
   };
@@ -72,11 +72,11 @@
     return shopHit(k, o.shop, c.shop) && (skip === 'pay' || !c.pay || (c.pay === 'cod') === !!o.cod) && (skip === 'car' || !c.car || carN(o.car) === c.car) && (skip === 'mon' || !c.mon || monOf(o.t) === c.mon)
       && (!c.q.length || c.q.some(q => o.id.toUpperCase().includes(q) || o.trk.toUpperCase().includes(q)));
   }
-  const inTab = (k, o, s) => s === 'chk' ? V[k].chk.includes(o.s) : o.s === s;
+  const isDone = o => String(o.s).startsWith('d_'), inTab = (k, o, s) => s === 'chk' ? V[k].chk.includes(o.s) : s === 'done' ? isDone(o) : o.s === s;
   function listOf(k) {
     const c = X[k], r = (c.rows || []).filter(o => pass(k, o) && inTab(k, o, c.s)), rk = s => V[k].chk.indexOf(s);
     const at = o => k === 'file' ? o.ship || o.t || 0 : o.last || o.t || 0;
-    return c.s === 'ok' || c.s === 'ret' || c.s === 'got' ? r.sort((a, b) => (b.done || at(b)) - (a.done || at(a))) : r.sort((a, b) => (c.s === 'chk' ? rk(a.s) - rk(b.s) : 0) || at(a) - at(b));   // ค้างนานสุดอยู่บน
+    return ['ok', 'ret', 'got', 'done'].includes(c.s) ? r.sort((a, b) => (b.done || at(b)) - (a.done || at(a))) : r.sort((a, b) => (c.s === 'chk' ? rk(a.s) - rk(b.s) : 0) || at(a) - at(b));   // ค้างนานสุดอยู่บน
   }
   function dd(id, items, value, onPick) {
     const el = $(id), cur = items.find(x => x[0] === value) || items[0];
@@ -106,16 +106,16 @@
   const oldFile = a => !a || (Date.now() - new Date(a.at).getTime()) > 3 * 864e5;
   const UPI = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>';
   const INFO = {
-    auto: info('สถานะพัสดุ', 'ต้องตรวจสอบ = ล่าช้าผิดปกติ + ส่งไม่สำเร็จ + กำลังตีกลับ<br>อยู่ระหว่างขนส่ง = ขนส่งรับแล้ว เคลื่อนไหวปกติ<br>ล่าช้าผิดปกติ = ไม่มีความเคลื่อนไหวเกิน 48 ชั่วโมง หรือขนส่งแจ้งสูญหาย / เสียหาย (14 วันล่าสุด)<br>ส่งไม่สำเร็จ = นำส่งไม่สำเร็จอย่างน้อย 1 ครั้ง และยังไม่ตีกลับ<br>กำลังตีกลับ = ขนส่งเริ่มส่งคืนร้าน หรือคำสั่งซื้อถูกยกเลิกหลังขนส่งรับแล้ว<br>ส่งสำเร็จ / คืนถึงร้านแล้ว = 7 วันล่าสุด<br><b>รวม</b> TikTok และ Shopee ของ Deesay ที่สั่งซื้อ 60 วันล่าสุด รวมสินค้าตัวอย่าง (ยอด 0)<br><b>ไม่รวม</b> พัสดุที่ยังรอขนส่งเข้ารับ และการขอคืนสินค้าหลังได้รับแล้ว<br>พัสดุ 1 ชิ้นอยู่สถานะเดียว · ตัวเลขตามตัวกรองที่เลือก'),
-    file: info('สถานะพัสดุ', 'ต้องตรวจสอบ = ล่าช้าผิดปกติ + รอรับของคืน<br>ล่าช้าผิดปกติ = ส่งเกิน 7 วันแล้วยังไม่ถึงลูกค้า หรือสูญหาย<br>รอรับของคืน = ส่งไม่สำเร็จ / ผู้ซื้อคืนสินค้า / ยกเลิกหลังมีเลขพัสดุ และยังไม่ได้ลงรับของคืน<br>รับของคืนแล้ว = เลขคำสั่งซื้ออยู่ในชีทตีกลับและเคลมสินค้า<br><b>รวม</b> คำสั่งซื้อ 60 วันล่าสุดจากไฟล์ที่ Upload ในแท็บนี้<br><b>ไม่รวม</b> คำสั่งซื้อที่ยังไม่จัดส่ง และที่ยกเลิกก่อนมีเลขพัสดุ<br>ตัวเลขตามตัวกรองที่เลือก'),
+    auto: info('สถานะพัสดุ', 'ต้องตรวจสอบ = ล่าช้าผิดปกติ + ส่งไม่สำเร็จ + กำลังตีกลับ<br>อยู่ระหว่างขนส่ง = ขนส่งรับแล้ว เคลื่อนไหวปกติ<br>ล่าช้าผิดปกติ = ไม่มีความเคลื่อนไหวเกิน 48 ชั่วโมง<br>ส่งไม่สำเร็จ = นำส่งไม่สำเร็จอย่างน้อย 1 ครั้ง และยังไม่ตีกลับ<br>กำลังตีกลับ = ขนส่งเริ่มส่งคืนร้าน หรือคำสั่งซื้อถูกยกเลิกหลังขนส่งรับแล้ว<br>ส่งสำเร็จ / คืนถึงร้านแล้ว รอรับ = 7 วันล่าสุด<br>คลังดำเนินการแล้ว = รับคืนหรือส่งเคลมแล้ว รวมพัสดุที่ขนส่งแจ้งสูญหาย / เสียหาย ซึ่งระบบส่งไปแท็บรอเคลมในหน้ารับสินค้าตีกลับให้เอง<br><b>รวม</b> TikTok และ Shopee ของ Deesay ที่สั่งซื้อ 60 วันล่าสุด รวมสินค้าตัวอย่าง (ยอด 0)<br><b>ไม่รวม</b> พัสดุที่ยังรอขนส่งเข้ารับ และการขอคืนสินค้าหลังได้รับแล้ว<br>พัสดุ 1 ชิ้นอยู่สถานะเดียว · ตัวเลขตามตัวกรองที่เลือก'),
+    file: info('สถานะพัสดุ', 'ต้องตรวจสอบ = ล่าช้าผิดปกติ + รอรับของคืน<br>ล่าช้าผิดปกติ = ส่งเกิน 7 วันแล้วยังไม่ถึงลูกค้า หรือสูญหาย<br>รอรับของคืน = ส่งไม่สำเร็จ / ผู้ซื้อคืนสินค้า / ยกเลิกหลังมีเลขพัสดุ และยังไม่ได้ลงรับของคืน<br>รับของคืนแล้ว = เลขคำสั่งซื้ออยู่ในหน้ารับสินค้าตีกลับ หรือชีทตีกลับและเคลมสินค้า<br><b>รวม</b> คำสั่งซื้อ 60 วันล่าสุดจากไฟล์ที่ Upload ในแท็บนี้<br><b>ไม่รวม</b> คำสั่งซื้อที่ยังไม่จัดส่ง และที่ยกเลิกก่อนมีเลขพัสดุ<br>ตัวเลขตามตัวกรองที่เลือก'),
   };
   const HEAD = {
     auto: () => `<th>เลขพัสดุ</th><th>เลขคำสั่งซื้อ</th><th>เวลาสั่งซื้อ</th><th>สถานะ</th><th class="l">ความเคลื่อนไหวล่าสุด</th><th>ไม่เคลื่อนไหวมา</th><th>ส่งไม่สำเร็จ (ครั้ง)</th><th class="l">เหตุผล</th><th>การชำระเงิน</th><th>ยอด</th>`,
-    file: () => `<th>ร้าน</th><th>เลขพัสดุ</th><th>เลขคำสั่งซื้อ</th><th>เวลาสั่งซื้อ</th><th>วันที่ส่ง</th><th>สถานะ</th><th class="l">สถานะในไฟล์</th><th>ส่งไปแล้ว ${info('ส่งไปแล้ว', 'จำนวนวันนับจากวันที่ส่งถึงวันนี้<br>วันที่ส่ง = ตามไฟล์ · Lazada ใช้วันที่ส่งจากเมนู Upload (ไม่มี = วันที่สั่งซื้อ)<br>ตัวแดง = เกิน 7 วันแล้วยังไม่ถึงลูกค้า')}</th><th>รับของคืน ${info('รับของคืน', 'ได้รับแล้ว = เลขคำสั่งซื้ออยู่ในชีทตีกลับและเคลมสินค้า<br>ชีทอัปเดตเข้าระบบประมาณวันละครั้ง')}</th><th>การชำระเงิน</th><th>ยอด</th>`,
+    file: () => `<th>ร้าน</th><th>เลขพัสดุ</th><th>เลขคำสั่งซื้อ</th><th>เวลาสั่งซื้อ</th><th>วันที่ส่ง</th><th>สถานะ</th><th class="l">สถานะในไฟล์</th><th>ส่งไปแล้ว ${info('ส่งไปแล้ว', 'จำนวนวันนับจากวันที่ส่งถึงวันนี้<br>วันที่ส่ง = ตามไฟล์ · Lazada ใช้วันที่ส่งจากเมนู Upload (ไม่มี = วันที่สั่งซื้อ)<br>ตัวแดง = เกิน 7 วันแล้วยังไม่ถึงลูกค้า')}</th><th>รับของคืน ${info('รับของคืน', 'ได้รับแล้ว = เลขคำสั่งซื้ออยู่ในหน้ารับสินค้าตีกลับ หรือชีทตีกลับและเคลมสินค้า<br>ชีทอัปเดตเข้าระบบประมาณวันละครั้ง')}</th><th>การชำระเงิน</th><th>ยอด</th>`,
   };
   const COLN = { auto: 10, file: 11 };
   function row(k, o) {
-    const c = X[k], key = keyOf(o), op = c.open.has(key), P = pillOf(k, o), fin = ['ok', 'ret', 'got'].includes(o.s);
+    const c = X[k], key = keyOf(o), op = c.open.has(key), P = pillOf(k, o), fin = ['ok', 'ret', 'got'].includes(o.s) || isDone(o);
     const trk = `<td>${o.trk.split(', ').map(COPY).join('<br>')}<span class="wh-sub">${esc(o.car || '—')}</span></td>`, oid = `<td>${COPY(o.id)}${k === 'auto' && (o.shop !== 'tt' || !c.shop) ? `<span class="wh-sub">${o.shop === 'tt' ? 'TikTok' : nameOf(o.shop)}</span>` : ''}</td><td>${fDT(o.t)}</td>`, pill = `<td><span class="wh-pill ${P[1]}">${P[0]}</span></td>`;
     const tail = `<td>${esc(k === 'file' ? (o.cod ? 'COD' : 'ชำระแล้ว') : o.pay || '—')}</td><td>${money(o.amt)}</td>`;
     const d = o.ship ? days(o.ship) : null;
@@ -124,7 +124,9 @@
       : `<td>${logo(o.shop)}<span class="wh-sub">${SHOP[o.shop][2]}</span></td>` + trk + oid + `<td>${fD(o.ship)}</td>` + pill + `<td class="l">${esc(o.x || '—')}${o.why ? `<span class="wh-sub">${esc(o.why)}</span>` : ''}</td><td class="${o.s === 'late' ? 'tk-long' : ''}">${fin || d == null ? '—' : d + ' วัน'}</td><td>${o.s === 'got' ? 'ได้รับแล้ว' : o.s === 'back' ? 'ยังไม่ได้รับ' : '—'}</td>` + tail;
     return `<tr class="pick${op ? ' op' : ''}" data-k="${esc(key)}" tabindex="0" aria-expanded="${op}">${tds}</tr>` + (op ? `<tr class="tl"><td colspan="${COLN[k]}">${evHtml(k, o, c.ev[key])}</td></tr>` : '');
   }
-  function evHtml(k, o, ev) {
+  const goRet = o => o.s === 'ok' || !window.WHRET ? '' : `<div style="margin-top:10px;text-align:left"><button type="button" class="wh-link" data-ret="${esc(o.trk.split(', ')[0] || o.id)}">เปิดในหน้ารับสินค้าตีกลับ</button></div>`;
+  const evHtml = (k, o, ev) => evList(k, o, ev) + goRet(o);
+  function evList(k, o, ev) {
     if (!ev) return '<span class="wh-sub">กำลังโหลด…</span>';
     if (ev.err) return `<span class="wh-sub">โหลดรายละเอียดไม่สำเร็จ: ${esc(ev.err)}</span>`;
     const L = ev.map(e => ({ d: k === 'file' ? 'ไฟล์ ' + fD(e.t) : fDT(e.t), x: e.x, k: e.k }));
@@ -166,7 +168,7 @@
     badges(); const k = X.on; if (!k) return;
     const c = X[k]; drawFilters(k); chip(k);
     $('tkFile').hidden = k !== 'file'; if (k === 'file') drawFiles();
-    const n = {}; let chk = 0; (c.rows || []).forEach(o => { if (!pass(k, o)) return; n[o.s] = (n[o.s] || 0) + 1; if (V[k].chk.includes(o.s)) chk++; });
+    const n = {}; let chk = 0; (c.rows || []).forEach(o => { if (!pass(k, o)) return; const g = isDone(o) ? 'done' : o.s; n[g] = (n[g] || 0) + 1; if (V[k].chk.includes(o.s)) chk++; });
     $('tkSeg').innerHTML = V[k].tabs.map(([s, l]) => `<button type="button" data-v="${s}" class="${c.s === s ? 'on' : ''}">${l} <small>${c.rows ? num(s === 'chk' ? chk : n[s]) : ''}</small></button>`).join('');
     $('tkSegI').innerHTML = INFO[k]; $('tkHead').innerHTML = `<tr>${HEAD[k]()}</tr>`;
     const sum = c.view === 'sum'; $('v-print').classList.toggle('tk-sum', sum);
@@ -351,7 +353,7 @@
     $('tkPgBtns').onclick = e => { const b = e.target.closest('button[data-p]'); if (!b) return; X[X.on].page += Number(b.dataset.p); drawTable(); window.scrollTo(0, 0); };
     $('tkPgSize').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; X.size = Number(b.dataset.v); X[X.on].page = 1; try { localStorage.setItem('wh_track_size', String(X.size)); } catch (e2) {} drawTable(); };
     const toggle = tr => { const k = X.on, c = X[k], key = tr.dataset.k; if (c.open.has(key)) c.open.delete(key); else { c.open.add(key); loadEv(k, key); } drawTable(); };
-    $('tkBody').onclick = e => { const cp = e.target.closest('[data-copy]'); if (cp) { if (window.whCopy) window.whCopy(cp.dataset.copy); return; } const tr = e.target.closest('tr.pick'); if (tr && !String(getSelection())) toggle(tr); };
+    $('tkBody').onclick = e => { const rt = e.target.closest('[data-ret]'); if (rt) { window.WHRET.open(rt.dataset.ret); return; } const cp = e.target.closest('[data-copy]'); if (cp) { if (window.whCopy) window.whCopy(cp.dataset.copy); return; } const tr = e.target.closest('tr.pick'); if (tr && !String(getSelection())) toggle(tr); };
     $('tkBody').onkeydown = e => { const tr = e.target.closest('tr.pick'); if (e.key === 'Enter' && tr && e.target === tr) { const key = tr.dataset.k; toggle(tr); const n = [...$('tkBody').querySelectorAll('tr.pick')].find(x => x.dataset.k === key); if (n) n.focus(); } };
     let qT; $('tkQ').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { if (!X.on) return; const c = X[X.on]; c.qt = $('tkQ').value; c.q = [...new Set(c.qt.toUpperCase().split(/[\s,;]+/).filter(x => x.length >= 3))]; c.page = 1; draw(); }, 200); });
     $('tkQ').addEventListener('paste', e => { const t = (e.clipboardData || window.clipboardData).getData('text'); if (!/[\r\n\t]/.test(t)) return; e.preventDefault(); $('tkQ').value += t.replace(/[\r\n\t]+/g, ' ').trim() + ' '; $('tkQ').dispatchEvent(new Event('input')); });
