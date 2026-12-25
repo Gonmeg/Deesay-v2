@@ -74,19 +74,6 @@ if (window.Chart && Chart.register) Chart.register({ id: 'zoomFix', beforeEvent(
   .tab-item { padding: 6px 14px; border-radius: 20px; font-size: 12px; border: 1px solid var(--border); color: var(--text2); cursor: pointer; transition: all 0.15s; }
   .tab-item:hover { color: var(--text); }
   .tab-item.active { background: rgba(200,169,110,0.12); border-color: var(--accent); color: var(--accent); font-weight: 600; }
-  .fbe-post-type-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-  .fbe-post-type-row:last-child { border-bottom: none; }
-  .fbe-bar-track { flex: 1; background: var(--bg3); border-radius: 4px; height: 8px; overflow: hidden; }
-  .fbe-bar-fill { height: 100%; border-radius: 4px; }
-  .fbe-post-comment-item { border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; transition: background 0.15s; }
-  .fbe-post-comment-item:hover { background: var(--bg3); }
-  .fbe-chevron { color: var(--text3); font-size: 12px; transition: transform 0.15s; flex-shrink: 0; }
-  .fbe-post-comment-item.open .fbe-chevron { transform: rotate(180deg); }
-  .fbe-post-comment-body { max-height: 0; overflow: hidden; transition: max-height 0.2s ease; }
-  .fbe-post-comment-item.open .fbe-post-comment-body { max-height: 500px; overflow-y: auto; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
-  .fbe-comment-row { font-size: 12px; color: var(--text2); padding: 6px 0; line-height: 1.5; }
-  .fbe-comment-row b { color: var(--text); }
-  .fbe-post-thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; flex-shrink: 0; cursor: pointer; }
 
   .main { margin-left: var(--sb-w, 208px); transition: margin-left .18s ease; flex: 1; min-height: 100vh; display: flex; flex-direction: column; min-width: 0; }   /* (2026-10-26) ความกว้างเมนูซ้ายจาก sidebar.js */
   .topbar { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; flex-wrap: wrap; gap: 10px; padding-top: 10px; padding-bottom: 10px; }
@@ -189,12 +176,6 @@ body.light-theme .sa-hero .ui-metric, body.light-theme .sa-strip2 .ui-metric { b
 .sa-sum { font-size:16px; font-weight:700; color:var(--text); cursor:pointer; display:flex; align-items:center; gap:8px; }
 .sa-tbl th, .sa-tbl td { padding:9px 10px; } .sa-tbl .l { text-align:left; } .sa-tbl td small { display:block; margin-top:1px; color:var(--text3); font-size:12px; font-weight:400; }
 .sa-bar { display:inline-block; width:64px; height:6px; border-radius:3px; background:var(--bg3); vertical-align:middle; margin-right:8px; overflow:hidden; } .sa-bar b { display:block; height:100%; border-radius:3px; background:var(--ch-shopee); }
-.fbe-mini { margin-top:10px; font-size:13px; color:var(--text3); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
-.fbe-sub { font-size:13px; font-weight:700; color:var(--text); margin:4px 0 8px; display:flex; gap:8px; align-items:center; }
-tr.fbe-on > td { background:color-mix(in srgb, var(--ch-facebook, #1877F2) 10%, transparent); }
-.fbe-rep { display:flex; align-items:center; gap:10px; padding:8px 4px; border-bottom:1px solid var(--row-border); color:var(--text); text-decoration:none; font-size:13px; }
-.fbe-rep:hover { background:var(--bg3); } .fbe-rep-m { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .fbe-rep-t { color:var(--text3); font-size:12px; white-space:nowrap; }
-.fbe-ptbl { width:100%; } .fbe-ptbl th, .fbe-ptbl td { padding:8px 6px; } .fbe-ptbl td.l { white-space:normal; min-width:120px; }
 /* (2026-11-25) CPAS ราย Ads · รายวัน (ท้ายหน้า Shopee Ads) */
 #tblShCpasAd th, #tblShCpasAd td { padding:7px 6px; text-align:center; vertical-align:middle; } #tblShCpasAd thead th { line-height:1.3; white-space:nowrap; }
 #tblShCpasAd thead tr:first-child th:first-child, #tblShCpasAd tr.cp-r > td:first-child, #tblShCpasAd tfoot td:first-child { text-align:left; }
@@ -868,7 +849,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.25-c"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.25-d"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1285,29 +1266,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
       <div id="flow-root"></div>
     </div>
 
-    <div class="page" id="page-fbengage">
-      <!-- (2026-11-03) หน้าตาแบบ C: แถบตัวเลขรวมทั้งช่วงที่เลือก (เดิมเป็นวันล่าสุดวันเดียว) · กราฟเส้นไม่ระบายทับกัน · ตารางแยกตามเพจ แทนการ์ด "เพจต่ำสุด" · คำอธิบายเทคนิคย้ายเข้า ⓘ -->
-      <section class="ui-metrics sa-hero" id="fbeKpis" aria-label="ตัวเลขหลัก"><div class="ui-metric is-static"><span class="ui-metric-l">Engagement รวม</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">โพสต์</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">คอมเมนต์</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">คอมเมนต์ถามซื้อ</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div></section>
-      <div class="sa-grid2">
-        <section class="card sa-panel"><div class="sa-ph"><h2>Engagement <span id="fbeTrendGrain">รายวัน</span> แยกเพจ <span id="fbeTrendInfo"></span></h2></div>
-          <div class="chart-wrap" style="height:280px;"><canvas id="fbeTrendChart"></canvas></div></section>
-        <section class="card sa-panel"><div class="sa-ph"><h2>แยกตามเพจ <span id="fbePageInfo"></span></h2></div>
-          <table class="ui-table sa-tbl fbe-ptbl" data-no-sort data-no-page><thead><tr><th class="l">เพจ</th><th class="num">โพสต์</th><th class="num">Engagement</th><th class="num">ต่อโพสต์</th><th class="num">คอมเมนต์</th></tr></thead>
-            <tbody id="fbePostTypeBreakdown"><tr><td colspan="5" class="empty">กำลังโหลด...</td></tr></tbody><tfoot id="fbePageFoot"></tfoot></table></section>
-      </div>
-      <div class="card">
-        <!-- (2026-11-03) คอมเมนต์: ตารางหัวข้อ (กดเพื่อกรอง) + คอมเมนต์ล่าสุดที่ควรตอบ · คำอธิบายเข้า ⓘ · ตัด word cloud เหลือเป็นแถบคำที่พบบ่อย -->
-        <div class="sa-ph"><h2>คอมเมนต์ลูกค้า — พูดถึงอะไร <span id="fbeComInfo"></span></h2><span class="sa-note" id="fbeCommentSub"></span></div>
-        <div class="sa-grid2" style="margin-bottom:12px;">
-          <div><table class="ui-table sa-tbl" data-no-sort data-no-page><thead><tr><th class="l">หัวข้อ <span class="sa-note">กดเพื่อกรอง</span></th><th class="num">คอมเมนต์</th><th class="l">สัดส่วน</th></tr></thead><tbody id="fbeTagPills"></tbody></table>
-            <div id="fbeSentimentBar" class="fbe-mini"></div><div id="fbeKeywordCloud" class="fbe-mini"></div></div>
-          <div><div class="fbe-sub">คอมเมนต์ล่าสุดที่ควรตอบ <span class="sa-note">อยากซื้อ · ถามราคา · ถามเรื่องสินค้า</span></div><div id="fbeToReply"></div></div>
-        </div>
-        <div class="fbe-sub">โพสต์ที่มีคนคอมเมนต์มากสุด <span class="sa-note">กดเปิดดูคอมเมนต์ได้</span></div>
-        <div id="fbeTopCommentedPosts"></div>
-        <div id="fbePostListPager"></div>
-      </div>
-    </div>
+    <div class="page" id="page-fbengage"><div id="fe-root"></div></div>   <!-- (2026-12-25) หน้าอยู่ใน fbengage.js -->
 
     <div class="page" id="page-tthub">
       <!-- (2026-10-18) แม่แบบ 1: แผงตัวเลข (รวมค่า Ads + ROAS) · กราฟ · ตารางรายเพจ / ร้าน — วาดโดย sales.js -->
@@ -3199,14 +3158,9 @@ async function renderFbHub() {
   // renderRealPromoAndUpsell() — ซ่อนตาราง "Top Promotion ของจริง / Upsell" ไว้ก่อน (เงื่อนไข attribution ยังไม่ validate) โค้ดคงไว้
 }
 
-// ===== FB ENGAGEMENT (DAILY) — เทียบ engagement 3 เพจ + วิเคราะห์คอมเมนต์ =====
+// ===== Engagement รายวัน (Facebook) — ตัวกรองเพจ + ⓘ กลาง =====
 let fbePagesCache = [];
 let fbeSelectedPageId = '';
-let fbeEngagementCache = [];
-let fbePostCountCache = [];
-let fbeCommentTagsCache = [];
-let fbeKeywordsCache = [];
-let fbeCommentTotalExact = null;
 
 function fbeInfoIcon(id, html) {
   return `<span class="ads-info-wrap" onclick="event.stopPropagation()" style="position:relative;display:inline-block;vertical-align:middle;"><span onclick="event.stopPropagation();toggleFbeInfo('${id}')" style="cursor:pointer;color:var(--text3);font-size:13px;font-weight:400;font-family:'Sarabun',sans-serif;text-transform:none;letter-spacing:normal;padding:0 3px;">ⓘ</span><div id="${id}" class="ads-info-popover" style="display:none;text-transform:none;letter-spacing:normal;font-family:'Sarabun',sans-serif;position:absolute;top:22px;left:0;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;font-size:13px;line-height:1.75;white-space:normal;width:320px;max-width:min(320px,80vw);z-index:200;box-shadow:0 6px 22px rgba(0,0,0,0.45);color:var(--text2);font-weight:400;text-align:left;">${html}</div></span>`;
@@ -3244,302 +3198,29 @@ async function fbeInitPageOptions() {
   }
 }
 
+// (2026-12-25) โค้ดหน้าอยู่ใน fbengage.js
+function loadFbEngageJs() {
+  if (window.FbEngagePage) return Promise.resolve();
+  return loadFbEngageJs._p = loadFbEngageJs._p || loadSalesJs().then(() => new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'fbengage.js?v=1'; s.onload = res; s.onerror = () => rej(new Error('โหลดหน้า Engagement ไม่สำเร็จ'));
+    document.body.appendChild(s);
+  })).catch(e => { loadFbEngageJs._p = null; throw e; });
+}
 let _fbeSeq = 0;
 async function renderFbEngagePage() {
-  const headers = { apikey: window.SUPABASE_ANON_KEY, Authorization: `Bearer ${authJwt()}` }, my = ++_fbeSeq;   // (2026-12-03) รอบเก่าที่โหลดเสร็จทีหลังไม่ทับรอบใหม่
-  await fbeInitPageOptions();
-  const dateFrom = document.getElementById('dateFrom').value;
-  const dateTo = document.getElementById('dateTo').value;
-  if (!dateFrom || !dateTo) return;
-
-  if (fbeKeywordsCache.length === 0) {
-    const res = await fetch(`${window.SUPABASE_URL}/rest/v1/comment_keywords?select=keyword`, { headers });
-    fbeKeywordsCache = (await res.json()).map(r => r.keyword);
-  }
-
-  const pageFilter = fbeSelectedPageId ? `&page_id=eq.${fbeSelectedPageId}` : '';
-
-  const [engRes, cntRes, postsInRangeRes, allCommentTags, countRes] = await Promise.all([
-    fetchAllRows(`${window.SUPABASE_URL}/rest/v1/v_fb_daily_engagement?select=*&post_date=gte.${dateFrom}&post_date=lte.${dateTo}${pageFilter}&order=post_date.asc,page_id.asc`, headers).then(rows => ({ ok: true, json: async () => rows })),
-    fetchAllRows(`${window.SUPABASE_URL}/rest/v1/v_fb_daily_post_count?select=*&post_date=gte.${dateFrom}&post_date=lte.${dateTo}${pageFilter}&order=post_date.asc,page_id.asc,post_type.asc`, headers).then(rows => ({ ok: true, json: async () => rows })),
-    // ดึง post_id ของโพสต์ที่ "ตีพิมพ์" อยู่ในช่วงวันที่เลือก (ใช้กรองคอมเมนต์ตามวันที่โพสต์ ไม่ใช่วันที่คอมเมนต์)
-    fetchAllRows(`${window.SUPABASE_URL}/rest/v1/social_posts?select=post_id&posted_at=gte.${dateFrom}&posted_at=lte.${dateTo}T23:59:59${pageFilter}&order=post_id.asc`, headers).then(rows => ({ ok: true, json: async () => rows })),
-    // ดึงคอมเมนต์ทั้งหมด (ไม่กรองวันที่คอมเมนต์ — จะกรองตาม post_id ที่ได้จากข้างบนแทนในโค้ด)
-    // ใช้ fetchKeyset แทนขอ limit=10000 ตรงๆ เพราะ Supabase ตัดจำนวนแถวต่อคำขอไว้ที่ 1,000 แถวเสมอ (ยืนยันแล้วจากที่เจอคอมเมนต์หายไปเกือบ 4,000 แถว)
-    fetchKeyset(`${window.SUPABASE_URL}/rest/v1/v_comment_tags?select=*${pageFilter}&order=comment_id.asc`, headers, ['comment_id']),
-    fetch(`${window.SUPABASE_URL}/rest/v1/v_comment_tags?select=comment_id${pageFilter}`, {
-      headers: { ...headers, Prefer: 'count=exact', Range: '0-0' }
-    }),
-  ]);
-  const engJ = await engRes.json(), cntJ = await cntRes.json();
-  const postsInRange = await postsInRangeRes.json();
-  if (my !== _fbeSeq) return;
-  fbeEngagementCache = engJ;
-  fbePostCountCache = cntJ;
-
-  if (!Array.isArray(postsInRange) || !Array.isArray(allCommentTags)) {
-    console.error('FB Engage: ดึงโพสต์/คอมเมนต์บางส่วนล้มเหลว', { postsInRange, allCommentTags });
-    showError('โหลดโพสต์/คอมเมนต์บางส่วนไม่สำเร็จ ตัวเลขที่เห็นอาจไม่ครบ');
-    fbeCommentTagsCache = [];
-  } else {
-    const postIdsInRange = new Set(postsInRange.map(p => p.post_id));
-    fbeCommentTagsCache = allCommentTags.filter(c => postIdsInRange.has(c.post_id));
-  }
-
-  // อ่านจำนวนจริงจาก header Content-Range (รูปแบบ "0-0/1234") — ตัวนี้เช็คว่าคอมเมนต์ทั้งหมด
-  // (ก่อนกรองตามวันที่โพสต์) ดึงมาครบไหม ไม่ใช่ของหลังกรองแล้ว
-  const contentRange = countRes.headers.get('content-range');
-  fbeCommentTotalExact = contentRange ? parseInt(contentRange.split('/')[1], 10) : null;
-  console.log('FB Engage — คอมเมนต์ทั้งหมด (ก่อนกรองวันที่โพสต์): fetch มาได้', allCommentTags.length, 'แถว, ของจริงในฐานข้อมูลมี', fbeCommentTotalExact, 'แถว | หลังกรองตามวันที่โพสต์เหลือ', fbeCommentTagsCache.length, 'แถว');
-
-  if (!Array.isArray(fbeEngagementCache) || !Array.isArray(fbePostCountCache)) {
-    console.error('FB Engage: ดึงข้อมูลบางส่วนล้มเหลว — เช็คว่า grant สิทธิ์ view ให้ anon/authenticated แล้วหรือยัง (ดูไฟล์ 55_grant_views.sql)', { fbeEngagementCache, fbePostCountCache });
-    showError('โหลดข้อมูล Engagement บางส่วนไม่สำเร็จ — อาจเป็นเพราะสิทธิ์การเข้าถึง view ยังไม่ครบ');
-    return;
-  }
-
-  renderFbeTrendChart();
-  renderFbeCommentSection();
-  renderFbeKpis();
+  const root = document.getElementById('fe-root'), my = ++_fbeSeq, alive = () => currentPage === 'fbengage' && my === _fbeSeq;
+  try {
+    await loadFbEngageJs(); if (!alive()) return;
+    window.FbEngagePage.shell(root);
+    await fbeInitPageOptions();
+    const from = getDateValue('From'), to = getDateValue('To'); if (!from || !to || !alive()) return;
+    await window.FbEngagePage.render({ root, from, to, page: fbeSelectedPageId, alive });
+  } catch (e) { console.error(e); if (alive()) root.innerHTML = `<div class="error-banner" style="display:block;">${escHtml(e.message || e)}</div>`; }
 }
 
 function fbeOnPageChange() {
   fbeSelectedPageId = document.getElementById('fbePageSelect').value;
   renderFbEngagePage();
-}
-
-function renderFbeKpis() {
-  // (2026-11-03) รวมทั้งช่วงที่เลือก (เดิมโชว์เฉพาะวันล่าสุดวันเดียว ไม่ตรงกับช่วงวันที่ที่เลือก)
-  const S = k => fbeEngagementCache.reduce((s, r) => s + (+r[k] || 0), 0);
-  const eng = S('engagement_total'), posts = S('post_count'), com = S('comments_total'), sh = S('shares_total'), re = S('reactions_total');
-  const byType = {}; fbePostCountCache.forEach(r => { byType[r.post_type] = (byType[r.post_type] || 0) + r.post_count; });
-  const TL = { reel: 'Reel', video: 'วิดีโอ', photo: 'รูป', album: 'อัลบั้ม', status: 'ข้อความ', link: 'ลิงก์' };
-  const typeTxt = Object.entries(byType).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${TL[k] || k} ${fmt(v)}`).join(' · ');
-  const want = (fbeCommentTagsCache || []).filter(c => c.tag_want_to_buy).length;
-  const cell = (label, value, sub, inf) => `<div class="ui-metric is-static"><span class="ui-metric-l">${label}${inf || ''}</span><span class="ui-metric-v" data-fit>${value}</span><span class="sa-md"><span>${sub}</span></span></div>`;
-  document.getElementById('fbeKpis').innerHTML =
-    cell('Engagement รวม', fmt(eng), `เฉลี่ย ${posts ? (eng / posts).toFixed(1) : '—'} / โพสต์`, fbeInfoIcon('fbe-info-eng', `Engagement = Reactions ${fmt(re)} + คอมเมนต์ ${fmt(com)} + แชร์ ${fmt(sh)} ของโพสต์ที่โพสต์ในช่วงที่เลือก<br><b>ไม่รวม</b> Reactions / แชร์ของ Reels (Facebook ไม่ส่งตัวเลขนี้ให้) · Reels นับได้แค่คอมเมนต์`)) +
-    cell('โพสต์', fmt(posts), typeTxt || '&nbsp;', fbeInfoIcon('fbe-info-posts', 'จำนวนโพสต์ที่โพสต์ในช่วงที่เลือก แยกตามประเภท (ประเภทจาก Facebook ตอนดึงโพสต์)')) +
-    cell('คอมเมนต์', fmt(com), `แชร์ ${fmt(sh)}`) +
-    cell('คอมเมนต์ถามซื้อ', fmt(want), 'ดูรายการด้านล่าง', fbeInfoIcon('fbe-info-want', 'คอมเมนต์ที่ระบบจับคำได้ว่าอยากซื้อ / ถามวิธีสั่ง (ป้าย "อยากซื้อ" ในส่วนวิเคราะห์คอมเมนต์) · ควรมีคนตอบ'));
-  // ตารางแยกตามเพจ (แทนการ์ด "เพจต่ำสุด") — แถวรวม = แถบตัวเลขด้านบน
-  const byP = {}; fbeEngagementCache.forEach(r => { const x = byP[r.page_name] = byP[r.page_name] || { p: 0, e: 0, c: 0 }; x.p += +r.post_count || 0; x.e += +r.engagement_total || 0; x.c += +r.comments_total || 0; });
-  const rows = Object.entries(byP).sort((a, b) => b[1].e - a[1].e);
-  const tb = document.getElementById('fbePostTypeBreakdown'), tf = document.getElementById('fbePageFoot');
-  if (tb) tb.innerHTML = rows.map(([n, x]) => `<tr><td class="l">${ttcEsc(n)}</td><td class="num">${fmt(x.p)}</td><td class="num">${fmt(x.e)}</td><td class="num">${x.p ? (x.e / x.p).toFixed(1) : '—'}</td><td class="num">${fmt(x.c)}</td></tr>`).join('') || '<tr><td colspan="5" class="empty">ไม่มีโพสต์ในช่วงที่เลือก</td></tr>';
-  if (tf) tf.innerHTML = rows.length ? `<tr><td class="l">รวม</td><td class="num">${fmt(posts)}</td><td class="num">${fmt(eng)}</td><td class="num">${posts ? (eng / posts).toFixed(1) : '—'}</td><td class="num">${fmt(com)}</td></tr>` : '';
-  const pi = document.getElementById('fbePageInfo'); if (pi) pi.innerHTML = fbeInfoIcon('fbe-info-page', 'นับตามวันที่โพสต์ · ต่อโพสต์ = Engagement ÷ จำนวนโพสต์ (ใช้เทียบเพจที่โพสต์จำนวนไม่เท่ากัน)');
-  const ti = document.getElementById('fbeTrendInfo'); if (ti) ti.innerHTML = fbeInfoIcon('fbe-info-trend', 'Engagement ของโพสต์ที่โพสต์ในแต่ละวัน (ช่วงเกิน 1 เดือน = รวมรายเดือน) แยกเพจ · Engagement = Reactions + คอมเมนต์ + แชร์ · Reels มีแค่คอมเมนต์');
-}
-
-function renderFbeTrendChart() {
-  // (2026-12-03) ใช้ makeChart (สไตล์กลาง) · ช่วงไม่เกิน 1 เดือน = รายวัน · หลายเดือน = รายเดือน (กติกาหน้าเว็บ)
-  const f = getDateValue('From'), t = getDateValue('To'), monthly = Math.round((new Date(t) - new Date(f)) / 864e5) + 1 > 31;
-  const keyOf = d => monthly ? String(d).slice(0, 7) : String(d).slice(0, 10);
-  const keys = [];
-  if (monthly) { for (let m = f.slice(0, 7); m <= t.slice(0, 7); m = shiftMonthISO(m + '-01', 1).slice(0, 7)) keys.push(m); }
-  else { for (let d = f; d <= t; d = dayAdd(d, 1)) keys.push(d); }
-  const pageNames = [...new Set(fbeEngagementCache.map(r => r.page_name))];
-  const sums = {}; fbeEngagementCache.forEach(r => { const k = r.page_name + '|' + keyOf(r.post_date); sums[k] = (sums[k] || 0) + (+r.engagement_total || 0); });
-  const datasets = pageNames.map((name, i) => ({ label: name, data: keys.map(k => sums[name + '|' + k] || 0), borderColor: COLORS[i % COLORS.length], backgroundColor: COLORS[i % COLORS.length], fill: false }));
-  const labels = keys.map(k => monthly ? `${MONTHS_TH[+k.slice(5, 7) - 1]} ${String(+k.slice(0, 4) + 543).slice(2)}` : fbeThaiDateShort(k));
-  if (window._fbeTrendChart) { window._fbeTrendChart.destroy(); window._fbeTrendChart = null; }
-  { const g = document.getElementById('fbeTrendGrain'); if (g) g.textContent = monthly ? 'รายเดือน' : 'รายวัน'; }
-  makeChart('fbeTrendChart', 'line', labels, datasets, { scales: { y: { ticks: { color: chartTickColor(), font: { family: 'Sarabun', size: 10 }, callback: v => fmt(v), maxTicksLimit: 6 }, grid: { color: chartGridColor() }, border: { display: false } } } });
-}
-
-function fbeThaiDateShort(isoDate) {
-  const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-  const d = new Date(isoDate + 'T00:00:00');
-  return `${d.getDate()} ${months[d.getMonth()]}`;
-}
-
-function renderFbePostTypeBreakdown() {
-  return;   // (2026-11-03) ประเภทโพสต์ย้ายไปอยู่ในแถบตัวเลข (โพสต์) · กล่องนี้เป็นตารางแยกตามเพจ (วาดใน renderFbeKpis)
-  const byType = {};
-  fbePostCountCache.forEach(r => { byType[r.post_type] = (byType[r.post_type] || 0) + r.post_count; });
-  const total = Object.values(byType).reduce((a, b) => a + b, 0) || 1;
-  const typeColorMap = { reel: COLORS[5], video: COLORS[1], photo: COLORS[1], album: COLORS[4], status: '#9090a8' };
-  const typeLabels = { reel: 'Reel', video: 'วิดีโอ', photo: 'รูปภาพ', album: 'อัลบั้ม', status: 'สถานะ' };
-
-  const rows = Object.entries(byType).sort((a, b) => b[1] - a[1]);
-  document.getElementById('fbePostTypeBreakdown').innerHTML = rows.length ? rows.map(([type, count]) => `
-    <div class="fbe-post-type-row">
-      <span style="width:8px;height:8px;border-radius:50%;background:${typeColorMap[type] || '#9090a8'};flex-shrink:0;"></span>
-      <span style="width:60px;">${typeLabels[type] || type}</span>
-      <div class="fbe-bar-track"><div class="fbe-bar-fill" style="width:${(count/total*100).toFixed(0)}%;background:${typeColorMap[type] || '#9090a8'};"></div></div>
-      <span style="font-family:'Sarabun',sans-serif;">${count}</span>
-    </div>
-  `).join('') : '<div class="empty" style="padding:16px 0;">ไม่มีโพสต์ในช่วงที่เลือก</div>';
-}
-
-let fbeActiveTagFilter = null; // null = ไม่กรอง, หรือ 'tag_want_to_buy'/'tag_service'/'tag_price'/'tag_quality'/'tag_is_question'
-
-function fbeToggleTagFilter(tagKey) {
-  fbeActiveTagFilter = (fbeActiveTagFilter === tagKey) ? null : tagKey;
-  renderFbeCommentSection();
-}
-
-// วิเคราะห์ sentiment คอมเมนต์แบบ keyword ง่ายๆ (ไม่ใช่ AI/NLP จริง — เป็นการเทียบคำในลิสต์ที่ตั้งไว้)
-// เพิ่ม/แก้คำได้ตรงนี้เลย ถ้าอยากได้แม่นยำกว่านี้ในอนาคตต้องต่อกับ AI API จริงฝั่ง Edge Function แทน
-const FBE_POSITIVE_WORDS = ['ดี','ชอบ','สวย','เยี่ยม','ประทับใจ','คุ้ม','พอใจ','โอเค','เจ๋ง','สุดยอด','น่ารัก','ขอบคุณ','รัก','ปัง','แนะนำ','เริ่ด','คุณภาพดี','ใช้ดี'];
-const FBE_NEGATIVE_WORDS = ['แย่','ไม่ดี','ผิดหวัง','ช้า','แพง','ปัญหา','เสียใจ','ไม่พอใจ','เสีย','พัง','หลอก','โกง','ผิด','บ่น','ร้องเรียน','ไม่คุ้ม','ไม่ชอบ'];
-function fbeSentimentOf(msg) {
-  if (!msg) return 'neutral';
-  const hasPos = FBE_POSITIVE_WORDS.some(w => msg.includes(w));
-  const hasNeg = FBE_NEGATIVE_WORDS.some(w => msg.includes(w));
-  if (hasPos && !hasNeg) return 'positive';
-  if (hasNeg && !hasPos) return 'negative';
-  return 'neutral';
-}
-
-function renderFbeCommentSection() {
-  const total = fbeCommentTagsCache.length;
-  const countTag = key => fbeCommentTagsCache.filter(c => c[key]).length;
-  const wantBuy = countTag('tag_want_to_buy');
-  const service = countTag('tag_service');
-  const price = countTag('tag_price');
-  const quality = countTag('tag_quality');
-  const question = countTag('tag_is_question');
-
-  // (2026-11-03) ตารางหัวข้อ (กดแถวเพื่อกรอง) · ความรู้สึก / คำที่พบบ่อย เป็นบรรทัดสั้น · คอมเมนต์ล่าสุดที่ควรตอบ
-  document.getElementById('fbeCommentSub').textContent = `${fmt(total)} คอมเมนต์${fbeActiveTagFilter ? ' · กรองอยู่ (กดหัวข้อเดิมซ้ำเพื่อยกเลิก)' : ''}`;
-  const ci = document.getElementById('fbeComInfo'); if (ci) ci.innerHTML = fbeInfoIcon('fbe-info-com', 'คอมเมนต์ของลูกค้าบนโพสต์ที่โพสต์ในช่วงวันที่เลือก · <b>ไม่รวม</b>คอมเมนต์ของเพจเอง<br>หัวข้อจับจากคำในคอมเมนต์ (1 คอมเมนต์อยู่ได้หลายหัวข้อ) · ความรู้สึกประมาณจากคำสำคัญ ไม่ใช่ AI วิเคราะห์');
-  const other = fbeCommentTagsCache.filter(c => !c.tag_want_to_buy && !c.tag_service && !c.tag_price && !c.tag_quality && !c.tag_is_question).length;
-  const topics = [['tag_want_to_buy', 'อยากซื้อ / สนใจ', wantBuy], ['tag_price', 'ถามราคา', price], ['tag_is_question', 'ถามเรื่องสินค้า', question], ['tag_quality', 'พูดถึงคุณภาพสินค้า', quality], ['tag_service', 'บริการ / การตอบ', service], [null, 'อื่น ๆ (ชม / ทั่วไป)', other]];
-  document.getElementById('fbeTagPills').innerHTML = topics.map(([k, l, n]) => { const on = k && fbeActiveTagFilter === k, sh = total ? n / total * 100 : 0;
-    return `<tr${k ? ` style="cursor:pointer;" onclick="fbeToggleTagFilter('${k}')"` : ''}${on ? ' class="fbe-on"' : ''}><td class="l">${on ? '<i class="ui-ic ic-search"></i> ' : ''}${l}</td><td class="num">${fmt(n)}</td><td class="l"><span class="sa-bar"><b style="width:${Math.min(100, sh).toFixed(1)}%;background:var(--ch-facebook,#1877F2);"></b></span>${Math.round(sh)}%</td></tr>`; }).join('');
-  const posCount = fbeCommentTagsCache.filter(c => fbeSentimentOf(c.message) === 'positive').length;
-  const negCount = fbeCommentTagsCache.filter(c => fbeSentimentOf(c.message) === 'negative').length;
-  const neuCount = total - posCount - negCount;
-  document.getElementById('fbeSentimentBar').innerHTML = total ? `ความรู้สึก: <span class="ui-chip up">บวก ${fmt(posCount)} · ${(posCount / total * 100).toFixed(0)}%</span> <span class="ui-chip">กลาง ${fmt(neuCount)}</span> <span class="ui-chip dn">ลบ ${fmt(negCount)} · ${(negCount / total * 100).toFixed(0)}%</span>` : '';
-
-  // กรองด้วย tag ที่เลือกไว้ (ถ้ามี) ก่อนไปคำนวณคำที่พบบ่อย + ลิสต์โพสต์
-  const scopedComments = fbeActiveTagFilter
-    ? fbeCommentTagsCache.filter(c => c[fbeActiveTagFilter])
-    : fbeCommentTagsCache;
-
-  const freq = fbeKeywordsCache.map(kw => ({
-    kw,
-    count: scopedComments.filter(c => c.message && c.message.includes(kw)).length
-  })).filter(x => x.count > 0).sort((a, b) => b.count - a.count).slice(0, 12);
-
-  const maxCount = freq.length ? freq[0].count : 1;
-  document.getElementById('fbeKeywordCloud').innerHTML = freq.length ? 'คำที่พบบ่อย: ' + freq.slice(0, 8).map(f => `<span class="ui-chip">${ttcEsc(f.kw)} ${fmt(f.count)}</span>`).join(' ') : '';
-  // คอมเมนต์ล่าสุดที่ควรตอบ (อยากซื้อ / ถามราคา / ถามเรื่องสินค้า) — ใหม่สุดก่อน
-  const need = scopedComments.filter(c => c.tag_want_to_buy || c.tag_price || c.tag_is_question).sort((a, b) => String(b.commented_at).localeCompare(String(a.commented_at))).slice(0, 8);
-  const tagOf = c => c.tag_price ? 'ถามราคา' : c.tag_want_to_buy ? 'อยากซื้อ' : 'ถามสินค้า';
-  document.getElementById('fbeToReply').innerHTML = need.map(c => `<a class="fbe-rep" href="https://www.facebook.com/${ttcEsc(c.post_id)}" target="_blank" rel="noopener"><span class="ui-chip">${tagOf(c)}</span><span class="fbe-rep-m">${ttcEsc(c.message || '—')}</span><span class="fbe-rep-t">${ttcEsc(String(c.commented_at || '').slice(5, 16).replace('T', ' '))}</span></a>`).join('') || '<div class="empty" style="padding:10px 0;">ไม่มีคอมเมนต์ที่ต้องตอบในช่วงนี้</div>';
-
-  const byPost = {};
-  scopedComments.forEach(c => { (byPost[c.post_id] = byPost[c.post_id] || []).push(c); });
-  fbePostListAll = Object.entries(byPost).sort((a, b) => b[1].length - a[1].length).slice(0, 300);
-  fbePostListPage = 1;
-
-  if (fbePostListAll.length === 0) {
-    document.getElementById('fbeTopCommentedPosts').innerHTML = `<div class="empty" style="padding:16px 0;">ไม่มีคอมเมนต์${fbeActiveTagFilter ? 'ที่ตรงกับแท็กนี้' : ''}ในช่วงที่เลือก</div>`;
-    document.getElementById('fbePostListPager').innerHTML = '';
-    return;
-  }
-
-  fbeRenderPostListPage(1);
-}
-
-let fbePostListAll = [];
-let fbePostListPage = 1;
-let FBE_PAGE_SIZE = pgSize();   // จำนวนแถวต่อหน้า — ใช้ค่ากลางที่ผู้ใช้เลือก (ตั้งได้ที่ตัวแบ่งหน้า)
-
-function fbeGoToPostListPage(n) {
-  fbePostListPage = n;
-  fbeRenderPostListPage(n);
-  document.getElementById('fbeTopCommentedPosts').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-}
-
-function fbeRenderPostListPage(pageNum) {
-  const totalPages = Math.ceil(fbePostListAll.length / FBE_PAGE_SIZE);
-  const start = (pageNum - 1) * FBE_PAGE_SIZE;
-  const pageItems = fbePostListAll.slice(start, start + FBE_PAGE_SIZE);
-
-  document.getElementById('fbeTopCommentedPosts').innerHTML = '<div class="empty" style="padding:16px 0;">กำลังโหลด...</div>';
-
-  const headers = { apikey: window.SUPABASE_ANON_KEY, Authorization: `Bearer ${authJwt()}` };
-  const postIds = pageItems.map(([pid]) => pid);
-  const idFilter = postIds.map(id => `"${id}"`).join(',');
-
-  Promise.all([
-    fetch(`${window.SUPABASE_URL}/rest/v1/social_posts?select=post_id,page_id,caption,permalink_url,post_type,posted_at,thumbnail_url&post_id=in.(${idFilter})`, { headers }).then(r => r.json()),
-    fetchAllRows(`${window.SUPABASE_URL}/rest/v1/social_post_metrics_daily?select=post_id,snapshot_date,reactions_total,shares_count&post_id=in.(${idFilter})&order=snapshot_date.desc,post_id.asc`, headers),
-  ]).then(([postsMeta, metricsRaw]) => {
-    const metaById = {}; (Array.isArray(postsMeta) ? postsMeta : []).forEach(p => metaById[p.post_id] = p);
-    // เอา snapshot ล่าสุดของแต่ละโพสต์ (ผลมาเรียง desc แล้ว หยิบตัวแรกที่เจอต่อ post_id พอ)
-    const metricById = {};
-    (Array.isArray(metricsRaw) ? metricsRaw : []).forEach(m => { if (!metricById[m.post_id]) metricById[m.post_id] = m; });
-    const pageNameById = {}; fbePagesCache.forEach(p => pageNameById[p.page_id] = p.page_name);
-
-    const tagLabel = c => c.tag_want_to_buy ? '<span style="color:var(--green);font-size:11px;">อยากซื้อ</span>'
-      : c.tag_price ? '<span style="color:var(--orange);font-size:11px;">ถามราคา</span>'
-      : c.tag_quality ? '<span style="color:var(--purple);font-size:11px;">คุณภาพสินค้า</span>'
-      : c.tag_is_question ? '<span style="color:var(--red);font-size:11px;">เป็นคำถาม</span>'
-      : '<span style="color:var(--text3);font-size:11px;">ทั่วไป</span>';
-
-    document.getElementById('fbeTopCommentedPosts').innerHTML = pageItems.map(([pid, comments], idx) => {
-      const meta = metaById[pid] || {};
-      const metric = metricById[pid] || {};
-      const pageName = pageNameById[meta.page_id] || '';
-      const engagementTotal = (metric.reactions_total || 0) + comments.length + (metric.shares_count || 0);
-      const postDate = meta.posted_at ? meta.posted_at.slice(0, 10) : null;
-      const thumb = meta.thumbnail_url
-        ? `<img loading="lazy" decoding="async" src="${meta.thumbnail_url}" class="fbe-post-thumb" onclick="event.stopPropagation(); window.open('${meta.permalink_url || '#'}','_blank');" onerror="this.style.display='none';">`
-        : '';
-      const rowId = `fbe-comments-${pageNum}-${idx}`;
-      const previewCount = 5;
-      const previewHtml = comments.slice(0, previewCount).map(c => `<div class="fbe-comment-row"><b>${(c.author_name||'(ไม่ทราบชื่อ)').replace(/</g,'&lt;')}</b> · ${fbeThaiDateShort(c.commented_at.slice(0,10))} — ${(c.message||'').replace(/</g,'&lt;')} ${tagLabel(c)}</div>`).join('');
-      const fullHtml = comments.map(c => `<div class="fbe-comment-row"><b>${(c.author_name||'(ไม่ทราบชื่อ)').replace(/</g,'&lt;')}</b> · ${fbeThaiDateShort(c.commented_at.slice(0,10))} — ${(c.message||'').replace(/</g,'&lt;')} ${tagLabel(c)}</div>`).join('');
-      return `
-        <div class="fbe-post-comment-item" onclick="this.classList.toggle('open')">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
-              ${thumb}
-              <div style="min-width:0;flex:1;">
-                <div style="font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${(meta.caption || '(ไม่มีข้อความ)').replace(/</g,'&lt;')}</div>
-                <div style="font-size:11px;color:var(--text3);margin-top:2px;">${pageName ? `<b style="color:var(--accent2);">${pageName}</b> · ` : ''}โพสต์: ${postDate ? fbeThaiDateShort(postDate) : '—'} · ${meta.post_type || ''}${meta.permalink_url ? ` · <a href="${meta.permalink_url}" target="_blank" style="color:var(--accent);" onclick="event.stopPropagation();">↗ ดูโพสต์</a>` : ''}</div>
-                <div style="font-size:11px;color:var(--text2);margin-top:2px;">${comments.length} คอมเมนต์ · ถูกใจ ${fmt(metric.reactions_total || 0)} · แชร์ ${fmt(metric.shares_count || 0)} · <b>Engagement รวม ${fmt(engagementTotal)}</b></div>
-              </div>
-            </div>
-            <span class="fbe-chevron">▾</span>
-          </div>
-          <div class="fbe-post-comment-body">
-            <div id="${rowId}-preview">
-              ${previewHtml}
-              ${comments.length > previewCount ? `<div style="padding-top:8px;"><button class="btn btn-ghost" style="font-size:11px;padding:4px 10px;" onclick="event.stopPropagation(); document.getElementById('${rowId}-preview').style.display='none'; document.getElementById('${rowId}-full').style.display='block';">▾ ดูคอมเมนต์ทั้งหมด (${comments.length})</button></div>` : ''}
-            </div>
-            <div id="${rowId}-full" style="display:none;">
-              ${fullHtml}
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-
-    // ปุ่มแบ่งหน้า
-    const pagerEl = document.getElementById('fbePostListPager');
-    if (totalPages <= 1) { pagerEl.innerHTML = ''; return; }
-    let pagerHtml = `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:12px;">`;
-    pagerHtml += `<button class="btn btn-ghost" ${pageNum === 1 ? 'disabled' : ''} onclick="fbeGoToPostListPage(${pageNum - 1})">‹ ก่อนหน้า</button>`;
-    const pageNumbers = [];
-    for (let i = 1; i <= totalPages; i++) {
-      if (i === 1 || i === totalPages || Math.abs(i - pageNum) <= 2) pageNumbers.push(i);
-      else if (pageNumbers[pageNumbers.length - 1] !== '...') pageNumbers.push('...');
-    }
-    pageNumbers.forEach(p => {
-      if (p === '...') { pagerHtml += `<span style="color:var(--text3);padding:0 4px;">...</span>`; return; }
-      pagerHtml += `<button class="btn ${p === pageNum ? 'btn-primary' : 'btn-ghost'}" style="min-width:32px;" onclick="fbeGoToPostListPage(${p})">${p}</button>`;
-    });
-    pagerHtml += `<button class="btn btn-ghost" ${pageNum === totalPages ? 'disabled' : ''} onclick="fbeGoToPostListPage(${pageNum + 1})">ถัดไป ›</button>`;
-    pagerHtml += `<span style="color:var(--text3);margin-left:8px;">หน้า ${pageNum}/${totalPages} · ทั้งหมด ${fmt(fbePostListAll.length)} โพสต์${fbePostListAll.length >= 300 ? ' (สูงสุด 300)' : ''}</span>${pgSizeSelectHtml("setPgSize(+this.value,'fbeGoToPostListPage')")}`;
-    pagerHtml += `</div>`;
-    pagerEl.innerHTML = pagerHtml;
-  });
 }
 
 // ===== TIKTOK HUB =====
@@ -8243,14 +7924,14 @@ function activeCols(page) {
   return metricState[page].order.filter(k => metricState[page].active[k]);
 }
 
-// ===== generic pager (สไตล์เดียวกับ fbePostListPager) =====
+// ===== generic pager =====
 // ===== การแบ่งหน้าตาราง (ใช้ร่วมกันทุกหน้า) =====
 // จำนวนแถวต่อหน้าเป็นค่ากลางค่าเดียว จำไว้ในเครื่อง (localStorage) — เปลี่ยนที่ตัวแบ่งหน้าไหนก็มีผลทุกตาราง
 const PAGE_SIZE_OPTIONS = [10, 20, 50, 100];
 function pgSize() { const v = parseInt(localStorage.getItem('tblPageSize') || '20'); return [10, 20, 50, 100].includes(v) ? v : 20; }   // ไม่อ้าง PAGE_SIZE_OPTIONS เพราะถูกเรียกก่อนบรรทัดนั้นทำงาน
 function setPgSize(v, gotoFnName) {
   localStorage.setItem('tblPageSize', String(v));
-  TTA_PAGE_SIZE = LS_PROMO_PAGE_SIZE = TTC_PAGE_SIZE = FBE_PAGE_SIZE = v;
+  TTA_PAGE_SIZE = LS_PROMO_PAGE_SIZE = TTC_PAGE_SIZE = v;
   if (gotoFnName && typeof window[gotoFnName] === 'function') window[gotoFnName](1);
   document.querySelectorAll('table').forEach(t => { if (t._pg) { t._pg.page = 1; autoPageTable(t); } });
 }
