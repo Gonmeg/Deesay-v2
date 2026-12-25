@@ -189,16 +189,12 @@ body.light-theme .sa-hero .ui-metric, body.light-theme .sa-strip2 .ui-metric { b
 .sa-sum { font-size:16px; font-weight:700; color:var(--text); cursor:pointer; display:flex; align-items:center; gap:8px; }
 .sa-tbl th, .sa-tbl td { padding:9px 10px; } .sa-tbl .l { text-align:left; } .sa-tbl td small { display:block; margin-top:1px; color:var(--text3); font-size:12px; font-weight:400; }
 .sa-bar { display:inline-block; width:64px; height:6px; border-radius:3px; background:var(--bg3); vertical-align:middle; margin-right:8px; overflow:hidden; } .sa-bar b { display:block; height:100%; border-radius:3px; background:var(--ch-shopee); }
-.nb-export { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); font-size:13px; font-weight:600; color:var(--text); }
-.crm-chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; } .crm-chips:empty { display:none; }
 .fbe-mini { margin-top:10px; font-size:13px; color:var(--text3); display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
 .fbe-sub { font-size:13px; font-weight:700; color:var(--text); margin:4px 0 8px; display:flex; gap:8px; align-items:center; }
 tr.fbe-on > td { background:color-mix(in srgb, var(--ch-facebook, #1877F2) 10%, transparent); }
 .fbe-rep { display:flex; align-items:center; gap:10px; padding:8px 4px; border-bottom:1px solid var(--row-border); color:var(--text); text-decoration:none; font-size:13px; }
 .fbe-rep:hover { background:var(--bg3); } .fbe-rep-m { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .fbe-rep-t { color:var(--text3); font-size:12px; white-space:nowrap; }
 .fbe-ptbl { width:100%; } .fbe-ptbl th, .fbe-ptbl td { padding:8px 6px; } .fbe-ptbl td.l { white-space:normal; min-width:120px; }
-.flow-chip { display:inline-flex; align-items:center; gap:6px; padding:4px 10px; border-radius:999px; background:var(--bg3); color:var(--text); font-size:13px; cursor:pointer; border:1px solid var(--border); }
-.flow-chip:hover { border-color:var(--bad); } .flow-chip span { color:var(--text3) !important; font-size:11px !important; }
 /* (2026-11-25) CPAS ราย Ads · รายวัน (ท้ายหน้า Shopee Ads) */
 #tblShCpasAd th, #tblShCpasAd td { padding:7px 6px; text-align:center; vertical-align:middle; } #tblShCpasAd thead th { line-height:1.3; white-space:nowrap; }
 #tblShCpasAd thead tr:first-child th:first-child, #tblShCpasAd tr.cp-r > td:first-child, #tblShCpasAd tfoot td:first-child { text-align:left; }
@@ -872,7 +868,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.25-b"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.25-c"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1236,37 +1232,10 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
     </div>
     <div class="page" id="page-crm"><div id="crm-root"></div></div>   <!-- (2026-12-24) หน้าอยู่ใน crm.js -->
     <div class="page" id="page-neverbought">
-      <div class="card crm-filter" style="margin-bottom:16px;">
-        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-          <div style="font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;">สินค้าที่อยากขายให้ลูกค้าเก่า <span class="pr-i" data-tip="หาลูกค้า Facebook ที่เคยซื้อกับเรา แต่ยังไม่เคยซื้อสินค้าที่เลือกเลยสักครั้ง (ดูประวัติทั้งหมด ไม่จำกัดช่วงวันที่) · เลือกหลายตัว = ยังไม่เคยซื้อทุกตัวที่เลือก" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div>
-          <div style="position:relative;flex:1;min-width:200px;">
-            <input type="text" class="ls-input" id="nbProductSearch" placeholder="พิมพ์ชื่อสินค้าหรือรหัส เช่น แป้งดีเซ้ย์เอ็กซ์ตร้า / NDSP" oninput="debouncedFilterNbProductDropdown()" onfocus="showNbProductDropdown()" onblur="setTimeout(hideNbProductDropdown,200)" style="width:100%;padding:7px 12px;">
-            <div id="nbProductDropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--bg2);border:1px solid var(--border);border-radius:6px;max-height:220px;overflow-y:auto;z-index:999;margin-top:4px;box-shadow:0 4px 16px rgba(0,0,0,0.4);"></div>
-          </div>
-          <button class="btn btn-ghost" onclick="clearNbProduct()" id="nbProductClearBtn" style="display:none;">✕ ล้างตัวกรอง</button>
-        </div>
-        <div id="nbProductChips" class="crm-chips"></div>
-        <div id="nbExportBar" class="nb-export" style="display:none;"></div>
-      </div>
-      <div id="nb-empty-state" class="card" style="text-align:center;color:var(--text3);padding:40px;">
-        เลือกสินค้าที่อยากขายด้านบน ระบบจะหารายชื่อลูกค้าเก่าที่ยังไม่เคยซื้อสินค้านั้นให้ทันที
-      </div>
-      <section class="ui-metrics sa-hero" id="nb-kpis" style="display:none;grid-template-columns:repeat(3, minmax(0, 1fr)) !important;" aria-label="ตัวเลขหลัก"><div class="ui-metric is-static"><span class="ui-metric-l">ยังไม่เคยซื้อ</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">ยังซื้อกับเราใน 90 วัน</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div><div class="ui-metric is-static"><span class="ui-metric-l">ยอดซื้อสะสมเฉลี่ย</span><span class="ui-metric-v">—</span><span class="sa-md">&nbsp;</span></div></section>
-      <div class="card" id="nb-result-card" style="display:none;">
-        <div class="section-header">
-          <div class="section-title">รายชื่อลูกค้าที่ยังไม่เคยซื้อ <span class="sa-note">เรียงตามยอดซื้อสะสม · ลูกค้าที่ซื้อใน 90 วันมีป้ายสีเขียว</span></div>
-          <button class="btn btn-ghost" onclick="exportNbCSV(false)"><i class="ui-ic ic-dl"></i> Export CSV</button>
-        </div>
-        <div id="nb-display-note" style="font-size:11px;color:var(--text3);margin-bottom:8px;"></div>
-        <div class="table-wrap">
-          <table id="tblNb" data-no-page>
-            <thead><tr><th>#</th><th>เบอร์โทร</th><th>ชื่อลูกค้า</th><th>จำนวนออเดอร์ (ทั้งหมด)</th><th>ยอดซื้อสะสม</th><th>ซื้อล่าสุด</th></tr></thead>
-            <tbody id="tbodyNb"></tbody>
-          </table>
-        </div>
-        <div id="nbPager"></div>
-      </div>
+      <!-- (2026-12-25) หน้าลูกค้าที่ยังไม่ซื้อแบบใหม่ — โครงและตัวเลขวาดโดย neverbought.js -->
+      <div id="nb-root"></div>
     </div>
+
     <div class="page" id="page-skurev">
       <!-- (2026-11-05) หน้าแนวโน้มสินค้า — สร้างโดย skurev.js (โหลดครั้งแรกที่กดเมนู) · ข้อมูล = RPC sku_trend_page -->
       <div id="skurev-root"></div>
@@ -2011,7 +1980,6 @@ function debounce(fn, ms = 250) {
   return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
 }
 const debouncedFilterPtAddDropdown = debounce(() => filterPtAddDropdown());
-const debouncedFilterNbProductDropdown = debounce(() => filterNbProductDropdown());
 const debouncedTtaCreatorAndTable = debounce(() => { renderTtaCreatorSummary(); renderTtaTable(); });
 const debouncedRenderTtaCampaignTable = debounce(() => renderTtaCampaignTable());
 const debouncedTtaClipSearch = debounce(() => { ttaPage = 1; renderTtaTable(); });
@@ -4649,7 +4617,7 @@ async function ensureFbOrders() {
     } catch (e) { console.warn('fb_crm_exclusions', e.message); }
     // (2026-12-02) เบอร์โทรในไฟล์มี 2 แบบ (มี / ไม่มี 0 นำหน้า) → ทำเป็นแบบเดียว ลูกค้าคนเดียวไม่ถูกนับเป็น 2 คน (CRM / ซื้อซ้ำ / ลูกค้าไม่ซื้อซ้ำ)
     fbOrders.forEach(r => { r.phone = normThPhone(r.phone); });
-    _fbOrdersLoaded = true; _fbCustomerCache = null;
+    _fbOrdersLoaded = true;
   })();
   try { await _fbOrdersLoading; } finally { _fbOrdersLoading = null; }
 }
@@ -5728,147 +5696,23 @@ function renderGeo() {
   document.getElementById('upcountry-orders').textContent = fmt(upOrd) + ' ออเดอร์';
 }
 
-// ===== ลูกค้า Facebook cache ที่ใช้ร่วมกัน (CRM + ลูกค้าที่ยังไม่ซื้อ) =====
-// { phone: {name, orders, rev, lastDate, skus:Set} } — สร้างครั้งเดียว ไม่สแกน allData ใหม่ทุกครั้งที่คลิกเลือก/ลบสินค้า
-let _fbCustomerCache = null;
-
-function buildFbCustomerCache() {
-  const customers = {};
-  fbOrders.forEach(r => {   // เฟส 4
-    if (!r.phone || r.phone.length < 5 || !shouldIncludeRow(r)) return;
-    const phone = r.phone;
-    if (!customers[phone]) customers[phone] = { name: '', orders: 0, rev: 0, lastDate: '', skus: new Set() };
-    const c = customers[phone];
-    c.orders++;
-    c.rev += parseFloat(r.revenue) || 0;
-    if (!c.name && r.customer_name) c.name = r.customer_name;
-    if (!c.lastDate || (r.date && r.date > c.lastDate)) c.lastDate = r.date || '';
-    (r.sku_promotion || '').split('+').forEach(p => {
-      const sku = p.trim().replace(/x\d+$/i, '').trim().toUpperCase();
-      if (sku) c.skus.add(sku);
-    });
-  });
-  _fbCustomerCache = customers;
+// ===== ลูกค้าที่ยังไม่ซื้อ — (2026-12-25) หน้าแบบใหม่อยู่ใน neverbought.js (ใช้ข้อมูลลูกค้าชุดเดียวกับ crm.js) =====
+function loadNbJs() {
+  if (window.NbPage) return Promise.resolve();
+  return loadNbJs._p = loadNbJs._p || loadCrmJs().then(() => new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = 'neverbought.js?v=1'; s.onload = res; s.onerror = () => rej(new Error('โหลดหน้าลูกค้าที่ยังไม่ซื้อไม่สำเร็จ'));
+    document.body.appendChild(s);
+  })).catch(e => { loadNbJs._p = null; throw e; });
 }
-function getFbCustomerCache() {
-  if (!_fbCustomerCache) buildFbCustomerCache();
-  return _fbCustomerCache;
-}
-
-// ===== ลูกค้าที่ยังไม่ซื้อ (Facebook) — หน้าแยกต่างหาก =====
-let nbSelectedSKUs = [];
-
-function filterNbProductDropdown() {
-  const q = (document.getElementById('nbProductSearch')?.value || '').toLowerCase();
-  showNbProductDropdown();
-  const list = document.getElementById('nbProductDropdown');
-  if (!list) return;
-  const allSKUs = Object.keys(productsMap).length ? Object.keys(productsMap) :
-    [...new Set(allData.flatMap(r => (r.sku_promotion||'').split('+').map(s=>s.trim().replace(/x\d+$/i,'').trim()).filter(Boolean)))].sort();
-  const filtered = allSKUs.filter(sku => {
-    const thaiName = skuToName(sku).toLowerCase();
-    return (thaiName.includes(q) || sku.toLowerCase().includes(q)) && !nbSelectedSKUs.includes(sku);
-  });
-  list.innerHTML = filtered.slice(0,25).map(sku => `
-    <div onclick="addNbProduct('${sku}')" style="padding:8px 12px;cursor:pointer;border-bottom:1px solid var(--border);" onmouseover="this.style.background='var(--bg3)'" onmouseout="this.style.background=''">
-      <div style="font-size:13px;color:var(--text);">${skuToName(sku)}</div>
-      <div style="font-size:11px;color:var(--text3);font-family:'Sarabun',sans-serif;margin-top:1px;">${sku}</div>
-    </div>`).join('') || '<div style="padding:8px 12px;color:var(--text3);font-size:12px;">ไม่พบสินค้า</div>';
-}
-function showNbProductDropdown() { const l=document.getElementById('nbProductDropdown'); if(l) l.style.display='block'; }
-function hideNbProductDropdown() { const l=document.getElementById('nbProductDropdown'); if(l) l.style.display='none'; }
-
-function addNbProduct(sku) {
-  if (nbSelectedSKUs.includes(sku)) return;
-  nbSelectedSKUs.push(sku);
-  const inp = document.getElementById('nbProductSearch'); if (inp) inp.value = '';
-  renderNbProductChips();
-  filterNbProductDropdown();
-  renderNeverBoughtPage();   // (2026-11-03) แสดงผลทันที ไม่ต้องกดค้นหา
-}
-function removeNbProduct(sku) {
-  nbSelectedSKUs = nbSelectedSKUs.filter(s => s !== sku);
-  renderNbProductChips();
-  renderNeverBoughtPage();
-}
-function renderNbProductChips() {
-  const el = document.getElementById('nbProductChips'); if (!el) return;
-  el.innerHTML = nbSelectedSKUs.map(sku => `<span class="flow-chip" onclick="removeNbProduct('${sku}')" title="${sku} · กดเพื่อเอาออก">${skuToName(sku)} <span>✕</span></span>`).join('');
-  document.getElementById('nbProductClearBtn').style.display = nbSelectedSKUs.length ? 'inline-flex' : 'none';
-}
-function clearNbProduct() {
-  nbSelectedSKUs = [];
-  renderNbProductChips();
-  document.getElementById('nbProductClearBtn').style.display = 'none';
-  renderNeverBoughtPage();
-}
-
-// ลูกค้าที่เคยซื้อกับเรามาก่อน (Facebook) แต่ไม่เคยซื้อสินค้าที่เลือกไว้เลยสักครั้ง (ใช้ประวัติทั้งหมด ไม่จำกัดช่วงวันที่)
-function renderNeverBoughtPage() {
-  { const pg0 = document.getElementById('nbPager'); if (pg0) pg0.innerHTML = ''; }
-  const emptyEl = document.getElementById('nb-empty-state');
-  const kpiEl = document.getElementById('nb-kpis');
-  const resultEl = document.getElementById('nb-result-card');
-  if (nbSelectedSKUs.length && !fbPageReady('neverbought', renderNeverBoughtPage)) { emptyEl.style.display = 'block'; emptyEl.innerHTML = '<div class="empty">กำลังโหลดออเดอร์ Facebook (ครั้งแรกของ session)...</div>'; return; }
-  if (!nbSelectedSKUs.length) {
-    emptyEl.style.display = 'block';
-    kpiEl.style.display = 'none';
-    resultEl.style.display = 'none';
-    return;
-  }
-  emptyEl.style.display = 'none';
-  kpiEl.style.display = '';
-  resultEl.style.display = 'block';
-
-  if (!_fbCustomerCache) buildFbCustomerCache();
-  const customers = _fbCustomerCache;
-  const selectedUpper = nbSelectedSKUs.map(s => s.toUpperCase());
-
-  const totalCustomers = Object.keys(customers).length;
-  const neverBought = Object.entries(customers).filter(([, v]) => !selectedUpper.some(sku => v.skus.has(sku)))
-    .sort((a,b) => b[1].rev - a[1].rev);
-  const pct = totalCustomers ? (neverBought.length/totalCustomers*100).toFixed(1) : 0;
-  _nbFullResult = neverBought; // เก็บ full list ไว้ให้ export CSV ใช้ (ไม่จำกัดเหมือนที่โชว์บนจอ)
-
-  // (2026-11-03) แถบตัวเลข: ยังไม่เคยซื้อ · ในนั้นยังซื้อกับเราใน 90 วัน (ทักก่อน โอกาสสูงกว่า) · ยอดซื้อสะสมเฉลี่ย
-  const d90 = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10), active = neverBought.filter(([, v]) => (v.lastDate || '') >= d90).length;
-  const avgRev = neverBought.length ? neverBought.reduce((a, [, v]) => a + (+v.rev || 0), 0) / neverBought.length : 0;
-  const cellN = (label, value, sub, tip) => `<div class="ui-metric is-static"><span class="ui-metric-l">${label}${tip ? ` <span class="pr-i" data-tip="${tip}" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span>` : ''}</span><span class="ui-metric-v" data-fit>${value}</span><span class="sa-md"><span>${sub}</span></span></div>`;
-  kpiEl.innerHTML = cellN('ยังไม่เคยซื้อ', fmt(neverBought.length) + ' คน', `${pct}% ของลูกค้า Facebook ${fmt(totalCustomers)} คน`, 'ลูกค้าที่เคยซื้อกับเราอย่างน้อย 1 ครั้ง แต่ยังไม่เคยซื้อสินค้าที่เลือก · นับจากเบอร์โทร · ไม่รวมออเดอร์ยกเลิก / ตีกลับ')
-    + cellN('ยังซื้อกับเราใน 90 วัน', fmt(active) + ' คน', neverBought.length ? `${(active / neverBought.length * 100).toFixed(0)}% ของกลุ่มนี้ · ควรทักก่อน` : '&nbsp;', 'ในกลุ่มที่ยังไม่เคยซื้อ มีกี่คนที่ซื้อสินค้าอื่นกับเราภายใน 90 วันที่ผ่านมา (ยังเป็นลูกค้าที่เคลื่อนไหว)')
-    + cellN('ยอดซื้อสะสมเฉลี่ย', fmt(avgRev), 'ต่อคน ในกลุ่มนี้');
-  if (window.UI && UI.fit) UI.fit();
-  const xb = document.getElementById('nbExportBar');
-  if (xb) { xb.style.display = neverBought.length ? '' : 'none';
-    xb.innerHTML = `<span>ส่งรายชื่อให้ทีม Ads</span><button class="btn btn-primary" onclick="exportNbCSV(true)"><i class="ui-ic ic-dl"></i> เฉพาะซื้อใน 90 วัน (${fmt(active)} คน)</button><button class="btn btn-ghost" onclick="exportNbCSV(false)"><i class="ui-ic ic-dl"></i> ทุกคน (${fmt(neverBought.length)} คน)</button><span class="pr-i" data-tip="ไฟล์ CSV มีคอลัมน์ &quot;phone (สำหรับ Facebook)&quot; เป็นเบอร์แบบ +66 อัปโหลดเป็น Custom Audience ใน Meta Ads ได้เลย (Meta จะเข้ารหัสเบอร์ให้เองตอนอัปโหลด)" style="font-size:11px;color:var(--text3);cursor:default;">ⓘ</span>`; }
-  // (2026-12-03) แบ่งหน้าแทนตัด 300 แถว (กติกา: รายการยาวแบ่งหน้า)
-  _nbList = neverBought; _nbD90 = d90; nbGo(1);
-}
-let _nbList = [], _nbPg = 1, _nbD90 = '';
-function nbGo(p) {
-  const per = pgSize(), pages = Math.max(1, Math.ceil(_nbList.length / per)); _nbPg = Math.min(Math.max(1, p), pages);
-  const off = (_nbPg - 1) * per, shown = _nbList.slice(off, off + per), d90 = _nbD90;
-  document.getElementById('tbodyNb').innerHTML = shown.length ? shown.map(([phone,v],i) => `
-    <tr>
-      <td>${off+i+1}</td><td>${phone}</td><td>${escHtml(v.name) || '—'}</td>
-      <td>${fmt(v.orders)}</td><td>${fmt(v.rev)}</td><td>${v.lastDate ? ((v.lastDate >= d90 ? '<span class="ui-chip up">' : '<span class="ui-chip">') + thDateShort(v.lastDate) + '</span>') : '—'}</td>
-    </tr>`).join('') : '<tr><td colspan="6" class="empty">ไม่มีลูกค้าที่เข้าเงื่อนไข</td></tr>';
-  document.getElementById('nb-display-note').textContent = '';
-  renderPagerHtml('nbPager', _nbPg, pages, 'nbGo');
-}
-
-// export ตรงจาก full array ที่คำนวณไว้ ไม่ใช่จากตารางบนจอที่โดนจำกัดไว้ 500 แถว
-let _nbFullResult = [];
-const thDateShort = iso => { const d = new Date(iso + 'T00:00:00'); return isNaN(d) ? iso : d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: '2-digit' }); };
-// (2026-11-03) หน้านี้ใช้ส่งรายชื่อให้ทีม Ads ยิงแอดต่อ: Export ได้ 2 แบบ (ทุกคน / เฉพาะซื้อใน 90 วัน) · มีคอลัมน์เบอร์แบบ +66 สำหรับอัปโหลด Facebook Custom Audience
-function exportNbCSV(onlyActive) {
-  const d90 = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
-  const list = _nbFullResult.filter(([, v]) => !onlyActive || (v.lastDate || '') >= d90);
-  const e164 = p => { const x = String(p || '').replace(/\D/g, ''); return x.startsWith('66') ? '+' + x : x.startsWith('0') ? '+66' + x.slice(1) : x ? '+66' + x : ''; };
-  const rows = [['phone (สำหรับ Facebook)', 'เบอร์โทร', 'ชื่อลูกค้า', 'จำนวนออเดอร์ (ทั้งหมด)', 'ยอดซื้อสะสม', 'ซื้อล่าสุด']];
-  list.forEach(([phone, v]) => rows.push([e164(phone), phone, v.name || '', v.orders, v.rev, v.lastDate || '']));
-  const prod = nbSelectedSKUs.map(skuToName).join('+').replace(/[\\/:*?"<>|]/g, '');
-  downloadCSV(rows, `ลูกค้ายังไม่ซื้อ_${prod}${onlyActive ? '_ซื้อใน90วัน' : ''}.csv`);
+async function renderNeverBoughtPage() {
+  const root = document.getElementById('nb-root');
+  try {
+    await loadNbJs(); if (currentPage !== 'neverbought') return;
+    window.NbPage.shell(root);
+    if (!fbPageReady('neverbought', renderNeverBoughtPage) || !giftSkusReady(() => { if (currentPage === 'neverbought') renderNeverBoughtPage(); })) return;
+    await window.NbPage.statusReady();
+    if (currentPage === 'neverbought') window.NbPage.render(root);
+  } catch (e) { console.error(e); root.innerHTML = `<div class="error-banner" style="display:block;">${escHtml(e.message || e)}</div>`; }
 }
 
 // ===== CRM — (2026-12-24) หน้าแบบใหม่อยู่ใน crm.js =====
@@ -7957,7 +7801,6 @@ async function idbSet(key, value) {
 
 function applySnapshot(snap) {
   allData = snap.allData || []
-  _fbCustomerCache = null // ข้อมูลใหม่มา ต้องสร้าง cache ลูกค้าใหม่รอบหน้าที่เข้าหน้านี้
   productsMap = snap.productsMap
   provinceRegionMap = snap.provinceRegionMap
   promotionsMap = snap.promotionsMap

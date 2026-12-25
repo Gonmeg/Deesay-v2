@@ -207,6 +207,7 @@ body .cr .cr-t tr:not([data-g]):not([data-p]):not(.hs):hover td{background:none}
     return [...a].sort((x, y) => { const p = f(x), q = f(y); return (typeof p === 'string' ? p.localeCompare(q, 'th') : p - q) * d || y.rev - x.rev || (x.p < y.p ? -1 : 1); });
   }
   const selTitle = I => { const s = S.sel; return s.g != null ? `${GRP[s.g][1]} ที่ซื้อในช่วง ${rng(I.o.from, I.o.to)}` : [s.r == null ? '' : ROWS[s.r][0], s.c == null ? '' : 'ซื้อล่าสุด ' + COLS[s.c][0]].filter(Boolean).join(' ') || 'ทั้งหมด'; };
+  const histRow = (c, n) => `<tr class="hs"><td colspan="${n}"><div class="cr-h"><span>วันที่</span><span>สินค้า</span><span>ยอดซื้อ</span>${[...c.o].reverse().slice(0, 10).map(o => `<span>${dY(o.d)}</span><span>${esc(itemTxt(o))}</span><span>${fmt(o.v)}</span>`).join('')}</div>${c.n > 10 ? `<small>แสดง 10 ออเดอร์ล่าสุด จากทั้งหมด ${fmt(c.n)} ออเดอร์</small>` : ''}</td></tr>`;
   function drawList(I) {
     const rows = I.rows = rowsOf(I), pages = Math.max(1, Math.ceil(rows.length / S.per)), st = I.gap != null, n = st ? 7 : 6; S.pg = Math.min(Math.max(1, S.pg), pages);
     $('lst').textContent = 'รายชื่อลูกค้า: ' + selTitle(I); $('lsn').textContent = fmt(rows.length) + ' คน';
@@ -217,7 +218,7 @@ body .cr .cr-t tr:not([data-g]):not([data-p]):not(.hs):hover td{background:none}
     const off = (S.pg - 1) * S.per;
     T.tBodies[0].innerHTML = rows.slice(off, off + S.per).map(c => { const l = c.o[c.o.length - 1], op = S.open === c.p, x = st ? status(I, c) : null, it = itemTxt(l);
       return `<tr data-p="${esc(c.p)}"${op ? ' class="on"' : ''}><td><button type="button" class="cr-nm" aria-expanded="${op}"><i>›</i><span>${esc(c.nm || 'ไม่ระบุชื่อ')}</span></button></td><td>${esc(c.p)}</td><td>${fmt(c.n)} ครั้ง</td><td><span class="cr-it" title="${esc(it)}">${esc(it)}</span><small>${dY(c.last)}</small></td><td><b>${fmt(c.rev)}</b></td><td>${fmt(c.ago)} วัน</td>${st ? `<td>${x ? x.late ? `<b>${x.t}</b>` : x.t : '—'}</td>` : ''}</tr>`
-        + (op ? `<tr class="hs"><td colspan="${n}"><div class="cr-h"><span>วันที่</span><span>สินค้า</span><span>ยอดซื้อ</span>${[...c.o].reverse().slice(0, 10).map(o => `<span>${dY(o.d)}</span><span>${esc(itemTxt(o))}</span><span>${fmt(o.v)}</span>`).join('')}</div>${c.n > 10 ? `<small>แสดง 10 ออเดอร์ล่าสุด จากทั้งหมด ${fmt(c.n)} ออเดอร์</small>` : ''}</td></tr>` : ''); }).join('') || `<tr><td colspan="${n}" class="empty" style="text-align:center">ไม่มีลูกค้าในกลุ่มนี้</td></tr>`;
+        + (op ? histRow(c, n) : ''); }).join('') || `<tr><td colspan="${n}" class="empty" style="text-align:center">ไม่มีลูกค้าในกลุ่มนี้</td></tr>`;
     renderPagerHtml('crmPager', S.pg, pages, 'crmDetGo');
     if (pages <= 1) document.getElementById('crmPager').innerHTML = rows.length > 10 ? `<div style="display:flex;margin-top:14px;font-size:12px;">${pgSizeSelectHtml('')}</div>` : '';
     const se = document.querySelector('#crmPager select'); if (se) { se.removeAttribute('onchange'); se.value = String(S.per); se.onchange = () => { S.per = +se.value || 10; S.pg = 1; S.open = null; drawList(I); }; }
@@ -321,5 +322,5 @@ body .cr .cr-t tr:not([data-g]):not([data-p]):not(.hs):hover td{background:none}
     I.prod = [...N.prod.values()].sort((a, b) => b.a + b.b - a.a - a.b || (a.k < b.k ? -1 : 1));
     drawMatrix(I); drawList(I); drawDaily(I); drawCohort(I); drawGroups(I); drawProd(I);
   }
-  window.CrmPage = { shell, render };
+  window.CrmPage = { shell, render, kit: { index, isGift, itemTxt, histRow, injectCss } };   // kit ใช้ร่วมกับ neverbought.js
 })();
