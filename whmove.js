@@ -1,6 +1,7 @@
 // whmove.js (2026-12-22) — หน้า Warehouse: รับเข้า / โอนคลัง (แทนการกรอกในชีทตัดสต็อก)
 // หน้าเดียว ลงเป็นรายการ (2026-12-23): กดเข้า / ออกทีละบรรทัด แต่ละบรรทัดบอกจาก / ไปที่เอง · โอนระหว่างช่องทาง = ออก จากช่องทาง ไปอีกช่องทาง · วางจาก Excel ได้
 // kind 'mt' = ของออกจากคลังที่ไม่มีออเดอร์: กดออก แล้วเลือกไปที่ = ขายออก (MT และตัวแทนมีในไฟล์ Facebook อยู่แล้ว ไม่ต้องกรอก)
+// kind 'waste' (2026-12-25) = ของเสีย: ตัดยอดคงเหลือ แต่ไม่นับเป็นยอดขายออก
 // เก็บที่ตาราง wh_move ผ่าน RPC wh_move_save / wh_move_day / wh_move_edit (สิทธิ์ wh_can_use) · แก้ / ยกเลิกเก็บแถวเดิมไว้
 // ช่วงทดลอง: ชีทยังเป็นตัวจริง ยอดที่ลงที่นี่ยังไม่เข้า inventory_movements (กันนับซ้ำ) · "มีอยู่ที่ต้นทาง" = ยอดตามชีทรอบล่าสุด
 (function () {
@@ -13,10 +14,10 @@
   const thd = s => { const [y, m, d] = s.split('-').map(Number); return `${d} ${TH_M[m - 1]} ${String(y + 543).slice(2)}`; };
   const info = (t, b) => `<span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>${t}</b><br>${b}</span></span>`;
   const CH = ['Online', 'TikTok', 'Marketplace', 'Dealer', 'Modern trade'], WH = ['01 - 111/53', '03 - พระราม2', '02 - 44/1'], LOC = [...WH, ...CH];
-  const QTY = 'จำนวน', IN = 'รับเข้า', FAC = 'โรงงาน', CUT = 'ขายออก', NON = '-';   // NON = รับเข้าโดยไม่ระบุที่มา (2026-12-24) ไม่หักยอดของที่ไหน เหมือนโรงงาน
+  const QTY = 'จำนวน', IN = 'รับเข้า', FAC = 'โรงงาน', CUT = 'ขายออก', BAD = 'ของเสีย', NON = '-';   // NON = รับเข้าโดยไม่ระบุที่มา (2026-12-24) ไม่หักยอดของที่ไหน เหมือนโรงงาน
   // ประเภทที่แสดง: รายการที่ผ่านคลัง = เข้า / ออกคลัง · ช่องทางถึงช่องทาง = โอน
-  const grp = x => x.kind === 'mt' ? 'mt' : x.kind === 'receive' || WH.includes(x.src) || WH.includes(x.dst) ? 'receive' : 'transfer';
-  const kindOf = x => x.kind === 'mt' ? 'ขายออก' : grp(x) === 'transfer' ? 'โอน' : x.kind === 'receive' || !WH.includes(x.src) ? 'รับเข้าคลัง' : 'ออกจากคลัง';
+  const grp = x => x.kind === 'mt' || x.kind === 'waste' ? x.kind : x.kind === 'receive' || WH.includes(x.src) || WH.includes(x.dst) ? 'receive' : 'transfer';
+  const kindOf = x => x.kind === 'mt' ? CUT : x.kind === 'waste' ? BAD : grp(x) === 'transfer' ? 'โอน' : x.kind === 'receive' || !WH.includes(x.src) ? 'รับเข้าคลัง' : 'ออกจากคลัง';
   let KEY = 'wh_move_draft', PKEY = 'wh_move_pending';   // + รหัสผู้ใช้ (เครื่องที่ใช้ร่วมกันไม่เห็นร่างของกัน)
   const blank = () => ({ sku: '', dir: 'in', wh: WH[0], loc: '', q: {} }), fresh = () => ({ note: '', rows: [blank()] });   // wh = ฝั่งที่ของเข้า (คลัง) / ฝั่งที่ของออก (คลังหรือช่องทาง) · loc = อีกฝั่ง (มาจากไหน / ไปที่ไหน)
   const C = { d: null, day: null, saved: [], pos: {}, names: {}, skus: [], flt: '', page: 1, size: 10, seq: 0, busy: false, pend: null, edit: null, got: 0 };
@@ -37,7 +38,7 @@
   // ร่างที่ยังไม่บันทึก เก็บในเครื่องนี้ (รีเฟรช / ปิดหน้าแล้วไม่หาย)
   const touch = () => { try { localStorage.setItem(KEY, JSON.stringify({ receive: C.d })); } catch (e) { /* */ } };
   // ร่างจากหน้าแบบเดิมที่มีหลายแท็บ (ถึง 2026-12-23) = แปลงเป็นบรรทัดในรายการนี้
-  const oldLine = (sku, src, dst, n) => ({ sku, ...(WH.includes(src) || (src && CH.includes(dst)) ? { dir: 'out', wh: src, loc: dst } : { dir: 'in', wh: dst, loc: src || FAC }), q: { [QTY]: String(n) } });
+  const oldLine = (sku, src, dst, n) => ({ sku, ...(WH.includes(src) || (src && (CH.includes(dst) || dst === BAD)) ? { dir: 'out', wh: src, loc: dst } : { dir: 'in', wh: dst, loc: src || FAC }), q: { [QTY]: String(n) } });
   const toList = (o, L, note) => { if (!L.length) return; if (!o.receive) o.receive = { note: '', rows: [] }; o.receive.rows = [...o.receive.rows.filter(r => r.sku || qn(r)), ...L]; if (note && !String(o.receive.note || '').includes(note)) o.receive.note = [o.receive.note, note].filter(Boolean).join(' · '); };
   // ขายออกจากช่องทาง (แท็บเดิมเลือกได้) ไม่มีในหน้านี้แล้ว = บอกว่ามีอะไรบ้าง ไม่หายเงียบ
   const noCut = (src, L) => { if (L.length) C.warn = `ร่างขายออกจาก ${src} ไม่ได้ย้ายมา: ${L.map(([s, n]) => `${s} × ${num(n)}`).join(', ')}`; };
@@ -50,11 +51,11 @@
   }
   // ชุดค้างส่งจากการเปิดหน้าครั้งก่อนที่เซิร์ฟเวอร์ปฏิเสธ = คืนเป็นร่างให้แก้
   function giveBack(a) {
-    const src = a.p_kind === 'receive' ? null : a.p_src, L = a.p_rows.map(r => a.p_kind === 'wh' ? { ...r, dst: r.cut ? CUT : r.dst } : { ...r, src, dst: a.p_kind === 'mt' ? CUT : r.dst }), bad = r => r.dst === CUT && !WH.includes(r.src), o = { receive: C.d };
+    const src = a.p_kind === 'receive' ? null : a.p_src, L = a.p_rows.map(r => a.p_kind === 'wh' ? { ...r, dst: r.cut ? CUT : r.waste ? BAD : r.dst } : { ...r, src, dst: a.p_kind === 'mt' ? CUT : r.dst }), bad = r => r.dst === CUT && !WH.includes(r.src), o = { receive: C.d };
     toList(o, L.filter(r => !bad(r)).map(r => oldLine(r.sku, r.nosrc ? NON : r.src, r.dst, r.qty)), a.p_note); noCut(src, L.filter(bad).map(r => [r.sku, r.qty]));
   }
-  // ฝั่งที่ของเข้า / ออก และอีกฝั่งที่เลือกได้ · ช่องทางคืนของเข้าคลัง = กดเข้า · ขายออกได้เฉพาะจากคลัง
-  const owns = dir => dir === 'out' ? [...WH, ...CH] : WH, locs = (dir, wh) => dir !== 'out' ? [NON, FAC, ...WH.filter(l => l !== wh), ...CH] : WH.includes(wh) ? [...WH.filter(l => l !== wh), ...CH, CUT] : CH.filter(l => l !== wh);
+  // ฝั่งที่ของเข้า / ออก และอีกฝั่งที่เลือกได้ · ช่องทางคืนของเข้าคลัง = กดเข้า · ขายออกได้เฉพาะจากคลัง · ของเสียตัดได้ทั้งจากคลังและช่องทาง (ของตีกลับกลับเข้าช่องทาง)
+  const owns = dir => dir === 'out' ? [...WH, ...CH] : WH, locs = (dir, wh) => dir !== 'out' ? [NON, FAC, ...WH.filter(l => l !== wh), ...CH] : WH.includes(wh) ? [...WH.filter(l => l !== wh), ...CH, CUT, BAD] : [...CH.filter(l => l !== wh), BAD];
   function restore() {
     let o = {}; try { o = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* */ }
     if (C.pend && !C.pend.back) { setPend({ ...C.pend, back: true }); delete o[C.pend.args.p_kind === 'wh' ? 'receive' : C.pend.args.p_kind]; }   // ร่างนี้คือชุดที่ค้างส่งอยู่ (เนื้อหาอยู่ใน C.pend) ไม่ย้ายมาซ้ำ และร่างอื่นที่ย้ายมาไม่โดนล้างตอนส่งสำเร็จ
@@ -66,7 +67,7 @@
   // ───── ตารางกรอก ─────
   const head = () => `<tr><th>#</th><th>เข้า / ออก</th><th class="l">สินค้า</th><th class="l">จาก ${iFrom}</th><th class="l">ไปที่</th><th>จำนวน (ชิ้น)</th><th>มีอยู่ ${iHave}</th><th>เหลือ ${iLeft}</th><th></th></tr>`;
   const iHave = info('มีอยู่', 'ยอดของคลังที่ของเข้า หรือคลัง / ช่องทางที่ของออก ตามชีทตัดสต็อกรอบล่าสุดที่ระบบดึงมา<br><b>ไม่รวม</b> รายการที่ลงในหน้านี้ (ช่วงทดลองยังใช้ชีทเป็นตัวจริง)');
-  const iFrom = info('จาก / ไปที่', '<b>เข้า</b> = ของเข้าคลัง เลือกว่ามาจากไหน (โรงงาน คลังอื่น หรือช่องทางที่คืนของ) ไม่ต้องการระบุให้เลือก <b>-</b> ระบบจะเพิ่มยอดคลังที่ของเข้าอย่างเดียว ไม่หักยอดจากที่ไหน ถ้าของมาจากคลังอื่นหรือช่องทาง ให้เลือกชื่อนั้น ยอดต้นทางจะได้ลดด้วย<br><b>ออก</b> = ของออกจากคลัง เลือกว่าไปที่ไหน (ช่องทาง หรือคลังอื่น)<br><b>โอนระหว่างช่องทาง</b> = กดออก แล้วเลือกช่องทางทั้งจากและไปที่ เช่น จาก Online ไปที่ TikTok ลงบรรทัดเดียว<br>ฝั่งคลังใส่ 111/53 ให้ก่อน เปลี่ยนได้<br>ของย้ายระหว่างคลัง ลงบรรทัดเดียว ระบบคิดให้ทั้ง 2 คลัง<br><b>ขายออก</b> = ของออกโดยไม่มีออเดอร์ในระบบ เช่น ของที่ออกจากพระราม2 โดยตรง ไม่ต้องลงของที่ขายทาง TikTok, Shopee, Lazada, Facebook, ตัวแทน และ Modern Trade เพราะระบบนับให้แล้ว');
+  const iFrom = info('จาก / ไปที่', '<b>เข้า</b> = ของเข้าคลัง เลือกว่ามาจากไหน (โรงงาน คลังอื่น หรือช่องทางที่คืนของ) ไม่ต้องการระบุให้เลือก <b>-</b> ระบบจะเพิ่มยอดคลังที่ของเข้าอย่างเดียว ไม่หักยอดจากที่ไหน ถ้าของมาจากคลังอื่นหรือช่องทาง ให้เลือกชื่อนั้น ยอดต้นทางจะได้ลดด้วย<br><b>ออก</b> = ของออกจากคลัง เลือกว่าไปที่ไหน (ช่องทาง หรือคลังอื่น)<br><b>โอนระหว่างช่องทาง</b> = กดออก แล้วเลือกช่องทางทั้งจากและไปที่ เช่น จาก Online ไปที่ TikTok ลงบรรทัดเดียว<br>ฝั่งคลังใส่ 111/53 ให้ก่อน เปลี่ยนได้<br>ของย้ายระหว่างคลัง ลงบรรทัดเดียว ระบบคิดให้ทั้ง 2 คลัง<br><b>ขายออก</b> = ของออกโดยไม่มีออเดอร์ในระบบ เช่น ของที่ออกจากพระราม2 โดยตรง ไม่ต้องลงของที่ขายทาง TikTok, Shopee, Lazada, Facebook, ตัวแทน และ Modern Trade เพราะระบบนับให้แล้ว<br><b>ของเสีย</b> = ของชำรุด หมดอายุ หรือลูกค้าเปิดใช้แล้ว เลือก <b>จาก</b> เป็นคลังหรือช่องทางที่ของนั้นอยู่ ยอดคงเหลือลดลง แต่ <b>ไม่รวม</b> ในยอดขายออก');
   const iLeft = info('เหลือ', 'ยอดของคลัง / ช่องทางในบรรทัดนั้น = มีอยู่ + เข้า − ออก ของสินค้าเดียวกันในรายการนี้ นับถึงบรรทัดนั้น (นับของเข้าก่อน)<br>สีแดง = ออกมากกว่ายอดในระบบ ช่วงทดลองยังบันทึกได้ ระบบจะถามยืนยันก่อน');
   function draw() {
     $('mvtNote').value = cur().note; $('mvtDay').textContent = C.day ? `วันที่ ${thd(C.day)}` : '';
@@ -75,7 +76,7 @@
     const it = (L, v, h) => L.length ? (h ? `<div class="ui-dd-h">${h}</div>` : '') + L.map(l => `<button type="button" class="ui-dd-item" data-v="${esc(l)}" aria-selected="${l === v}">${l === NON ? '- &nbsp;ไม่ระบุ' : esc(l)}</button>`).join('') : '';
     const dd = (cls, v, ph, lb, menu) => `<td class="l"><div class="ui-dd wh-sel mvt-loc ${cls}"><button type="button" class="ui-dd-btn${v ? '' : ' ph'}" aria-label="${lb}"><span>${esc(v || ph)}</span></button><div class="ui-dd-menu">${menu}</div></div></td>`;
     $('mvtBody').innerHTML = cur().rows.map((r, i) => { const L = locs(r.dir, r.wh), inn = r.dir === 'in', n = `บรรทัด ${i + 1}`;
-      const a = dd('loc', r.loc, inn ? 'เลือกว่ามาจากไหน' : 'เลือกว่าไปที่ไหน', (inn ? 'จาก ' : 'ไปที่ ') + n, it(L.filter(l => l === NON), r.loc, '') + it(L.filter(l => l === FAC || WH.includes(l)), r.loc, inn ? 'โรงงาน / คลัง' : 'คลัง') + it(L.filter(l => CH.includes(l)), r.loc, 'ช่องทาง') + it(L.filter(l => l === CUT), r.loc, 'สถานะ')), w = dd('own', r.wh, '', (inn ? 'ไปที่ ' : 'จาก ') + n, it(WH, r.wh, 'คลัง') + it(inn ? [] : CH, r.wh, 'ช่องทาง'));
+      const a = dd('loc', r.loc, inn ? 'เลือกว่ามาจากไหน' : 'เลือกว่าไปที่ไหน', (inn ? 'จาก ' : 'ไปที่ ') + n, it(L.filter(l => l === NON), r.loc, '') + it(L.filter(l => l === FAC || WH.includes(l)), r.loc, inn ? 'โรงงาน / คลัง' : 'คลัง') + it(L.filter(l => CH.includes(l)), r.loc, 'ช่องทาง') + it(L.filter(l => l === CUT || l === BAD), r.loc, 'สถานะ')), w = dd('own', r.wh, '', (inn ? 'ไปที่ ' : 'จาก ') + n, it(WH, r.wh, 'คลัง') + it(inn ? [] : CH, r.wh, 'ช่องทาง'));
       return `<tr data-i="${i}"><td class="no">${i + 1}</td><td><span class="wh-seg mvt-io" role="group" aria-label="เข้า / ออก บรรทัด ${i + 1}"><button type="button" data-io="in" class="${inn ? 'on' : ''}" aria-pressed="${inn}">เข้า</button><button type="button" data-io="out" class="${inn ? '' : 'on'}" aria-pressed="${!inn}">ออก</button></span></td><td class="l">${skuIn(r, i)}</td>`
         + (inn ? a + w : w + a)
         + `<td><input class="wh-in q" inputmode="numeric" data-c="${QTY}" value="${r.q[QTY] ? num(r.q[QTY]) : ''}" placeholder="0" autocomplete="off" aria-label="จำนวน บรรทัด ${i + 1}"></td><td class="hv"></td><td class="lf"></td><td>${xBtn(i)}</td></tr>`; }).join('');
@@ -118,7 +119,7 @@
 
   // ───── วางจาก Excel ─────
   const norm = s => String(s || '').toLowerCase().replace(/[\s./_-]/g, '');
-  const ALIAS = { ขายออก: CUT, ตัดสต็อก: CUT, ตัดสต๊อก: CUT, ตัดสต๊อค: CUT, ตัดสต็อค: CUT, เข้า: IN, รับเข้า: IN, รับเข้าชิ้น: IN, lazada: 'Marketplace', shopee24hr: 'Marketplace', shopeemall: 'Marketplace', รับเข้าจากโรงงาน: FAC, จากโรงงาน: FAC, โรงงาน: FAC, mt: 'Modern trade', moderntrade: 'Modern trade', shopee: 'Marketplace', shopeelazada: 'Marketplace', ตัวแทน: 'Dealer', ออนไลน์: 'Online', '01': WH[0], '03': WH[1], '02': WH[2], พระราม2: WH[1], '11153': WH[0], '441': WH[2], จำนวน: QTY, จำนวนชิ้น: QTY, qty: QTY };
+  const ALIAS = { ขายออก: CUT, ของเสีย: BAD, ชำรุด: BAD, เสีย: BAD, ตัดสต็อก: CUT, ตัดสต๊อก: CUT, ตัดสต๊อค: CUT, ตัดสต็อค: CUT, เข้า: IN, รับเข้า: IN, รับเข้าชิ้น: IN, lazada: 'Marketplace', shopee24hr: 'Marketplace', shopeemall: 'Marketplace', รับเข้าจากโรงงาน: FAC, จากโรงงาน: FAC, โรงงาน: FAC, mt: 'Modern trade', moderntrade: 'Modern trade', shopee: 'Marketplace', shopeelazada: 'Marketplace', ตัวแทน: 'Dealer', ออนไลน์: 'Online', '01': WH[0], '03': WH[1], '02': WH[2], พระราม2: WH[1], '11153': WH[0], '441': WH[2], จำนวน: QTY, จำนวนชิ้น: QTY, qty: QTY };
   const colOf = t => LOC.find(l => norm(l) === norm(t)) || ALIAS[norm(t)] || null;
   const qtyOf = v => { const w = String(v).trim().replace(/\.0+$/, ''), n = w.replace(/,/g, ''); return /^(\d+|\d{1,3}(,\d{3})+)$/.test(w) && /^\d{1,7}$/.test(n) && Number(n) <= 1000000 ? Number(n) : null; };
   const isTot = t => /^(รวม|total|มีอยู่|คงเหลือ|เหลือ|ชื่อ|สินค้า|name|product|หมายเหตุ|note|#|no\.?$|ลำดับ)/i.test(String(t).trim());   // คอลัมน์ที่ไม่ใช่ปลายทาง ข้ามได้
@@ -146,7 +147,7 @@
   function parseList(text) {
     const L = text.replace(/\r/g, '').split('\n').map(l => l.split('\t').map(c => c.trim())).filter(a => a.some(Boolean)), prev = last(), inWh = WH.includes(prev.wh) ? prev.wh : WH[0];
     if (!L.length) return { rows: [], err: ['ยังไม่มีข้อมูล'], n: 0, map: [] };
-    const h = L[0], hd = !h.some(c => known(c.toUpperCase())) && (h.some(c => /^(sku|รหัส|child)/i.test(c)) || !h.some(c => qtyOf(c) != null)), place = t => { const l = /^\d+$/.test(t) ? null : colOf(t); return l === FAC || l === CUT || LOC.includes(l) ? l : null; };
+    const h = L[0], hd = !h.some(c => known(c.toUpperCase())) && (h.some(c => /^(sku|รหัส|child)/i.test(c)) || !h.some(c => qtyOf(c) != null)), place = t => { const l = /^\d+$/.test(t) ? null : colOf(t); return l === FAC || l === CUT || l === BAD || LOC.includes(l) ? l : null; };
     const role = hd ? h.map(c => (ROLE.find(([, x]) => x.test(c)) || [])[0] || (colOf(c) === QTY ? 'qty' : colOf(c) === IN ? 'in' : '')) : [];
     const dirOf = c => /^(รับ)?เข้า$|^in$/i.test(c) ? 'in' : /^(เบิก|จ่าย)?ออก$|^out$/i.test(c) ? 'out' : '', lost = [];
     if (hd) h.forEach((c, i) => { if (!role[i] && !place(c) && !isTot(c) && L.slice(1).some(a => place(a[i] || ''))) lost.push(`${c ? `ไม่รู้จักคอลัมน์ "${c}"` : `คอลัมน์ที่ ${i + 1} ไม่มีชื่อ`} แต่มีชื่อคลัง / ช่องทางอยู่ ใช้หัวว่า จาก หรือ ไปที่`); });
@@ -178,12 +179,13 @@
         let x = nd || dir, f = A, t = B; if (f === NON && (x === 'out' || (t && !WH.includes(t)) || (!t && !x && prev.dir === 'out'))) f = ''; const one = P.length === 1 && !A && !B ? P[0] : '';
         if (one && WH.includes(one)) return bad(`มี ${one} ช่องเดียว ต้องบอกทั้งจากและไปที่`);
         if (f && t && CH.includes(f) && CH.includes(t)) x = 'out';   // ช่องทางถึงช่องทาง = ออกจากช่องทางแรก
-        if (!x) x = f && t ? (WH.includes(f) ? 'out' : 'in') : f ? (WH.includes(f) ? 'out' : 'in') : t ? (WH.includes(t) ? 'in' : 'out') : one === FAC ? 'in' : one === CUT ? 'out' : one ? '' : prev.dir;
+        if (!x && (t === CUT || t === BAD)) x = 'out';
+        if (!x) x = f && t ? (WH.includes(f) ? 'out' : 'in') : f ? (WH.includes(f) ? 'out' : 'in') : t ? (WH.includes(t) ? 'in' : 'out') : one === FAC ? 'in' : one === CUT || one === BAD ? 'out' : one ? '' : prev.dir;
         if (!x) return bad(`มี ${one} ช่องเดียว ต้องบอกว่าเข้าหรือออก`);
         if (one) { if (x === 'in') f = one; else t = one; }
         const wh = (x === 'in' ? t : f) || (x === 'in' ? inWh : prev.wh); let loc = (x === 'in' ? f : t) || ''; if (!f && !t && x === prev.dir) loc = prev.loc;
         if (!owns(x).includes(wh)) return bad(`"${x === 'in' ? 'เข้า' : 'ออก'}" แต่ ${wh} ไม่ใช่คลัง`);
-        if (loc && !locs(x, wh).includes(loc)) return bad(loc === FAC ? 'ของออกไปโรงงานไม่ได้' : loc === CUT ? 'ขายออกได้เฉพาะของที่ออกจากคลัง' : x === 'out' && WH.includes(loc) && CH.includes(wh) ? `ของจาก ${wh} เข้า ${loc} ให้ใส่เป็น เข้า` : `ต้นทางกับปลายทางเป็น ${loc} เหมือนกัน`);
+        if (loc && !locs(x, wh).includes(loc)) return bad(loc === FAC ? 'ของออกไปโรงงานไม่ได้' : loc === CUT ? 'ขายออกได้เฉพาะของที่ออกจากคลัง' : loc === BAD ? 'ของเสียใช้กับของออกเท่านั้น' : x === 'out' && WH.includes(loc) && CH.includes(wh) ? `ของจาก ${wh} เข้า ${loc} ให้ใส่เป็น เข้า` : `ต้นทางกับปลายทางเป็น ${loc} เหมือนกัน`);
         rows.push({ sku, dir: x, wh, loc, n });
       });
     });
@@ -231,7 +233,7 @@
       if (seen.has(key(r))) { toast(`${r.sku} จาก ${from(r)} ไป ${to(r)} มีมากกว่า 1 บรรทัด รวมเป็นบรรทัดเดียวก่อน`); focusCell(D.rows.indexOf(r), 'sku'); return; } seen.add(key(r));
       if (!qn(r)) { toast(`${r.sku} ยังไม่ได้กรอกจำนวน`); focusCell(D.rows.indexOf(r), QTY); return; }
     }
-    const rows = R.map(r => ({ sku: r.sku, src: [FAC, NON].includes(from(r)) ? null : from(r), ...(from(r) === NON ? { nosrc: true } : {}), ...(to(r) === CUT ? { dst: null, cut: true } : { dst: to(r) }), qty: qn(r) })); if (!rows.length) return;
+    const rows = R.map(r => ({ sku: r.sku, src: [FAC, NON].includes(from(r)) ? null : from(r), ...(from(r) === NON ? { nosrc: true } : {}), ...(to(r) === CUT ? { dst: null, cut: true } : to(r) === BAD ? { dst: null, waste: true } : { dst: to(r) }), qty: qn(r) })); if (!rows.length) return;
     const q = [];
     if (day !== ymd(new Date())) q.push(`ลงย้อนหลังเป็นวันที่ ${thd(day)}`);
     const sh = [...new Set(R.filter(r => ![FAC, NON].includes(from(r)) && net(r.sku, from(r)) < 0).map(r => `${r.sku} ที่ ${from(r)}`))];
