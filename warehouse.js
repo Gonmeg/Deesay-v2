@@ -65,11 +65,13 @@
     if (ya === yb) return `${da} ${DMON[ma - 1]} – ${db} ${DMON[mb - 1]} ${yb + 543}`;
     return `${da} ${DMON[ma - 1]} ${ya + 543} – ${db} ${DMON[mb - 1]} ${yb + 543}`;
   }
-  function mkRange(id, toId, btnId) {
+  //   (2026-12-26) opt.all = มีตัวเลือก "ทั้งหมด" (ไม่กรองวันที่ ค่าว่าง) · opt.m0 = เดือนแรกที่เลือกได้ — ใช้กับแท็บติดตามพัสดุ (whtrack.js)
+  function mkRange(id, toId, btnId, opt = {}) {
+    const M0 = opt.m0 || WH_M0;
     const inp = document.getElementById(id), inp2 = document.getElementById(toId); if (!inp || !inp2 || inp._day) return; inp._day = true;
     const dd = document.createElement('div'); dd.className = 'ui-dd drp wh-day wh-rng'; dd.id = id + 'Dd';
     dd.innerHTML = `<button class="ui-dd-btn drp-btn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span></span></button>
-      <div class="ui-dd-menu drp-menu"><div class="drp-l"><div class="ui-dd-h">ช่วงลัด</div>${RNGP.map(([k, l]) => `<button class="ui-dd-item" type="button" data-p="${k}">${l}</button>`).join('')}</div>
+      <div class="ui-dd-menu drp-menu"><div class="drp-l"><div class="ui-dd-h">ช่วงลัด</div>${(opt.all ? [['all', 'ทั้งหมด'], ...RNGP] : RNGP).map(([k, l]) => `<button class="ui-dd-item" type="button" data-p="${k}">${l}</button>`).join('')}</div>
       <div class="drp-r"><div class="ui-dd-h">รายเดือน</div><div class="drp-mon"></div><div class="ui-dd-h">กำหนดเอง</div><div class="drp-custom"></div><button class="wh-btn pri sm drp-ok" type="button">ใช้ช่วงนี้</button></div></div>`;
     const host = inp.parentNode; host.insertBefore(dd, inp); if (host.style && host.style.width) host.style.width = '';
     const cu = dd.querySelector('.drp-custom'), dash = document.createElement('span'); dash.textContent = '–'; dash.style.color = 'var(--text3)';
@@ -79,16 +81,16 @@
     let last = '', yr = 0;
     const wholeMonth = (a, b) => { if (!a || !b || a.slice(8) !== '01' || a.slice(0, 7) !== b.slice(0, 7)) return ''; const [y, m] = a.split('-').map(Number); return b === ymdL(new Date(y, m, 0)) ? a.slice(0, 7) : ''; };
     const drawMon = sel => {
-      const max = ymdL(new Date()).slice(0, 7); if (!yr) yr = +((inp2.value || max).slice(0, 4)); const y = yr, minY = +WH_M0.slice(0, 4), maxY = +max.slice(0, 4);
+      const max = ymdL(new Date()).slice(0, 7); if (!yr) yr = +((inp2.value || max).slice(0, 4)); const y = yr, minY = +M0.slice(0, 4), maxY = +max.slice(0, 4);
       let h = `<div class="drp-yr"><button type="button" data-y="-1" ${y <= minY ? 'disabled' : ''} aria-label="ปีก่อน">‹</button><b>${y + 543}</b><button type="button" data-y="1" ${y >= maxY ? 'disabled' : ''} aria-label="ปีถัดไป">›</button></div><div class="drp-mg">`;
-      for (let m = 1; m <= 12; m++) { const k = y + '-' + String(m).padStart(2, '0'), ok = k >= WH_M0 && k <= max; h += `<button type="button" data-m="${k}"${ok ? '' : ' disabled'}${k === sel ? ' aria-selected="true"' : ''}>${DMON[m - 1]}</button>`; }
+      for (let m = 1; m <= 12; m++) { const k = y + '-' + String(m).padStart(2, '0'), ok = k >= M0 && k <= max; h += `<button type="button" data-m="${k}"${ok ? '' : ' disabled'}${k === sel ? ' aria-selected="true"' : ''}>${DMON[m - 1]}</button>`; }
       mon.innerHTML = h + '</div>';
     };
     const sync = () => {
       const a = inp.value, b = inp2.value, same = k => { const r = rngOf(k); return r && r[0] === a && r[1] === b; }, whole = wholeMonth(a, b);
       const hit = !a || !b || (whole && last === 'month') ? null : same(last) ? last : (RNGP.find(([k]) => same(k)) || [])[0] || null;
-      lab.textContent = !a || !b ? 'เลือกช่วงเวลา' : hit ? `${RNGP.find(([k]) => k === hit)[1]} · ${rngText(a, b)}` : whole ? `${DMON[+whole.slice(5) - 1]} ${+whole.slice(0, 4) + 543}` : rngText(a, b);
-      dd.querySelectorAll('.drp-l [data-p]').forEach(x => x.setAttribute('aria-selected', x.dataset.p === hit ? 'true' : 'false'));
+      lab.textContent = opt.all && !(a && b) ? (a ? 'ตั้งแต่ ' + rngText(a, a) : b ? 'ถึง ' + rngText(b, b) : 'ทั้งหมด') : !a || !b ? 'เลือกช่วงเวลา' : hit ? `${RNGP.find(([k]) => k === hit)[1]} · ${rngText(a, b)}` : whole ? `${DMON[+whole.slice(5) - 1]} ${+whole.slice(0, 4) + 543}` : rngText(a, b);
+      dd.querySelectorAll('.drp-l [data-p]').forEach(x => x.setAttribute('aria-selected', x.dataset.p === (a || b ? hit : 'all') ? 'true' : 'false'));
       drawMon(whole);
       const s = sb(); if (s) s.classList.toggle('dirty', inp._applied !== undefined && `${a}|${b}` !== inp._applied);   // เลือกกลับเป็นช่วงที่แสดงอยู่ = จุดแดงหาย
     };
@@ -97,7 +99,7 @@
     dd.querySelector('.drp-btn').onclick = () => { const open = !dd.classList.contains('is-open'); document.querySelectorAll('.wh-day.is-open').forEach(x => x.classList.remove('is-open')); dd.classList.toggle('is-open', open); if (open) { yr = 0; sync(); fitMenu(); } };
     const fitMenu = () => { const m = dd.querySelector('.drp-menu'); m.style.left = ''; m.style.right = ''; const r = dd.getBoundingClientRect(), main = dd.closest('.wh-main') || document.body, ml = main.getBoundingClientRect().left;
       if (r.right - m.offsetWidth < ml + 8) { m.style.left = '0'; m.style.right = 'auto'; } };
-    dd.querySelector('.drp-l').onclick = e => { const x = e.target.closest('[data-p]'); if (x) { const r = rngOf(x.dataset.p); set(r[0], r[1], x.dataset.p); } };
+    dd.querySelector('.drp-l').onclick = e => { const x = e.target.closest('[data-p]'); if (x) { const r = x.dataset.p === 'all' ? ['', ''] : rngOf(x.dataset.p); set(r[0], r[1], x.dataset.p); } };
     mon.onclick = e => { e.stopPropagation(); const y = e.target.closest('[data-y]'); if (y && !y.disabled) { yr += +y.dataset.y; drawMon(wholeMonth(inp.value, inp2.value)); return; }
       const m = e.target.closest('[data-m]'); if (m && !m.disabled) { const [yy, mm] = m.dataset.m.split('-').map(Number); set(ymdL(new Date(yy, mm - 1, 1)), ymdL(new Date(yy, mm, 0)), 'month'); } };
     dd.querySelector('.drp-ok').onclick = () => dd.classList.remove('is-open');
@@ -109,6 +111,7 @@
   if (!$('hisTo').value) $('hisTo').value = $('hisDate').value;
   [['stkDate', 'stkBtn'], ['upDate', 'upBtn']].forEach(([i, b]) => mkDay(i, b));
   [['sumDate', 'sumTo', 'sumBtn'], ['hisDate', 'hisTo', 'hisBtn']].forEach(([i, t, b]) => mkRange(i, t, b));
+  mkRange('tkD1', 'tkD2', '', { all: true });
 
   const S = { platform: 'tiktok', shop: 'all', admin: false, view: 'print', tab: 'ship', raw: [], rows: [], printed: {}, names: {}, sel: new Set(), page: 1, size: 500, round: '1', pat: new Set(), pats: [], patAll: 0, basket: '', car: '', prf: '', busy: false, pickTab: 'sku', counts: {}, cxIn: true };
   S.q = []; S.pf = ''; S.pt = ''; S.pay = ''; S.pages = new Set();   // (2026-12-14) การชำระเงิน (cod / paid) · เพจ Facebook เลือกได้หลายเพจ
@@ -682,10 +685,10 @@
     } catch (e) { failAll.push({ id: '-', error: 'รวมไฟล์ใบปะหน้าไม่ได้: ' + e.message }); }
     if (url && win) win.location.href = url; else if (win) win.close();
     S.printing = false;
-    $('dlg').innerHTML = `<h2>${action === 'ship' ? 'จัดส่ง + พิมพ์ใบปะหน้า' : 'พิมพ์ใบปะหน้าซ้ำ'} เสร็จแล้ว</h2><div class="s">${fmtDT(new Date())}</div>
+    $('dlg').innerHTML = `<h2>${action === 'ship' ? 'จัดส่ง + พิมพ์ใบปะหน้า' : 'พิมพ์ใบปะหน้าซ้ำ'}${okAll.length ? ' เสร็จแล้ว' : 'ไม่สำเร็จ'}</h2><div class="s">${fmtDT(new Date())}</div>
       <div class="wh-kp"><div><small>สำเร็จ</small><b>${num(okAll.length)}</b></div><div><small>ไม่สำเร็จ</small><b>${num(failAll.length)}</b></div></div>
       ${okAll.length ? `<div class="wh-note ok">ใบปะหน้า ${num(okAll.length)} คำสั่งซื้อ (${num(sheets)} แผ่น) เปิดในแท็บใหม่แล้ว ให้สั่งพิมพ์จากแท็บนั้น${sheets > okAll.length ? `<br>มี ${num(sheets - okAll.length)} แผ่นเป็นรายการสินค้าต่อ (ออเดอร์ที่มีสินค้า 3 รายการขึ้นไป) แผ่นนั้นมีเลขคำสั่งซื้อกำกับ ให้แปะคู่กับใบปะหน้าของออเดอร์เดียวกัน` : ''}${url ? ` · <a href="${url}" target="_blank" style="color:inherit">เปิดอีกครั้ง</a>` : ''}</div>` : ''}
-      ${failAll.length ? `<div class="wh-note err"><b>คำสั่งซื้อที่ไม่สำเร็จ</b><br>${failAll.map(f => `${esc(f.id)} — ${esc(f.error || '')}`).join('<br>')}</div>` : ''}
+      ${failAll.length ? `<div class="wh-note err"><b>คำสั่งซื้อที่ไม่สำเร็จ</b><br>${failAll.map(f => `${esc(f.id)} — ${esc(/CANCELLED/.test(f.error || '') ? 'คำสั่งซื้อถูกยกเลิกแล้ว ไม่ต้องจัดส่ง จึงพิมพ์ใบปะหน้าไม่ได้' : f.error || '')}`).join('<br>')}</div>` : ''}
       <div class="wh-act"><button class="wh-btn pri" id="doneBtn" type="button">ปิด</button></div>`;
     // (2026-11-24 แก้บั๊ก) ปิดกล่องผลการพิมพ์ด้วยวิธีไหนก็ตาม (ปุ่มปิด / คลิกพื้นหลัง) ต้องล้างที่เลือก + ดึงข้อมูลใหม่เสมอ
     //   เดิมคลิกพื้นหลังแล้วข้ามขั้นนี้ → ตัวเลข "พิมพ์แล้ว" ยังเป็นของเก่า (ยังไม่พิมพ์) และคำสั่งซื้อยังถูกเลือกค้างไว้ → น้องพิมพ์ซ้ำ

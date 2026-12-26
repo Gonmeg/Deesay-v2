@@ -25,7 +25,7 @@
     file: { tabs: [['chk', 'ต้องตรวจสอบ'], ['move', 'อยู่ระหว่างขนส่ง'], ['late', 'ล่าช้าผิดปกติ'], ['back', 'รอรับของคืน'], ['ok', 'ส่งสำเร็จ'], ['got', 'รับของคืนแล้ว']], chk: ['late', 'back'],
       pill: { move: ['อยู่ระหว่างขนส่ง', ''], late: ['ล่าช้าผิดปกติ', 'bad'], back: ['รอรับของคืน', 'cod'], ok: ['ส่งสำเร็จ', ''], got: ['รับของคืนแล้ว', ''] } },
   };
-  const ST = k => ({ rows: null, at: null, got: 0, err: '', busy: false, s: 'chk', shop: k === 'auto' ? 'tt' : '', pay: '', car: '', mon: '', view: 'list', sum: null, sumAt: 0, sumErr: '', sumBusy: false, sumOpen: new Set(), keep: null, q: [], page: 1, open: new Set(), ev: {} });
+  const ST = k => ({ rows: null, at: null, got: 0, err: '', busy: false, s: 'chk', shop: k === 'auto' ? 'tt' : '', pay: '', car: '', d1: '', d2: '', view: 'list', sum: null, sumAt: 0, sumErr: '', sumBusy: false, sumOpen: new Set(), keep: null, q: [], page: 1, open: new Set(), ev: {} });
   const X = { on: null, auto: ST('auto'), file: ST('file'), size: 25, cnt: null, up: false, bound: false };
   try { const n = Number(localStorage.getItem('wh_track_size')); if ([25, 50, 100, 500].includes(n)) X.size = n; } catch (e) {}
 
@@ -53,6 +53,7 @@
     c.sumBusy = false; if (c.sumAgain) { c.sumAgain = false; return loadSum(k, true); }
     if (X.on === k) draw();
   }
+  const dayOf = t => { if (!t) return ''; const d = D(t); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; };
   const monOf = t => { if (!t) return ''; const d = D(t); return `${d.getFullYear()}-${p2(d.getMonth() + 1)}`; };
   const monName = m => m ? `${MON[Number(m.slice(5)) - 1]} ${Number(m.slice(0, 4)) + 543}` : 'ไม่ระบุ';
   // ชื่อขนส่งแบบรวม (ใช้กับตัวกรองและสรุปรายเดือน) · ขนส่งเดียวกันเขียนต่างกันในแต่ละ Platform
@@ -69,7 +70,7 @@
   // ───── ตัวกรอง: ร้าน (แถบบน) + การชำระเงิน + ขนส่ง + เลข · ตัวเลขทุกปุ่มและไฟล์ Excel ตามตัวกรองนี้ ─────
   function pass(k, o, skip) {
     const c = X[k];
-    return shopHit(k, o.shop, c.shop) && (skip === 'pay' || !c.pay || (c.pay === 'cod') === !!o.cod) && (skip === 'car' || !c.car || carN(o.car) === c.car) && (skip === 'mon' || !c.mon || monOf(o.t) === c.mon)
+    return shopHit(k, o.shop, c.shop) && (skip === 'pay' || !c.pay || (c.pay === 'cod') === !!o.cod) && (skip === 'car' || !c.car || carN(o.car) === c.car) && (!c.d1 || dayOf(o.t) >= c.d1) && (!c.d2 || (o.t && dayOf(o.t) <= c.d2))
       && (!c.q.length || c.q.some(q => o.id.toUpperCase().includes(q) || o.trk.toUpperCase().includes(q)));
   }
   const isDone = o => String(o.s).startsWith('d_'), inTab = (k, o, s) => s === 'chk' ? V[k].chk.includes(o.s) : s === 'done' ? isDone(o) : o.s === s;
@@ -86,11 +87,10 @@
   function drawFilters(k) {
     const c = X[k], pick = f => v => { c[f] = v; c.page = 1; c.open.clear(); draw(); };
     $('tkShopL').textContent = k === 'auto' ? 'Platform' : 'ร้าน';
-    dd('tkShop', k === 'auto' ? [['', 'ทุก Platform'], ['tt', 'TikTok'], ['sp', 'Shopee'], ['sm', 'Shopee Mall'], ['s24', 'Shopee 24hr']] : [['', 'ทุกร้าน'], ...FILES.map(s => [s, nameOf(s)])], c.shop, v => { c.shop = v; c.keep = null; c.car = ''; c.mon = ''; c.page = 1; c.open.clear(); draw(); });
-    const n = f => { const m = {}; let all = 0; (c.rows || []).forEach(o => { if (!inTab(k, o, c.s) || !pass(k, o, f)) return; const v = f === 'pay' ? (o.cod ? 'cod' : 'paid') : f === 'mon' ? monOf(o.t) : carN(o.car); m[v] = (m[v] || 0) + 1; all++; }); return [m, all]; };
-    const [pm, pa] = n('pay'), [cm, ca] = n('car'), [mm, ma] = n('mon');
-    if (c.mon && !mm[c.mon]) mm[c.mon] = 0;
-    dd('tkMon', [['', `ทั้งหมด · ${num(ma)}`], ...Object.keys(mm).sort().reverse().map(m => [m, `${monName(m)} · ${num(mm[m])}`])], c.mon, pick('mon'));
+    dd('tkShop', k === 'auto' ? [['', 'ทุก Platform'], ['tt', 'TikTok'], ['sp', 'Shopee'], ['sm', 'Shopee Mall'], ['s24', 'Shopee 24hr']] : [['', 'ทุกร้าน'], ...FILES.map(s => [s, nameOf(s)])], c.shop, v => { c.shop = v; c.keep = null; c.car = ''; c.d1 = c.d2 = ''; c.page = 1; c.open.clear(); draw(); });
+    const n = f => { const m = {}; let all = 0; (c.rows || []).forEach(o => { if (!inTab(k, o, c.s) || !pass(k, o, f)) return; const v = f === 'pay' ? (o.cod ? 'cod' : 'paid') : carN(o.car); m[v] = (m[v] || 0) + 1; all++; }); return [m, all]; };
+    const [pm, pa] = n('pay'), [cm, ca] = n('car');
+    if ($('tkD1').value !== c.d1 || $('tkD2').value !== c.d2) { $('tkD1').value = c.d1; $('tkD2').value = c.d2; if ($('tkD1')._daySync) $('tkD1')._daySync(); }
     dd('tkPay', [['', `ทั้งหมด · ${num(pa)}`], ['cod', `COD · ${num(pm.cod)}`], ['paid', `ชำระแล้ว · ${num(pm.paid)}`]], c.pay, pick('pay'));
     if (c.car && !cm[c.car]) cm[c.car] = 0;
     dd('tkCar', [['', `ทั้งหมด · ${num(ca)}`], ...Object.keys(cm).sort((a, b) => cm[b] - cm[a]).map(v => [v, `${v} · ${num(cm[v])}`])], c.car, pick('car'));
@@ -365,9 +365,11 @@
     $('tkSumBody').onclick = e => {
       const c = X[X.on], b = e.target.closest('.tk-go'), r = e.target.closest('.tk-ch');
       if (!b) { if (r) { const x = r.dataset.k; c.sumOpen[c.sumOpen.has(x) ? 'delete' : 'add'](x); draw(); } return; }
-      if (b.dataset.h) c.shop = b.dataset.h; Object.assign(c, { view: 'list', s: b.dataset.s, mon: b.dataset.m, car: b.dataset.c, pay: '', q: [], qt: '', page: 1 }); c.open.clear(); $('tkQ').value = ''; draw(); window.scrollTo(0, 0);
+      if (b.dataset.h) c.shop = b.dataset.h; Object.assign(c, { view: 'list', s: b.dataset.s, d1: b.dataset.m + '-01', d2: dayOf(new Date(+b.dataset.m.slice(0, 4), +b.dataset.m.slice(5), 0) / 1000), car: b.dataset.c, pay: '', q: [], qt: '', page: 1 }); c.open.clear(); $('tkQ').value = ''; draw(); window.scrollTo(0, 0);
       if (c.sumAt > c.got) load(X.on, true);   // สรุปใหม่กว่ารายการ = ดึงรายการใหม่ ให้จำนวนตรงกับที่กด
     };
+    // (2026-12-26) ช่วงวันที่สั่งซื้อ: ปุ่มเดียวกับสรุปการจัดส่ง (mkRange ใน warehouse.js) · กรองจากรายการที่โหลดแล้ว จึงเปลี่ยนทันทีเหมือนตัวกรองข้างๆ
+    ['tkD1', 'tkD2'].forEach(i => $(i).addEventListener('change', () => { if (!X.on) return; const c = X[X.on], a = $('tkD1').value, b = $('tkD2').value; if (a === c.d1 && b === c.d2) return; c.d1 = a; c.d2 = b; c.page = 1; c.open.clear(); draw(); }));
     $('tkGo').onclick = () => load(X.on, true); $('tkXls').onclick = excel; $('tkHis').onclick = history;
     $('tkUpB').onclick = () => { if (!X.up) $('tkUp').click(); };
     $('tkUp').onchange = e => { const f = [...e.target.files]; e.target.value = ''; upload(f); };
@@ -375,7 +377,7 @@
   }
   function show(k, plat) {
     if (!X.bound) bind();
-    if (!X.on && k === 'auto' && X.auto.view === 'list' && /^(tiktok|shopee)$/.test(plat || '')) Object.assign(X.auto, { shop: plat === 'shopee' ? 'sp' : 'tt', mon: '', car: '', page: 1 });   // เปิดครั้งแรก = Platform ที่กำลังดูอยู่
+    if (!X.on && k === 'auto' && X.auto.view === 'list' && /^(tiktok|shopee)$/.test(plat || '')) Object.assign(X.auto, { shop: plat === 'shopee' ? 'sp' : 'tt', d1: '', d2: '', car: '', page: 1 });   // เปิดครั้งแรก = Platform ที่กำลังดูอยู่
     X.on = k; $('v-print').classList.add('tk-on'); $('tkQ').value = X[k].qt || ''; $('tkUpSt').textContent = '';
     draw(); load(k); if (X[k].view === 'sum') loadSum(k);
   }
