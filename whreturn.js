@@ -75,7 +75,7 @@
   const recv = f => sum(f.items, 'good') + sum(f.items, 'bad'), any = f => f.items.some(x => x.good !== '' || x.bad !== '');
   const prob = f => any(f) && (sum(f.items, 'bad') > 0 || (f.order && lack(f.items) > 0)), claimOn = f => f.claim === null ? prob(f) : f.claim;
   const autoRs = f => !any(f) ? '' : !recv(f) ? 'กล่องเปล่า' : f.order && lack(f.items) ? 'สินค้าไม่ครบ' : '';
-  const sday = f => f.sday || (f.edit ? f.day : C.day && C.day === C.to && !C.auto ? C.day : today());   // วันที่เข้าสต็อก: เลือกในฟอร์ม > วันเดียวที่แถบบน > วันนี้
+  const sday = f => f.sday || (f.edit ? f.day : C.day && C.day === C.to && !C.auto ? C.day : today());   // วันที่เข้าสต็อก: เลือกในฟอร์ม > วันเดียวที่แถบบน > วันนี้ · ตอนบันทึกใช้วันที่ที่แสดงในช่อง
   const reasonOf = f => f.reason || autoRs(f);
   function draw() {
     const f = C.f, b = $('retBody'); b.innerHTML = C.miss ? missHtml() : C.pick ? pickHtml() : f ? formHtml(f) : C.pend ? `<div class="wh-note err" style="margin-top:14px">รายการล่าสุด <b>${esc(C.pend.args.p_trk || C.pend.args.p_order || 'ไม่มีเลขพัสดุ')}</b> ยังไม่รู้ผลการบันทึก <button class="wh-link" type="button" id="retSave">ส่งอีกครั้ง</button></div>` : '';
@@ -124,13 +124,13 @@
     const lone = !C.f; setPend(null); if (err) { if (lone) reset(); calc(); toast('บันทึกไม่สำเร็จ: ' + err.message); return; }
     if (p.args.p_kind === 'got') { C.tab = 'day'; C.page = 1; }
     const next = p.rest; $('retQ').disabled = $('retGo').disabled = $('retNo').disabled = false; reset(); toast(j && j.dup ? 'รายการนี้บันทึกไว้แล้ว ไม่ลงซ้ำ' : p.msg); await reload();
-    if (next && !C.f && !C.miss && !$('retQ').value) { await find(next); if (C.pick && C.pick.L.every(o => (o.got || []).some(g => g.kind === 'got'))) reset(); }   // พัสดุเดียวหลายคำสั่งซื้อ: เปิดรายการที่เหลือต่อ
+    if (next && !C.f && !C.miss && !$('retQ').value) { await find(next); if (p.sday) { if (C.pick) C.pick.sday = p.sday; if (C.f && !C.f.same) { C.f.sday = p.sday; draw(); } } if (C.pick && C.pick.L.every(o => (o.got || []).some(g => g.kind === 'got'))) reset(); }   // พัสดุเดียวหลายคำสั่งซื้อ: เปิดรายการที่เหลือต่อ
   }
   async function save(kind) {
     if (C.busy) return; if (C.pend) return send(); const f = C.f; if (!f || C.finding) return; const lost = kind === 'lost';
     if (!C.day) { toast('รอโหลดข้อมูลก่อน'); return; } if (C.auto && C.day !== today()) await go(today(), today());   // เปิดหน้าค้างข้ามคืน
-    if (!f.edit && !f.sday && $('retDate')._applied !== `${$('retDate').value}|${$('retTo').value}`) { toast('เปลี่ยนวันที่แล้ว กดค้นหาก่อนบันทึก'); return; }
-    let day = sday(f); if (day < '2026-12-01' || day > plus(AHEAD)) { toast(`เลือกวันที่เข้าสต็อกล่วงหน้าได้ไม่เกิน ${AHEAD} วัน`); return; } if (lost && day > today()) day = today();
+    if (!f.edit && !f.sday && `${$('retDate').value}|${$('retTo').value}` !== `${C.day}|${C.to}`) { toast('เปลี่ยนวันที่แล้ว กดค้นหาก่อนบันทึก'); return; }
+    let day = $('retDay').value || sday(f); if (day < '2026-12-01' || day > plus(AHEAD)) { toast(`เลือกวันที่เข้าสต็อกล่วงหน้าได้ไม่เกิน ${AHEAD} วัน`); return; } if (lost && day > today()) day = today();
     if (!f.o && !f.shop) { toast('เลือกที่มาของสินค้า'); $('retSrc').querySelector('button').focus(); return; }
     const claim = lost || claimOn(f), trk = f.o ? f.trk : norm($('retTrk').value) || null;
     if (!lost && !recv(f) && !claim) { toast('ยังไม่ได้กรอกจำนวนที่รับคืน ถ้าเป็นกล่องเปล่าให้เลือกส่งเข้ารายการเคลม'); return; }
@@ -142,8 +142,8 @@
     if (!f.edit && day < today()) ask.push(`ลงย้อนหลังเป็นวันที่ ${thd(day)}`);
     if (ask.length) { C.busy = true; let ok = false; try { ok = await uiConfirm(lost ? 'ไม่ได้รับพัสดุ' : 'ยืนยันบันทึก', { text: ask.join(' · '), ok: 'บันทึก' }); } finally { C.busy = false; } if (!ok) return; }
     const rest = f.multi, pb = prob(f);
-    setPend({ rest, msg: lost ? 'ส่งเข้ารายการเคลมแล้ว' : `${f.edit ? 'แก้ไขแล้ว' : 'บันทึกแล้ว'} ${num(recv(f))} ชิ้น${day === today() ? '' : ` · เข้าสต็อกวันที่ ${thd(day)}`}`,
-      args: { p_batch: f.batch, p_day: day, p_kind: lost ? 'lost' : 'got', p_trk: trk || (lost && f.o.trk) || null, p_order: f.order, p_shop: f.shop || null, p_items: f.items.map(x => ({ sku: x.sku, sent: x.sent, good: Number(x.good) || 0, bad: Number(x.bad) || 0 })), p_reason: lost ? LOST : pb || claim || f.reason ? reasonOf(f) : null, p_note: f.note, p_claim: claim, p_replaces: f.rep, p_more: f.other.length > 0 } });
+    setPend({ rest, sday: f.sday, msg: lost ? 'ส่งเข้ารายการเคลมแล้ว' : `${f.edit ? 'แก้ไขแล้ว' : 'บันทึกแล้ว'} ${num(recv(f))} ชิ้น${day === today() ? '' : ` · เข้าสต็อกวันที่ ${thd(day)}`}`,
+      args: { p_batch: f.batch, p_day: day, p_kind: lost ? 'lost' : 'got', p_trk: trk || (lost && f.o.trk) || null, p_order: f.order, p_shop: f.shop || null, p_items: f.items.map(x => ({ sku: x.sku, sent: x.sent, good: Number(x.good) || 0, bad: Number(x.bad) || 0 })), p_reason: lost ? LOST : pb || claim || f.reason ? reasonOf(f) : null, p_note: f.note, p_claim: claim, p_replaces: f.rep, p_more: f.other.length > 0 || !!f.edit } });
     await send();
   }
 
@@ -162,7 +162,7 @@
   const WST = { ret: ['คืนถึงร้านแล้ว', 'cod', 3], paid: ['คืนเงินลูกค้าแล้ว', 'cod', 3], back: ['อยู่ระหว่างส่งคืน', '', 7] }, wst = r => WST[r.st] || WST.ret, late = r => days(r.at) > wst(r)[2];
   const filed = r => r.filed_day ? `<span class="wh-pill good">ยื่นแล้ว ${thd(r.filed_day)}</span>${r.filed_note ? `<span class="wh-sub fn">${esc(r.filed_note)}</span>` : ''}` : '<span class="wh-pill cod">รอยื่นเคลม</span>';
   const trkCell = (t, o) => `<td class="l"><b>${esc(t || '—')}</b><span class="wh-sub">${esc(o || 'ไม่มีคำสั่งซื้อ')}</span></td>`;
-  const one = () => C.day === C.to, rtx = () => one() ? thd(C.day) : C.day.slice(0, 7) === C.to.slice(0, 7) ? `${Number(C.day.slice(8))}–${thd(C.to)}` : `${thd(C.day)} – ${thd(C.to)}`;
+  const one = () => C.day === C.to, rtx = () => one() ? thd(C.day) : C.day.slice(8) === '01' && C.to === ymd(new Date(C.day.slice(0, 4), C.day.slice(5, 7), 0)) ? thd(C.day).slice(2) : C.day.slice(0, 7) === C.to.slice(0, 7) ? `${Number(C.day.slice(8))}–${thd(C.to)}` : `${thd(C.day)} – ${thd(C.to)}`;
   const list = () => { const L = all(C.tab).filter(r => (!C.shop || plat(r.shop) === C.shop) && (C.tab !== 'paid' || !C.mon || monOf(r) === C.mon)); return C.tab === 'paid' ? L.sort((a, b) => String(b.claim_day).localeCompare(String(a.claim_day))) : L; };
   function drawList() {
     const L = list(), w = C.tab === 'wait', cl = CT.includes(C.tab), T = C.tab, pages = Math.max(1, Math.ceil(L.length / C.size)); C.page = Math.min(Math.max(1, C.page), pages); const V = L.slice((C.page - 1) * C.size, C.page * C.size);
@@ -255,7 +255,7 @@
         if (e.key === 'Enter') { e.preventDefault(); if (L[n]) addSku(L[n].dataset.s); } if (e.key === 'Escape') { C.f.add = false; draw(); } return; }
       if (e.key === 'Enter' && i.dataset.k) { e.preventDefault(); const L = [...B.querySelectorAll('input.q')], n = L.indexOf(i); (L[n + 1] || $('retSave')).focus(); } });
     B.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || C.busy) return; const f = C.f, a = b.dataset.a;
-      if (b.id === 'retSave') { save(); return; } if (b.dataset.pick) { const P = C.pick; openOrder(P.L[b.dataset.pick], P.trk, P.trk || q.value); if (C.f && P.L.length > 1) C.f.multi = P.trk; return; }
+      if (b.id === 'retSave') { save(); return; } if (b.dataset.pick) { const P = C.pick; openOrder(P.L[b.dataset.pick], P.trk, P.trk || q.value); if (C.f && P.L.length > 1) C.f.multi = P.trk; if (C.f && P.sday && !C.f.same) { C.f.sday = P.sday; draw(); } return; }
       if (b.dataset.x) { f.items.splice(Number(b.dataset.x), 1); f.touched = true; draw(); return; }
       if (a === 'ord') find($('retOrd').value, C.miss.trk); if (a === 'free') openFree(C.miss.trk); if (a === 'add') { f.add = true; draw(); } if (a === 'clr') reset(); if (a === 'lost') save('lost');
       if (a === 'all') { f.items.forEach(x => { if (x.sent) { x.good = String(x.sent); x.bad = ''; } }); f.reason = ''; f.claim = null; f.touched = true; draw(); $('retSave').focus(); }
