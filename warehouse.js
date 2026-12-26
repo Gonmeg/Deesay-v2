@@ -688,6 +688,7 @@
     $('dlg').innerHTML = `<h2>${action === 'ship' ? 'จัดส่ง + พิมพ์ใบปะหน้า' : 'พิมพ์ใบปะหน้าซ้ำ'}${okAll.length ? ' เสร็จแล้ว' : 'ไม่สำเร็จ'}</h2><div class="s">${fmtDT(new Date())}</div>
       <div class="wh-kp"><div><small>สำเร็จ</small><b>${num(okAll.length)}</b></div><div><small>ไม่สำเร็จ</small><b>${num(failAll.length)}</b></div></div>
       ${okAll.length ? `<div class="wh-note ok">ใบปะหน้า ${num(okAll.length)} คำสั่งซื้อ (${num(sheets)} แผ่น) เปิดในแท็บใหม่แล้ว ให้สั่งพิมพ์จากแท็บนั้น${sheets > okAll.length ? `<br>มี ${num(sheets - okAll.length)} แผ่นเป็นรายการสินค้าต่อ (ออเดอร์ที่มีสินค้า 3 รายการขึ้นไป) แผ่นนั้นมีเลขคำสั่งซื้อกำกับ ให้แปะคู่กับใบปะหน้าของออเดอร์เดียวกัน` : ''}${url ? ` · <a href="${url}" target="_blank" style="color:inherit">เปิดอีกครั้ง</a>` : ''}</div>` : ''}
+      ${okAll.some(r => r.warn) ? `<div class="wh-note"><b>แจ้งเตือน: ตรวจสอบก่อนส่งพัสดุ</b><br>${okAll.filter(r => r.warn).map(r => `${esc(r.id)} — ${esc(r.warn)}`).join('<br>')}</div>` : ''}
       ${failAll.length ? `<div class="wh-note err"><b>คำสั่งซื้อที่ไม่สำเร็จ</b><br>${failAll.map(f => `${esc(f.id)} — ${esc(/CANCELLED/.test(f.error || '') ? 'คำสั่งซื้อถูกยกเลิกแล้ว ไม่ต้องจัดส่ง จึงพิมพ์ใบปะหน้าไม่ได้' : f.error || '')}`).join('<br>')}</div>` : ''}
       <div class="wh-act"><button class="wh-btn pri" id="doneBtn" type="button">ปิด</button></div>`;
     // (2026-11-24 แก้บั๊ก) ปิดกล่องผลการพิมพ์ด้วยวิธีไหนก็ตาม (ปุ่มปิด / คลิกพื้นหลัง) ต้องล้างที่เลือก + ดึงข้อมูลใหม่เสมอ
