@@ -54,7 +54,7 @@
   const WH_M0 = '2026-11';   // เดือนแรกที่มีประวัติการพิมพ์ในระบบ (23 พ.ย. 69)
   function rngOf(p) {
     const t = new Date(); t.setHours(0, 0, 0, 0); const y = t.getFullYear(), mo = t.getMonth(), m3 = new Date(t); m3.setMonth(m3.getMonth() - 3);
-    return ({ today: [ymdL(t), ymdL(t)], yesterday: [daysAgo(1), daysAgo(1)], '7d': [daysAgo(6), ymdL(t)], '30d': [daysAgo(29), ymdL(t)], thisMonth: [ymdL(new Date(y, mo, 1)), ymdL(t)],
+    return ({ tomorrow: [daysAgo(-1), daysAgo(-1)], today: [ymdL(t), ymdL(t)], yesterday: [daysAgo(1), daysAgo(1)], '7d': [daysAgo(6), ymdL(t)], '30d': [daysAgo(29), ymdL(t)], thisMonth: [ymdL(new Date(y, mo, 1)), ymdL(t)],
       lastMonth: [ymdL(new Date(y, mo - 1, 1)), ymdL(new Date(y, mo, 0))], '3m': [ymdL(m3), ymdL(t)], ytd: [`${y}-01-01`, ymdL(t)] })[p];
   }
   function rngText(a, b) {   // "7 ธ.ค. 2569" · "1–7 ธ.ค. 2569" · "1 พ.ย. – 7 ธ.ค. 2569"
@@ -65,13 +65,13 @@
     if (ya === yb) return `${da} ${DMON[ma - 1]} – ${db} ${DMON[mb - 1]} ${yb + 543}`;
     return `${da} ${DMON[ma - 1]} ${ya + 543} – ${db} ${DMON[mb - 1]} ${yb + 543}`;
   }
-  //   (2026-12-26) opt.all = มีตัวเลือก "ทั้งหมด" (ไม่กรองวันที่ ค่าว่าง) · opt.m0 = เดือนแรกที่เลือกได้ — ใช้กับแท็บติดตามพัสดุ (whtrack.js)
+  //   (2026-12-26) opt.all = มีตัวเลือก "ทั้งหมด" (ไม่กรองวันที่ ค่าว่าง) · opt.m0 = เดือนแรกที่เลือกได้ · opt.fut = เลือกวันล่วงหน้าได้ถึง max ของช่อง (หน้ารับสินค้าตีกลับ) — ใช้กับแท็บติดตามพัสดุ (whtrack.js)
   function mkRange(id, toId, btnId, opt = {}) {
-    const M0 = opt.m0 || WH_M0;
+    const M0 = opt.m0 || WH_M0, PS = opt.fut ? [['tomorrow', 'พรุ่งนี้'], ...RNGP] : RNGP;
     const inp = document.getElementById(id), inp2 = document.getElementById(toId); if (!inp || !inp2 || inp._day) return; inp._day = true;
     const dd = document.createElement('div'); dd.className = 'ui-dd drp wh-day wh-rng'; dd.id = id + 'Dd';
     dd.innerHTML = `<button class="ui-dd-btn drp-btn" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span></span></button>
-      <div class="ui-dd-menu drp-menu"><div class="drp-l"><div class="ui-dd-h">ช่วงลัด</div>${(opt.all ? [['all', 'ทั้งหมด'], ...RNGP] : RNGP).map(([k, l]) => `<button class="ui-dd-item" type="button" data-p="${k}">${l}</button>`).join('')}</div>
+      <div class="ui-dd-menu drp-menu"><div class="drp-l"><div class="ui-dd-h">ช่วงลัด</div>${(opt.all ? [['all', 'ทั้งหมด'], ...PS] : PS).map(([k, l]) => `<button class="ui-dd-item" type="button" data-p="${k}">${l}</button>`).join('')}</div>
       <div class="drp-r"><div class="ui-dd-h">รายเดือน</div><div class="drp-mon"></div><div class="ui-dd-h">กำหนดเอง</div><div class="drp-custom"></div><button class="wh-btn pri sm drp-ok" type="button">ใช้ช่วงนี้</button></div></div>`;
     const host = inp.parentNode; host.insertBefore(dd, inp); if (host.style && host.style.width) host.style.width = '';
     const cu = dd.querySelector('.drp-custom'), dash = document.createElement('span'); dash.textContent = '–'; dash.style.color = 'var(--text3)';
@@ -81,15 +81,15 @@
     let last = '', yr = 0;
     const wholeMonth = (a, b) => { if (!a || !b || a.slice(8) !== '01' || a.slice(0, 7) !== b.slice(0, 7)) return ''; const [y, m] = a.split('-').map(Number); return b === ymdL(new Date(y, m, 0)) ? a.slice(0, 7) : ''; };
     const drawMon = sel => {
-      const max = ymdL(new Date()).slice(0, 7); if (!yr) yr = +((inp2.value || max).slice(0, 4)); const y = yr, minY = +M0.slice(0, 4), maxY = +max.slice(0, 4);
+      const max = ((opt.fut && inp.max) || ymdL(new Date())).slice(0, 7); if (!yr) yr = +((inp2.value || max).slice(0, 4)); const y = yr, minY = +M0.slice(0, 4), maxY = +max.slice(0, 4);
       let h = `<div class="drp-yr"><button type="button" data-y="-1" ${y <= minY ? 'disabled' : ''} aria-label="ปีก่อน">‹</button><b>${y + 543}</b><button type="button" data-y="1" ${y >= maxY ? 'disabled' : ''} aria-label="ปีถัดไป">›</button></div><div class="drp-mg">`;
       for (let m = 1; m <= 12; m++) { const k = y + '-' + String(m).padStart(2, '0'), ok = k >= M0 && k <= max; h += `<button type="button" data-m="${k}"${ok ? '' : ' disabled'}${k === sel ? ' aria-selected="true"' : ''}>${DMON[m - 1]}</button>`; }
       mon.innerHTML = h + '</div>';
     };
     const sync = () => {
       const a = inp.value, b = inp2.value, same = k => { const r = rngOf(k); return r && r[0] === a && r[1] === b; }, whole = wholeMonth(a, b);
-      const hit = !a || !b || (whole && last === 'month') ? null : same(last) ? last : (RNGP.find(([k]) => same(k)) || [])[0] || null;
-      lab.textContent = opt.all && !(a && b) ? (a ? 'ตั้งแต่ ' + rngText(a, a) : b ? 'ถึง ' + rngText(b, b) : 'ทั้งหมด') : !a || !b ? 'เลือกช่วงเวลา' : hit ? `${RNGP.find(([k]) => k === hit)[1]} · ${rngText(a, b)}` : whole ? `${DMON[+whole.slice(5) - 1]} ${+whole.slice(0, 4) + 543}` : rngText(a, b);
+      const hit = !a || !b || (whole && last === 'month') ? null : same(last) ? last : (PS.find(([k]) => same(k)) || [])[0] || null;
+      lab.textContent = opt.all && !(a && b) ? (a ? 'ตั้งแต่ ' + rngText(a, a) : b ? 'ถึง ' + rngText(b, b) : 'ทั้งหมด') : !a || !b ? 'เลือกช่วงเวลา' : hit ? `${PS.find(([k]) => k === hit)[1]} · ${rngText(a, b)}` : whole ? `${DMON[+whole.slice(5) - 1]} ${+whole.slice(0, 4) + 543}` : rngText(a, b);
       dd.querySelectorAll('.drp-l [data-p]').forEach(x => x.setAttribute('aria-selected', x.dataset.p === (a || b ? hit : 'all') ? 'true' : 'false'));
       drawMon(whole);
       const s = sb(); if (s) s.classList.toggle('dirty', inp._applied !== undefined && `${a}|${b}` !== inp._applied);   // เลือกกลับเป็นช่วงที่แสดงอยู่ = จุดแดงหาย
@@ -112,6 +112,7 @@
   [['stkDate', 'stkBtn'], ['upDate', 'upBtn']].forEach(([i, b]) => mkDay(i, b));
   [['sumDate', 'sumTo', 'sumBtn'], ['hisDate', 'hisTo', 'hisBtn']].forEach(([i, t, b]) => mkRange(i, t, b));
   mkRange('tkD1', 'tkD2', '', { all: true });
+  mkRange('retDate', 'retTo', 'retBtn', { fut: true, m0: '2026-12' });
 
   const S = { platform: 'tiktok', shop: 'all', admin: false, view: 'print', tab: 'ship', raw: [], rows: [], printed: {}, names: {}, sel: new Set(), page: 1, size: 500, round: '1', pat: new Set(), pats: [], patAll: 0, basket: '', car: '', prf: '', busy: false, pickTab: 'sku', counts: {}, cxIn: true };
   S.q = []; S.pf = ''; S.pt = ''; S.pay = ''; S.pages = new Set();   // (2026-12-14) การชำระเงิน (cod / paid) · เพจ Facebook เลือกได้หลายเพจ
@@ -162,7 +163,7 @@
   }
 
   // (2026-12-17) รหัสที่ตั้งผิดใน Platform → รหัสจริง (ตาราง wh_sku_fix เช่น BODYBRUSH → TTBBR) ใช้ทั้งใบหยิบและยอดตัดสต๊อก · ฝั่งฐานข้อมูล wh_stock_out_put แปลงซ้ำอีกชั้น
-  const FIX = {}; let fixP = null;
+  const FIX = {}; let fixP = null;   // (2026-12-26) from_sku = 'เลขคำสั่งซื้อ:SKU' = แก้เฉพาะคำสั่งซื้อนั้น
   const fixReady = () => fixP || (fixP = Promise.resolve(Auth.client.from('wh_sku_fix').select('from_sku, to_sku')).then(({ data, error }) => { if (error) throw error; (data || []).forEach(r => { FIX[String(r.from_sku).toUpperCase()] = String(r.to_sku).toUpperCase(); }); }).catch(e => { fixP = null; console.warn('wh_sku_fix', e); }));
   const fx = c => FIX[c] || c;
   // ───── แปลงคำสั่งซื้อ: แตกรหัสชุด "AAAx1+BBBx2" เป็นสินค้าจริงทีละตัว ─────
@@ -177,7 +178,7 @@
   }
   function derive(o) {
     const parts = {};
-    (o.lines || []).forEach(l => { splitSku(l.sku).forEach(p => { parts[p.code] = (parts[p.code] || 0) + p.qty; }); });
+    (o.lines || []).forEach(l => { splitSku(l.sku).forEach(p => { const c = FIX[`${o.id}:${p.code}`] || p.code; parts[c] = (parts[c] || 0) + p.qty; }); });
     o.parts = parts; o.qty = Object.values(parts).reduce((a, b) => a + b, 0);
     // (2026-11-23) รูปแบบคำสั่งซื้อ = สินค้าทั้งหมดในออเดอร์ (SKU จริง × จำนวน) เรียงตามรหัส — ออเดอร์ที่สั่งเหมือนกันได้ค่าเดียวกัน
     o.pat = Object.keys(parts).sort().map(k => `${k} × ${parts[k]}`).join(' + ') || '(ไม่มีรายการสินค้า)';
