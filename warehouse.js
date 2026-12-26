@@ -149,7 +149,16 @@
     const r = await fetch(window.SUPABASE_URL + '/functions/v1/' + (fn || 'wh-labels'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + Auth.token(), apikey: window.SUPABASE_ANON_KEY }, body: JSON.stringify(body) });
     let j = null; try { j = await r.json(); } catch (e) {}
     if (!r.ok || !j || j.error) throw new Error((j && j.error) || ('เชื่อมต่อไม่ได้ (' + r.status + ')'));
+    if (body.action === 'cancelled') await cxFirst(j);
     return j;
+  }
+  // (2026-12-26) ยกเลิกหลังพิมพ์: ระบบหลังบ้านดูประวัติแค่ 7 วัน พิมพ์ซ้ำใบเก่าจึงได้เวลาพิมพ์เป็นวันนี้ → ใช้เวลาพิมพ์ครั้งแรกจริง (ไม่นับเป็นยอดออกของวันนี้)
+  //   พิมพ์ครั้งแรกเกิน 7 วัน และขนส่งรับไปแล้ว (ส่งไม่สำเร็จ / ตีกลับ) = ไม่ใช่ยกเลิกหลังพิมพ์ของช่วงนี้ ไม่แสดง
+  async function cxFirst(j) {
+    const L = (j.orders || []).filter(o => o.src === 'wh' && o.printed_at); if (!L.length) return;
+    const m = await Auth.rpc('wh_print_info', { p_ids: L.map(o => String(o.id)) }) || {}, old = Date.now() / 1000 - 7 * 86400, drop = new Set();
+    L.forEach(o => { const [, at, picked] = m[o.id] || []; if (!at || at * 1000 >= new Date(o.printed_at).getTime() - 1000) return; if (at < old && picked) drop.add(o); else o.printed_at = new Date(at * 1000).toISOString(); });
+    if (drop.size) j.orders = j.orders.filter(o => !drop.has(o));
   }
 
   // (2026-12-17) รหัสที่ตั้งผิดใน Platform → รหัสจริง (ตาราง wh_sku_fix เช่น BODYBRUSH → TTBBR) ใช้ทั้งใบหยิบและยอดตัดสต๊อก · ฝั่งฐานข้อมูล wh_stock_out_put แปลงซ้ำอีกชั้น
@@ -670,10 +679,19 @@
       try {
         const j = plat === 'shopee' ? await api({ action, order_ids: part, batch_id: batch, shop_of: Object.fromEntries(part.map(id => [id, shopOf[id]])) }, 'wh-shopee')
           : await api({ action, order_ids: part, batch_id: batch, doc: 'label_slip' });   // (2026-11-23) ใบปะหน้า + รายการสินค้าในหน้าเดียว (แบบ Seller Center)
-        (j.results || []).forEach(r => (r.ok ? okAll : failAll).push(r));
         if (j.pdf) { pdfs.push(b64ToU8(j.pdf)); sheets += j.pages || 0; }
+        const rs = j.results || [], bad = action === 'reprint' ? rs.filter(r => !r.ok).map(r => r.id) : [];
+        if (bad.length && batch) try {   // (2026-12-26) Platform ไม่ให้ใบปะหน้าแล้ว (ยกเลิก / มีคำขอค้าง) → ใช้ไฟล์ที่เก็บไว้ 30 วัน + แจ้งเตือน · ไม่มีไฟล์ = แจ้งไม่สำเร็จตามเดิม
+          const f = await api({ batch_id: batch, order_ids: bad }, 'wh-reprint');
+          if (f.pdf) { pdfs.push(b64ToU8(f.pdf)); sheets += f.pages || 0; }
+          (f.results || []).forEach(x => { const r = rs.find(y => y.id === x.id); if (r) Object.assign(r, { ok: true, error: null, warn: x.warn }); });
+        } catch (e) { console.warn('wh-reprint', e); }
+        rs.forEach(r => (r.ok ? okAll : failAll).push(r));
       } catch (e) { part.forEach(id => failAll.push({ id, ok: false, error: 'ไม่ได้รับคำตอบจากระบบ: ' + e.message + ' (ให้เช็คสถานะในแท็บรอเข้ารับก่อนกดซ้ำ)' })); }
     }
+    if (action === 'reprint' && okAll.some(r => !r.warn)) try {   // พิมพ์ได้ตามปกติแต่คำสั่งซื้อยกเลิกแล้ว = แจ้งเตือนเหมือนกัน
+      const m = await Auth.rpc('wh_print_info', { p_ids: okAll.map(r => String(r.id)) }) || {}; okAll.forEach(r => { if (!r.warn && (m[r.id] || [])[0]) r.warn = 'คำสั่งซื้อนี้ถูกยกเลิกแล้ว'; });
+    } catch (e) { console.warn('wh_print_info', e); }
     let url = '';
     try {
       if (pdfs.length === 1) url = URL.createObjectURL(new Blob([pdfs[0]], { type: 'application/pdf' }));
@@ -689,7 +707,7 @@
       <div class="wh-kp"><div><small>สำเร็จ</small><b>${num(okAll.length)}</b></div><div><small>ไม่สำเร็จ</small><b>${num(failAll.length)}</b></div></div>
       ${okAll.length ? `<div class="wh-note ok">ใบปะหน้า ${num(okAll.length)} คำสั่งซื้อ (${num(sheets)} แผ่น) เปิดในแท็บใหม่แล้ว ให้สั่งพิมพ์จากแท็บนั้น${sheets > okAll.length ? `<br>มี ${num(sheets - okAll.length)} แผ่นเป็นรายการสินค้าต่อ (ออเดอร์ที่มีสินค้า 3 รายการขึ้นไป) แผ่นนั้นมีเลขคำสั่งซื้อกำกับ ให้แปะคู่กับใบปะหน้าของออเดอร์เดียวกัน` : ''}${url ? ` · <a href="${url}" target="_blank" style="color:inherit">เปิดอีกครั้ง</a>` : ''}</div>` : ''}
       ${okAll.some(r => r.warn) ? `<div class="wh-note"><b>แจ้งเตือน: ตรวจสอบก่อนส่งพัสดุ</b><br>${okAll.filter(r => r.warn).map(r => `${esc(r.id)} — ${esc(r.warn)}`).join('<br>')}</div>` : ''}
-      ${failAll.length ? `<div class="wh-note err"><b>คำสั่งซื้อที่ไม่สำเร็จ</b><br>${failAll.map(f => `${esc(f.id)} — ${esc(/CANCELLED/.test(f.error || '') ? 'คำสั่งซื้อถูกยกเลิกแล้ว ไม่ต้องจัดส่ง จึงพิมพ์ใบปะหน้าไม่ได้' : f.error || '')}`).join('<br>')}</div>` : ''}
+      ${failAll.length ? `<div class="wh-note err"><b>คำสั่งซื้อที่ไม่สำเร็จ</b><br>${failAll.map(f => `${esc(f.id)} — ${esc(/CANCELLED/.test(f.error || '') ? action === 'ship' ? 'คำสั่งซื้อถูกยกเลิกแล้ว ไม่ต้องจัดส่ง' : 'คำสั่งซื้อถูกยกเลิกแล้ว และไม่มีไฟล์ใบปะหน้าเก็บไว้ (เก็บ 30 วันหลังพิมพ์จากหน้านี้)' : f.error || '')}`).join('<br>')}</div>` : ''}
       <div class="wh-act"><button class="wh-btn pri" id="doneBtn" type="button">ปิด</button></div>`;
     // (2026-11-24 แก้บั๊ก) ปิดกล่องผลการพิมพ์ด้วยวิธีไหนก็ตาม (ปุ่มปิด / คลิกพื้นหลัง) ต้องล้างที่เลือก + ดึงข้อมูลใหม่เสมอ
     //   เดิมคลิกพื้นหลังแล้วข้ามขั้นนี้ → ตัวเลข "พิมพ์แล้ว" ยังเป็นของเก่า (ยังไม่พิมพ์) และคำสั่งซื้อยังถูกเลือกค้างไว้ → น้องพิมพ์ซ้ำ
