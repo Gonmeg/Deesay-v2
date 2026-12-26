@@ -95,10 +95,10 @@
     r.cod = !r.ret && Number(r.cod_amount) > 0; r.age = ageOf(r.pickup_date);
     if (r.ret) r.st = 'rp';                                           // พัสดุตีกลับ (ขากลับ)
     else if (r.got != null) r.st = Math.abs(Number(r.got) - Number(r.cod_amount)) > 0.009 ? 'diff' : 'ok';
-    else if (r.ret_tracking || r.stock_tab || r.parcel_type === 'ตีกลับ') r.st = 'ret';            // ขาไปที่ Flash ส่งคืน หรือรับคืนเข้าสต็อกแล้ว (ชีทตีกลับ) = ไม่ต้องตามเงิน
+    else if (r.ret_tracking || r.stock_tab || r.parcel_type === 'ตีกลับ') r.st = 'ret';            // ขาไปที่ Flash ส่งคืน หรือรับคืนแล้ว (ชีทตีกลับ / หน้ารับสินค้าตีกลับ) = ไม่ต้องตามเงิน
     else if (!r.cod) r.st = 'nocod';
     else r.st = r.age > LATE ? 'late' : 'wait';
-    r.follow = r.st === 'diff' || (!r.claim && (r.st === 'late' || (r.st === 'ret' && !r.stock_tab)));   // Flash ส่งคืนแล้วแต่ร้านยังไม่ได้รับของ (ไม่อยู่ในชีทตีกลับ) = ยังต้องตาม · อยู่ในรายการเคลมแล้ว = ตามที่หน้ารับสินค้าตีกลับ
+    r.follow = r.st === 'diff' || (!r.claim && (r.st === 'late' || (r.st === 'ret' && !r.stock_tab)));   // Flash ส่งคืนแล้วแต่ร้านยังไม่ได้รับของ (ไม่อยู่ในชีทตีกลับ / หน้ารับสินค้าตีกลับ) = ยังต้องตาม · อยู่ในรายการเคลมแล้ว = ตามที่หน้ารับสินค้าตีกลับ
     return r;
   }
   const PILL = r => ({
@@ -106,7 +106,7 @@
     diff: `<span class="wh-pill bad">ยอดเข้าไม่ตรง ${Number(r.got) - Number(r.cod_amount) > 0 ? '+' : '−'}${n0(Math.abs(Number(r.got) - Number(r.cod_amount)))}</span>`,
     late: `<span class="wh-pill bad">ยังไม่เข้า · ${r.age} วัน</span>`,
     wait: `<span class="wh-pill">ยังไม่เข้า · ${r.age} วัน</span>`,
-    ret: `<span class="wh-pill ${r.stock_tab || r.claim ? 'cod' : 'bad'}">${r.stock_tab || r.claim ? 'ตีกลับ' : 'ตีกลับ · ยังไม่ได้รับของ'}</span><div class="wh-sub ell" title="${[r.ret_date ? 'Flash ส่งคืน ' + thd(r.ret_date) : '', r.stock_tab ? 'รับเข้าสต็อกแล้ว' : r.claim ? 'อยู่ในรายการเคลม' : 'ยังไม่อยู่ในชีทตีกลับ'].filter(Boolean).join(' · ')}">${[r.ret_date ? 'Flash ส่งคืน ' + thd(r.ret_date) : '', r.stock_tab ? 'รับเข้าสต็อกแล้ว' : r.claim ? 'อยู่ในรายการเคลม' : 'ยังไม่อยู่ในชีทตีกลับ'].filter(Boolean).join(' · ')}</div>`,
+    ret: `<span class="wh-pill ${r.stock_tab || r.claim ? 'cod' : 'bad'}">${r.stock_tab || r.claim ? 'ตีกลับ' : 'ตีกลับ · ยังไม่ได้รับของ'}</span><div class="wh-sub ell" title="${[r.ret_date ? 'Flash ส่งคืน ' + thd(r.ret_date) : '', r.stock_tab ? 'บันทึกรับคืนแล้ว' : r.claim ? 'อยู่ในรายการเคลม' : 'ยังไม่บันทึกรับคืน'].filter(Boolean).join(' · ')}">${[r.ret_date ? 'Flash ส่งคืน ' + thd(r.ret_date) : '', r.stock_tab ? 'บันทึกรับคืนแล้ว' : r.claim ? 'อยู่ในรายการเคลม' : 'ยังไม่บันทึกรับคืน'].filter(Boolean).join(' · ')}</div>`,
     rp: `<span class="wh-pill cod">พัสดุตีกลับ</span><div class="wh-sub">${r.orig_tracking ? 'ขาไป <span class="mono">' + esc(r.orig_tracking) + '</span>' : 'ไม่พบพัสดุขาไป'}</div>`,
     nocod: '<span class="wh-pill">ไม่เก็บเงินปลายทาง</span>',
   })[r.st];
@@ -235,7 +235,7 @@
   const ST_TX = { ok: 'เงินเข้าแล้ว', diff: 'ยอดเข้าไม่ตรง', late: 'ยังไม่เข้า (ค้างเกิน ' + LATE + ' วัน)', wait: 'ยังไม่เข้า', ret: 'ตีกลับ', retw: 'ตีกลับ · ยังไม่ได้รับของ', rp: 'พัสดุตีกลับ (ขากลับ)', nocod: 'ไม่เก็บเงินปลายทาง' };
   function download() {
     const L = curList(); if (!L.length) return;
-    const aoa = [['วันที่รับงาน', 'เลขพัสดุ', 'Order No. (Flash)', 'เลขคำสั่งซื้อ', 'เพจ', 'Parcel Type', 'สินค้า', 'COD', 'เงินเข้า', 'วันที่โอน', 'สถานะ', 'ค้าง (วัน)', 'พัสดุตีกลับ / ขาไป', 'รับเข้าสต็อก (ชีทตีกลับ)', 'เคลม', 'โน้ต', 'รายละเอียดโน้ต', 'ค่าขนส่ง', 'COD Fee', 'ห่างไกล', 'VAT COD', 'อื่น ๆ', 'ค่าส่งรวม']];
+    const aoa = [['วันที่รับงาน', 'เลขพัสดุ', 'Order No. (Flash)', 'เลขคำสั่งซื้อ', 'เพจ', 'Parcel Type', 'สินค้า', 'COD', 'เงินเข้า', 'วันที่โอน', 'สถานะ', 'ค้าง (วัน)', 'พัสดุตีกลับ / ขาไป', 'แหล่งที่บันทึกรับคืน', 'เคลม', 'โน้ต', 'รายละเอียดโน้ต', 'ค่าขนส่ง', 'COD Fee', 'ห่างไกล', 'VAT COD', 'อื่น ๆ', 'ค่าส่งรวม']];
     L.forEach(r => aoa.push([r.pickup_date, r.tracking, r.order_no || '', r.order_id || '', r.page || '', r.parcel_type || '', r.remark || '', +r.cod_amount, r.got != null ? +r.got : '', r.transfer_date || '', ST_TX[r.st === 'ret' && !r.stock_tab && !r.claim ? 'retw' : r.st], r.st === 'late' || r.st === 'wait' ? r.age : '', r.ret ? r.orig_tracking || '' : r.ret_tracking || '', r.stock_tab || '', r.claim ? CLM[r.claim][0] : '', r.note_kind ? NOTE[r.note_kind] : '', r.note || '', +r.freight, +r.cod_fee, +r.remote, +r.vat_cod, +r.other_fee + +r.return_fee, +r.total]));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'data');
     XLSX.writeFile(wb, `กระทบยอดCOD_Flash_${(FLT.find(x => x[0] === C.flt) || FLT[0])[1]}_${C.from}_${C.to}.xlsx`);
