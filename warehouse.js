@@ -149,7 +149,7 @@
     const r = await fetch(window.SUPABASE_URL + '/functions/v1/' + (fn || 'wh-labels'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + Auth.token(), apikey: window.SUPABASE_ANON_KEY }, body: JSON.stringify(body) });
     let j = null; try { j = await r.json(); } catch (e) {}
     if (!r.ok || !j || j.error) throw new Error((j && j.error) || ('เชื่อมต่อไม่ได้ (' + r.status + ')'));
-    if (body.action === 'cancelled') await cxFirst(j);
+    if (body.action === 'cancelled') await cxFirst(j).catch(e => { if (body.strict) throw e; console.warn('wh_print_info', e); });   // strict = ยอดออกของคลัง ห้ามใช้เวลาที่ยังไม่ได้แก้
     return j;
   }
   // (2026-12-26) ยกเลิกหลังพิมพ์: ระบบหลังบ้านดูประวัติแค่ 7 วัน พิมพ์ซ้ำใบเก่าจึงได้เวลาพิมพ์เป็นวันนี้ → ใช้เวลาพิมพ์ครั้งแรกจริง (ไม่นับเป็นยอดออกของวันนี้)
@@ -706,7 +706,7 @@
     $('dlg').innerHTML = `<h2>${action === 'ship' ? 'จัดส่ง + พิมพ์ใบปะหน้า' : 'พิมพ์ใบปะหน้าซ้ำ'}${okAll.length ? ' เสร็จแล้ว' : 'ไม่สำเร็จ'}</h2><div class="s">${fmtDT(new Date())}</div>
       <div class="wh-kp"><div><small>สำเร็จ</small><b>${num(okAll.length)}</b></div><div><small>ไม่สำเร็จ</small><b>${num(failAll.length)}</b></div></div>
       ${okAll.length ? `<div class="wh-note ok">ใบปะหน้า ${num(okAll.length)} คำสั่งซื้อ (${num(sheets)} แผ่น) เปิดในแท็บใหม่แล้ว ให้สั่งพิมพ์จากแท็บนั้น${sheets > okAll.length ? `<br>มี ${num(sheets - okAll.length)} แผ่นเป็นรายการสินค้าต่อ (ออเดอร์ที่มีสินค้า 3 รายการขึ้นไป) แผ่นนั้นมีเลขคำสั่งซื้อกำกับ ให้แปะคู่กับใบปะหน้าของออเดอร์เดียวกัน` : ''}${url ? ` · <a href="${url}" target="_blank" style="color:inherit">เปิดอีกครั้ง</a>` : ''}</div>` : ''}
-      ${okAll.some(r => r.warn) ? `<div class="wh-note"><b>แจ้งเตือน: ตรวจสอบก่อนส่งพัสดุ</b><br>${okAll.filter(r => r.warn).map(r => `${esc(r.id)} — ${esc(r.warn)}`).join('<br>')}</div>` : ''}
+      ${okAll.some(r => r.warn) ? `<div class="wh-note" style="color:var(--text);line-height:1.7"><b>แจ้งเตือน: ตรวจสอบสถานะก่อนส่งพัสดุ</b><br>${okAll.filter(r => r.warn).map(r => `${esc(r.id)} — ${esc(r.warn)}`).join('<br>')}</div>` : ''}
       ${failAll.length ? `<div class="wh-note err"><b>คำสั่งซื้อที่ไม่สำเร็จ</b><br>${failAll.map(f => `${esc(f.id)} — ${esc(/CANCELLED/.test(f.error || '') ? action === 'ship' ? 'คำสั่งซื้อถูกยกเลิกแล้ว ไม่ต้องจัดส่ง' : 'คำสั่งซื้อถูกยกเลิกแล้ว และไม่มีไฟล์ใบปะหน้าเก็บไว้ (เก็บ 30 วันหลังพิมพ์จากหน้านี้)' : f.error || '')}`).join('<br>')}</div>` : ''}
       <div class="wh-act"><button class="wh-btn pri" id="doneBtn" type="button">ปิด</button></div>`;
     // (2026-11-24 แก้บั๊ก) ปิดกล่องผลการพิมพ์ด้วยวิธีไหนก็ตาม (ปุ่มปิด / คลิกพื้นหลัง) ต้องล้างที่เลือก + ดึงข้อมูลใหม่เสมอ
@@ -856,7 +856,7 @@
   // (2026-12-07) ยกเลิกหลังพิมพ์ = ยังนับเป็นยอดออกของวันที่พิมพ์ (น้องลงตีกลับเอง) — Platform ตัดออกจากรายการจัดส่งของวันนั้น จึงเติมจากแท็บยกเลิกหลังพิมพ์ (ย้อนหลัง 7 วัน)
   async function cxLists() {
     if (STK.cxc && Date.now() - STK.cxc.at < FRESH) return STK.cxc.p;   // เก็บเป็น promise · หลายวันเรียกพร้อมกันดึงครั้งเดียว
-    const p = Promise.all([api({ action: 'cancelled', sc: true }), api({ action: 'cancelled', sc: true, shop: 'all' }, 'wh-shopee')]).then(([t, sp]) => ({ t: (t && t.orders) || [], p: (sp && sp.orders) || [] }));
+    const p = Promise.all([api({ action: 'cancelled', sc: true, strict: true }), api({ action: 'cancelled', sc: true, shop: 'all', strict: true }, 'wh-shopee')]).then(([t, sp]) => ({ t: (t && t.orders) || [], p: (sp && sp.orders) || [] }));
     STK.cxc = { at: Date.now(), p }; p.catch(() => { if (STK.cxc && STK.cxc.p === p) STK.cxc = null; });   // ดึงไม่ได้ = throw (ไม่เก็บค่าว่างไว้ · กันปิดวันโดยขาดยกเลิกหลังพิมพ์)
     return p;
   }
