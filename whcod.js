@@ -207,7 +207,7 @@
   const NOTE = { lost: 'สูญหาย', not_ours: 'ตีกลับไม่ใช่ของร้าน', claim: 'รอเคลม', other: 'อื่น ๆ' };   // เรื่องเคลมย้ายไปหน้ารับสินค้าตีกลับ
   const CLM = { open: ['รอเคลม', 'cod'], paid: ['ได้รับยอดเคลมแล้ว', 'good'], reject: ['เคลมไม่ได้', ''] };
   const noteHtml = r => r.claim   // เคลมอยู่ที่หน้ารับสินค้าตีกลับที่เดียว ที่นี่แสดงสถานะ
-    ? `<span class="wh-pill ${CLM[r.claim][1]}">${CLM[r.claim][0]}</span><button class="wh-link" type="button" data-claim="${esc(r.tracking)}" style="display:block;margin-top:2px">แสดงรายการเคลม</button>`
+    ? `<span class="wh-pill ${CLM[r.claim][1]}">${CLM[r.claim][0]}</span><button class="wh-link" type="button" data-claim="${esc(r.tracking)}" style="display:block;margin-top:2px">แสดงรายการเคลม</button>${r.note ? `<span class="wh-sub ell" title="${esc(r.note)}">${esc(r.note)}</span>` : ''}`
     : r.note_kind
     ? `<button class="cod-nt on" type="button" data-nt="${esc(r.tracking)}" title="${esc((r.note ? r.note + ' · ' : '') + String(r.note_by || '').split('@')[0] + (r.note_at ? ' · ' + thd(ymd(new Date(r.note_at))) : ''))}"><span class="wh-pill${r.note_kind === 'lost' ? ' bad' : r.note_kind === 'claim' ? ' cod' : ''}">${NOTE[r.note_kind]}</span>${r.note ? `<span class="wh-sub ell">${esc(r.note)}</span>` : ''}</button>`
     : `<button class="wh-btn sm" type="button" data-nt="${esc(r.tracking)}">+ โน้ต</button>`;
@@ -233,8 +233,8 @@
   const ST_TX = { ok: 'เงินเข้าแล้ว', diff: 'ยอดเข้าไม่ตรง', late: 'ยังไม่เข้า (ค้างเกิน ' + LATE + ' วัน)', wait: 'ยังไม่เข้า', ret: 'ตีกลับ', retw: 'ตีกลับ · ยังไม่ได้รับของ', rp: 'พัสดุตีกลับ (ขากลับ)', nocod: 'ไม่เก็บเงินปลายทาง' };
   function download() {
     const L = curList(); if (!L.length) return;
-    const aoa = [['วันที่รับงาน', 'เลขพัสดุ', 'Order No. (Flash)', 'เลขคำสั่งซื้อ', 'เพจ', 'Parcel Type', 'สินค้า', 'COD', 'เงินเข้า', 'วันที่โอน', 'สถานะ', 'ค้าง (วัน)', 'พัสดุตีกลับ / ขาไป', 'รับเข้าสต็อก (ชีทตีกลับ)', 'โน้ต', 'รายละเอียดโน้ต', 'ค่าขนส่ง', 'COD Fee', 'ห่างไกล', 'VAT COD', 'อื่น ๆ', 'ค่าส่งรวม']];
-    L.forEach(r => aoa.push([r.pickup_date, r.tracking, r.order_no || '', r.order_id || '', r.page || '', r.parcel_type || '', r.remark || '', +r.cod_amount, r.got != null ? +r.got : '', r.transfer_date || '', ST_TX[r.st === 'ret' && !r.stock_tab ? 'retw' : r.st], r.st === 'late' || r.st === 'wait' ? r.age : '', r.ret ? r.orig_tracking || '' : r.ret_tracking || '', r.stock_tab || '', r.note_kind ? NOTE[r.note_kind] : '', r.note || '', +r.freight, +r.cod_fee, +r.remote, +r.vat_cod, +r.other_fee + +r.return_fee, +r.total]));
+    const aoa = [['วันที่รับงาน', 'เลขพัสดุ', 'Order No. (Flash)', 'เลขคำสั่งซื้อ', 'เพจ', 'Parcel Type', 'สินค้า', 'COD', 'เงินเข้า', 'วันที่โอน', 'สถานะ', 'ค้าง (วัน)', 'พัสดุตีกลับ / ขาไป', 'รับเข้าสต็อก (ชีทตีกลับ)', 'เคลม', 'โน้ต', 'รายละเอียดโน้ต', 'ค่าขนส่ง', 'COD Fee', 'ห่างไกล', 'VAT COD', 'อื่น ๆ', 'ค่าส่งรวม']];
+    L.forEach(r => aoa.push([r.pickup_date, r.tracking, r.order_no || '', r.order_id || '', r.page || '', r.parcel_type || '', r.remark || '', +r.cod_amount, r.got != null ? +r.got : '', r.transfer_date || '', ST_TX[r.st === 'ret' && !r.stock_tab && !r.claim ? 'retw' : r.st], r.st === 'late' || r.st === 'wait' ? r.age : '', r.ret ? r.orig_tracking || '' : r.ret_tracking || '', r.stock_tab || '', r.claim ? CLM[r.claim][0] : '', r.note_kind ? NOTE[r.note_kind] : '', r.note || '', +r.freight, +r.cod_fee, +r.remote, +r.vat_cod, +r.other_fee + +r.return_fee, +r.total]));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'data');
     XLSX.writeFile(wb, `กระทบยอดCOD_Flash_${(FLT.find(x => x[0] === C.flt) || FLT[0])[1]}_${C.from}_${C.to}.xlsx`);
   }
