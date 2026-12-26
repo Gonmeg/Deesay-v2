@@ -742,10 +742,6 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
   
   .tr-tb tr.tr-gh { cursor:pointer; background:var(--row-sum); }
   /* (2026-10-20) ตารางยอดขายแยกตามช่องทาง TikTok: ตัวเลขชิดขวา · กลุ่มคอลัมน์แอดมีเส้นคั่น */
-  #tblTtOrderChannel { table-layout:fixed; width:100%; }
-  #tblTtOrderChannel th, #tblTtOrderChannel td { text-align:center; white-space:nowrap; font-variant-numeric:tabular-nums; }   /* (2026-10-21) หัวคอลัมน์กับตัวเลขอยู่ตรงกัน */
-  #tblTtOrderChannel th.l, #tblTtOrderChannel td.l { text-align:left; width:210px; }
-  #tblTtOrderChannel th { white-space:normal; line-height:1.35; vertical-align:bottom; }
   /* (2026-10-22 d) แผงที่มาของตัวเลขแบบสูตร (กระชับ) */
   .tr-mcs { display:flex; flex-wrap:wrap; gap:5px; margin:2px 0 10px; }
   .tr-mc { border:1px solid var(--border); border-radius:20px; padding:2px 10px; font-size:12px; background:var(--bg2); color:var(--text2); cursor:pointer; font-family:inherit; }
@@ -792,16 +788,11 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
   #tblShSys th { white-space:normal; line-height:1.35; vertical-align:bottom; }
   #tblShSys th.l, #tblShSys td.l { text-align:left; width:170px; }
   #tblShSys .tt-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:8px; vertical-align:middle; }
-  #tblTtOrderChannel tr.tt-grp td { background:var(--bg3); }
-  #tblTtOrderChannel td.tt-sub { padding-left:30px; color:var(--text2); }
-  #tblTtOrderChannel .tt-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:8px; vertical-align:middle; }
   .tt-vi span { display:flex; flex-direction:column; gap:1px; }
   .kp-tabs { display:inline-flex; background:var(--bg3); border-radius:10px; padding:3px; gap:2px; margin-bottom:14px; }
   .kp-tabs button { border:0; background:transparent; padding:6px 14px; font-size:13px; border-radius:8px; color:var(--text2); cursor:pointer; font-family:inherit; }
   .kp-tabs button.on { background:var(--bg2); color:var(--text); font-weight:700; box-shadow:0 1px 3px rgba(0,0,0,.12); }
   .tt-vi small { color:var(--text3); font-size:11px; font-weight:400; }
-  #tblTtOrderChannel .tt-gl { border-left:1px solid var(--border); } #tblTtOrderChannel th.tt-ad { color:#b45309; }
-  body:not(.light-theme) #tblTtOrderChannel th.tt-ad { color:#fbbf24; }
   #tblShSys .tt-gl { border-left:1px solid var(--border); } #tblShSys th.tt-ad { color:#b45309; }
   body:not(.light-theme) #tblShSys th.tt-ad { color:#fbbf24; }
   .tr-tb tr.tr-gh td { color:var(--text); font-weight:700; }
@@ -849,7 +840,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2026.12.25-e"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2026.12.26-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1268,47 +1259,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 
     <div class="page" id="page-fbengage"><div id="fe-root"></div></div>   <!-- (2026-12-25) หน้าอยู่ใน fbengage.js -->
 
-    <div class="page" id="page-tthub">
-      <!-- (2026-10-18) แม่แบบ 1: แผงตัวเลข (รวมค่า Ads + ROAS) · กราฟ · ตารางรายเพจ / ร้าน — วาดโดย sales.js -->
-      <div id="tthub-ov" style="margin-bottom:20px;"></div>
-      <div class="card" style="margin-bottom:20px;">
-          <div class="section-header"><div class="section-title">ยอดขายแยกตาม Order Channel</div></div>
-          <div class="table-wrap">
-            <table id="tblTtOrderChannel" class="tt-oc" data-no-sort data-no-page>
-              <thead><tr><th class="l">ช่องทาง</th><th>ยอดขาย</th><th>ออเดอร์</th><th>สัดส่วน</th><th class="tt-gl tt-ad">ค่า Ads</th><th class="tt-ad">ROAS</th><th class="tt-ad">%Ads</th><th class="tt-gl tt-ad">ยอดขายจาก Ads (TikTok)</th><th class="tt-ad">% ค่า Ads (TikTok นับ)</th></tr></thead>
-              <tbody id="tbodyTtOrderChannel"><tr><td colspan="9" class="empty">กำลังโหลด...</td></tr></tbody>
-            </table>
-          </div>
-        </div>
-
-      <div class="sa-ph" id="ttPromoDiv" style="margin:6px 0 10px;"><h2>สินค้าขายดี <span class="sa-scope">ตามรูปแบบที่ลูกค้าสั่งจริง (โปร / ชุด) และรายสินค้าเดี่ยว</span></h2></div>
-
-      <div class="card" style="margin-bottom:20px;">
-        <div class="section-header">
-          <div class="section-title">Top 20 Promotion (รูปแบบที่ลูกค้าสั่งจริง)</div>
-          <button class="btn btn-ghost" onclick="exportTable('tblTopSKUTt')"><i class="ui-ic ic-dl"></i> Export CSV</button>
-        </div>
-        <div class="table-wrap">
-          <table id="tblTopSKUTt">
-            <thead><tr><th>#</th><th onclick="setPromoSort('sku')" style="cursor:pointer;">Promotion (SKU) ⇅</th><th onclick="setPromoSort('name')" style="cursor:pointer;">ชื่อสินค้า (ไทย) ⇅</th><th onclick="setPromoSort('rev')" style="cursor:pointer;">ยอดขาย ⇅</th><th onclick="setPromoSort('ord')" style="cursor:pointer;">ออเดอร์ ⇅</th><th onclick="setPromoSort('aov')" style="cursor:pointer;">AOV ⇅</th><th onclick="setPromoSort('share')" style="cursor:pointer;">สัดส่วน % ⇅</th><th>vs ช่วงก่อน <span class="pr-i" data-tip="เทียบกับช่วงวันเดียวกันของเดือนก่อน เช่น เลือก 1–4 ธ.ค. เทียบกับ 1–4 พ.ย. · เลือกเต็มเดือน เทียบเต็มเดือนก่อน · ช่วงก่อนยาวเท่าวันที่ยอดเข้าครบ (แบบเดียวกับการ์ดด้านบน) · ★ NEW = ช่วงก่อนไม่มียอด">ⓘ</span></th><th>Ranking <span class="pr-i" data-tip="อันดับขึ้น / ลงกี่ขั้น เทียบกับอันดับในช่วงวันเดียวกันของเดือนก่อน · NEW = ช่วงก่อนไม่ติดอันดับ">ⓘ</span></th></tr></thead>
-            <tbody id="tbodyTopSKUTt"><tr><td colspan="9"><span class="skeleton" style="width:60%;"></span></td></tr></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="card" style="margin-bottom:20px;">
-        <div class="section-header">
-          <div class="section-title">Top 20 สินค้าเดี่ยว (จำนวนชิ้นที่ขาย)</div>
-          <button class="btn btn-ghost" onclick="exportTable('tblTopProductTt')"><i class="ui-ic ic-dl"></i> Export CSV</button>
-        </div>
-        <div class="table-wrap">
-          <table id="tblTopProductTt">
-            <thead><tr><th>#</th><th onclick="setProdSort('sku')" style="cursor:pointer;">SKU ⇅</th><th onclick="setProdSort('name')" style="cursor:pointer;">ชื่อสินค้า ⇅</th><th onclick="setProdSort('qty')" style="cursor:pointer;">จำนวนชิ้น ⇅</th><th onclick="setProdSort('share')" style="cursor:pointer;">สัดส่วน % ⇅</th><th>vs ช่วงก่อน <span class="pr-i" data-tip="เทียบกับช่วงวันเดียวกันของเดือนก่อน เช่น เลือก 1–4 ธ.ค. เทียบกับ 1–4 พ.ย. · เลือกเต็มเดือน เทียบเต็มเดือนก่อน · ช่วงก่อนยาวเท่าวันที่ยอดเข้าครบ (แบบเดียวกับการ์ดด้านบน) · ★ NEW = ช่วงก่อนไม่มียอด">ⓘ</span></th><th>Ranking <span class="pr-i" data-tip="อันดับขึ้น / ลงกี่ขั้น เทียบกับอันดับในช่วงวันเดียวกันของเดือนก่อน · NEW = ช่วงก่อนไม่ติดอันดับ">ⓘ</span></th></tr></thead>
-            <tbody id="tbodyTopProductTt"><tr><td colspan="7"><span class="skeleton" style="width:60%;"></span></td></tr></tbody>
-          </table>
-        </div>
-      </div>
-
-    </div>
+    <div class="page" id="page-tthub"><div id="tthub-ov"></div></div>   <!-- (2026-12-26) หน้าอยู่ใน tthub.js -->
 
     <div class="page" id="page-ttcontent"></div>
 
@@ -3048,14 +2999,16 @@ function loadSalesJs() {
   });
   return window._salesJsP;
 }
-// (2026-12-24) หน้าภาพรวม Facebook — โหลดหลัง sales.js (ใช้ตัวช่วยร่วมกัน)
-function loadFbHubJs() {
-  if (window.FbHub) return Promise.resolve();
-  return loadFbHubJs._p = loadFbHubJs._p || loadSalesJs().then(() => new Promise((res, rej) => {
-    const s = document.createElement('script'); s.src = 'fbhub.js?v=1'; s.onload = res; s.onerror = () => rej(new Error('โหลดหน้าภาพรวม Facebook ไม่สำเร็จ'));
-    document.body.appendChild(s);
-  })).catch(e => { loadFbHubJs._p = null; throw e; });
+// (2026-12-26) หน้าภาพรวมรายช่องทางแบบใหม่ — ลำดับ: sales.js (ตัวช่วยร่วมกัน) → hublists.js (ตาราง Top 20) → ไฟล์ของหน้า
+const _hubJs = {};
+function loadHubJs(ready, src, name) {
+  if (ready()) return Promise.resolve();
+  const add = (u, msg) => new Promise((res, rej) => { const s = document.createElement('script'); s.src = u; s.onload = res; s.onerror = () => { s.remove(); rej(new Error(msg)); }; document.body.appendChild(s); });
+  const once = (k, f) => _hubJs[k] = _hubJs[k] || f().catch(e => { _hubJs[k] = null; throw e; });
+  return once(src, () => loadSalesJs().then(() => once('lists', () => add('hublists.js?v=1', 'โหลดตาราง Top 20 ไม่สำเร็จ'))).then(() => add(src, `โหลดหน้า${name}ไม่สำเร็จ`)));
 }
+const loadFbHubJs = () => loadHubJs(() => window.FbHub, 'fbhub.js?v=1', 'ภาพรวม Facebook');
+const loadTtHubJs = () => loadHubJs(() => window.TtHub, 'tthub.js?v=1', 'ภาพรวม TikTok');
 async function renderOverview() {
   // (2026-10-18) แม่แบบ 1 "ภาพรวมยอดขาย" (รวมหน้าแยกตาม Channel แล้ว)
   const root = document.getElementById('ov-root');
@@ -3226,17 +3179,16 @@ function fbeOnPageChange() {
 
 // ===== TIKTOK HUB =====
 async function renderTtHub() {
-  const shell = hubShell('tthub');   // (2026-11-05) โครงหน้าก่อน (พร้อมกับโหลดยอดขาย)
-  // (2026-11-05) ทราฟฟิกร้านไม่ต้องรอยอดขาย — วางโครงพร้อมกันตั้งแต่เปิดหน้า (เดิมแทรกเข้ามาทีหลัง ดันส่วน Promotion ลง)
-  const f0 = getDateValue('From'), t0 = getDateValue('To');
-  const api0 = ensureTtApi().then(api => { if (currentPage === 'tthub') api.renderTraffic(f0, t0); return api; }).catch(e => { console.warn('ttapi', e); return null; });
-  if (!(await hubPrepare('tthub'))) return;
-  await shell;
-  const from = getDateValue('From'), to = getDateValue('To');
-  // (2026-10-18) แม่แบบ 1 (sales.js) · TikTok มีร้านเดียว จึงไม่มีตารางรายร้าน — ใช้ตาราง "ยอดขายแยกตามช่องทาง" แทน (ออเดอร์ชุดเดียวกับแผงตัวเลข)
-  renderHubOverview('tthub', [ttFreeSampleTile(from, to)]);   // (2026-10-21) ตาราง "ยอดขายแยกตามช่องทาง" อยู่ใต้กราฟตามเดิม
-  api0.then(api => { if (!api) return; api.renderOrderChannel(from, to); if (from !== f0 || to !== t0) api.renderTraffic(from, to); });
-  renderPromotion('Tt', 'TikTok');
+  // (2026-12-26) หน้าแบบใหม่อยู่ใน tthub.js · วางโครงหน้าก่อน (พร้อมกับโหลดยอดขาย)
+  const root = document.getElementById('tthub-ov'), fail = e => { root._thView = null; root.innerHTML = `<div class="error-banner" style="display:block;">${ttcEsc(e.message || e)}</div>`; };
+  const js = loadTtHubJs().then(() => { if (currentPage === 'tthub') window.TtHub.shell(root); return true; }).catch(e => { console.error(e); fail(e); return false; });
+  if (!(await hubPrepare('tthub')) || !(await js)) return;
+  const f = getDateValue('From'), t = getDateValue('To'), seq = (renderTtHub._seq = (renderTtHub._seq || 0) + 1);
+  // ค่า Ads ในเครื่องเก่าเกิน 15 นาที → โหลดใหม่ (กติกาเดียวกับหน้าภาพรวมช่องทางอื่น)
+  if (!adRawData.length || Date.now() - (fetchAdData._at || 0) > 15 * 60000) await (renderTtHub._ads = renderTtHub._ads || fetchAdData().finally(() => { renderTtHub._ads = null; }));
+  if (currentPage !== 'tthub' || seq !== renderTtHub._seq || getDateValue('From') !== f || getDateValue('To') !== t) return;
+  const refresh = () => ensureSalesSummary(f, t, null, true).catch(e => console.warn('sales refresh', e.message)).then(() => { if (currentPage === 'tthub' && seq === renderTtHub._seq) renderTtHub(); });
+  try { window.TtHub.render({ root, from: f, to: t, ads: adRawData.filter(r => r.channel === 'TikTok'), refresh }); } catch (e) { console.error(e); fail(e); }
 }
 // (2026-10-21) สลับมุมมองหน้าภาพรวม TikTok: ยอดขายจริง (ตามคำสั่งซื้อ) / GMV ตาม TikTok (ตรง Seller Center)
 function ttViewMark(v) {
@@ -3276,7 +3228,7 @@ function shSetView(v) {
 }
 function ttSetView(v) {
   ttViewMark(v); document.getElementById('ttViewDd')?.classList.remove('is-open');
-  ensureTtApi().then(api => api.setView(v, getDateValue('From'), getDateValue('To'))).catch(e => console.warn('ttapi', e));
+  loadTtHubJs().then(() => { window.TtHub.setView(v); renderTtHub(); }).catch(e => showError(e.message));
 }
 // (2026-11-18) คนทักจาก Meta รายวัน ของช่วงที่เลือก + ช่วงก่อนที่ยาวเท่ากัน — ชุดเดียวกับหน้า Facebook Ads (fb_ads_page) · การ์ด + เส้นกราฟวาดใน sales.js
 async function fbMsgData(from, to) {   // (2026-12-08) เลือกวันเดียว = ดึง 14 วันสำหรับกราฟ (การ์ดกรองเฉพาะวันที่เลือกเอง) · ช่วงก่อนคิดจากช่วงที่เลือก
@@ -3287,15 +3239,6 @@ async function fbMsgData(from, to) {   // (2026-12-08) เลือกวัน�
   const po = d => ((d && d.daily_po) || []).map(r => ({ date: String(r.d).slice(0, 10), page: r.page, msg: +r.msg_started || 0 }));   // (2026-12-24) รายเพจ
   return { cur: rows(c), prev: rows(p), poCur: po(c), poPrev: po(p) };
 }
-// ตัวอย่าง / รีวิวที่ส่งฟรี (ตัวเลขเดิมของการ์ดเดิม) — แสดงในแผงตัวเลขแบบดูอย่างเดียว ไม่เป็นเส้นในกราฟ
-function ttFreeSampleTile(from, to) {
-  const rows = (freeSample.rangeKey === from + '|' + to) ? freeSample.rows : [];
-  const qty = rows.reduce((s, r) => s + (parseFloat(r.qty) || 0), 0), ord = rows.reduce((s, r) => s + (parseInt(r.orders) || 0), 0);
-  return { name: 'ตัวอย่างฟรี', value: rows.length ? fmt(qty) + ' ชิ้น' : '0',
-    sub: rows.length ? `${fmt(ord)} ออเดอร์ · ไม่นับเป็นยอดขาย` : 'ไม่มีในช่วงนี้',
-    tip: 'ตัวอย่าง / รีวิวที่ส่งให้ฟรี รวมจาก 2 ช่องทาง<br>• <b>TikTok</b> ออเดอร์ที่ยอดขาย 0 บาท และไม่ใช่ Cancel / Return<br>• <b>Facebook</b> Sub-channel "รีวิว ฟีมิคส์" ทั้งหมด<br>ไม่นับเป็นยอดขาย และไม่นับในจำนวนชิ้นของทุกหน้า' };
-}
-
 // ===== SHOPEE HUB =====
 // ค่า Ads Shopee รวมทุกประเภทของช่วง — แหล่งเดียวกับหน้า Shopee Ads (shopee_ads_daily + shopee_ads_manual) ตัวเลขจึงตรงกันเสมอ
 const _shHubAds = { key: null, total: 0, days: 0 };
@@ -4060,13 +4003,13 @@ async function loadCpCosts() {
 // ใช้โดยหน้าภาพรวม + แยก Channel (ต่อไปจะทยอยย้ายหน้าอื่นมาใช้ตัวเดียวกัน) แทนการคำนวณจาก allData ในเบราว์เซอร์
 const salesSum = { rangeKey: null, rows: [] };   // rows ครอบคลุม [ช่วงก่อนหน้า .. to] เพื่อทำ badge เทียบช่วงก่อน
 const SALES_CACHE_MAX_AGE = 30 * 60 * 1000;
-async function ensureSalesSummary(from, to, onFresh) {
+async function ensureSalesSummary(from, to, onFresh, force) {   // force = โหลดใหม่ ไม่ใช้ที่เก็บในเครื่อง
   const prev = getPrevPeriodRange(from, to);
   let loadFrom = prev.from || from;
   if (from === to) { const d14 = dayAdd(to, -13); if (d14 < loadFrom) loadFrom = d14; }   // (2026-12-08) เลือกวันเดียว: โหลด 14 วันสำหรับกราฟ
   const key = loadFrom + '|' + to;
   salesSum.want = key;   // ตั้งก่อน return — กลับมาช่วงเดิมที่โหลดไว้แล้ว ผลของช่วงอื่นที่ค้างอยู่จะไม่มาทับ
-  if (salesSum.rangeKey === key) return;   // (2026-12-03) ช่วงล่าสุดที่ขอ — ผลของช่วงเก่าที่โหลดเสร็จทีหลังไม่ทับ
+  if (salesSum.rangeKey === key && !force) return;   // (2026-12-03) ช่วงล่าสุดที่ขอ — ผลของช่วงเก่าที่โหลดเสร็จทีหลังไม่ทับ
   const apply = d => { if (salesSum.want !== key && salesSum.rangeKey === salesSum.want) return; salesSum.rangeKey = key; salesSum.rows = d.rows; };
   const load = async () => {
     setBgSync('รวมยอดขาย (Supabase)...', 40);
@@ -4076,7 +4019,7 @@ async function ensureSalesSummary(from, to, onFresh) {
     idbSet('sales:' + key, d);
     return d;
   };
-  const cached = await idbGet('sales:' + key);
+  const cached = force ? null : await idbGet('sales:' + key);
   if (cached && cached.rows) {
     apply(cached);
     if (Date.now() - (cached.cachedAt || 0) > SALES_CACHE_MAX_AGE) load().then(d => { if (salesSum.rangeKey === key) { apply(d); typeof onFresh === 'function' && onFresh(); } }).catch(e => console.warn('sales refresh failed:', e.message));
@@ -4113,7 +4056,6 @@ function hubAgg(channel) {
 // (2026-10-18) แม่แบบ 1 กับหน้าภาพรวม Facebook / TikTok / Shopee / Lazada — ค่า Ads จาก adRawData (mv_ad_spend_daily) แหล่งเดียวกับ Ad Performance
 const HUB_OV = {
   fbhub: { ch: 'Facebook', key: 'fb', adsPage: 'fbads', adsName: 'Facebook Ads' },
-  tthub: { ch: 'TikTok', key: 'tt', adsPage: 'ttads', adsName: 'TikTok Ads' },
   shhub: { ch: 'Shopee', key: 'sh', adsPage: 'shads', adsName: 'Shopee Ads' },
   lzhub: { ch: 'Lazada', key: 'lz' },
 };
@@ -4122,7 +4064,7 @@ async function hubShell(page) {
   const C = HUB_OV[page], root = document.getElementById(page + '-ov'); if (!C || !root || root.querySelector('.ov')) return;
   try { await loadSalesJs(); } catch (e) { return; }
   if (currentPage !== page || !window.salesOverviewShell) return;
-  window.salesOverviewShell({ root, page, hub: true, ch: C.ch, adsPage: C.adsPage, adsName: C.adsName, extraTiles: page === 'tthub' ? [{ name: 'ตัวอย่างฟรี' }] : [] });
+  window.salesOverviewShell({ root, page, hub: true, ch: C.ch, adsPage: C.adsPage, adsName: C.adsName, extraTiles: [] });
 }
 async function renderHubOverview(page, extraTiles, msg) {
   const C = HUB_OV[page], root = document.getElementById(page + '-ov'); if (!C || !root) return;
@@ -4142,7 +4084,6 @@ async function hubPrepare(page) {
   const seq = (hubPrepare._seq = (hubPrepare._seq || 0) + 1);
   await ensureSalesSummary(from, to, () => { if (currentPage === page && seq === hubPrepare._seq) renderCurrentPage(); });
   await ensureSalesDone();
-  if (page === 'tthub') { try { await ensureFreeSamples(from, to); } catch (e) { console.warn('free samples', e.message); } }
   return seq === hubPrepare._seq && currentPage === page;
 }
 // ===== เฟส 3: creator / SKU / ตัวอย่างฟรี / ตัวเลือกกรอง — จาก MV + RPC (ไม่ใช้ allData / sku_revenue ในเบราว์เซอร์อีก) =====
@@ -4188,14 +4129,6 @@ async function ensureCreatorList() {
   const rows = await supaRpc('creator_list' + (cpSource === 'api' ? '_api' : ''), {}, true);
   _cpAllCreators = rows.map(r => r.creator_handle).filter(Boolean).sort();
   _creatorListLoaded = true;
-}
-// ตัวอย่างฟรี (ต่อ SKU) ในช่วงวันที่
-const freeSample = { rangeKey: null, rows: [] };
-async function ensureFreeSamples(from, to) {
-  const key = from + '|' + to;
-  if (freeSample.rangeKey === key) return;
-  freeSample.rows = await supaRpc('free_sample_by_sku', { p_from: from, p_to: to }, true);
-  freeSample.rangeKey = key;
 }
 // (2026-12-11) ชื่อเพจ Facebook จริง (fb_page_map) แทนชื่อ Sub-channel จากไฟล์ออเดอร์ เช่น "01. FB - N - Deesay Thailand - บริษัท" → "Deesay Thailand - บริษัท"
 //   LINE → "LINE · ชื่อ" · ไม่อยู่ในตาราง = ตัดเลข / FB - X - ออก · ใช้แค่แสดงผล ค่าที่ใช้กรอง / ค้นหายังเป็นชื่อเดิม

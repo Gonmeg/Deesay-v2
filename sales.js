@@ -603,7 +603,7 @@ body.light-theme .ov2 .ov-pend{color:#92570A}
   }
 
   // (2026-12-24) ตัวช่วยกลางให้หน้าที่แยกไฟล์ใช้สูตร / หน้าตาชุดเดียวกัน (fbhub.js)
-  window._ovKit = { esc, num, css, pct1, tS, tA, chipS, signed, buckets, series, sumOf, sumAds, tot, adsCapOf, subGroups, sparkSvg, mLbl, NOSUB, injectCss: () => { injectCss(); injectCssOv(); } };
+  window._ovKit = { esc, num, css, pct1, tS, tA, chipS, signed, buckets, series, sumOf, sumAds, tot, adsCapOf, subGroups, sparkSvg, mLbl, NOSUB, peakPlugin, injectCss: () => { injectCss(); injectCssOv(); } };
 
   // (2026-11-05) วางโครงหน้าอย่างเดียว (ยังไม่มีข้อมูล) — dashboard.html เรียกทันทีที่เปิดหน้าภาพรวมรายช่องทาง ก่อนรอยอดขาย / ค่า Ads
   window.salesOverviewShell = function (o) { injectCss(); if (o && o.root && !o.root.querySelector('.ov')) o.root.innerHTML = shell(o); };

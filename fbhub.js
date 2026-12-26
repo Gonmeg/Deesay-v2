@@ -2,16 +2,15 @@
 //   กล่องบน: เส้นทาง ค่า Ads → คนทัก → ออเดอร์ → ยอดขาย (ระหว่างขั้น = ต้นทุนต่อการทัก · ออเดอร์ต่อ 100 การทัก · AOV) + % ค่า Ads / ลูกค้า / ยกเลิก
 //   กราฟ 2 กราฟ (เงิน | จำนวน) · ตารางเดียวต่อเพจ = ยอดขาย + แถบผลต่าง + กราฟเล็ก + ค่า Ads + คนทัก · Top 20 Promotion / Top 20 สินค้า
 // ที่มา: ยอดขาย = mv_sales_daily (salesRows) · ค่า Ads = mv_ad_spend_daily (adRawData) · คนทัก = RPC fb_ads_page (ชุดเดียวกับหน้า Facebook Ads) · Top 20 = RPC promo_top
-// สูตร % ค่า Ads / วันตัดยอด ใช้ตัวช่วยเดียวกับหน้าภาพรวมช่องทางอื่น (window._ovKit จาก sales.js) — โหลดหลัง sales.js เสมอ
+// สูตร % ค่า Ads / วันตัดยอด ใช้ตัวช่วยเดียวกับหน้าภาพรวมช่องทางอื่น (window._ovKit จาก sales.js) · Top 20 อยู่ใน hublists.js — โหลดหลัง sales.js และ hublists.js เสมอ
 (function () {
   'use strict';
   const K = window._ovKit, { esc, num, css, pct1, tS, tA, chipS, signed, buckets, series, sumOf, sumAds, tot, adsCapOf, subGroups, sparkSvg, mLbl, NOSUB } = K;
   const CH = 'Facebook', BL = '--ch-facebook', $ = id => document.getElementById('fh-' + id), DASH = '<span class="ov-mute">—</span>', NOCHIP = '<span class="ui-chip">—</span>';
-  const S = window._fbHubState = window._fbHubState || { cmp: true, promo: { k: 'rev', d: -1 }, prod: { k: 'rev', d: -1 } };
+  const S = window._fbHubState = window._fbHubState || { cmp: true }, LS = window.HubLists({ ch: CH, pre: 'fh', color: BL, state: S });
   const info = (id, h) => fbeInfoIcon('fh-i-' + id, h), nameOf = s => window.subLabel ? window.subLabel(s) : s, nk = s => String(s || '').replace(/[\s-]/g, '');   // nk = เทียบชื่อเพจโดยไม่สนช่องว่าง / ขีด
   const adPct = (rev, ads) => window.adPctOf(rev, ads), adChip = (c, p, tip) => window.adPctChip(c, p, tip).replace('▲ ', '+').replace('▼ ', '−');
   const rng = (a, b) => a === b ? dLbl(a) : `${dLbl(a)} – ${dLbl(b)}`;
-  const LISTS = { promo: { t: 'Top 20 Promotion', cols: [['', '#'], ['name', 'Promotion'], ['rev', 'ยอดขาย'], ['chg', 'ผลต่าง'], ['ord', 'ออเดอร์']] }, prod: { t: 'Top 20 สินค้า', cols: [['', '#'], ['name', 'สินค้า'], ['rev', 'ยอดขาย'], ['chg', 'ผลต่าง'], ['qty', 'ชิ้น']] } };
 
   function injectCss() {
     if (document.getElementById('fh-css')) return;
@@ -26,23 +25,10 @@
 .fh-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.fh-c{padding:20px 24px 12px;min-width:0}.fh-c .ov2-chart{height:216px}
 .fh .ov-leg i.p{height:0;border-top:2px dashed var(--text3);background:none;vertical-align:middle}
 .fh-tb{min-width:1160px}.fh-tb th{vertical-align:baseline}.fh-tb td{height:62px}.fh-tb tr.lo td{height:50px;font-size:13px}.fh-tb tr.lo .v{font-size:15px;font-weight:600}.fh-tb .n{font-size:15px;font-weight:700;line-height:1.4}.fh-tb tr.lo .n{font-size:14px;font-weight:500}.fh-tb tr.lo svg{height:28px}.fh-tb tr.lo td.z i{height:18px;margin-top:-9px}
-.fh-l{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
-.fh-l th{padding:0 6px 10px;font-size:13px;font-weight:500;color:var(--text3);text-align:center;white-space:nowrap;background:none;border:0;border-bottom:1px solid var(--border)}
-.fh-l td{height:66px;padding:0 6px;color:var(--text);text-align:center;background:none;border:0;border-bottom:1px solid var(--row-border,var(--border))}
-.fh-l th:first-child,.fh-l td:first-child{padding-left:16px}.fh-l th:last-child,.fh-l td:last-child{padding-right:18px}.fh-l th:nth-child(2),.fh-l tbody td:nth-child(2){text-align:left}
-.fh-l th button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}.fh-l th button:hover,.fh-l th[aria-sort] button{color:var(--text)}
-.fh-l tbody tr[data-k]{cursor:pointer}.fh-l tbody tr[data-k]:hover td{background:color-mix(in srgb,var(--bg3) 45%,transparent)}
-.fh-l small{display:block;font-size:12px;line-height:1.35;font-weight:400;color:var(--text3)}.fh-l small.u{color:var(--good)}.fh-l small.d{color:var(--bad)}.fh-l .r{display:block;font-size:15px;line-height:1.3;font-weight:700}
-.fh-nm{border:0;background:none;padding:0;font:inherit;font-weight:600;line-height:1.6;padding-top:1px;margin:-1px 0 -2px;color:var(--text);text-align:left;cursor:pointer;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal}
-.fh-l small.fh-gf{line-height:1.6}.fh-gf{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fh-v{display:flex;justify-content:space-between;align-items:baseline;padding:0 6px}.fh-v b{font-size:15px}
-.fh-b{display:block;position:relative;height:8px;margin:4px 6px 0;background:var(--bg3)}.fh-b i{position:absolute;left:0;top:0;bottom:0;background:var(${BL})}.fh-b u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--text)}
-.fh-l tfoot td{height:58px;font-weight:700;border-bottom:0;border-top:2px solid var(--tot-line,var(--border))}.fh-l tfoot td:first-child{text-align:left;padding-left:24px}
-.fh-lg{font-size:13px;color:var(--text3);display:flex;align-items:center;gap:6px 14px}.fh-lg i{display:inline-block;width:16px;height:8px;background:var(${BL});margin-right:6px}.fh-lg u{display:inline-block;width:2px;height:14px;background:var(--text);margin-right:7px;vertical-align:-2px}
 .fh.sk .fh-s>b,.fh.sk .fh-n>b,.fh.sk .fh-k>b{color:var(--text3);opacity:.5}
 @media (max-width:1300px){.fh-flow{grid-template-columns:1fr 126px 1fr 126px 1fr 126px 1.15fr}.fh-s>b{font-size:30px}.fh-s.m>b{font-size:36px}}
 @media (max-width:1100px){.fh-flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.fh-k{text-align:left}.fh-k svg{display:none}.fh-k .ov2-d{flex-flow:row wrap;align-items:baseline}.fh-s.m{grid-column:1/-1}.fh-2{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:700px){.fh-flow{padding:16px}.fh-s>b,.fh-s.m>b{font-size:26px}.fh .ov2-nums{grid-template-columns:minmax(0,1fr)}.fh-n{border-left:0;border-top:1px solid var(--border)}.fh-l-w{overflow-x:auto}.fh-l{min-width:520px}}`;
+@media (max-width:700px){.fh-flow{padding:16px}.fh-s>b,.fh-s.m>b{font-size:26px}.fh .ov2-nums{grid-template-columns:minmax(0,1fr)}.fh-n{border-left:0;border-top:1px solid var(--border)}}`;
     document.head.appendChild(st);
   }
 
@@ -63,11 +49,6 @@
   const link = (k, l) => `<div class="fh-k"><b id="fh-v-${k}">—</b><span>${l}${info(k, TIP[k])}</span>${AR}<span class="ov2-d" id="fh-d-${k}">&nbsp;</span></div>`;
   const numb = (k, l) => `<div class="fh-n"><span class="ov2-lb">${l}${info(k, TIP[k])}</span><b id="fh-v-${k}">—</b><span class="ov2-d" id="fh-d-${k}">&nbsp;</span></div>`;
   const blank = (n, c) => Array.from({ length: n }, () => `<tr><td colspan="${c}">&nbsp;</td></tr>`).join('');
-  const listBox = k => `<section class="ov2-box" aria-label="${LISTS[k].t}"><div class="ov2-h ov2-th"><h2>${LISTS[k].t}${info('l' + k, k === 'promo'
-    ? '<b>Promotion</b> คือชุดสินค้าที่ลูกค้าสั่งจริงในออเดอร์ · บรรทัดล่าง = ของแถมในชุด<br><b>แถบสี</b> ยอดขายช่วงนี้ · <b>ขีดตั้ง</b> ยอดของช่วงก่อนหน้า · <b>▲▼</b> อันดับที่เปลี่ยน · <b>ใหม่</b> = ไม่มียอดขายในช่วงที่เทียบ<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน<br><b>AOV</b> = ยอดขาย ÷ ออเดอร์ของชุดนั้น · ป้ายเทียบนับถึงวันที่ยอดเข้าครบ<br>กดแถวเพื่อดูแนวโน้ม'
-    : '<b>ยอดขายรายสินค้า</b> ออเดอร์ที่ขายสินค้าตัวเดียว = ยอดทั้งออเดอร์ · ออเดอร์ที่ขายหลายตัวเป็นชุด = แบ่งยอดตามสัดส่วนราคาขายปกติของแต่ละตัว ผลรวมทุกสินค้าเท่ากับยอดขายจริง<br><b>ของแถม</b>ในชุดนับยอดเป็น 0 แต่นับจำนวนชิ้น<br><b>แถบสี</b> ยอดขายช่วงนี้ · <b>ขีดตั้ง</b> ยอดของช่วงก่อนหน้า · <b>▲▼</b> อันดับที่เปลี่ยน · <b>ใหม่</b> = ไม่มียอดขายในช่วงที่เทียบ<br><b>ไม่รวม</b> ออเดอร์ที่ยกเลิก / คืน · ป้ายเทียบนับถึงวันที่ยอดเข้าครบ<br>กดหัวคอลัมน์ "ชิ้น" = 20 อันดับตามจำนวนชิ้น · กดแถวเพื่อดูแนวโน้ม')}</h2>
-    <div class="ov2-h"><span class="fh-lg" id="fh-lg-${k}"></span><button class="btn btn-ghost" type="button" data-fhx="${k}"><i class="ui-ic ic-dl"></i> Export</button></div></div>
-    <div class="fh-l-w"><table class="fh-l" id="fh-${k}" data-no-sort data-no-page><colgroup><col style="width:58px"><col><col style="width:156px"><col style="width:88px"><col style="width:88px"></colgroup><thead></thead><tbody>${blank(20, 5)}</tbody><tfoot><tr><td colspan="5">&nbsp;</td></tr></tfoot></table></div></section>`;
   const TH = ['เพจ', 'ยอดขาย / สัดส่วน', 'ลดลง / เพิ่มขึ้น', 'ผลต่าง', 'ยอดขายรายวัน', 'ค่า Ads', '% ค่า Ads', 'คนทัก', 'ออเดอร์', 'AOV'], THI = { '% ค่า Ads': ['hp', TIP.pct], 'คนทัก': ['hm', '<b>คนทักจาก Meta</b> จำนวนการเริ่มสนทนาจาก Ads ตามที่ Meta นับ<br><b>รวม</b> Ads ทุกประเภทของเพจนั้น · <b>ไม่รวม</b> คนที่ทักเองโดยไม่ผ่าน Ads · LINE ไม่มี Ads จึงไม่มีตัวเลข'], AOV: ['ha', TIP.aov] };
 
   function shell(root) {
@@ -80,14 +61,13 @@
         <section class="ov2-box fh-c"><div class="ov2-h"><h2>คนทักและออเดอร์<span id="fh-g2">รายวัน</span>${info('g2', '<b>คนทักจาก Meta</b> รวม Ads ทุกประเภทของ Facebook<br><b>ออเดอร์</b> ไม่รวมออเดอร์ที่ยกเลิก / คืน<br><b>เส้นประสีจาง</b> ช่วงก่อนหน้า · <b>เส้นประช่วงท้าย</b> วันที่ข้อมูลยังไม่ครบถ้วน')}</h2><div class="ov-leg" id="fh-leg2"></div></div><div class="ov2-chart"><canvas id="fh-c2"></canvas></div></section></div>
       <section class="ov2-box"><div class="ov2-h ov2-th"><h2>ยอดขายแยกตามเพจ <span id="fh-ti"></span></h2><div class="ov2-h"><span class="ov2-sm" id="fh-cmp"></span><button class="btn btn-ghost" type="button" data-fhgo>รายละเอียด Facebook Ads</button><button class="btn btn-ghost" type="button" data-fhx="page"><i class="ui-ic ic-dl"></i> Export</button></div></div>
         <div class="ov2-wrap"><table class="ov2-tb fh-tb" id="fh-page" data-no-sort data-no-page><thead><tr>${TH.map(x => `<th><span>${x}</span>${THI[x] ? info(THI[x][0], THI[x][1]) : ''}</th>`).join('')}</tr></thead><tbody>${blank(11, TH.length)}</tbody></table></div></section>
-      <div class="fh-2">${listBox('promo')}${listBox('prod')}</div></div>`;
+      <div class="fh-2">${LS.box('promo')}${LS.box('prod')}</div></div>`;
     if (root._fhBound) return; root._fhBound = true;
     root.addEventListener('click', e => {
       if (e.target.closest('.ads-info-wrap')) return;
-      const x = e.target.closest('[data-fhx]'); if (x) { exportX(root._fh, x.dataset.fhx); return; }
+      const x = e.target.closest('[data-fhx]'); if (x) { exportX(root._fh); return; }
       if (e.target.closest('[data-fhgo]')) { showPage('fbads', null, document.querySelector(`.nav-item[onclick*="'fbads'"]`)); return; }
-      const s = e.target.closest('[data-fhs]'); if (s) { const [k, c] = s.dataset.fhs.split('|'), q = S[k]; S[k] = q.k === c ? { k: c, d: -q.d } : { k: c, d: c === 'name' ? 1 : -1 }; drawList(root._fh, k); return; }
-      const r = e.target.closest('tr[data-k]'); if (r && root._fh) { const k = r.dataset.k; window._ptCtx = { from: root._fh.o.from, to: root._fh.o.to, ch: CH, sub: root._fh.o.sub }; r.closest('table').id === 'fh-promo' ? openPromoTrend(k, promoName(k)) : openProdTrend(k); }
+      LS.click(e, root._fh);
     });
     root.addEventListener('change', e => { if (e.target.matches('[data-fhcmp]')) { S.cmp = e.target.checked; drawCharts(root._fh); } });
   }
@@ -113,65 +93,7 @@
     mk(2, [{ k: 'msg', n: 'คนทักจาก Meta', c: '--purple', d: C.cur.msg, p: p.msg, cap: C.capMsg, none: C.msgTxt }, { k: 'ord', n: 'ออเดอร์', c: '--text', d: C.cur.ord, p: p.ord, cap: C.capIdx }]);
   }
 
-  // ===== Top 20 =====
-  // ชื่อชุด: ของที่ขายอยู่บรรทัดบน ของแถม (สถานะ GWP) อยู่บรรทัดล่าง · ชุดที่มีแต่ของแถม = แสดงเป็นของที่ขาย
-  const isGift = k => typeof _giftSkus !== 'undefined' && _giftSkus && _giftSkus.has(k);
-  const parts = k => k.split('+').map(p => { const m = p.trim().match(/^(.+?)x(\d+)$/i); return m ? { s: m[1].trim(), t: skuToName(m[1].trim()) + (m[2] > 1 ? '\u00a0×\u00a0' + m[2] : '') } : { s: p.trim(), t: p.trim() }; });
-  const splitPromo = k => { const a = parts(k), g = a.filter(x => isGift(x.s)); return g.length === a.length ? [a, []] : [a.filter(x => !isGift(x.s)), g]; };
-  const promoName = k => parts(k).map(x => x.t).join(' + ');
-  const cache = {};
-  function loadLists(I) {
-    const { from, to, sub } = I.o, R = I.R, noPrev = !!(R.none || R.noPrev), key = [from, to, sub, noPrev ? '' : R.pf + '~' + R.pt + '~' + R.ct].join('|');
-    if (I.lkey === key && I.D && cache[key] && Date.now() - cache[key].at < 10 * 60000) { ['promo', 'prod'].forEach(k => drawList(I, k)); return; }
-    // เปลี่ยนช่วง: ล้างรายการเดิมก่อน ไม่ให้ตาราง / Export เป็นของช่วงเก่า
-    if (I.lkey !== key) { I.D = null; ['promo', 'prod'].forEach(k => { I['x' + k] = null; $(k).tBodies[0].innerHTML = blank(20, 5); $(k).tFoot.innerHTML = '<tr><td colspan="5">&nbsp;</td></tr>'; }); }
-    I.lkey = key;
-    const q = (t, pv) => supaRpc('promo_top', { p_from: from, p_to: t, p_ch: CH, p_sub: sub || null, p_pfrom: pv ? R.pf : null, p_pto: pv ? R.pt : null }), cut = !noPrev && R.ct < to;
-    if (!cache[key] || Date.now() - cache[key].at > 10 * 60000) {
-      const c = cache[key] = { at: Date.now(), p: Promise.all([q(to, !noPrev && !cut), cut ? q(R.ct, true) : null]).then(([d, x]) => ({ ...d, cmp: x || null })) };
-      c.p.catch(() => { if (cache[key] === c) delete cache[key]; });
-    }
-    cache[key].p.then(d => { if (I.lkey === key) { I.D = d; ['promo', 'prod'].forEach(k => drawList(I, k)); } }, e => { console.warn('promo_top', e); if (I.lkey === key && !I.D) ['promo', 'prod'].forEach(k => { $(k).tBodies[0].innerHTML = '<tr><td colspan="5" class="empty">โหลดข้อมูลไม่สำเร็จ</td></tr>'; $(k).tFoot.innerHTML = ''; }); });
-  }
-  // แถวของตาราง: v = ยอดเต็มช่วง · c / p = ยอดของช่วงที่เทียบ (ถึงวันที่ยอดเข้าครบ) กับเดือนก่อน · n / pn = อันดับ
-  function listRows(I, k) {
-    const D = I.D, src = k === 'promo' ? 'promo' : S.prod.k === 'qty' ? 'prod' : 'prod_rev', base = D[src] || [], cmp = D.cmp ? D.cmp[src] || [] : null;
-    const byQty = src === 'prod';
-    return base.map((x, i) => { const j = cmp ? cmp.findIndex(y => y.k === x.k) : i, c = cmp ? cmp[j] : x;
-      const [a, g] = k === 'promo' ? splitPromo(x.k) : [[{ t: skuToName(x.k) + (isGift(x.k) ? ' (ของแถม)' : '') }], []];
-      return { k: x.k, rk: i + 1, name: a.length > 3 ? a.slice(0, 2).map(y => y.t).join(' + ') + ` และอีก ${a.length - 2} รายการ` : a.map(y => y.t).join(' + '), full: a.map(y => y.t).join(' + '), gift: g.map(y => y.t.replace(/แถม(?=$|\u00a0)/, '')).join(', '), v: +x.rev || 0, q: k === 'promo' ? +x.ord || 0 : +x.qty || 0, c: c ? +c.rev || 0 : null, p: c && c.prev_rev != null ? +c.prev_rev : null, cq: c ? +c.qty || 0 : null, pq: c && c.prev_qty != null ? +c.prev_qty : null, n: c ? j + 1 : null, pn: c ? c.prev_rank || null : null, miss: !c,
-        isNew: !!c && (byQty ? c.prev_qty == null : c.prev_rev == null) }; });
-  }
-  const chg = r => r.c == null || !(r.p > 0) || r.p < r.c * .1 ? null : (r.c - r.p) / r.p * 100;
-  function drawList(I, k) {
-    const T = $(k); if (!T || !I || !I.D) return;
-    if (typeof giftSkusReady === 'function' && !giftSkusReady(() => drawList(I, k))) return;
-    const q = S[k], cols = LISTS[k].cols, rows = listRows(I, k), noPrev = !!(I.R.none || I.R.noPrev), tot = +I.D.promo_total || 0;
-    const val = { name: r => r.name, rev: r => r.v, chg: r => chg(r), ord: r => r.q, qty: r => r.q }[q.k];
-    rows.sort((a, b) => { const x = val(a), y = val(b); if (x == null || y == null) return (x == null) - (y == null) || a.rk - b.rk; return (typeof x === 'string' ? x.localeCompare(y, 'th') : x - y) * q.d || a.rk - b.rk; });
-    $('lg-' + k).innerHTML = `<span><i></i>${I.mNow}</span>${noPrev ? '' : `<span><u></u>${I.mPrev}</span>`}`;
-    T.tHead.innerHTML = `<tr>${cols.map(([c, l]) => `<th${c && q.k === c ? ` aria-sort="${q.d > 0 ? 'ascending' : 'descending'}"` : ''}>${c ? `<button type="button" data-fhs="${k}|${c}">${l} ${q.k === c ? (q.d > 0 ? '▲' : '▼') : '⇅'}</button>` : l}</th>`).join('')}</tr>`;
-    const mx = Math.max(1, ...rows.map(r => Math.max(r.v, noPrev ? 0 : r.p || 0)));
-    const mv = r => noPrev || r.miss ? '<small>—</small>' : r.isNew ? '<small>ใหม่</small>' : !r.pn || r.pn === r.n ? '<small>—</small>' : `<small class="${r.pn > r.n ? 'u' : 'd'}">${r.pn > r.n ? '▲' : '▼'}${Math.abs(r.pn - r.n)}</small>`;
-    const chip = r => { if (noPrev || r.miss) return NOCHIP; if (r.isNew) return '<span class="ui-chip">ใหม่</span>'; const p = chg(r); return p == null ? NOCHIP : chipS(p, false, `${rng(I.R.cf, I.R.ct)}: ${fmt(r.c)} · ${I.mPrev} ${fmt(r.p)}`); };
-    const sub = r => k === 'promo' ? (r.q ? 'AOV ' + fmt(r.v / r.q) : '—') : noPrev || r.pq == null || r.cq == null ? '—' : r.cq === r.pq ? '0' : signed(r.cq - r.pq);
-    T.tBodies[0].innerHTML = rows.map(r => `<tr data-k="${esc(r.k)}"><td><b class="r">${r.rk}</b>${mv(r)}</td><td><button type="button" class="fh-nm" title="${esc(r.full)}">${esc(r.name)}</button>${k === 'promo' ? r.gift ? `<small class="fh-gf" title="${esc(r.gift)}">แถม ${esc(r.gift)}</small>` : '' : `<small>${esc(r.k)}</small>`}</td>
-      <td><span class="fh-v"><b>${fmt(r.v)}</b><small>${pct1(tot ? r.v / tot : 0)}</small></span><span class="fh-b"><i style="width:${(Math.max(0, r.v) / mx * 100).toFixed(1)}%"></i>${!noPrev && r.p > 0 ? `<u style="left:${(r.p / mx * 100).toFixed(1)}%"></u>` : ''}</span></td><td>${chip(r)}</td><td><b>${fmt(r.q)}</b><small>${sub(r)}</small></td></tr>`).join('') || '<tr><td colspan="5" class="empty">ไม่มียอดขายในช่วงนี้</td></tr>';
-    const sv = rows.reduce((s, r) => s + r.v, 0);
-    T.tFoot.innerHTML = rows.length ? `<tr class="total"><td colspan="2">รวม ${rows.length} อันดับ</td><td><span class="fh-v"><b>${fmt(sv)}</b><small>${pct1(tot ? sv / tot : 0)}</small></span></td><td></td><td>${fmt(rows.reduce((s, r) => s + r.q, 0))}</td></tr>` : '';
-    I['x' + k] = rows;
-  }
-
-  function exportX(I, k) {
-    if (!I) return; const n = v => v == null ? '' : Math.round(v), p1 = v => v == null ? '' : +v.toFixed(1), { from, to } = I.o; let out;
-    if (k === 'page') { if (!I.xpage) return; out = I.xpage; }
-    else { const rows = I['x' + k]; if (!rows) return;
-      out = [['อันดับ', k === 'promo' ? 'Promotion (SKU)' : 'SKU', 'ชื่อสินค้า', ...(k === 'promo' ? ['ของแถม'] : []), `ยอดขาย ${from} ถึง ${to}`, `ยอดขายถึง ${I.R.ct}`, `${I.mPrev} ${I.R.pf || ''} ถึง ${I.R.pt || ''}`, 'ผลต่าง %', k === 'promo' ? 'ออเดอร์' : 'จำนวนชิ้น', ...(k === 'promo' ? ['AOV'] : ['จำนวนชิ้น' + I.mPrev])]]
-        .concat(rows.map(r => [r.rk, r.k, r.full, ...(k === 'promo' ? [r.gift] : []), n(r.v), n(r.c), n(r.p), p1(chg(r)), r.q, k === 'promo' ? n(r.q ? r.v / r.q : null) : n(r.pq)])); }
-    const file = 'facebook_' + ({ page: 'pages', promo: 'top20_promotion', prod: 'top20_products' })[k];
-    if (window.XLSX) { try { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(out), 'Sheet1'); XLSX.writeFile(wb, file + '.xlsx'); return; } catch (e) { console.error('export', e); } }
-    downloadCSV(out, file + '.csv');
-  }
+  const exportX = I => { if (I && I.xpage) window.HubLists.save(I.xpage, 'facebook_pages'); };
 
   // ===== หน้า =====
   // o = { root, from, to, sub, ads, adsPR (แถวค่า Ads: date, subChannel, ads, source), msg: undefined = กำลังโหลด | null = โหลดไม่สำเร็จ | { cur, prev, poCur, poPrev } }
@@ -268,7 +190,7 @@
         totPR ? [['PR (KOL / เพจอื่น)', '', ...(noCmp ? [] : ['', '', '']), n0(totPR), n1(pcPR), n0(msgP), '', '', '']] : [], [['รวม', n0(T.rev), ...(noCmp ? [] : [n0(cC.rev), n0(cP.rev), n0(cC.rev - cP.rev)]), n0(totAds + totPR), n1(pcAll), n0(nAll), T.ord, n0(T.aov || null), n0(T.cr)]]);
     if (window.trWarm) setTimeout(() => window.trWarm(root), 0);
 
-    loadLists(I);
+    LS.load(I);
 
     // ----- ลูกค้า: นับหมายเลขไม่ซ้ำทั้งช่วง (ขึ้นทีหลัง ไม่บล็อกส่วนอื่น) -----
     const ck = [from, to, sub, R.ct, R.pf].join('|'), putC = ([n, nc, np]) => put('cust', n || rowsAll.length ? fmt(n) : '—', cmpD(nc, np, { none: noCmp, head: n, at: R.ct }));
