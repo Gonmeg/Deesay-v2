@@ -111,7 +111,7 @@
   if (!$('hisTo').value) $('hisTo').value = $('hisDate').value;
   [['stkDate', 'stkBtn'], ['upDate', 'upBtn']].forEach(([i, b]) => mkDay(i, b));
   [['sumDate', 'sumTo', 'sumBtn'], ['hisDate', 'hisTo', 'hisBtn']].forEach(([i, t, b]) => mkRange(i, t, b));
-  mkRange('tkD1', 'tkD2', '', { all: true });
+  mkRange('tkD1', 'tkD2', 'tkGo', { all: true });
   mkRange('retDate', 'retTo', 'retBtn', { fut: true, m0: '2026-12' });
 
   const S = { platform: 'tiktok', shop: 'all', admin: false, view: 'print', tab: 'ship', raw: [], rows: [], printed: {}, names: {}, sel: new Set(), page: 1, size: 500, round: '1', pat: new Set(), pats: [], patAll: 0, basket: '', car: '', prf: '', busy: false, pickTab: 'sku', counts: {}, cxIn: true };
