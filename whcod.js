@@ -98,7 +98,7 @@
     else if (r.ret_tracking || r.stock_tab || r.parcel_type === 'ตีกลับ') r.st = 'ret';            // ขาไปที่ Flash ส่งคืน หรือรับคืนเข้าสต็อกแล้ว (ชีทตีกลับ) = ไม่ต้องตามเงิน
     else if (!r.cod) r.st = 'nocod';
     else r.st = r.age > LATE ? 'late' : 'wait';
-    r.follow = r.st === 'late' || r.st === 'diff' || (r.st === 'ret' && !r.stock_tab && !r.claim);   // Flash ส่งคืนแล้วแต่ร้านยังไม่ได้รับของ (ไม่อยู่ในชีทตีกลับ) = ยังต้องตาม
+    r.follow = r.st === 'diff' || (!r.claim && (r.st === 'late' || (r.st === 'ret' && !r.stock_tab)));   // Flash ส่งคืนแล้วแต่ร้านยังไม่ได้รับของ (ไม่อยู่ในชีทตีกลับ) = ยังต้องตาม · อยู่ในรายการเคลมแล้ว = ตามที่หน้ารับสินค้าตีกลับ
     return r;
   }
   const PILL = r => ({
@@ -207,22 +207,24 @@
   const NOTE = { lost: 'สูญหาย', not_ours: 'ตีกลับไม่ใช่ของร้าน', claim: 'รอเคลม', other: 'อื่น ๆ' };   // เรื่องเคลมย้ายไปหน้ารับสินค้าตีกลับ
   const CLM = { open: ['รอเคลม', 'cod'], paid: ['ได้รับยอดเคลมแล้ว', 'good'], reject: ['เคลมไม่ได้', ''] };
   const noteHtml = r => r.claim   // เคลมอยู่ที่หน้ารับสินค้าตีกลับที่เดียว ที่นี่แสดงสถานะ
-    ? `<span class="wh-pill ${CLM[r.claim][1]}">${CLM[r.claim][0]}</span><button class="wh-link" type="button" data-claim="${esc(r.tracking)}" style="display:block;margin-top:2px">แสดงรายการเคลม</button>${r.note ? `<span class="wh-sub ell" title="${esc(r.note)}">${esc(r.note)}</span>` : ''}`
+    ? `<span class="wh-pill ${CLM[r.claim][1]}">${CLM[r.claim][0]}</span><button class="wh-link" type="button" data-claim="${esc(r.tracking)}" style="display:block;margin-top:2px">แสดงรายการเคลม</button>${r.note ? `<button class="cod-nt on" type="button" data-nt="${esc(r.tracking)}" title="${esc(r.note)}"><span class="wh-sub ell">${esc(r.note)}</span></button>` : ''}`
     : r.note_kind
     ? `<button class="cod-nt on" type="button" data-nt="${esc(r.tracking)}" title="${esc((r.note ? r.note + ' · ' : '') + String(r.note_by || '').split('@')[0] + (r.note_at ? ' · ' + thd(ymd(new Date(r.note_at))) : ''))}"><span class="wh-pill${r.note_kind === 'lost' ? ' bad' : r.note_kind === 'claim' ? ' cod' : ''}">${NOTE[r.note_kind]}</span>${r.note ? `<span class="wh-sub ell">${esc(r.note)}</span>` : ''}</button>`
     : `<button class="wh-btn sm" type="button" data-nt="${esc(r.tracking)}">+ โน้ต</button>`;
+  const goRet = tr => { C.loaded = false; WHRET.open(tr); };   // กลับมาหน้านี้ = โหลดใหม่ ให้เห็นสถานะเคลมล่าสุด
   function noteDlg(tr) {
     const r = (C.rows || []).find(x => x.tracking === tr); if (!r) return; let k = r.note_kind || 'other';
     $('dlg').innerHTML = `<h2>โน้ตพัสดุ</h2><div class="s"><span class="mono">${esc(r.tracking)}</span>${r.order_id ? ' · ' + esc(r.order_id) : ''} · รับงาน ${thd(r.pickup_date)}${r.cod ? ' · COD ' + n0(r.cod_amount) : ''}</div>
-      ${r.order_id ? '<div class="wh-note" style="display:flex;align-items:center;gap:12px;margin:0 0 4px"><span>พัสดุสูญหาย ชำรุด หรือได้รับสินค้าไม่ถูกต้อง บันทึกที่หน้ารับสินค้าตีกลับ</span><button class="wh-btn" id="ntGo" type="button" style="margin-left:auto;white-space:nowrap">ส่งเข้ารายการเคลม</button></div>' : ''}
+      ${r.order_id ? '<div class="wh-note" style="display:flex;align-items:center;gap:12px;margin:0 0 4px"><span>พัสดุสูญหาย ชำรุด หรือได้รับสินค้าไม่ถูกต้อง บันทึกที่หน้ารับสินค้าตีกลับ</span><button class="wh-btn" id="ntGo" type="button" style="margin-left:auto;white-space:nowrap">ส่งเข้ารายการเคลม</button></div>' : `<div class="wh-seg" id="ntK">${Object.entries(NOTE).filter(([v]) => v === 'lost' || v === 'other' || v === k).map(([v, l]) => `<button type="button" data-v="${v}" class="${k === v ? 'on' : ''}">${l}</button>`).join('')}</div>`}
       <textarea class="wh-in" id="ntTx" rows="3" maxlength="500" placeholder="หมายเหตุอื่นที่ให้ทีมเห็นร่วมกัน" style="height:auto;margin:12px 0;padding:8px 10px;resize:vertical;font-family:inherit;font-weight:400">${esc(r.note || '')}</textarea>
       <div class="wh-sub" id="ntSt" style="margin-bottom:10px"></div>
       <div class="wh-act">${r.note_kind ? '<button class="wh-btn" id="ntDel" type="button" style="margin-right:auto">ลบโน้ต</button>' : ''}<button class="wh-btn" id="ntX" type="button">ยกเลิก</button><button class="wh-btn pri" id="ntOk" type="button">บันทึก</button></div>`;
     $('dlg').classList.remove('wide'); $('ov').classList.add('on');
     const close = () => $('ov').classList.remove('on');
-    if ($('ntGo')) $('ntGo').onclick = () => { close(); WHRET.open(tr); };
+    if ($('ntK')) $('ntK').onclick = e => { const b = e.target.closest('button'); if (!b) return; k = b.dataset.v; [...$('ntK').children].forEach(x => x.classList.toggle('on', x === b)); };
+    if ($('ntGo')) $('ntGo').onclick = () => { close(); goRet(tr); };
     const save = async kind => {
-      if (kind && !k) { $('ntSt').textContent = 'เลือกประเภทโน้ตก่อน'; return; }
+      if (kind && k === 'other' && !$('ntTx').value.trim()) { $('ntSt').textContent = 'กรอกหมายเหตุก่อนบันทึก'; $('ntTx').focus(); return; }
       $('ntSt').textContent = 'กำลังบันทึก…'; const bs = [...$('dlg').querySelectorAll('.wh-act button')]; bs.forEach(b => b.disabled = true);
       try { const n = await Auth.rpc('flash_note_set', { p_tracking: tr, p_kind: kind ? k : null, p_note: $('ntTx').value });
         Object.assign(r, n ? { note_kind: n.kind, note: n.note, note_by: n.by_email, note_at: n.at } : { note_kind: null, note: null, note_by: null, note_at: null }); close(); renderList(); }
@@ -259,7 +261,7 @@
     $('codXls').onclick = download;
     $('codAcct').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.v === C.acct) return; C.acct = b.dataset.v; applyAcct(); };
     $('codTab').onclick = e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v; [...$('codTab').children].forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('#v-cod .cod-pane, #v-cod .cod-ti').forEach(x => { x.hidden = x.dataset.p !== v; }); };
-    $('codListB').onclick = e => { const b = e.target.closest('[data-nt]'); if (b) noteDlg(b.dataset.nt); const c = e.target.closest('[data-claim]'); if (c) WHRET.open(c.dataset.claim); };
+    $('codListB').onclick = e => { const b = e.target.closest('[data-nt]'); if (b) noteDlg(b.dataset.nt); const c = e.target.closest('[data-claim]'); if (c) goRet(c.dataset.claim); };
     document.querySelector('#v-cod .wh-kp').onclick = e => { const g = e.target.closest('[data-go]'); if (!g) return; C.flt = g.dataset.go; C.page = 1; renderList(); $('codListCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.UI && UI.enhanceDates) UI.enhanceDates($('v-cod'));
   }
