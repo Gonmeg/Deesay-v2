@@ -1,606 +1,257 @@
-// ttcontent.js (v20261103d) — เอาหน้า "ค้นหาคำบน TikTok" ออก (ไม่มีคนใช้ · TikTok หยุดส่งแฮชแท็กมาแรงตั้งแต่ 5 ต.ค.)
-// ttcontent.js (v20261103c) — กราฟมีส่วนร่วมเป็น Engagement rate รายวัน เทียบค่าเฉลี่ยวงการ
-// ttcontent.js (v20261103b) — ผู้ติดตามโตสุทธิจากยอดรวม (เชื่อถือได้กว่าตัวเลขรายวัน) · สรุปขั้น ยอดวิว → โปรไฟล์ → ลิงก์ไบโอ
-// ttcontent.js (v20261103a) — หน้าตาแบบ C: แถบตัวเลขเดียว · เทียบวงการเป็นป้ายสี · โน้ตใต้กล่องย้ายเข้า ⓘ
-// ttcontent.js — หน้า "ผลงานคอนเทนต์ (TikTok)" เวอร์ชันใหม่ ใช้ข้อมูลจาก TikTok API ตรง (เลิกใช้ Windsor)
-// ใช้ของกลางจาก dashboard.html: supaRpc, fmtDateISO, chartTickColor/chartGridColor, Chart.js, CSS
-// RPC: tiktok_content_page(p_days) จาก 66_tiktok_comments_benchmark.sql
-// v1 (2026-09-11) · v2 (2026-09-14) แถบบอกสถานะข้อมูล: แยก "TikTok ยังไม่ส่ง" กับ "ระบบยังไม่ได้ดึง"
+// ttcontent.js — (2026-12-26) หน้าผลงานคอนเทนต์ TikTok แบบใหม่ · โหลดหลัง sales.js และ hublists.js เสมอ (loadTtContentJs ใน dashboard.html)
+//   กล่องบน: ยอดชมทั้งช่อง + กราฟรายวัน (กดตัวเลขเพื่อเปลี่ยนกราฟ) · คลิปทั้งหมด · ที่มาของยอดชม · ผู้ติดตามออนไลน์รายชั่วโมง · คอมเมนต์รอตอบ
+// ที่มา: ตัวเลขทั้งช่องรายวัน = tiktok_account_daily · คลิป = tiktok_videos (ยอดสะสมถึงรอบดึงล่าสุด)
+//   ผู้ติดตาม / ค่าเฉลี่ยกลุ่มความงาม / ชั่วโมงออนไลน์ / คอมเมนต์รอตอบ = RPC tiktok_content_page (ไม่ขึ้นกับช่วงวันที่)
+// ยอดชมของคลิปเป็นยอดสะสม คลิปเก่ามีเวลาสะสมนานกว่า จึงไม่เทียบคลิปเดือนนี้กับเดือนก่อน
 (function () {
-  const fmtN = (n, d = 0) => (n === null || n === undefined || isNaN(n)) ? '—' : Number(n).toLocaleString('th-TH', { maximumFractionDigits: d, minimumFractionDigits: d });
-  const pct = (n, d = 1) => (n === null || n === undefined || isNaN(n)) ? '—' : (Number(n) * 100).toFixed(d) + '%';
-  const dTH = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) : '—';
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  'use strict';
+  const K = window._ovKit, { esc, num, css, chipS, buckets, mLbl } = K;
+  const $ = id => document.getElementById('tc-' + id), info = (id, h) => fbeInfoIcon('tc-i-' + id, h), BL = '--ch-tiktok';
+  const DATA_START = '2026-08-12', PER = 10, LS_COLS = 'ttc_cols_v2';   // ข้อมูลรายวันเริ่ม 11 ส.ค. 2026 (ผู้ติดตามสุทธิต้องมีวันก่อนหน้า 1 วัน)
+  const S = window._ttcState = window._ttcState || { m: 'v', cmp: true, q: '', t: { k: 'views', d: -1, pg: 1, per: PER }, c: { ask: true, pg: 1, per: PER } };
+  const sum = (a, f) => a.reduce((s, x) => s + f(x), 0), bkk = s => new Date(Date.parse(s) + 7 * 36e5).toISOString();   // เวลาไทย
+  const safe = u => /^https:\/\//.test(u || '') ? u : '';
+  const p2 = v => v == null ? '—' : (v * 100).toFixed(2) + '%', p1 = v => v == null ? '—' : (v * 100).toFixed(1) + '%', dash = v => v == null ? '—' : fmt(v);
+  const ratio = (a, b) => b ? a / b : null, eng = x => x.lk + x.co + x.sh;
 
-  let DATA = null, days = 30, tab = 'clips', q = '', sortKey = 'post_date', sortDir = -1, onlyQuestions = true;
-  let FRESH = null;   // { lastDay, lastPull } — ข้อมูลช่องล่าสุดถึงวันไหน และระบบดึงครั้งล่าสุดเมื่อไร (ไม่ขึ้นกับตัวกรองวันที่)
-
-  // วันนี้ตามเวลาไทย (YYYY-MM-DD)
-  const todayTH = () => new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
-  const dayDiff = (a, b) => Math.round((new Date(a + 'T00:00:00').getTime() - new Date(b + 'T00:00:00').getTime()) / 86400000);
-
-  // อ่าน 2 ค่าเล็ก ๆ จากตาราง tiktok_account_daily ตรง ๆ: วันล่าสุดที่มีข้อมูล + เวลาที่ดึงครั้งสุดท้าย
-  async function loadFreshness() {
-    try {
-      const h = { apikey: window.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + authJwt() };
-      const base = `${window.SUPABASE_URL}/rest/v1/tiktok_account_daily`;
-      const [a, b] = await Promise.all([
-        fetch(`${base}?select=stat_date&order=stat_date.desc&limit=1`, { headers: h }).then(r => r.json()),
-        fetch(`${base}?select=updated_at&order=updated_at.desc&limit=1`, { headers: h }).then(r => r.json()),
-      ]);
-      FRESH = { lastDay: a?.[0]?.stat_date || null, lastPull: b?.[0]?.updated_at || null };
-    } catch { FRESH = null; }
-  }
-
-  // ข้อความบอกสถานะข้อมูล (สั้น ๆ ให้ทุกคนอ่านเข้าใจ) — คืน '' ถ้าทุกอย่างปกติ
-  function freshnessNote() {
-    // (2026-10-18) แจ้งที่ปุ่มสถานะข้อมูลข้างชื่อหน้า (ที่เดียว) แทนแถบในหน้า — คืน '' เสมอ
-    const pg = typeof currentPage !== 'undefined' ? currentPage : 'ttcontent';
-    const set = (lv, title, detail) => { if (window.pageNote) window.pageNote(pg, 'fresh', lv, title, detail); return ''; };
-    if (!FRESH || !FRESH.lastDay) return set(null);
-    const today = todayTH();
-    const gap = dayDiff(today, FRESH.lastDay);                 // 1 = มีถึงเมื่อวาน (ปกติ)
-    const pulledToday = FRESH.lastPull ? new Date(new Date(FRESH.lastPull).getTime() + 7 * 3600000).toISOString().slice(0, 10) === today : false;
-    const pullTxt = FRESH.lastPull ? new Date(FRESH.lastPull).toLocaleString('th-TH', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '—';
-    const nd = new Date(FRESH.lastDay + 'T00:00:00'); nd.setDate(nd.getDate() + 1);
-    const missing = nd.getFullYear() + '-' + String(nd.getMonth() + 1).padStart(2, '0') + '-' + String(nd.getDate()).padStart(2, '0');
-    if (gap <= 1) return set(null);
-    // (2026-10-19) บอกแค่ข้อมูลมีถึงวันไหน ไม่บอกผลพ่วง · TikTok ส่งตัวเลขช้า 1 วันเป็นเรื่องปกติ (ไม่เตือน)
-    if (pulledToday && gap === 2) return set(null);
-    return set(pulledToday ? 'warn' : 'bad', `ข้อมูล TikTok มีถึง ${dTH(FRESH.lastDay)}`, '');
-  }
-
-
-  // ===== metric ทั้งหมดที่ TikTok ให้ได้ + ที่คำนวณต่อเอง =====
-  // v = ค่าที่เอาไปเรียง · f = วิธีแสดง
-  const M = {
-    post_date:   { label: 'Date',        tip: 'วันที่โพสต์คลิป',
-                   v: c => c.post_date || '',             f: c => dTH(c.post_date) },
-    video_views: { label: 'Views',       tip: 'ยอดวิวสะสมทั้งหมดของคลิป (รวมทั้งที่มาจาก Ads และ Organic)',
-                   v: c => +c.video_views || 0,           f: c => `<b>${fmtN(c.video_views)}</b>` },
-    views_day:   { label: 'Views/day',   tip: 'ยอดวิวสะสม ÷ จำนวนวันตั้งแต่โพสต์ — ใช้เทียบคลิปใหม่กับคลิปเก่าอย่างยุติธรรม',
-                   v: c => viewsPerDay(c),                f: c => fmtN(viewsPerDay(c)) },
-    likes:       { label: 'Likes',       tip: 'จำนวนคนกดหัวใจ',
-                   v: c => +c.likes || 0,                 f: c => fmtN(c.likes) },
-    comments:    { label: 'Comments',    tip: 'จำนวนคอมเมนต์ใต้คลิป',
-                   v: c => +c.comments || 0,              f: c => fmtN(c.comments) },
-    shares:      { label: 'Shares',      tip: 'จำนวนครั้งที่ถูกแชร์ต่อ',
-                   v: c => +c.shares || 0,                f: c => fmtN(c.shares) },
-    eng_rate:    { label: 'ER%',         tip: 'Engagement Rate = (ไลก์ + คอมเมนต์ + แชร์) ÷ วิว',
-                   v: c => engOf(c),                      f: c => pct(engOf(c), 2) },
-    like_rate:   { label: 'Like rate',   tip: 'ไลก์ ÷ วิว — คนดูแล้วชอบมากแค่ไหน',
-                   v: c => rate(c.likes, c.video_views),  f: c => pct(rate(c.likes, c.video_views), 2) },
-    cmt_rate:    { label: 'Comment rate',tip: 'คอมเมนต์ ÷ วิว — คลิปที่ชวนให้คนอยากพิมพ์ตอบ มักเป็นคลิปที่ตั้งคำถามหรือมีดราม่า',
-                   v: c => rate(c.comments, c.video_views), f: c => pct(rate(c.comments, c.video_views), 2) },
-    shr_rate:    { label: 'Share rate',  tip: 'แชร์ ÷ วิว — ตัวชี้วัดที่ดีที่สุดว่าคอนเทนต์มีคุณค่าจริง เพราะคนยอมส่งต่อให้เพื่อน',
-                   v: c => rate(c.shares, c.video_views), f: c => pct(rate(c.shares, c.video_views), 2) },
-    watched:     { label: 'Watched full',tip: '% ของคนที่ดูคลิปจนจบ — คลิปสั้นจะได้ค่าสูงกว่าคลิปยาวโดยธรรมชาติ',
-                   v: c => +c.full_video_watched_rate || 0, f: c => pct(c.full_video_watched_rate, 1) },
-    avg_time:    { label: 'Avg watch (s)',tip: 'เวลาที่คนดูเฉลี่ยกี่วินาทีก่อนเลื่อนผ่าน — ยิ่งสูงยิ่งดี แปลว่าท่อนเปิดดึงคนอยู่',
-                   v: c => +c.average_time_watched || 0,  f: c => fmtN(c.average_time_watched, 1) },
-    total_time:  { label: 'Watch time (h)',tip: 'เวลาที่คนดูคลิปนี้รวมกันทั้งหมด คิดเป็นชั่วโมง',
-                   v: c => (+c.total_time_watched || 0) / 3600, f: c => fmtN((+c.total_time_watched || 0) / 3600, 1) },
-    src_foryou:  { label: 'For You',     tip: 'ยอดวิว % ที่มาจากหน้าฟีด — สูง = อัลกอริทึมดันให้คนใหม่เห็น',
-                   v: c => +c.src_foryou || 0,            f: c => pct(c.src_foryou, 1) },
-    src_search:  { label: 'Search',      tip: 'ยอดวิว % ที่มาจากคนกดค้นหา — สูง = คนตั้งใจหา Brand หรือสินค้าเรา',
-                   v: c => +c.src_search || 0,            f: c => pct(c.src_search, 1) },
-    src_follow:  { label: 'Followers',   tip: 'ยอดวิว % ที่มาจากคนที่ติดตามอยู่แล้ว — สูงแต่ For You ต่ำ = ไม่กระจายออกนอกกลุ่มเดิม',
-                   v: c => +c.src_follow || 0,            f: c => pct(c.src_follow, 1) },
-    src_profile: { label: 'Profile',     tip: 'ยอดวิว % ที่มาจากคนเข้ามาดูในโปรไฟล์เรา',
-                   v: c => +c.src_profile || 0,           f: c => pct(c.src_profile, 1) },
-    src_sound:   { label: 'Sound',       tip: 'ยอดวิว % ที่มาจากคนกดดูผ่านหน้าเสียง/เพลงที่ใช้ในคลิป',
-                   v: c => srcOf(c, 'Sound'),             f: c => pct(srcOf(c, 'Sound'), 1) },
-    src_dm:      { label: 'DM',          tip: 'ยอดวิว % ที่มาจากคนส่งคลิปให้กันทางข้อความ',
-                   v: c => srcOf(c, 'Direct Message'),    f: c => pct(srcOf(c, 'Direct Message'), 1) },
-    src_others:  { label: 'Others',      tip: 'ยอดวิว % จากช่องทางอื่นที่ TikTok ไม่ได้แยกไว้',
-                   v: c => srcOf(c, 'Others'),            f: c => pct(srcOf(c, 'Others'), 1) },
+  // ===== ตัวเลขทั้งช่อง (กดเพื่อแสดงในกราฟ) =====
+  const DAY_NOTE = 'นับตามวันที่เกิดขึ้นจริง <b>รวม</b>คลิปเก่าและคลิปใหม่ทุกคลิปของช่อง';
+  const MET = {
+    v: { l: 'ยอดชมทั้งช่อง', g: 'ยอดชม', tip: `จำนวนครั้งที่คลิปของช่องถูกรับชม ${DAY_NOTE}<br><b>รวม</b> ยอดชมจาก Ads · <b>ไม่รวม</b> คลิปของครีเอเตอร์ และ Live` },
+    pv: { l: 'เข้าชมโปรไฟล์', g: 'เข้าชมโปรไฟล์', tip: 'จำนวนครั้งที่มีผู้เปิดหน้าโปรไฟล์ของช่อง ตามที่ TikTok นับ' },
+    bio: { l: 'คลิกลิงก์ในโปรไฟล์', g: 'คลิกลิงก์ในโปรไฟล์', tip: 'จำนวนครั้งที่มีผู้คลิกลิงก์บนหน้าโปรไฟล์ของช่อง<br><b>ไม่รวม</b> การคลิกตะกร้าสินค้าในคลิป' },
+    fo: { l: 'ผู้ติดตามเพิ่มสุทธิ', g: 'ผู้ติดตามเพิ่มสุทธิ', tip: 'ผู้ติดตามวันสุดท้ายของช่วง − ผู้ติดตามของวันก่อนเริ่มช่วง<br>หักผู้ที่เลิกติดตามแล้ว' },
+    er: { l: 'Engagement Rate', g: 'Engagement Rate', tip: `<b>Engagement Rate</b> = (ไลก์ + คอมเมนต์ + แชร์) ÷ ยอดชม ของทั้งช่อง<br>${DAY_NOTE} และยอดชมจาก Ads<br><b>ค่าเฉลี่ยกลุ่มความงาม</b> เป็นค่าที่ TikTok คำนวณจากช่องในหมวดเดียวกัน` }
   };
-  const DEFAULT_COLS = ['post_date', 'video_views', 'likes', 'comments', 'shares', 'eng_rate', 'watched', 'avg_time', 'src_foryou', 'src_search'];
-  const LS = 'ttc_cols_v1';
-  let cols = (() => { try { const x = JSON.parse(localStorage.getItem(LS)); return Array.isArray(x) && x.length ? x.filter(k => M[k]) : [...DEFAULT_COLS]; } catch { return [...DEFAULT_COLS]; } })();
-  const saveCols = () => { try { localStorage.setItem(LS, JSON.stringify(cols)); } catch {} };
+  const TILES = ['pv', 'bio', 'fo', 'er'];
 
-  const rate = (a, b) => (+b ? (+a || 0) / +b : null);
-  const engOf = c => rate((+c.likes || 0) + (+c.comments || 0) + (+c.shares || 0), c.video_views);
-  const srcOf = (c, name) => { const x = (c.impression_sources || []).find(s2 => s2.impression_source === name); return x ? +x.percentage : null; };
-  const viewsPerDay = c => { if (!c.post_date) return 0; const d2 = Math.max(1, Math.round((Date.now() - new Date(c.post_date + 'T00:00:00').getTime()) / 86400000)); return Math.round((+c.video_views || 0) / d2); };
+  // ===== คอลัมน์ของตารางคลิป =====
+  const srcOf = n => x => x.src ? num((x.src.find(s => s.impression_source === n) || {}).percentage) : null;
+  const COL = {
+    views: ['ยอดชม', 'ยอดชมสะสมตั้งแต่โพสต์ถึงรอบข้อมูลล่าสุด <b>รวม</b>ยอดชมจาก Ads', x => x.v, dash],
+    er: ['Engagement Rate', '(ไลก์ + คอมเมนต์ + แชร์) ÷ ยอดชมของคลิป', x => ratio(eng(x), x.v), p2],
+    time: ['ดูเฉลี่ย (วินาที)', 'ระยะเวลารับชมเฉลี่ยต่อครั้ง', x => x.time, v => v == null ? '—' : v.toFixed(1)],
+    full: ['ดูจนจบ', 'สัดส่วนการรับชมที่ดูจนจบคลิป คลิปสั้นมักสูงกว่าคลิปยาว', x => x.full, p1],
+    foryou: ['จากหน้าฟีด', 'สัดส่วนยอดชมที่มาจากหน้าฟีด (For You)', srcOf('For You'), p1],
+    search: ['จากการค้นหา', 'สัดส่วนยอดชมที่มาจากการค้นหา', srcOf('Search'), p1],
+    date: ['วันที่โพสต์', 'วันและเวลาที่โพสต์คลิป', x => x.at, v => when(v)],
+    perday: ['ยอดชมต่อวัน', 'ยอดชมสะสม ÷ จำนวนวันตั้งแต่โพสต์ ใช้เทียบคลิปใหม่กับคลิปเก่า', x => x.v / x.age, v => fmt(Math.round(v))],
+    likes: ['ไลก์', 'จำนวนไลก์ของคลิป', x => x.lk, dash], comments: ['คอมเมนต์', 'จำนวนคอมเมนต์ของคลิป <b>รวม</b>คอมเมนต์ของร้าน', x => x.co, dash], shares: ['แชร์', 'จำนวนครั้งที่แชร์คลิป', x => x.sh, dash],
+    lr: ['อัตราไลก์', 'ไลก์ ÷ ยอดชม', x => ratio(x.lk, x.v), p2], cr: ['อัตราคอมเมนต์', 'คอมเมนต์ ÷ ยอดชม', x => ratio(x.co, x.v), p2], sr: ['อัตราแชร์', 'แชร์ ÷ ยอดชม', x => ratio(x.sh, x.v), p2],
+    hours: ['เวลารับชม (ชม.)', 'ระยะเวลารับชมรวมทุกครั้งของคลิป', x => x.hrs, v => v == null ? '—' : v.toLocaleString('en-US', { maximumFractionDigits: 1 })],
+    follow: ['จากผู้ติดตาม', 'สัดส่วนยอดชมที่มาจากหน้ากำลังติดตาม', srcOf('Follow'), p1], profile: ['จากโปรไฟล์', 'สัดส่วนยอดชมที่มาจากหน้าโปรไฟล์ของช่อง', srcOf('Personal Profile'), p1],
+    sound: ['จากหน้าเสียง', 'สัดส่วนยอดชมที่มาจากหน้าเสียงที่ใช้ในคลิป', srcOf('Sound'), p1], dm: ['จากข้อความ', 'สัดส่วนยอดชมที่มาจากการส่งคลิปทางข้อความ', srcOf('Direct Message'), p1], others: ['จากแหล่งอื่น', 'สัดส่วนยอดชมที่ TikTok ไม่ระบุแหล่ง', srcOf('Others'), p1]
+  };
+  const DEF = ['views', 'er', 'time', 'full', 'foryou', 'search'], MAXC = 9;
+  let cols = (() => { try { const x = JSON.parse(localStorage.getItem(LS_COLS)).filter(k => COL[k]).slice(0, MAXC); return x.length ? x : [...DEF]; } catch (e) { return [...DEF]; } })();
+  const saveCols = () => { try { localStorage.setItem(LS_COLS, JSON.stringify(cols)); } catch (e) {} };
+  const when = s => { const b = bkk(s); return `${dLbl(b.slice(0, 10))} ${b.slice(11, 16)}`; };
 
-  const root = () => document.getElementById('page-ttcontent');
+  // คัดคอมเมนต์ที่เป็นคำถามจากคำในข้อความ
+  const QW = ['ไหม', 'มั้ย', 'หรือ', 'ยังไง', 'เท่าไร', 'เท่าไหร่', 'กี่', 'ที่ไหน', 'อะไร', 'เมื่อไร', 'เมื่อไหร่', 'ราคา', 'ส่ง', 'สั่ง', 'ซื้อ', 'มีขาย', 'สอบถาม', '?'], isAsk = c => QW.some(w => String(c.text || '').includes(w));
 
-  // อ่านช่วงวันที่จากตัวกรองด้านบนของแดชบอร์ด แล้วแปลงเป็น "ย้อนหลังกี่วัน"
-  function daysFromFilter() {
-    const from = document.getElementById('dateFrom')?.value;
-    if (!from) return 30;
-    const n = Math.ceil((Date.now() - new Date(from + 'T00:00:00').getTime()) / 86400000);
-    return Math.max(1, Math.min(400, n));
+  function injectCss() {
+    K.injectCss(); if (document.getElementById('tc-css')) return;
+    const st = document.createElement('style'); st.id = 'tc-css';
+    st.textContent = `
+.tc .ov2-big{font-size:48px}.tc .ov2-chart{height:236px}.tc .ov2-nums{grid-template-columns:repeat(6,minmax(0,1fr))}.tc-n,.tc .ov2-nums .ov2-pick{padding:14px 8px 16px 18px;border-left:1px solid var(--border);min-width:0}.tc .ov2-nums>:first-child{border-left:0;padding-left:24px}
+.tc .ov2-nums b{display:block;font-size:24px;line-height:1.4;white-space:nowrap}.tc .ov2-nums .ov2-d{min-height:44px;align-content:flex-start}.tc .ov2-onl b{display:block;font-size:24px;line-height:1.4}.tc .ov2-pick{cursor:pointer}.tc .ov2-pick:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.tc-lg{display:flex;align-items:center;gap:6px 14px;font-size:13px;color:var(--text3)}.tc-lg i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:middle;background:var(${BL})}.tc-lg i.b{height:0;background:none;border-top:2px dashed var(--orange)}.tc-lg label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.tc-lg input{margin:0;accent-color:var(--accent)}body:not(.light-theme) .tc-lg input{color-scheme:dark}
+.tc-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.tc-2>section{min-width:0}.tc-act{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tc-act input[type=text]{width:220px;height:36px;box-sizing:border-box;padding:0 12px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font:inherit;font-size:13px}.tc-m{position:relative}.tc-m .metrics-panel{width:290px}
+.tc-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}.tc-t th{padding:0 4px 10px;font-size:13px;font-weight:500;color:var(--text3);text-align:center;white-space:nowrap;background:none;border:0;border-bottom:1px solid var(--border)}.tc-t td{height:74px;padding:0 6px;text-align:center;color:var(--text);background:none;border:0;border-bottom:1px solid var(--row-border,var(--border))}
+.tc-t th:first-child,.tc-t td:first-child{text-align:left;padding-left:24px}.tc-t th:last-child,.tc-t td:last-child{padding-right:24px}.tc-t th button{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer}.tc-t th button:hover,.tc-t th[aria-sort] button{color:var(--text)}
+.tc-p{display:flex;align-items:center;gap:12px;min-width:0;color:inherit;text-decoration:none}.tc-th{flex:none;width:42px;height:56px;border-radius:4px;background:var(--bg3);overflow:hidden}.tc-th img{display:block;width:100%;height:100%;object-fit:cover}.tc-p>span:last-child{flex:1;min-width:0}.tc-p b{display:block;font-weight:600;line-height:1.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tc-p:hover b{text-decoration:underline;text-underline-offset:3px}
+.tc-t small{display:block;font-size:12px;line-height:1.5;color:var(--text3)}.tc-b{display:block;height:8px;margin:4px 8px 0;background:var(--bg3)}.tc-b i{display:block;height:100%;background:var(${BL})}.tc-e{display:block;line-height:1.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tc-cm td{height:58px}.tc-w2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.7;text-align:left;overflow-wrap:anywhere}.tc-lk{color:var(--text)}.tc-g{color:var(--text3);font-size:13px}.tc-t td.empty{padding:28px 24px;text-align:center!important;color:var(--text3)}.tc-pg{padding:0 24px 16px}
+.tc-s{display:grid;grid-template-columns:128px minmax(0,1fr) 62px;align-items:center;gap:14px;padding:0 24px;height:42px;font-size:14px}.tc-s>span:nth-child(2){height:12px;background:var(--bg3)}.tc-s i{display:block;height:100%;background:var(${BL})}.tc-s b{text-align:right;font-size:16px}.tc-hc{position:relative;height:212px;margin:0 24px 16px}
+.tc-seg{display:flex;gap:6px}.tc-seg button{border:1px solid var(--border);border-radius:6px;background:none;padding:6px 12px;font:inherit;font-size:13px;color:var(--text2);cursor:pointer}.tc-seg button:hover{color:var(--text)}.tc-seg button[aria-pressed="true"]{background:var(--bg3);border-color:var(--text3);color:var(--text);font-weight:700}
+.tc.sk .ov2-big,.tc.sk .ov2-nums b,.tc.sk .ov2-onl b,.tc.sk .tc-s b{color:var(--text3);opacity:.5}.tc.sk .tc-pg{height:62px}
+@media (max-width:1100px){.tc .ov2-nums{grid-template-columns:repeat(3,minmax(0,1fr))}.tc-2{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.tc .ov2-nums{grid-template-columns:repeat(2,minmax(0,1fr))}.tc-w{overflow-x:auto}.tc-w .tc-t{min-width:820px}}`;
+    document.head.appendChild(st);
   }
-  function filterLabel() {
-    const from = document.getElementById('dateFrom')?.value, to = document.getElementById('dateTo')?.value;
-    return (from && to) ? `${dTH(from)} – ${dTH(to)}` : `${days} วันล่าสุด`;
+
+  const blank = (n, c) => Array.from({ length: n }, () => `<tr><td colspan="${c}">&nbsp;</td></tr>`).join('');
+  const SRC = [['foryou', 'หน้าฟีด (For You)'], ['search', 'การค้นหา'], ['profile', 'โปรไฟล์'], ['follow', 'ผู้ติดตาม'], ['x', 'อื่น ๆ']];
+  function shell(root) {
+    injectCss(); if (root.querySelector('.tc')) return;
+    if (root._tc) ['chart', 'hc'].forEach(k => { if (root._tc[k]) { root._tc[k].destroy(); root._tc[k] = null; } });
+    const pick = k => `<div class="ov2-pick" role="button" tabindex="0" style="--m:var(${BL})" data-tcm="${k}"><span class="ov2-lb">${MET[k].l}${info(k, MET[k].tip)}</span><b id="tc-${k}">—</b><span class="ov2-d" id="tc-${k}d">&nbsp;</span></div>`;
+    const box = (id, l, tip) => `<div class="tc-n"><span class="ov2-lb">${l}${info(id, tip)}</span><b id="tc-${id}">—</b><span class="ov2-d" id="tc-${id}d">&nbsp;</span></div>`;
+    root.innerHTML = `<div class="ov2 tc sk">
+      <section class="ov2-box" aria-label="ตัวเลขหลัก"><div class="ov2-top"><div class="ov2-l"><div class="ov2-pick" role="button" tabindex="0" data-tcm="v"><span class="ov2-lb">${MET.v.l}${info('v', MET.v.tip)}</span><b class="ov2-big" id="tc-v">—</b><span class="ov2-d" id="tc-vd">&nbsp;</span></div>
+        <div class="ov2-onl"><span class="ov2-lb">ยอดชมเฉลี่ยต่อวัน${info('av', 'ยอดชมทั้งช่อง ÷ จำนวนวันที่มีข้อมูล<br>บรรทัดล่างแบ่งช่วงที่เลือกเป็นครึ่งแรกและครึ่งหลัง เพื่อดูว่ายอดชมกำลังเพิ่มขึ้นหรือลดลง')}</span><b id="tc-av">—</b><span class="ov2-d" id="tc-avd" style="display:block;min-height:42px">&nbsp;</span></div></div>
+        <div class="ov2-r"><div class="ov2-h"><h2><span id="tc-gt">ยอดชม</span><span id="tc-g">รายวัน</span>${info('g', 'กดตัวเลขในกล่องนี้เพื่อเปลี่ยนกราฟ<br><b>เส้นประ</b> = วันเดียวกันของช่วงก่อนหน้า<br>TikTok ส่งตัวเลขช้า 1–2 วัน')}</h2><span class="tc-lg" id="tc-leg">&nbsp;</span></div><div class="ov2-chart"><canvas id="tc-c"></canvas></div></div></div>
+        <div class="ov2-nums">${TILES.map(pick).join('')}${box('n', 'คลิปที่โพสต์', 'จำนวนคลิปของช่องที่โพสต์ในช่วงที่เลือก<br><b>ไม่รวม</b> คลิปของครีเอเตอร์')}${box('un', 'คอมเมนต์รอตอบ', 'คอมเมนต์ของลูกค้าที่ช่องยังไม่ได้ตอบ <b>รวม</b>ทุกช่วงเวลา ไม่ขึ้นกับวันที่ที่เลือก<br><b>ไม่รวม</b> คอมเมนต์ของช่องเอง')}</div></section>
+      <section class="ov2-box"><div class="ov2-h ov2-th"><h2>คลิปทั้งหมด${info('tb', 'คลิปที่โพสต์ในช่วงที่เลือก <b>ไม่รวม</b>คลิปของครีเอเตอร์<br><b>ยอดชม</b> เป็นยอดสะสมถึงรอบข้อมูลล่าสุด คลิปที่โพสต์ก่อนจึงมีเวลาสะสมยอดนานกว่า<br>ผลรวมไม่เท่ากับยอดชมทั้งช่อง เพราะยอดทั้งช่องรวมคลิปที่โพสต์ก่อนช่วงนี้')} <span class="ov2-sm" id="tc-ts" style="font-weight:400;margin-left:8px"></span></h2>
+        <div class="tc-act"><input type="text" id="tc-q" placeholder="ค้นหาจากแคปชัน" aria-label="ค้นหาจากแคปชัน" value="${esc(S.q)}"><div class="tc-m"><button class="btn btn-ghost" type="button" id="tc-MetricsBtn" data-tccol aria-expanded="false">เลือกคอลัมน์</button><div class="metrics-panel" id="tc-mp" style="display:none"></div></div><button class="btn btn-ghost" type="button" data-tcx><i class="ui-ic ic-dl"></i> Export</button></div></div>
+        <div class="tc-w"><table class="tc-t" id="tc-t" data-no-sort data-no-page><colgroup></colgroup><thead><tr><th>คลิป</th></tr></thead><tbody>${blank(PER, cols.length + 1)}</tbody></table></div><div class="tc-pg" id="tcPagert"></div></section>
+      <div class="tc-2"><section class="ov2-box"><div class="ov2-h ov2-th"><h2>ที่มาของยอดชมคลิป${info('src', 'สัดส่วนยอดชมของคลิปที่โพสต์ในช่วงที่เลือก ถ่วงน้ำหนักตามยอดชมของแต่ละคลิป<br><b>ผู้ติดตาม</b> = หน้ากำลังติดตามเท่านั้น ผู้ติดตามที่เห็นคลิปในหน้าฟีดนับเป็นหน้าฟีด<br><b>อื่น ๆ</b> รวมหน้าเสียง ข้อความ และแหล่งที่ TikTok ไม่ระบุ<br><b>ไม่รวม</b> คลิปที่ TikTok ยังไม่ส่งข้อมูลที่มา')}</h2><span class="ov2-sm" id="tc-sn"></span></div>${SRC.map(([k, l]) => `<div class="tc-s"><span>${l}</span><span><i id="tc-sb-${k}" style="width:0"></i></span><b id="tc-s-${k}">—</b></div>`).join('')}<div style="height:16px"></div></section>
+        <section class="ov2-box"><div class="ov2-h ov2-th"><h2>ผู้ติดตามออนไลน์รายชั่วโมง${info('hr', 'จำนวนผู้ติดตามที่ใช้งาน TikTok ในแต่ละชั่วโมง เฉลี่ย 30 วันล่าสุด (เวลาไทย) ไม่ขึ้นกับวันที่ที่เลือก<br><b>ตัวเลขแถวล่าง</b> = จำนวนคลิปที่โพสต์ในชั่วโมงนั้น ในช่วงที่เลือก')}</h2><span class="ov2-sm">ตัวเลขแถวล่าง = จำนวนคลิปที่โพสต์</span></div><div class="tc-hc"><canvas id="tc-h"></canvas></div></section></div>
+      <section class="ov2-box"><div class="ov2-h ov2-th"><h2>คอมเมนต์รอตอบ${info('cm', 'คอมเมนต์ของลูกค้าที่ช่องยังไม่ได้ตอบ ณ รอบข้อมูลล่าสุด ไม่ขึ้นกับวันที่ที่เลือก เรียงล่าสุดก่อน<br><b>คำถาม</b> คัดจากคำในข้อความ เช่น ราคา สั่งซื้อ อาจคลาดเคลื่อนได้<br>หลังตอบใน TikTok แล้ว กด "อัปเดตคอมเมนต์" รายการที่ตอบแล้วจะหายไปจากตาราง (ใช้เวลา 1–2 นาที)')}</h2><div class="tc-act"><div class="tc-seg" id="tc-cf">&nbsp;</div><button class="btn btn-ghost" type="button" data-tcpull>อัปเดตคอมเมนต์</button></div></div>
+        <div class="tc-w"><table class="tc-t" id="tc-cm" data-no-sort data-no-page><colgroup><col style="width:12%"><col style="width:17%"><col><col style="width:8%"><col style="width:29%"></colgroup><thead><tr><th>วันที่</th><th>ลูกค้า</th><th>ข้อความ</th><th>ไลก์</th><th>คลิป</th></tr></thead><tbody>${blank(5, 5)}</tbody></table></div><div class="tc-pg" id="tcPagerc"></div></section></div>`;
+    if (root._tcBound) return; root._tcBound = true;
+    const I = () => root._tc && root._tc.now ? root._tc : null;
+    root.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);   // ภาพปกหมดอายุได้ → เหลือกรอบเทา
+    root.addEventListener('input', e => { if (e.target.id !== 'tc-q') return; S.q = e.target.value; S.t.pg = 1; if (I()) drawT(I()); });
+    root.addEventListener('change', e => { const x = e.target; if (x.dataset.tccmp !== undefined) { S.cmp = x.checked; if (I()) { drawChart(I()); const b = root.querySelector('[data-tccmp]'); if (b) b.focus(); } } else if (x.dataset.tcc) toggleCol(x.dataset.tcc, x.checked); });
+    root.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.dataset.tcm) { e.preventDefault(); e.target.click(); } if (e.key === 'Escape') panel(false); });
+    root.addEventListener('click', e => {
+      const t = s => e.target.closest(s); if (t('.ads-info-wrap')) return; let x;
+      if (t('[data-tccol]')) return panel($('mp').style.display === 'none');
+      if ((x = t('[data-tcall]'))) { cols = [...DEF]; saveCols(); drawPanel(); if (I()) drawT(I()); return; }
+      if (t('[data-tcpull]')) return pull(t('[data-tcpull]'));
+      const i = I(); if (!i) return;
+      if ((x = t('[data-tcm]'))) { S.m = x.dataset.tcm; return drawChart(i); }
+      if ((x = t('[data-tcs]'))) { const k = x.dataset.tcs, q = S.t; Object.assign(q, { d: q.k === k ? -q.d : -1, k, pg: 1 }); drawT(i); const b = root.querySelector(`[data-tcs="${k}"]`); if (b) b.focus({ preventScroll: true }); return; }
+      if ((x = t('[data-tcask]'))) { S.c.ask = x.dataset.tcask === '1'; S.c.pg = 1; drawC(i); const b = root.querySelector(`[data-tcask="${x.dataset.tcask}"]`); if (b) b.focus({ preventScroll: true }); return; }
+      if (t('[data-tcx]')) exportT(i);
+    });
+    document.addEventListener('click', e => { const p = $('mp'); if (p && p.style.display !== 'none' && e.target.isConnected && !e.target.closest('.tc-m')) panel(false); });
+    // ลากสลับลำดับคอลัมน์
+    let drag = null; const row = e => e.target.closest && e.target.closest('#tc-mp [data-tcr]');
+    root.addEventListener('dragstart', e => { const r = row(e); if (r) { drag = r.dataset.tcr; e.dataTransfer.effectAllowed = 'move'; } });
+    root.addEventListener('dragover', e => { const r = row(e); if (r && drag && cols.includes(r.dataset.tcr)) e.preventDefault(); });
+    root.addEventListener('drop', e => { const r = row(e); if (!r || !drag) return; e.preventDefault(); const to = r.dataset.tcr, i = cols.indexOf(to); if (to !== drag && i >= 0) { cols.splice(cols.indexOf(drag), 1); cols.splice(i, 0, drag); saveCols(); drawPanel(); if (I()) drawT(I()); } drag = null; });
   }
 
-  // คอมเมนต์ที่เป็น "คำถาม" จริง ๆ (ที่เหลือคือชมเฉย ๆ / อีโมจิ)
-  const QWORDS = ['ไหม', 'มั้ย', 'หรือ', 'ยังไง', 'เท่าไร', 'เท่าไหร่', 'กี่', 'ที่ไหน', 'อะไร', 'เมื่อไร', 'เมื่อไหร่', 'ราคา', 'ส่ง', 'สั่ง', 'ซื้อ', 'มีขาย', 'สอบถาม', '?'];
-  const isQuestion = t => { const x = String(t || ''); return QWORDS.some(w => x.includes(w)); };
+  // ===== แผงเลือกคอลัมน์ =====
+  function panel(on) { const p = $('mp'); if (!p) return; p.style.display = on ? 'block' : 'none'; const b = p.parentElement.querySelector('[data-tccol]'); b.setAttribute('aria-expanded', !!on); if (on) drawPanel(); }
+  function drawPanel() {
+    const p = $('mp'), y = p.scrollTop, full = cols.length >= MAXC;
+    p.innerHTML = `<div class="ov2-sm" style="margin-bottom:8px">เลือกได้สูงสุด ${MAXC} คอลัมน์ ลากเพื่อสลับลำดับ</div>` + [...cols, ...Object.keys(COL).filter(k => !cols.includes(k))].map(k => { const on = cols.includes(k); return `<label class="metrics-dragrow" data-tcr="${k}" ${on ? 'draggable="true"' : ''} title="${esc(COL[k][1].replace(/<[^>]+>/g, ''))}"><span class="drag-handle"${on ? '' : ' style="opacity:.25"'}>⠿</span><input type="checkbox" data-tcc="${k}" ${on ? 'checked' : ''} ${!on && full || on && cols.length === 1 ? 'disabled' : ''} style="accent-color:var(--accent)"><span style="font-size:13px;color:var(${on ? '--text' : '--text3'})">${COL[k][0]}</span></label>`; }).join('') + '<button class="btn btn-ghost" type="button" data-tcall style="width:100%;justify-content:center;margin-top:10px">คืนค่าเริ่มต้น</button>';
+    p.scrollTop = y;
+  }
+  function toggleCol(k, on) {
+    cols = on ? [...cols.filter(x => x !== k), k].slice(0, MAXC) : cols.filter(x => x !== k); if (!cols.length) cols = [...DEF];
+    saveCols(); drawPanel(); const b = $('mp').querySelector(`[data-tcc="${k}"]`); if (b) b.focus();
+    const r = root(); if (r && r._tc && r._tc.now) drawT(r._tc);
+  }
+  const root = () => document.getElementById('tc-root');
 
-  async function load() {
-    if (!root()) return;
-    root().innerHTML = '<div class="card"><div class="empty">กำลังโหลดข้อมูลคอนเทนต์...</div></div>';
-    days = daysFromFilter();
-    loadedKey = rangeKey();
+  // ===== โหลดข้อมูล (คำขอเดียวกันใช้ผลเดิม 10 นาที) =====
+  let memo = {};
+  const keep = (k, f) => { const m = memo[k]; if (m && Date.now() - m.at < 6e5) return m.p; const c = memo[k] = { at: Date.now(), p: f() }; c.p.catch(() => { if (memo[k] === c) delete memo[k]; }); return c.p; };
+  const H = () => ({ apikey: window.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + authJwt() }), U = () => window.SUPABASE_URL + '/rest/v1/';
+  const daily = () => keep('daily', async () => {
+    const rows = await fetchAllRows(`${U()}tiktok_account_daily?select=stat_date,followers_count,video_views,profile_views,bio_link_clicks,likes,comments,shares&followers_count=gt.0&order=stat_date.asc`, H());
+    let last = null; return rows.map(r => { const f = num(r.followers_count), x = { d: r.stat_date, v: num(r.video_views), pv: num(r.profile_views), bio: num(r.bio_link_clicks), fo: last == null ? null : f - last, e: num(r.likes) + num(r.comments) + num(r.shares), lk: num(r.likes), co: num(r.comments), sh: num(r.shares) }; last = f; return x; });
+  });
+  const videos = (a, b) => keep('v' + a + b, async () => {
+    const rows = await fetchAllRows(`${U()}tiktok_videos?select=item_id,create_time,post_date,caption,thumbnail_url,share_url,video_views,likes,comments,shares,full_video_watched_rate,average_time_watched,total_time_watched,impression_sources&post_date=gte.${a}&post_date=lte.${b}&order=item_id.asc`, H());
+    const nn = v => v == null ? null : num(v), now = Date.now();
+    const L = rows.map(r => ({ id: r.item_id, at: r.create_time || r.post_date + 'T00:00:00+07:00', d: r.post_date, cap: String(r.caption || '').replace(/\s+/g, ' ').trim(), img: safe(r.thumbnail_url), url: safe(r.share_url), v: num(r.video_views), lk: num(r.likes), co: num(r.comments), sh: num(r.shares), full: nn(r.full_video_watched_rate), time: nn(r.average_time_watched), hrs: r.total_time_watched == null ? null : num(r.total_time_watched) / 3600, src: Array.isArray(r.impression_sources) && r.impression_sources.length ? r.impression_sources : null, hasT: !!r.create_time }));
+    L.forEach(x => { x.age = Math.max(1, (now - Date.parse(x.at)) / 864e5); });
+    // คลิปที่ไม่มีภาพปก → ใช้ภาพสำรองจาก tiktok_ad_covers
+    const miss = L.filter(x => !x.img && /^\d+$/.test(x.id));
+    try { for (let i = 0; i < miss.length; i += 150) { const c = await fetchAllRows(`${U()}tiktok_ad_covers?select=item_id,cover_url&found=eq.true&item_id=in.(${miss.slice(i, i + 150).map(x => x.id).join(',')})`, H()); const m = new Map(c.map(y => [String(y.item_id), safe(y.cover_url)])); miss.forEach(x => { x.img = x.img || m.get(x.id) || ''; }); } } catch (e) { console.warn('covers', e.message); }
+    return L;
+  });
+  const extra = () => keep('x', async () => { let r = await supaRpc('tiktok_content_page', { p_days: 1 }); if (Array.isArray(r)) r = r[0]; r = (r && r.tiktok_content_page) || r; if (!r || r.code) throw new Error((r && r.message) || 'โหลดข้อมูลคอมเมนต์ไม่สำเร็จ'); return r; });
+
+  // ===== กราฟ =====
+  const agg = L => ({ n: L.length, v: sum(L, x => x.v), pv: sum(L, x => x.pv), bio: sum(L, x => x.bio), fo: L.some(x => x.fo != null) ? sum(L, x => x.fo || 0) : null, e: sum(L, x => x.e), get er() { return ratio(this.e, this.v); } });
+  function drawChart(I) {
+    const { from, to } = I.o, B = buckets(from, to), k = S.m, M = MET[k], cv = $('c'); if (!cv || !window.Chart) return;
+    root().querySelectorAll('[data-tcm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tcm === k));
+    const key = d => B.monthly ? d.slice(0, 7) : d, val = a => !a || !a.length ? null : k === 'er' ? (r => r == null ? null : r * 100)(agg(a).er) : agg(a)[k], put = (m, i, x) => (m[i] = m[i] || []).push(x);
+    const at = new Map(B.list.map((b, i) => [b, i])), C = [], P = []; I.now.L.forEach(x => put(C, at.get(key(x.d)), x));
+    const days = I.P ? prevDayList(from, I.ct) : []; if (I.P) { const by = new Map(I.P.L.map(x => [x.d, x])); let d = from; days.forEach(p => { if (p && by.has(p)) put(P, at.get(key(d)), by.get(p)); d = dayAdd(d, 1); }); }
+    const cur = B.list.map((b, i) => val(C[i])), prv = B.list.map((b, i) => val(P[i])), col = css(BL), pc = css('--text3'), one = B.list.length === 1, T = v => v == null ? '—' : k === 'er' ? v.toFixed(2) + '%' : fmt(v);
+    const part = B.monthly && I.ct < endOfMonth(I.ct) ? at.get(key(I.ct)) : -1, hx = /^#[0-9a-f]{6}$/i.test(col);   // เดือนสุดท้ายยังไม่ครบ = เส้นประ
+    const ds = [{ label: M.g, data: cur, borderColor: col, backgroundColor: hx && k === 'v' ? col + '14' : 'transparent', fill: hx && k === 'v', borderWidth: 2.4, pointRadius: one ? 4 : B.monthly ? 3 : 0, pointBackgroundColor: col, pointHoverRadius: 4, tension: 0, segment: { borderDash: c => c.p1DataIndex === part ? [5, 5] : undefined } }];
+    if (I.P && S.cmp) ds.push({ label: I.PW, data: prv, borderColor: pc, backgroundColor: pc, borderWidth: 1.4, borderDash: [4, 4], pointRadius: one ? 3 : 0, pointHoverRadius: 3, tension: 0, _prev: true });
+    const bm = k === 'er' && I.bm != null; if (bm) ds.push({ label: 'ค่าเฉลี่ยกลุ่มความงาม', data: B.list.map(() => I.bm * 100), borderColor: css('--orange'), backgroundColor: css('--orange'), borderWidth: 1.6, borderDash: [6, 4], pointRadius: 0, pointHoverRadius: 0 });
+    $('gt').textContent = M.g; $('g').textContent = ' ' + (B.monthly ? 'รายเดือน' : 'รายวัน');
+    $('leg').innerHTML = `<span><i></i>ช่วงที่เลือก</span>` + (bm ? '<span><i class="b"></i>ค่าเฉลี่ยกลุ่มความงาม</span>' : '') + (I.P ? `<label><input type="checkbox" data-tccmp ${S.cmp ? 'checked' : ''}>เส้นประ = ${I.PW}</label>` : '');
+    if (I.chart) I.chart.destroy(); const old = cv.parentElement.querySelector(':scope > .ui-ctip'); if (old) old.remove();
+    I.chart = new Chart(cv, { type: 'line', data: { labels: B.list.map(b => B.monthly ? mLbl(b) : dLbl(b)), datasets: ds }, options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, animation: false, layout: { padding: { top: 6, right: 6 } },
+      plugins: { legend: { display: false }, tooltip: { itemSort: (a, b) => (b.raw || 0) - (a.raw || 0), callbacks: { label: t => t.dataset.label + ': ' + T(t.raw) } } },
+      scales: { x: { grid: { display: false }, ticks: { color: pc, font: { family: 'Sarabun', size: 12 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 10 } }, y: { beginAtZero: true, border: { display: false }, grid: { color: css('--grid') || 'rgba(127,127,127,.12)' }, ticks: { color: pc, font: { family: 'Sarabun', size: 12 }, maxTicksLimit: 5, precision: k === 'er' ? undefined : 0, callback: v => k === 'er' ? (+v).toFixed(1) + '%' : fmt(v) } } } } });
+  }
+  const endOfMonth = d => dayAdd(shiftMonthISO(d.slice(0, 7) + '-01', 1), -1);
+  function drawHours(I) {
+    const cv = $('h'); if (!cv || !window.Chart) return; if (I.hc) { I.hc.destroy(); I.hc = null; }
+    const m = new Map(((I.x && I.x.best_hours) || []).map(h => [+h.hour, num(h.count)])), post = Array(24).fill(0); I.V.forEach(x => { if (x.hasT) post[+bkk(x.at).slice(11, 13)]++; });
+    const data = post.map((_, i) => m.has(i) ? m.get(i) : null), col = css(BL), tx = css('--text'), t3 = css('--text3'), top = data.reduce((b, v, i) => (v || 0) > (data[b] || 0) ? i : b, 0), hh = i => String(i).padStart(2, '0') + ':00';
+    const marks = { id: 'tcMarks', afterDraw(c) { const g = c.ctx, x = c.scales.x, y = c.scales.y; g.save(); g.textAlign = 'center'; g.fillStyle = tx; g.font = '700 13px Sarabun';
+      if (data[top]) g.fillText(`${hh(top)} ${fmt(data[top])}`, Math.min(Math.max(x.getPixelForValue(top), c.chartArea.left + 45), c.chartArea.right - 45), y.getPixelForValue(data[top]) - 11);
+      post.forEach((n, i) => { if (n) g.fillText(fmt(n), x.getPixelForValue(i), c.height - 5); }); g.textAlign = 'left'; g.fillStyle = t3; g.font = '12px Sarabun'; g.fillText('โพสต์', 0, c.height - 5); g.restore(); } };
+    I.hc = new Chart(cv, { type: 'line', plugins: [marks], data: { labels: post.map((_, i) => hh(i)), datasets: [{ label: 'ผู้ติดตามออนไลน์', data, borderColor: col, backgroundColor: col, borderWidth: 2.4, tension: 0, pointRadius: data.map((_, i) => i === top ? 4 : 0), pointHoverRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false }, layout: { padding: { top: 22, right: 10, bottom: 22 } },
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: t => 'ผู้ติดตามออนไลน์: ' + dash(t.raw), afterBody: t => `คลิปที่โพสต์: ${fmt(post[t[0].dataIndex])}` } } }, scales: { x: { grid: { display: false }, ticks: { color: t3, font: { family: 'Sarabun', size: 12 }, maxRotation: 0, autoSkip: false, callback: (v, i) => i % 3 ? '' : hh(i) } }, y: { beginAtZero: true, border: { display: false }, grid: { color: css('--grid') || 'rgba(127,127,127,.12)' }, ticks: { color: t3, font: { family: 'Sarabun', size: 12 }, maxTicksLimit: 4, callback: v => fmt(v) } } } } });
+  }
+
+  // ===== ตาราง =====
+  function pager(id, q, n, go, redraw) {
+    const pages = Math.max(1, Math.ceil(n / q.per)), el = document.getElementById(id); renderPagerHtml(id, q.pg, pages, go);
+    if (pages <= 1) el.innerHTML = n > PER ? `<div style="display:flex;margin-top:14px;font-size:12px;">${pgSizeSelectHtml('')}</div>` : '';
+    const se = el.querySelector('select'); if (!se) return; se.removeAttribute('onchange'); se.value = String(q.per); se.onchange = () => { q.per = +se.value || PER; q.pg = 1; redraw(); };
+  }
+  const clamp = (q, n) => { q.pg = Math.min(Math.max(1, q.pg), Math.max(1, Math.ceil(n / q.per))); return (q.pg - 1) * q.per; };
+  const go = (q, f) => p => { const r = root(), I = r && r._tc && r._tc.now && r._tc; if (I) { q.pg = p; f(I); } };
+  window.tcGoT = go(S.t, I => drawT(I)); window.tcGoC = go(S.c, I => drawC(I));
+  function rowsT(I) {
+    const q = S.t, k = COL[q.k] && (cols.includes(q.k) || q.k === 'views') ? q.k : cols[0], f = COL[k][2], s = S.q.trim().toLowerCase(); q.k = k;
+    return I.V.filter(x => !s || x.cap.toLowerCase().includes(s)).sort((a, b) => { const x = f(a), y = f(b); if (x == null || y == null) return (x == null) - (y == null) || b.v - a.v; return (x < y ? -1 : x > y ? 1 : 0) * q.d || b.v - a.v; });
+  }
+  function drawT(I) {
+    const L = rowsT(I), q = S.t, T = $('t'), off = clamp(q, L.length), mx = Math.max(1, ...I.V.map(x => x.v)), tv = sum(I.V, x => x.v), n5 = [...I.V].sort((a, b) => b.v - a.v).slice(0, 5);
+    $('ts').textContent = `${S.q.trim() ? fmt(L.length) + ' จาก ' : ''}${fmt(I.V.length)} คลิป${I.V.length > 5 && tv ? ` · 5 อันดับแรกคิดเป็น ${p1(sum(n5, x => x.v) / tv)} ของยอดชม` : ''}`;
+    const many = cols.length > 6; T.querySelector('colgroup').innerHTML = `<col style="width:${many ? 26 : 33}%">` + cols.map(c => c === 'views' ? '<col style="width:14%">' : '<col>').join('');
+    T.tHead.innerHTML = `<tr><th>คลิป</th>${cols.map(c => `<th${q.k === c ? ` aria-sort="${q.d < 0 ? 'descending' : 'ascending'}"` : ''} title="${esc(COL[c][1].replace(/<[^>]+>/g, ''))}"><button type="button" data-tcs="${c}">${COL[c][0]} ${q.k === c ? (q.d < 0 ? '▼' : '▲') : '⇅'}</button></th>`).join('')}</tr>`;
+    T.tBodies[0].innerHTML = L.slice(off, off + q.per).map(x => `<tr><td><a class="tc-p"${x.url ? ` href="${esc(x.url)}" target="_blank" rel="noopener"` : ''} title="${esc(x.cap)}"><span class="tc-th">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : ''}</span><span><b>${esc(x.cap || 'ไม่มีแคปชัน')}</b><small>${x.hasT ? when(x.at) : dLbl(x.d)}</small></span></a></td>${cols.map(c => { const v = COL[c][3](COL[c][2](x)); return c === 'views' ? `<td><b>${v}</b><span class="tc-b"><i style="width:${(x.v / mx * 100).toFixed(1)}%"></i></span></td>` : c === 'er' ? `<td>${v}<small>ไลก์ ${fmt(x.lk)}</small></td>` : `<td>${v}</td>`; }).join('')}</tr>`).join('') || `<tr><td colspan="${cols.length + 1}" class="empty">${I.V.length ? 'ไม่พบคลิปที่ตรงกับคำค้นหา' : 'ไม่มีคลิปที่โพสต์ในช่วงที่เลือก'}</td></tr>`;
+    pager('tcPagert', q, L.length, 'tcGoT', () => drawT(I));
+  }
+  function exportT(I) {
+    const ks = [...cols, ...Object.keys(COL).filter(k => !cols.includes(k) && k !== 'date')].filter(k => k !== 'date');
+    window.HubLists.save([['วันที่โพสต์', 'เวลา', 'แคปชัน', 'ลิงก์', ...ks.map(k => COL[k][0])], ...rowsT(I).map(x => [x.d, x.hasT ? bkk(x.at).slice(11, 16) : '', x.cap, x.url, ...ks.map(k => { const v = COL[k][2](x); return v == null ? '' : Math.round(v * 1e4) / 1e4; })])], `tiktok_content_${I.o.from}_${I.o.to}`);
+  }
+  function drawSrc(I) {
+    const L = I.V.filter(x => x.src && x.v), t = sum(L, x => x.v); let r = 1;
+    SRC.forEach(([k]) => { const s = !t ? null : k === 'x' ? Math.max(0, r) : sum(L, x => x.v * (COL[k][2](x) || 0)) / t; if (s != null) r -= s; $('s-' + k).textContent = p1(s); $('sb-' + k).style.width = Math.min(100, (s || 0) * 100).toFixed(1) + '%'; });
+    $('sn').textContent = I.V.length ? `${fmt(L.length)}${L.length < I.V.length ? ` จาก ${fmt(I.V.length)}` : ''} คลิปที่โพสต์ช่วงนี้` : '';
+  }
+  function drawC(I) {
+    const X = I.x, all = (X && X.unanswered) || [], q = S.c, asks = all.filter(isAsk), L = q.ask ? asks : all, off = clamp(q, L.length), n = X ? num(X.unanswered_count) : 0, seg = (v, l) => `<button type="button" data-tcask="${v}" aria-pressed="${q.ask === !!v}">${l}</button>`;
+    $('cf').innerHTML = X ? seg(1, `คำถาม ${fmt(asks.length)}`) + seg(0, n > all.length ? `ล่าสุด ${fmt(all.length)} จาก ${fmt(n)}` : `ทั้งหมด ${fmt(all.length)}`) : '&nbsp;';
+    $('cm').tBodies[0].innerHTML = L.slice(off, off + q.per).map(c => { const u = safe(c.share_url), cap = esc(c.caption || 'เปิดคลิป'), nm = esc(c.display_name || c.username || '—'); return `<tr><td class="tc-g">${c.comment_date ? dLbl(c.comment_date) : '—'}</td><td><span class="tc-e" title="${nm}">${nm}</span></td><td><span class="tc-w2" title="${esc(c.text)}">${esc(c.text || 'ไม่มีข้อความ')}</span></td><td>${fmt(num(c.likes))}</td><td>${u ? `<a class="tc-e tc-lk" href="${esc(u)}" target="_blank" rel="noopener" title="${cap}">${cap}</a>` : `<span class="tc-e">${cap}</span>`}</td></tr>`; }).join('') || `<tr><td colspan="5" class="empty">${!X ? 'โหลดคอมเมนต์ไม่สำเร็จ กรุณาเปิดหน้านี้ใหม่' : q.ask && all.length ? 'ไม่มีคำถามรอตอบ' : 'ไม่มีคอมเมนต์รอตอบ'}</td></tr>`;
+    pager('tcPagerc', q, L.length, 'tcGoC', () => drawC(I));
+  }
+
+  // ดึงคอมเมนต์ล่าสุดจาก TikTok แล้วโหลดหน้าใหม่
+  let pulling = false;
+  async function pull(btn) {
+    if (pulling) return; pulling = true; btn.disabled = true; btn.textContent = 'กำลังอัปเดต'; uiToast('กำลังอัปเดตคอมเมนต์ ใช้เวลา 1–2 นาที');
     try {
-      const fresh = loadFreshness();
-      const myKey = loadedKey, res = await supaRpc('tiktok_content_page', { p_days: Number(days) });
-      await fresh;
-      if (myKey !== rangeKey()) return;                               // (2026-12-02) เปลี่ยนวันที่ระหว่างโหลด → ทิ้งผลเก่า
-      DATA = res;
-      if (Array.isArray(DATA)) DATA = DATA[0] ?? {};                 // เผื่อ PostgREST ห่อมาเป็น array
-      if (DATA && DATA.tiktok_content_page) DATA = DATA.tiktok_content_page;  // เผื่อห่อด้วยชื่อฟังก์ชัน
-      clipRange();
-      window._ttcRaw = DATA;
-      await fillMissingCovers();
-    } catch (e) {
-      root().innerHTML = `<div class="error-banner" style="display:block;">โหลดไม่สำเร็จ: ${esc(e.message)} — ถ้าขึ้น "function not found" แปลว่ายังไม่ได้รัน 66_tiktok_comments_benchmark.sql</div>`;
-      return;
-    }
-    render();
-  }
-
-  // (2026-12-02) ตัดข้อมูลให้ตรงช่วงวันที่ที่เลือก (เดิมดึงจากวันเริ่มถึงวันนี้เสมอ ไม่สนวันสิ้นสุด) แล้วคิดตัวเลขรวมใหม่จากคลิปในช่วง
-  function clipRange() {
-    if (!DATA) return;
-    const from = document.getElementById('dateFrom')?.value || '', to = document.getElementById('dateTo')?.value || '';
-    const inR = x => x && (!from || x >= from) && (!to || x <= to);
-    DATA.daily = (DATA.daily || []).filter(x => inR(x.stat_date));
-    DATA.videos = (DATA.videos || []).filter(v => inR(v.post_date));
-    const V = DATA.videos, sum = k => V.reduce((s2, v) => s2 + (+v[k] || 0), 0);
-    const avg = k => { const a2 = V.map(v => v[k]).filter(x => x != null && x !== '').map(Number); return a2.length ? a2.reduce((s2, x) => s2 + x, 0) / a2.length : null; };
-    DATA.totals = { clips: V.length, views: sum('video_views'), likes: sum('likes'), comments: sum('comments'), shares: sum('shares'),
-      avg_watched_rate: avg('full_video_watched_rate'), avg_time: avg('average_time_watched'),
-      foryou: avg('src_foryou'), search: avg('src_search'), follow: avg('src_follow'), profile: avg('src_profile') };
-  }
-  const rangeKey = () => (document.getElementById('dateFrom')?.value || '') + '|' + (document.getElementById('dateTo')?.value || '');
-  let loadedKey = null;
-
-  // คลิปที่ยังไม่มีรูป (ลิงก์รูปจาก API หมดอายุก่อนรอบ sync ใหม่) → หยิบรูปสำรองจากตาราง tiktok_ad_covers (เชื่อมด้วยเลขคลิป)
-  async function fillMissingCovers() {
-    try {
-      const vids = (DATA && DATA.videos) || [];
-      const idOf = v => String(v.item_id || v.video_id || (String(v.share_url || '').match(/video\/(\d+)/) || [])[1] || '');
-      const missing = vids.filter(v => !v.thumbnail_url && idOf(v));
-      if (!missing.length) return;
-      const h = { apikey: window.SUPABASE_ANON_KEY, Authorization: 'Bearer ' + authJwt() };
-      const map = {};
-      for (let i = 0; i < missing.length; i += 150) {
-        const ids = missing.slice(i, i + 150).map(idOf).join(',');
-        const rows = await fetch(`${window.SUPABASE_URL}/rest/v1/tiktok_ad_covers?select=item_id,cover_url&found=eq.true&item_id=in.(${ids})`, { headers: h }).then(r => r.json());
-        (Array.isArray(rows) ? rows : []).forEach(r => { if (r.cover_url) map[r.item_id] = r.cover_url; });
-      }
-      missing.forEach(v => { const c = map[idOf(v)]; if (c) v.thumbnail_url = c; });
-    } catch {}
-  }
-
-  function render() {
-    const d = DATA || {}, p = d.profile || {}, t = d.totals || {}, b = d.benchmark || {};
-    const daily = d.daily || [], vids = d.videos || [];
-    const lastDay = daily.length ? daily[daily.length - 1].stat_date : null;
-    const lag = lastDay ? Math.round((Date.now() - new Date(lastDay + 'T00:00:00').getTime()) / 86400000) : null;
-
-    // ---- ตัวเลขช่วงนี้ ----
-    const newFollow = daily.reduce((s, x) => s + (+x.daily_new_followers || 0), 0);
-    // (2026-11-03) โตสุทธิ = ยอดผู้ติดตามรวมวันสุดท้าย − วันแรกของช่วง (ตัวเลขติดตามใหม่ / เลิกตามรายวัน TikTok ส่งมาแค่บางวัน)
-    const fc = daily.map(x => +x.followers_count || 0).filter(Boolean), netFollow = fc.length > 1 ? fc[fc.length - 1] - fc[0] : null;
-    const lostFollow = daily.reduce((s, x) => s + (+x.daily_lost_followers || 0), 0);
-    const profileViews = daily.reduce((s, x) => s + (+x.profile_views || 0), 0);
-    const bioClicks = daily.reduce((s, x) => s + (+x.bio_link_clicks || 0), 0);
-    const engRate = t.views ? ((+t.likes + +t.comments + +t.shares) / +t.views) : null;
-
-    const kpis = [   // (2026-12-08) ⓘ ทุกการ์ด (ตัวเลขจาก TikTok บัญชีร้าน)
-      ['ผู้ติดตามตอนนี้', fmtN(p.followers_count), netFollow != null ? `${netFollow >= 0 ? '+' : '−'}${fmtN(Math.abs(netFollow))} ใน ${fc.length} วัน (สุทธิ)` : '', 'จำนวนผู้ติดตามบัญชีร้านล่าสุด · สุทธิ = ติดตามใหม่ − เลิกติดตาม ในช่วงที่เลือก'],
-      ['คลิปในช่วงนี้', fmtN(t.clips), `ยอดวิวรวม ${fmtN(t.views)}`, 'คลิปของบัญชีร้านที่โพสต์ในช่วงที่เลือก · <b>ไม่รวม</b> คลิปของ Creator / KOL'],
-      ['Engagement rate', pct(engRate, 2), b.average_engagement_rate ? `ค่าเฉลี่ยวงการ ${pct(b.average_engagement_rate, 2)}` : '', 'Engagement rate = (ไลก์ + คอมเมนต์ + แชร์) ÷ ยอดวิว ของคลิปในช่วงนี้ · ค่าเฉลี่ยวงการจาก TikTok'],
-      ['ดูจนจบเฉลี่ย', pct(t.avg_watched_rate, 1), `ดูเฉลี่ย ${fmtN(t.avg_time, 1)} วินาที`, '% คนที่ดูคลิปจนจบ เฉลี่ยทุกคลิปในช่วงนี้ (TikTok นับ)'],
-      ['คนเข้าดูโปรไฟล์', fmtN(profileViews), `กดลิงก์ในไบโอ ${fmtN(bioClicks)} ครั้ง`, 'จำนวนครั้งที่มีคนเข้าดูหน้าโปรไฟล์บัญชีร้านในช่วงที่เลือก (TikTok นับ)'],
-      ['คอมเมนต์ค้างตอบ', `<span style="color:${d.unanswered_count ? 'var(--orange)' : 'var(--green)'};">${fmtN(d.unanswered_count)}</span>`, 'กดแท็บคอมเมนต์เพื่อดู', 'คอมเมนต์ในคลิปบัญชีร้านที่ร้านยังไม่ได้ตอบ'],
-    ];
-
-    // ---- เทียบกับวงการ ----
-    const cmp = [];
-    if (b.average_engagement_rate != null) {
-      const avgFollowDay = daily.length ? newFollow / daily.length - lostFollow / daily.length : null;
-      cmp.push(['Engagement rate', engRate, b.average_engagement_rate, v => pct(v, 2)]);
-      cmp.push(['ผู้ติดตามโต/วัน', netFollow != null && fc.length > 1 ? netFollow / (fc.length - 1) : avgFollowDay, b.average_follower_growth, v => fmtN(v, 1) + ' คน']);
-      cmp.push(['จำนวนคลิปทั้งช่อง', p.videos_count, b.average_video_count, v => fmtN(v) + ' คลิป']);
-      cmp.push(['ผู้ติดตาม', p.followers_count, b.average_follower_count, v => fmtN(v) + ' คน']);
-    }
-
-    root().innerHTML = `
-      <div id="ttcDebug" style="display:none;"></div>
-      ${freshnessNote()}
-      <section class="ui-metrics sa-hero" aria-label="ตัวเลขหลัก" style="grid-template-columns:repeat(6, minmax(0, 1fr)) !important;">
-        ${kpis.map(([l, v, s, tip], i) => `<div class="ui-metric is-static"><span class="ui-metric-l">${l}${tip && window.fbeInfoIcon ? ' ' + fbeInfoIcon('ttc-k' + i, tip) : ''}</span><span class="ui-metric-v" data-fit>${v}</span><span class="sa-md"><span>${s || '&nbsp;'}</span></span></div>`).join('')}
-      </section>
-
-      <div class="ttc-grid2">
-        <div class="card">
-          <div class="section-header"><div class="section-title">ยอดวิวมาจากไหน <span class="pr-i" data-tip="ฟีดเยอะ = อัลกอริทึมดัน ได้คนใหม่ · ค้นหาเยอะ = คนตั้งใจหา Brand เรา · ผู้ติดตามเยอะแต่ฟีดน้อย = ไม่กระจายออกนอกกลุ่มเดิม" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div><span style="font-size:11px;color:var(--text3);">เฉลี่ยทุกคลิปในช่วงนี้</span></div>
-          ${[['หน้าฟีด (For You)', t.foryou, 'var(--accent)'], ['ค้นหา', t.search, '#60a5fa'], ['ผู้ติดตาม', t.follow, '#4ade80'], ['โปรไฟล์', t.profile, '#c084fc']]
-            .map(([l, v, c]) => `<div class="ttc-src"><span>${l}</span><div class="ttc-srcbar"><i style="width:${Math.min(100, (v || 0) * 100)}%;background:${c};"></i></div><b>${pct(v, 1)}</b></div>`).join('')}
-        </div>
-        <div class="card">
-          <div class="section-header"><div class="section-title">เทียบกับวงการความงาม</div><span style="font-size:11px;color:var(--text3);">ค่าเฉลี่ยช่องหมวดเดียวกันในไทย</span></div>
-          ${cmp.length ? cmp.map(([l, mine, avg, f]) => {
-            const good = mine != null && avg != null && mine >= avg;
-            return `<div class="ttc-cmp"><span>${l}</span><span class="ui-chip ${mine == null || avg == null ? '' : good ? 'up' : 'dn'}">${f(mine)}</span><span class="ttc-cmp-avg">เฉลี่ย ${f(avg)}</span></div>`;   // (2026-11-03) ป้ายเขียว = ดีกว่าค่าเฉลี่ย · แดง = ต่ำกว่า
-          }).join('') : '<div class="empty" style="padding:20px;">ยังไม่มีข้อมูลเทียบ</div>'}
-        </div>
-      </div>
-
-      <div class="card" style="margin-bottom:16px;">
-        <div class="section-header"><div class="section-title">คนเข้ามาที่ช่องเท่าไร <span class="ttc-grain" style="font-size:11px;font-weight:500;color:var(--text3);">รายวัน</span></div><span style="font-size:11px;color:var(--text3);">เห็นคลิป → กดเข้าช่อง → กดลิงก์ไปซื้อ</span></div>
-        <div class="ttc-funnel">${(() => { const v = +t.views || 0, pv = profileViews, bc = bioClicks, st = (l, n, r) => `<div><span>${l}</span><b>${fmtN(n)}</b>${r != null ? `<em>${r}</em>` : ''}</div>`;
-          return st('ยอดวิวคลิป', v) + '<i>→</i>' + st('เข้าดูโปรไฟล์', pv, v ? (pv / v * 100).toFixed(2) + '% ของยอดวิว' : null) + '<i>→</i>' + st('กดลิงก์ในไบโอ', bc, pv ? (bc / pv * 100).toFixed(2) + '% ของคนเข้าโปรไฟล์' : null); })()}</div>
-        <div class="chart-wrap" style="height:230px;"><canvas id="ttcTraffic"></canvas></div>
-        <div class="ttc-legend" id="lgTraffic"></div>
-      </div>
-
-      <div class="ttc-grid2">
-        <div class="card">
-          <div class="section-header"><div class="section-title">คนมีส่วนร่วมแค่ไหน <span class="ttc-grain" style="font-size:11px;font-weight:500;color:var(--text3);">รายวัน</span> <span class="pr-i" data-tip="Engagement rate = (ไลก์ + คอมเมนต์ + แชร์) ÷ ยอดวิว ของแต่ละวัน · เขียว = ถึงค่าเฉลี่ยช่องหมวดความงามในไทย · แดง = ต่ำกว่า · ชี้ที่แท่งเพื่อดูจำนวนไลก์ / คอมเมนต์ / แชร์" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div><span style="font-size:11px;color:var(--text3);">Engagement rate รายวัน เทียบวงการ</span></div>
-          <div class="chart-wrap" style="height:210px;"><canvas id="ttcEngage"></canvas></div>
-          <div class="ttc-legend" id="lgEngage"></div>
-        </div>
-        <div class="card">
-          <div class="section-header"><div class="section-title">ผู้ติดตาม <span class="ttc-grain" style="font-size:11px;font-weight:500;color:var(--text3);">รายวัน</span> <span class="pr-i" data-tip="แท่ง = ยอดผู้ติดตามรวมเปลี่ยนจากวันก่อนเท่าไร (ได้มา − เสียไป) · บางวัน TikTok ไม่ส่งตัวเลขคนติดตามใหม่มา (ขึ้นเป็น 0) ทั้งที่ยอดรวมขยับ — เป็นข้อจำกัดฝั่ง TikTok ไม่ใช่ข้อมูลหาย" style="font-size:11px;color:var(--text3);font-weight:400;cursor:default;">ⓘ</span></div><span style="font-size:11px;color:var(--text3);">โตสุทธิต่อวัน</span></div>
-          <div class="chart-wrap" style="height:210px;"><canvas id="ttcFollow"></canvas></div>
-          <div class="ttc-legend" id="lgFollow"></div>
-        </div>
-      </div>
-
-      <div class="tabs-row">
-        ${[['clips', `คลิป (${fmtN(vids.length)})`], ['comments', `คอมเมนต์ค้างตอบ (${fmtN(d.unanswered_count)})`]]
-          .map(([k, l]) => `<button class="toggle-btn ${tab === k ? 'active' : ''}" data-tab="${k}">${l}</button>`).join('')}
-      </div>
-      <div id="ttcTab"></div>
-
-      <style>
-        #page-ttcontent .ttc-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
-        #page-ttcontent .ttc-kpis { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:18px; }
-        #page-ttcontent .ttc-kpi { padding:13px 15px; }
-        #page-ttcontent .ttc-kpi .card-title { font-family:'Sarabun',sans-serif; text-transform:none; letter-spacing:0; font-size:12px; font-weight:600; color:var(--text2); margin-bottom:4px; }
-        #page-ttcontent .ttc-kpi .kpi-value { font-size:20px; line-height:1.15; }
-        #page-ttcontent .ttc-kpi .kpi-sub { font-size:11px; color:var(--text3); margin-top:5px; display:block; line-height:1.4; }
-        #page-ttcontent .ttc-grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:18px; }
-        #page-ttcontent .ttc-src { display:flex; align-items:center; gap:10px; font-size:12px; margin:9px 0; }
-        #page-ttcontent .ttc-src span:first-child { width:120px; color:var(--text2); }
-        #page-ttcontent .ttc-src b { width:52px; text-align:right; font-variant-numeric:tabular-nums; }
-        #page-ttcontent .ttc-srcbar { flex:1; height:7px; border-radius:4px; background:var(--bg3); overflow:hidden; }
-        #page-ttcontent .ttc-srcbar i { display:block; height:100%; border-radius:4px; }
-        #page-ttcontent .ttc-cmp { display:flex; align-items:center; gap:10px; font-size:12px; margin:11px 0; }
-        #page-ttcontent .ttc-funnel { display:flex; align-items:stretch; gap:10px; margin:2px 0 12px; flex-wrap:wrap; }
-        #page-ttcontent .ttc-funnel > div { flex:1; min-width:150px; padding:10px 12px; border-radius:10px; background:var(--bg3); display:flex; flex-direction:column; gap:2px; }
-        #page-ttcontent .ttc-funnel span { font-size:12px; color:var(--text3); } #page-ttcontent .ttc-funnel b { font-size:20px; color:var(--text); font-variant-numeric:tabular-nums; } #page-ttcontent .ttc-funnel em { font-style:normal; font-size:12px; color:var(--text2); }
-        #page-ttcontent .ttc-funnel > i { align-self:center; font-style:normal; color:var(--text3); }
-        #page-ttcontent .ttc-cmp span:first-child { flex:1; color:var(--text2); }
-        #page-ttcontent .ttc-cmp b { font-size:13px; font-variant-numeric:tabular-nums; }
-        #page-ttcontent .ttc-cmp-avg { font-size:11px; color:var(--text3); width:110px; text-align:right; }
-        #page-ttcontent .tabs-row { display:flex; gap:6px; margin-bottom:14px; flex-wrap:wrap; }
-        #page-ttcontent table { width:100%; border-collapse:collapse; }
-        #page-ttcontent th { font-family:'Sarabun',sans-serif; text-transform:none; letter-spacing:0; font-size:12px; font-weight:600;
-          color:var(--text2); padding:11px 12px; white-space:nowrap; text-align:right; position:sticky; top:0; background:var(--bg2); z-index:3; border-bottom:1px solid var(--border2); }
-        #page-ttcontent th:first-child, #page-ttcontent th.t-left { text-align:left; }
-        #page-ttcontent td { padding:11px 12px; font-size:12px; text-align:right; border-top:1px solid var(--border); vertical-align:middle; font-variant-numeric:tabular-nums; }
-        #page-ttcontent td.t-left { text-align:left; }
-        #page-ttcontent tbody tr:hover td { background:var(--bg3); }
-        #page-ttcontent .ttc-thumb { width:44px; height:58px; object-fit:cover; border-radius:6px; background:var(--bg3); display:block; }
-        #page-ttcontent .ttc-cap { font-size:12px; line-height:1.5; max-width:380px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-        #page-ttcontent .ttc-sub { font-size:11px; color:var(--text3); margin-top:3px; }
-        #page-ttcontent .ttc-chip { display:inline-block; font-size:11px; padding:2px 7px; border-radius:99px; background:var(--bg3); border:1px solid var(--border); color:var(--text2); margin-right:4px; }
-        #page-ttcontent .ttc-legend { display:flex; gap:16px; flex-wrap:wrap; font-size:11px; color:var(--text3); margin-top:9px; }
-        #page-ttcontent .ttc-legend span { display:inline-flex; align-items:center; gap:6px; }
-        #page-ttcontent .ttc-legend i { display:inline-block; width:11px; height:11px; border-radius:2px; }
-        #page-ttcontent .ttc-hint { background:var(--bg3); border:1px solid var(--border); border-left:3px solid var(--accent);
-          border-radius:8px; padding:11px 14px; font-size:12px; line-height:1.75; color:var(--text2); margin-bottom:14px; }
-        #page-ttcontent .ttc-mpanel { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
-        #page-ttcontent .ttc-mtitle { font-size:12px; font-weight:600; color:var(--text2); margin-bottom:8px; }
-        #page-ttcontent .ttc-mlist { display:flex; flex-wrap:wrap; gap:7px; }
-        #page-ttcontent .ttc-mchip { display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:6px 11px; border-radius:7px;
-          background:var(--bg2); border:1px solid var(--border); color:var(--text2); cursor:pointer; user-select:none; }
-        #page-ttcontent .ttc-mchip.on { background:rgba(200,169,110,.14); border-color:rgba(200,169,110,.45); color:var(--text); cursor:grab; }
-        #page-ttcontent .ttc-drag { color:var(--text3); font-size:12px; cursor:grab; }
-        #page-ttcontent .ttc-x { color:var(--text3); font-size:11px; padding:0 2px; }
-        #page-ttcontent .ttc-x:hover { color:var(--red); }
-        @media (max-width:1100px){ #page-ttcontent .ttc-kpis { grid-template-columns:repeat(2,1fr); } #page-ttcontent .ttc-grid2 { grid-template-columns:1fr; } }
-      </style>`;
-
-    // แถบตรวจสอบ — โชว์เฉพาะตอนข้อมูลหลักว่าง จะได้รู้ว่าขาดตรงไหน
-    if ((!t.clips && !(d.daily || []).length) || !p.followers_count) {   // (2026-12-02) ช่วงที่ไม่มีคลิปโพสต์เป็นเรื่องปกติ — โชว์แถบเฉพาะตอนไม่มีข้อมูลเลย
-      const dbg = document.getElementById('ttcDebug');
-      if (dbg) {
-        dbg.style.display = 'block';
-        dbg.innerHTML = `<div class="error-banner" style="display:block;margin-bottom:12px;">
-          ข้อมูลบางส่วนว่าง — ที่ได้รับมา: ${Object.keys(d || {}).join(', ') || '(ไม่มีเลย)'}
-          <br>clips=${JSON.stringify(t.clips)} · videos=${(d.videos || []).length} · daily=${(d.daily || []).length}
-          · profile=${p && p.followers_count ? 'มี' : 'ไม่มี'} · benchmark=${b && b.average_engagement_rate ? 'มี' : 'ไม่มี'}
-          · unanswered=${d.unanswered_count ?? '—'}
-          <br><span style="font-size:11px;">เปิด Console แล้วพิมพ์ <code>window._ttcRaw</code> เพื่อดูข้อมูลดิบทั้งหมด</span>
-        </div>`;
-      }
-    }
-    drawCharts(chartGrain(daily)); monthlyPost();
-    renderTab();
-
-
-    root().querySelectorAll('[data-tab]').forEach(b2 => b2.onclick = () => { tab = b2.dataset.tab; render(); });
-  }
-
-  let charts = {};
-  function mkLegend(id, items) {
-    const el = document.getElementById(id); if (!el) return;
-    el.innerHTML = items.map(([c, l, dash]) => `<span><i style="${dash ? `border-top:2px dashed ${c};height:0;width:14px;` : `background:${c};`}"></i>${l}</span>`).join('');
-  }
-  // (2026-12-03) ช่วงเกิน 1 เดือน = กราฟรายเดือน (กติกาหน้าเว็บ) · ยอดรวมต่อเดือน · ผู้ติดตาม = ค่าวันสุดท้ายของเดือน
-  function chartGrain(daily) {
-    const f = (typeof getDateValue === 'function' && getDateValue('From')) || '', t = (typeof getDateValue === 'function' && getDateValue('To')) || '';
-    const monthly = f && t && Math.round((new Date(t) - new Date(f)) / 864e5) + 1 > 31;
-    document.querySelectorAll('.ttc-grain').forEach(x => { x.textContent = monthly ? 'รายเดือน' : 'รายวัน'; });
-    if (!monthly) return daily;
-    const by = {}, sum = ['video_views', 'profile_views', 'bio_link_clicks', 'likes', 'comments', 'shares'];
-    daily.forEach(x => { const m = String(x.stat_date).slice(0, 7), o = by[m] || (by[m] = { stat_date: m });
-      sum.forEach(k => { o[k] = (+o[k] || 0) + (+x[k] || 0); }); if (+x.followers_count) o.followers_count = +x.followers_count; });
-    return Object.values(by).sort((a, b) => a.stat_date < b.stat_date ? -1 : 1);
-  }
-  // รายเดือน: จุดทุกเดือน · เดือนสุดท้ายที่ยังไม่จบ = ช่วงสุดท้ายเป็นเส้นประ · คำว่า "วัน" ในหัว / คำอธิบาย → "เดือน"
-  function monthlyPost() {
-    const f = getDateValue('From'), t = getDateValue('To'); if (!(Math.round((new Date(t) - new Date(f)) / 864e5) + 1 > 31)) return;
-    const [yy, mm] = t.slice(0, 7).split('-').map(Number), endM = `${t.slice(0, 7)}-${String(new Date(yy, mm, 0).getDate()).padStart(2, '0')}`, part = t < endM || t >= fmtDateISO(new Date());
-    Object.values(charts).forEach(c => { if (!c || !c.data) return; const n = c.data.labels.length - 1;
-      c.data.datasets.forEach(d => { if ((d.type || c.config.type) !== 'line') return; if (!d.pointRadius) d.pointRadius = 3; if (part && n > 0) d.segment = { borderDash: x => x.p1DataIndex === n ? [5, 4] : undefined }; });
-      c.update('none'); });
-    document.querySelectorAll('#page-ttcontent .section-header > span, #lgEngage, #lgFollow').forEach(el => { el.innerHTML = el.innerHTML.replace('Engagement rate รายวัน', 'Engagement rate รายเดือน').replace('โตสุทธิต่อวัน', 'โตสุทธิต่อเดือน').replace(/วันที่(ถึง|ต่ำ)/g, 'เดือนที่$1'); });
-  }
-  function drawCharts(daily) {
-    const labels = daily.map(x => x.stat_date);
-    const dL = d => String(d || '').length === 7 && typeof PL_TH_M === 'function' ? PL_TH_M(d) : dTH(d);
-    const tick = chartTickColor(), grid = chartGridColor();
-    const xAxis = { grid: { display: false }, ticks: { color: tick, font: { family: 'Sarabun', size: 9 }, maxTicksLimit: 10, callback: (v, i) => dL(labels[i]) } };
-    const yA = { beginAtZero: true, grid: { color: grid }, ticks: { color: tick, font: { family: 'Sarabun', size: 9 }, callback: v => Number(v).toLocaleString('en-US') } };
-    const common = { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
-      plugins: { legend: { display: false }, tooltip: { titleFont: { family: 'Sarabun' }, bodyFont: { family: 'Sarabun' },
-        callbacks: { title: it => dL(labels[it[0].dataIndex]), label: it => `${it.dataset.label}: ${fmtN(it.raw)}` } } } };
-
-    // 1) คนเข้ามาที่ช่อง
-    Object.values(charts).forEach(c => { try { c.destroy(); } catch {} });
-    charts = {};
-    const el1 = document.getElementById('ttcTraffic');
-    if (el1) {
-      charts.traffic = new Chart(el1, {
-        type: 'line',
-        data: { labels, datasets: [
-          { label: 'ยอดวิว', data: daily.map(x => +x.video_views || 0), borderColor: '#c8a96e', backgroundColor: '#c8a96e', borderWidth: 2, pointRadius: 0, tension: .25, yAxisID: 'y' },
-          { label: 'คนเข้าดูโปรไฟล์', data: daily.map(x => +x.profile_views || 0), borderColor: '#60a5fa', borderWidth: 2, pointRadius: 0, tension: .25, yAxisID: 'y2' },
-          { label: 'กดลิงก์ในไบโอ', data: daily.map(x => +x.bio_link_clicks || 0), borderColor: '#4ade80', borderWidth: 2, pointRadius: 2, tension: .25, yAxisID: 'y2' },
-        ] },
-        options: Object.assign({}, common, { scales: { x: xAxis,
-          y: Object.assign({}, yA, { position: 'left', title: { display: true, text: 'ยอดวิว', color: tick, font: { family: 'Sarabun', size: 9 } } }),
-          y2: Object.assign({}, yA, { position: 'right', grid: { display: false }, title: { display: true, text: 'คนเข้าช่อง / กดลิงก์', color: tick, font: { family: 'Sarabun', size: 9 } } }) } })
-      });
-      mkLegend('lgTraffic', [['#c8a96e', 'ยอดวิว (แกนซ้าย)'], ['#60a5fa', 'คนเข้าดูโปรไฟล์ (แกนขวา)'], ['#4ade80', 'กดลิงก์ในไบโอ (แกนขวา)']]);
-    }
-
-    // 2) การมีส่วนร่วม
-    const el2 = document.getElementById('ttcEngage');
-    if (el2) {
-      // (2026-11-03) Engagement rate รายวัน เทียบค่าเฉลี่ยวงการ (เดิมแท่งซ้อน ไลก์บังคอมเมนต์ / แชร์ จนมองไม่เห็น และยอดดิบขึ้นลงตามยอดวิวอยู่แล้ว)
-      const er = daily.map(x => +x.video_views ? ((+x.likes || 0) + (+x.comments || 0) + (+x.shares || 0)) / +x.video_views * 100 : null);
-      const bmo = (DATA && DATA.benchmark) || {}, bm = bmo.average_engagement_rate != null ? +bmo.average_engagement_rate * 100 : null;
-      // (2026-11-17) เปลี่ยนจากกราฟแท่งเป็นกราฟเส้นตามกติกาทั้งเว็บ · จุดเขียว = ถึงค่าเฉลี่ยวงการ จุดแดง = ต่ำกว่า
-      const ptE = er.map(v => bm == null || v == null ? '#c8a96e' : v >= bm ? '#4ade80' : '#f87171');
-      const dsE = [{ type: 'line', label: 'Engagement rate', data: er, borderColor: '#c8a96e', borderWidth: 2, tension: .3, spanGaps: true, pointRadius: 4, pointHoverRadius: 6, pointBackgroundColor: ptE, pointBorderColor: ptE }];
-      if (bm != null) dsE.push({ type: 'line', label: 'ค่าเฉลี่ยวงการ', data: daily.map(() => bm), borderColor: tick, borderDash: [6, 4], borderWidth: 1.5, pointRadius: 0 });
-      charts.engage = new Chart(el2, {
-        type: 'line', data: { labels, datasets: dsE },
-        options: Object.assign({}, common, { plugins: Object.assign({}, common.plugins || {}, { legend: { display: false }, tooltip: { filter: c => c.dataset.label === 'Engagement rate', callbacks: {
-            label: c => `Engagement rate ${c.parsed.y != null ? c.parsed.y.toFixed(2) + '%' : '—'}`,
-            footer: it => { const x = daily[it[0].dataIndex] || {}; return `ไลก์ ${fmtN(x.likes)} · คอมเมนต์ ${fmtN(x.comments)} · แชร์ ${fmtN(x.shares)} · วิว ${fmtN(x.video_views)}`; } } } }),
-          scales: { x: xAxis, y: Object.assign({}, yA, { ticks: Object.assign({}, yA.ticks, { callback: v => v + '%' }) }) } })
-      });
-      mkLegend('lgEngage', bm != null ? [['#c8a96e', 'Engagement rate'], ['#4ade80', 'วันที่ถึงค่าเฉลี่ยวงการ'], ['#f87171', 'วันที่ต่ำกว่าค่าเฉลี่ย'], [tick, 'ค่าเฉลี่ยวงการ ' + bm.toFixed(2) + '%', true]] : [['#c8a96e', 'Engagement rate']]);
-    }
-
-    // 3) ผู้ติดตาม
-    const el3 = document.getElementById('ttcFollow');
-    if (el3) {
-      const net = daily.map((x, i) => i && +x.followers_count && +daily[i - 1].followers_count ? +x.followers_count - +daily[i - 1].followers_count : null), ptF = net.map(v => v != null && v < 0 ? '#f87171' : '#4ade80');
-      charts.follow = new Chart(el3, {
-        type: 'line',
-        data: { labels, datasets: [
-          { label: String((daily[0] || {}).stat_date || '').length === 7 ? 'โตสุทธิต่อเดือน' : 'โตสุทธิต่อวัน', data: net, borderColor: '#4ade80', borderWidth: 2, tension: .3, spanGaps: true, pointRadius: 3.5, pointHoverRadius: 6, pointBackgroundColor: ptF, pointBorderColor: ptF, yAxisID: 'y' },
-          { type: 'line', label: 'ผู้ติดตามรวม', data: daily.map(x => +x.followers_count || null), borderColor: '#c8a96e', borderWidth: 2, pointRadius: 0, tension: .25, yAxisID: 'y2' },
-        ] },
-        options: Object.assign({}, common, {
-          plugins: Object.assign({}, common.plugins, { tooltip: { titleFont: { family: 'Sarabun' }, bodyFont: { family: 'Sarabun' },
-            callbacks: { title: it => dL(labels[it[0].dataIndex]), label: it => `${it.dataset.label}: ${it.raw == null ? '—' : fmtN(it.raw)}` } } }),
-          scales: { x: xAxis,
-            y: { grid: { color: grid }, ticks: { color: tick, font: { family: 'Sarabun', size: 9 }, callback: v => fmtN(v) } },
-            y2: Object.assign({}, yA, { position: 'right', grid: { display: false }, beginAtZero: false }) } })
-      });
-      mkLegend('lgFollow', [['#4ade80', String((daily[0] || {}).stat_date || '').length === 7 ? 'โตสุทธิต่อเดือน (แกนซ้าย · เดือนที่ลดลง = จุดแดง)' : 'โตสุทธิต่อวัน (แกนซ้าย · วันที่ลดลง = จุดแดง)'], ['#c8a96e', 'ผู้ติดตามรวม (แกนขวา)']]);
-    }
-  }
-
-  function renderTab() {
-    const el = document.getElementById('ttcTab'); if (!el) return;
-    if (tab === 'comments') return renderComments(el);
-    return renderClips(el);
-  }
-
-  function renderClips(el) {
-    const all = (DATA.videos || []).filter(v => !q || String(v.caption || '').toLowerCase().includes(q.toLowerCase()));
-    const sk = M[sortKey] ? sortKey : 'post_date';
-    const rows = [...all].sort((x, y) => {
-      const a2 = M[sk].v(x), b2 = M[sk].v(y);
-      if (typeof a2 === 'number' && typeof b2 === 'number') return (a2 - b2) * sortDir;
-      return String(a2).localeCompare(String(b2)) * sortDir;
-    });
-    el.innerHTML = `
-      <div class="card">
-        <div class="section-header">
-          <div class="section-title">คลิปทั้งหมดในช่วงนี้</div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <input type="text" class="ls-input" id="ttcQ" placeholder="ค้นหาจากแคปชั่น" value="${esc(q)}" style="width:220px;padding:6px 10px;font-size:12px;">
-            <div style="position:relative;">
-              <button class="btn btn-ghost" id="ttcMetricBtn"><i class="ui-ic ic-gear"></i> Metrics <span style="color:var(--accent);">${cols.length}</span></button>
-              <div id="ttcMetricPanel" class="metrics-panel" style="display:none;"></div>
-            </div>
-          </div>
-        </div>
-        <div class="table-wrap">
-          <table data-no-sort><thead><tr><th class="t-left">คลิป</th>${cols.map(k => `<th data-k="${k}" style="cursor:pointer;" title="${esc(M[k].tip)}">${M[k].label}${sortKey === k ? `<span class="sort-arrow">${sortDir < 0 ? '▼' : '▲'}</span>` : ''}</th>`).join('')}</tr></thead>
-          <tbody>${rows.length ? rows.map(v => `
-            <tr>
-              <td class="t-left">
-                <div style="display:flex;gap:10px;align-items:flex-start;">
-                  <a href="${esc(v.share_url || '#')}" target="_blank" rel="noopener"><img class="ttc-thumb" src="${esc(v.thumbnail_url || '')}" loading="lazy" onerror="this.style.visibility='hidden'"></a>
-                  <div><div class="ttc-cap">${esc(v.caption || '(ไม่มีแคปชั่น)')}</div>
-                  <div class="ttc-sub">${dTH(v.post_date)}</div></div>
-                </div>
-              </td>
-              ${cols.map(k => `<td>${M[k].f(v)}</td>`).join('')}
-            </tr>`).join('') : `<tr><td colspan="${cols.length + 1}" class="empty">ไม่มีคลิปในช่วงนี้</td></tr>`}
-          </tbody></table>
-        </div>
-      </div>`;
-    el.querySelector('#ttcQ').oninput = e => { q = e.target.value; renderTab(); };
-    el.querySelectorAll('th[data-k]').forEach(th => th.onclick = () => {
-      const k = th.dataset.k;
-      if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = -1; }
-      renderTab();
-    });
-    el.querySelector('#ttcMetricBtn').onclick = e => {
-      e.stopPropagation();
-      const panel = el.querySelector('#ttcMetricPanel');
-      if (panel.style.display === 'block') { panel.style.display = 'none'; return; }
-      panel.style.display = 'block';
-      renderMetricPanel(panel);
-    };
-    document.addEventListener('click', ev => {
-      const panel = document.querySelector('#ttcMetricPanel');
-      if (panel && panel.style.display === 'block' && !panel.contains(ev.target) && ev.target.id !== 'ttcMetricBtn') panel.style.display = 'none';
-    });
-  }
-
-  // แผงเลือก Metrics — หน้าตาเดียวกับหน้าอื่นในแดชบอร์ด (ติ๊กเปิด/ปิด · ลาก ⠿ สลับลำดับ · ชี้ที่ชื่อเพื่อดูคำอธิบาย)
-  function renderMetricPanel(panel) {
-    const order = [...cols, ...Object.keys(M).filter(k => !cols.includes(k))];
-    panel.innerHTML = `
-      <div style="font-size:11px;color:var(--text3);margin-bottom:8px;font-family:'Sarabun',sans-serif;">ลาก ⠿ เพื่อสลับลำดับ · ติ๊กเพื่อเปิด/ปิด · ชี้ที่ชื่อเพื่อดูคำอธิบาย</div>
-      <div id="ttcMetricRows">
-        ${order.map(k => {
-          const on = cols.includes(k);
-          return `<div class="metrics-dragrow" data-k="${k}" ${on ? 'draggable="true"' : ''} title="${esc(M[k].tip)}">
-            <span class="drag-handle" style="${on ? '' : 'opacity:.25;'}">⠿</span>
-            <input type="checkbox" ${on ? 'checked' : ''} data-chk="${k}" style="accent-color:var(--accent);cursor:pointer;">
-            <span style="font-size:12px;color:${on ? 'var(--text)' : 'var(--text3)'};flex:1;">${M[k].label}</span>
-          </div>`;
-        }).join('')}
-      </div>
-      <div style="display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">
-        <button class="btn btn-ghost" style="flex:1;justify-content:center;" id="ttcMreset">ค่าแนะนำ</button>
-        <button class="btn btn-ghost" style="flex:1;justify-content:center;" id="ttcMall">เลือกทั้งหมด</button>
-      </div>`;
-
-    panel.querySelectorAll('[data-chk]').forEach(cb => cb.onchange = () => {
-      const k = cb.dataset.chk;
-      if (cb.checked) { if (!cols.includes(k)) cols.push(k); }
-      else { if (cols.length <= 1) { cb.checked = true; return; } cols = cols.filter(x => x !== k); }
-      saveCols(); renderTab(); openPanel();
-    });
-    panel.querySelector('#ttcMreset').onclick = () => { cols = [...DEFAULT_COLS]; saveCols(); renderTab(); openPanel(); };
-    panel.querySelector('#ttcMall').onclick = () => { cols = Object.keys(M); saveCols(); renderTab(); openPanel(); };
-
-    let dragK = null;
-    panel.querySelectorAll('.metrics-dragrow[draggable="true"]').forEach(row => {
-      row.ondragstart = e => { dragK = row.dataset.k; e.dataTransfer.effectAllowed = 'move'; };
-      row.ondragover = e => { e.preventDefault(); row.classList.add('drag-over'); };
-      row.ondragleave = () => row.classList.remove('drag-over');
-      row.ondrop = e => {
-        e.preventDefault(); row.classList.remove('drag-over');
-        const to = row.dataset.k;
-        if (!dragK || dragK === to || !cols.includes(to)) return;
-        cols.splice(cols.indexOf(dragK), 1);
-        cols.splice(cols.indexOf(to), 0, dragK);
-        saveCols(); renderTab(); openPanel();
-      };
-    });
-  }
-
-  function openPanel() {
-    const panel = document.querySelector('#ttcMetricPanel');
-    if (panel) { panel.style.display = 'block'; renderMetricPanel(panel); }
-  }
-
-  function renderComments(el) {
-    let list = DATA.unanswered || [];
-    if (onlyQuestions) list = list.filter(c => isQuestion(c.text));
-    el.innerHTML = `
-      <div class="card">
-        <div class="section-header">
-          <div class="section-title">คอมเมนต์ที่ยังไม่มีใครตอบ</div>
-          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-            <label class="chip-toggle ${onlyQuestions ? 'on' : ''}" style="cursor:pointer;font-size:12px;"><input type="checkbox" id="ttcOnlyQ" ${onlyQuestions ? 'checked' : ''} style="margin-right:6px;">เฉพาะที่เป็นคำถาม</label>
-            <button class="btn btn-primary" id="ttcPull">↻ ดึงคอมเมนต์ล่าสุด</button>
-          </div>
-        </div>
-
-        <div class="ttc-hint">
-          <b>ตัวเลขนี้เป็นข้อมูล ณ รอบที่ระบบดึงล่าสุด</b> ไม่ได้ถามสดจาก TikTok ตลอดเวลา<br>
-          ถ้าเพิ่งเข้าไปตอบคอมเมนต์ในแอปมา ให้กดปุ่ม <b>↻ ดึงคอมเมนต์ล่าสุด</b> รายการที่ตอบไปแล้วจะหายออกจากตารางนี้
-        </div>
-
-        <div id="ttcPullMsg" style="display:none;margin-bottom:12px;"></div>
-
-        <div style="font-size:11px;color:var(--text3);margin-bottom:10px;">ค้างตอบทั้งหมด ${fmtN(DATA.unanswered_count)} · แสดง ${fmtN(list.length)}</div>
-        <div class="table-wrap">
-          <table data-no-sort><thead><tr><th class="t-left">วันที่</th><th class="t-left">คนเขียน</th><th class="t-left">ข้อความ</th><th>ไลก์</th><th class="t-left">คลิป</th></tr></thead>
-          <tbody>${list.length ? list.map(c => `
-            <tr>
-              <td class="t-left">${dTH(c.comment_date)}</td>
-              <td class="t-left">${esc(c.display_name || c.username || '')}</td>
-              <td class="t-left" style="max-width:420px;white-space:normal;line-height:1.55;">${esc(c.text || '')}</td>
-              <td>${fmtN(c.likes)}</td>
-              <td class="t-left"><a href="${esc(c.share_url || '#')}" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;"><div class="ttc-cap" style="max-width:230px;-webkit-line-clamp:1;">${esc(c.caption || 'เปิดคลิป')}</div></a></td>
-            </tr>`).join('') : '<tr><td colspan="5" class="empty">ไม่มีคอมเมนต์ค้างตอบ 🎉</td></tr>'}
-          </tbody></table>
-        </div>
-        <div style="font-size:11px;color:var(--text3);margin-top:10px;line-height:1.6;">"เป็นคำถาม" ดูจากคำอย่าง ไหม / มั้ย / เท่าไร / ราคา / สั่ง / ซื้อ / มีขาย — ที่เหลือมักเป็นคำชมหรืออีโมจิ ซึ่งไม่ต้องรีบตอบ</div>
-      </div>`;
-    el.querySelector('#ttcOnlyQ').onchange = e => { onlyQuestions = e.target.checked; renderTab(); };
-    el.querySelector('#ttcPull').onclick = pullComments;
-  }
-
-  // ไปถาม TikTok สด ๆ แล้วโหลดหน้าใหม่
-  async function pullComments() {
-    const btn = document.getElementById('ttcPull');
-    const msg = document.getElementById('ttcPullMsg') || (() => {
-      const m = document.createElement('div'); m.id = 'ttcPullMsg'; root().prepend(m); return m;
-    })();
-    btn.disabled = true; const oldTxt = btn.textContent; btn.textContent = 'กำลังดึง...';
-    msg.style.display = 'block';
-    msg.innerHTML = '<div class="ttc-hint" style="border-color:rgba(200,169,110,.4);">กำลังไปถาม TikTok ว่ามีคอมเมนต์อะไรใหม่ และอันไหนตอบไปแล้วบ้าง — ใช้เวลาประมาณ 1-2 นาที อย่าเพิ่งปิดหน้านี้</div>';
-    try {
-      // (2026-11-30) ส่ง token ของคนที่ล็อกอิน (ตัวดึงข้อมูลปิดไม่ให้คนนอกเรียกแล้ว) · ตอบกลับไม่สำเร็จ = แจ้งว่าไม่สำเร็จ
       const r = await fetch(`${window.SUPABASE_URL}/functions/v1/tiktok-organic?mode=sync&days=30`, { headers: { Authorization: 'Bearer ' + authJwt() } });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(r.status === 403 ? 'บัญชีนี้ไม่มีสิทธิ์อัปเดตข้อมูล TikTok Content' : (j.error || j.result || 'HTTP ' + r.status));
-      msg.innerHTML = `<div class="ttc-hint" style="border-color:rgba(74,222,128,.4);color:var(--green);">อัปเดตเรียบร้อย — ${esc(j.saved_comments || 'ดึงคอมเมนต์แล้ว')}</div>`;
-      await load();
-      render();
-    } catch (e) {
-      msg.innerHTML = `<div class="ttc-hint" style="border-color:rgba(248,113,113,.4);color:var(--red);">ดึงไม่สำเร็จ: ${esc(e.message)}<br><span style="font-size:11px;">ถ้าขึ้น Failed to fetch แปลว่ายังไม่ได้ deploy tiktok-organic ตัวใหม่ที่เปิดให้เบราว์เซอร์เรียกได้</span></div>`;
-      btn.disabled = false; btn.textContent = oldTxt;
-    }
+      if (!r.ok) throw new Error(r.status === 403 ? 'บัญชีนี้ไม่มีสิทธิ์อัปเดตข้อมูล' : 'กรุณาลองใหม่อีกครั้ง');
+      memo = {}; uiToast('อัปเดตคอมเมนต์แล้ว'); if (typeof currentPage !== 'undefined' && currentPage === 'ttcontent') renderTtContent();
+    } catch (e) { console.error('tiktok-organic', e); uiToast('อัปเดตไม่สำเร็จ ' + (/[ก-๙]/.test(e.message) ? e.message : 'กรุณาลองใหม่อีกครั้ง')); }
+    pulling = false; const b = document.querySelector('#tc-root [data-tcpull]'); if (b) { b.disabled = false; b.textContent = 'อัปเดตคอมเมนต์'; }
   }
 
-  window.renderTtContentPage = function () { if (DATA && loadedKey === rangeKey()) render(); else load(); };   // (2026-12-02) เปลี่ยนวันที่ = ดึงใหม่
+  // ===== หน้า · o = { root, from, to, alive } =====
+  async function render(o) {
+    shell(o.root); const { root: r, from, to } = o, I = r._tc = r._tc || {}, key = from + '|' + to;
+    if (I.key !== key) { I.now = null; r.querySelector('.tc').classList.add('sk'); }
+    const yd = dayAdd(fmtDateISO(new Date()), -1), cn = to < yd ? to : yd, Q = cn < from ? null : getPrevPeriodRange(from, cn);   // จำนวนคลิปเทียบถึงเมื่อวาน (ไม่ต้องรอตัวเลขรายวันที่ TikTok ส่งช้า)
+    const X = extra().catch(e => { console.error('content extra', e); return null; }), [D, V, VP] = await Promise.all([daily(), videos(from, to), Q && Q.from >= DATA_START ? videos(Q.from, Q.to) : null]), x = await X; if (!o.alive()) return;
+    if (I.key !== key) { S.t.pg = S.c.pg = 1; }
+    const last = D.length ? D[D.length - 1].d : '', ct = last && last < to ? last : to, none = !last || ct < from, R = none ? null : getPrevPeriodRange(from, ct), cmp = !none && R.from >= DATA_START, cut = (a, b) => D.filter(y => y.d >= a && y.d <= b);
+    const mk = L => Object.assign(agg(L), { L }); Object.assign(I, { key, o, ct, R, V, x, bm: x && x.benchmark && x.benchmark.average_engagement_rate != null ? num(x.benchmark.average_engagement_rate) : null, now: mk(cut(from, to)), P: cmp ? mk(cut(R.from, R.to)) : null, PW: prevShiftN(from, none ? to : ct) === 1 ? 'เดือนก่อน' : 'ช่วงก่อน' });
+    // แจ้งเมื่อข้อมูลช้ากว่าปกติ (TikTok ส่งช้า 1–2 วันเป็นปกติ)
+    if (window.pageNote) { const late = last && last < dayAdd(fmtDateISO(new Date()), -2); window.pageNote('ttcontent', 'fresh', late ? 'warn' : null, late ? `ข้อมูล TikTok มีถึง ${dLbl(last)}` : '', ''); }
+    r.querySelector('.tc').classList.remove('sk'); const N = I.now, P = I.P, tip = cmp ? `เทียบ ${dLbl(from)} – ${dLbl(ct)} กับ ${dLbl(R.from)} – ${dLbl(R.to)}` : '';
+    const noP = `<span>${none ? 'รอข้อมูลจาก TikTok' : 'ไม่มีข้อมูล' + I.PW}</span>`, vs = (a, b) => { if (!cmp || b == null) return noP; const h = b > 0 && a != null && b >= Math.abs(a) * .1 ? chipS((a - b) / b * 100, false, tip) : '<span class="ui-chip">—</span>'; return h + `<span>${I.PW} ${fmt(b)}</span>`; };
+    const show = (k, a, b) => { $(k).textContent = none ? '—' : dash(a); $(k + 'd').innerHTML = vs(a, b); };
+    ['v', 'pv', 'bio', 'fo'].forEach(k => show(k, N[k], P && P[k])); if (!none && ct < to) $('vd').insertAdjacentHTML('beforeend', `<span style="flex-basis:100%">ข้อมูลถึง ${dLbl(ct)}</span>`);
+    $('er').textContent = none ? '—' : p2(N.er); const dif = N.er != null && I.bm != null ? N.er - I.bm : null;
+    $('erd').innerHTML = dif == null ? noP : `<span class="ui-chip ${Math.abs(dif) < I.bm * .03 ? '' : dif > 0 ? 'up' : 'dn'}">${dif < 0 ? 'ต่ำกว่า' : 'สูงกว่า'}</span><span>กลุ่มความงาม ${p2(I.bm)}</span>${P && P.er != null ? `<span>${I.PW} ${p2(P.er)}</span>` : ''}`;
+    const nd = N.L.length, h = nd >> 1, avg = L => fmt(Math.round(sum(L, y => y.v) / L.length)), sp = L => `${dLbl(L[0].d)} – ${dLbl(L[L.length - 1].d)}`; $('av').textContent = nd ? avg(N.L) : '—';
+    $('avd').innerHTML = nd >= 6 ? [N.L.slice(0, h), N.L.slice(h)].map(L => `<span style="display:block">${sp(L)} เฉลี่ย ${avg(L)}</span>`).join('') : '&nbsp;';
+    $('n').textContent = fmt(V.length); const nc = V.filter(y => y.d <= cn).length; $('nd').innerHTML = VP && VP.length ? (nc >= VP.length * .1 ? chipS((nc - VP.length) / VP.length * 100, false, `เทียบ ${dLbl(from)} – ${dLbl(cn)} กับ ${dLbl(Q.from)} – ${dLbl(Q.to)}`).replace(/ (up|dn)"/, '"') : '<span class="ui-chip">—</span>') + `<span>${prevShiftN(from, cn) === 1 ? 'เดือนก่อน' : 'ช่วงก่อน'} ${fmt(VP.length)}</span>` : `<span>${Q ? 'ไม่มีข้อมูลช่วงก่อน' : 'รอข้อมูลเข้าครบ'}</span>`;
+    $('un').textContent = x ? fmt(num(x.unanswered_count)) : '—'; if (x) { const d30 = dayAdd(fmtDateISO(new Date()), -30), un = x.unanswered || []; $('und').innerHTML = `<span>30 วันล่าสุด ${fmt(un.filter(c => c.comment_date >= d30).length)}</span>`; }
+    drawChart(I); drawT(I); drawSrc(I); drawHours(I); drawC(I);
+  }
+  window.TtContent = { shell, render };
 })();
