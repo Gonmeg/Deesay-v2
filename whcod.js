@@ -3,7 +3,7 @@
 //   1) shipping-<รหัส>-<วันที่>.xlsx = ค่าส่งรายพัสดุ (COD Amount, ค่าขนส่ง, COD Fee, Vat COD, ห่างไกล, Total) → flash_parcel
 //   2) cod-report-<รหัส>-<วันที่>.xlsx (แท็บ รายละเอียด) = ยอด COD ที่ Flash โอนเข้า → flash_cod
 // อัปไฟล์เดิมซ้ำ = ทับข้อมูลพัสดุเดิม (ยึดเลขพัสดุ) ไม่นับซ้ำ
-// จับคู่: เลขพัสดุ → ออเดอร์ Facebook (wh_fb_day) · พัสดุตีกลับ (Parcel Type = Return) → พัสดุขาไปที่ Order No. เดียวกัน · ออเดอร์ตีกลับ → รายการรับคืนจากชีทตีกลับ (fb_return_orders)
+// จับคู่: เลขพัสดุ → ออเดอร์ Facebook (wh_fb_day) · พัสดุตีกลับ (Parcel Type = Return) → พัสดุขาไปที่ Order No. เดียวกัน · ออเดอร์ตีกลับ → รายการรับคืนจากชีทตีกลับ (fb_return_orders) หรือหน้ารับสินค้าตีกลับ (wh_ret)
 // ข้อมูลทั้งหมดผ่าน RPC flash_put / flash_recon / flash_log_list (Supabase · สิทธิ์ wh_can_use)
 (function () {
   'use strict';
