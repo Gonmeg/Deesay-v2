@@ -51,6 +51,12 @@ def main(plan_file):
     r = subprocess.run(['node', os.path.join(P.REPO, 'tests', 'syntax-check.mjs')], capture_output=True, text=True)
     if r.returncode: bad(1, (r.stderr or r.stdout).strip()[:300])
 
+    # ข้อ 5: ด่านกติกา (ตัวเดียวกับที่กันก่อนเผยแพร่เว็บ)
+    r = subprocess.run(['node', os.path.join(P.REPO, 'tests', 'rules-check.mjs')], capture_output=True, text=True)
+    for l in r.stdout.splitlines():
+        if l.startswith('❌'): bad(5, l[2:].strip()[:160])
+    if r.returncode and R[5]['s'] != '❌': bad(5, (r.stderr or r.stdout).strip()[:300])
+
     # ข้อ 5 + 8 จากโค้ดที่แก้
     lines = added_lines(base); tips = []
     for f, l in lines:
