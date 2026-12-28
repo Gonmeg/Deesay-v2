@@ -24,6 +24,8 @@ jobs:
         with: { node-version: 20 }
       - name: ตรวจไวยากรณ์โค้ดก่อนเผยแพร่ (ไม่ผ่าน = เว็บไม่อัปเดต ของเดิมยังใช้ได้)
         run: node tests/syntax-check.mjs
+      - name: ตรวจกติกาหน้าเว็บก่อนเผยแพร่ (เจอจุดใหม่ที่ผิด = เว็บไม่อัปเดต ของเดิมยังใช้ได้)
+        run: node tests/rules-check.mjs
       - name: ใส่เลขเวอร์ชันไฟล์อัตโนมัติ
         run: node tests/stamp-versions.mjs
       - name: เตรียมไฟล์เว็บ (ไม่รวมไฟล์ทดสอบ)
