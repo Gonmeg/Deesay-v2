@@ -978,7 +978,7 @@
   // ───── ฟอร์ม เบิกจากใหญ่ / ตีกลับ / รับเข้าใหญ่ (ท้ายหน้า · บันทึกทีละรายการ) ─────
   const MK = { return: 'ตีกลับ / คืนเข้าเล็ก', withdraw: 'เบิกจากใหญ่ → เล็ก', receive: 'รับเข้าสต๊อกใหญ่', lost: 'ของหาย (แจ้งเท่านั้น ไม่หักสต๊อก)' };   // (2026-12-04) ของหาย
   const retOff = () => { const f = ((STK.real || {}).g || {}).ret_from; return !!f && STK.d >= f; };   // (2026-12-28) ตั้งแต่วันที่เริ่มใช้ ตีกลับลงที่หน้ารับสินค้าตีกลับแห่งเดียว
-  function mvKindDraw() { const off = retOff(); if (off && STK.mvKind === 'return') STK.mvKind = 'withdraw'; dd('mvKind', Object.entries(MK).filter(([k]) => !(off && k === 'return')), STK.mvKind, v => { STK.mvKind = v; mvKindDraw(); }); }
+  function mvKindDraw() { const off = retOff(); if (off && STK.mvKind === 'return') STK.mvKind = ''; dd('mvKind', [...(off ? [['', 'เลือกประเภท']] : []), ...Object.entries(MK).filter(([k]) => !(off && k === 'return'))], STK.mvKind, v => { STK.mvKind = v; mvKindDraw(); }); }
   // (2026-12-02) รายการให้เลือกในฟอร์ม = ทุกสินค้า (รวมเลิกขาย) + SKU ที่มียอดนับ / ยอดออก (เช่น LIPMASK ที่ไม่มีในตารางสินค้า)
   const brOf = s => (STK.brandOf || {})[s] || 'ETC';   // ไม่มีในตารางสินค้า = ETC
   const mvSkus = () => { const R = STK.real || {}; return [...new Set([...(STK.allSkus || []), ...(R.pl || []), ...((R.g && R.g.rows) || []).map(r => r.sku), ...([]).map(r => r.sku)])].filter(Boolean).sort(); };
@@ -1015,6 +1015,7 @@
   }
   async function saveMoves() {
     const pl = mvSkus(), sku = ($('mvSku').dataset.s || $('mvSku').value).trim().toUpperCase(), q = $('mvQty').value.trim(), note = $('mvNote').value.trim();
+    if (!STK.mvKind) { toast('เลือกประเภทก่อน'); return; }
     if (!pl.includes(sku)) { toast('เลือกสินค้าจากรายการก่อน'); $('mvSku').focus(); return; }
     if (!/^\d+$/.test(q) || Number(q) <= 0) { toast('กรอกจำนวนชิ้น'); $('mvQty').focus(); return; }
     $('mvSave').disabled = true;
@@ -1027,9 +1028,9 @@
     finally { $('mvSave').disabled = false; }
   }
   async function reloadSmall() { const day = STK.d; if (!STK.real) return; STK.rseq = (STK.rseq || 0) + 1; const [g, mv] = await Promise.all([Auth.rpc('wh_small_get', { p_day: day }), Auth.rpc('wh_small_moves', { p_day: day })]); if (STK.d === day && STK.real) { STK.real.g = g; STK.real.mv = mv; drawReal(); } }
-  const mvRow = m => `<tr><td>${fmtT(new Date(m.at))}</td><td class="l"><span class="mv-k">${esc(MK[m.kind] || m.kind)}</span></td><td class="l"><b>${esc(m.sku)}</b></td><td class="l">${esc(S.names[m.sku] || '—')}</td><td><b>${num(m.qty)}</b></td><td class="l">${esc(m.note || '')}</td><td>${esc(String(m.by || '—').split('@')[0])}</td><td>${m.id == null ? '<span class="wh-sub">หน้ารับสินค้าตีกลับ</span>' : `<button class="wh-btn sm lz-del" type="button" data-mdel="${m.id}" data-t="${esc((MK[m.kind] || '') + ' · ' + m.sku + ' × ' + m.qty)}">ลบ</button>`}</td></tr>`;
+  const mvRow = m => `<tr><td>${fmtT(new Date(m.at))}</td><td class="l"><span class="mv-k">${esc(MK[m.kind] || m.kind)}</span></td><td class="l"><b>${esc(m.sku)}</b></td><td class="l">${esc(S.names[m.sku] || '—')}</td><td><b>${num(m.qty)}</b></td><td class="l">${esc(m.note || '')}</td><td>${esc(String(m.by || '—').split('@')[0])}</td><td>${m.id == null ? '' : `<button class="wh-btn sm lz-del" type="button" data-mdel="${m.id}" data-t="${esc((MK[m.kind] || '') + ' · ' + m.sku + ' × ' + m.qty)}">ลบ</button>`}</td></tr>`;
   function drawMoves() {
-    mvInit(); if (STK.mvOff !== retOff()) { STK.mvOff = retOff(); if (!STK.mvOff) STK.mvKind = 'return'; mvKindDraw(); }
+    mvInit(); if (STK.mvOff !== retOff()) { STK.mvOff = retOff(); if (!STK.mvOff && !STK.mvKind) STK.mvKind = 'return'; mvKindDraw(); }
     const all = (STK.real || {}).mv || [];   // (2026-12-04) แบ่งหน้า · ค่าเริ่ม 10 รายการ เลือก 10 / 25 / 50 / 100 ได้
     if (!STK.mvSize) { STK.mvSize = 10; try { const z = Number(localStorage.getItem('wh_mv_size')); if ([10, 25, 50, 100].includes(z)) STK.mvSize = z; } catch (e) { } }
     const pages = Math.max(1, Math.ceil(all.length / STK.mvSize)); STK.mvPage = Math.min(Math.max(1, STK.mvPage || 1), pages);
@@ -1056,7 +1057,7 @@
   }
   async function loadStock(force) {
     const day = $('stkDate').value; if (!day) return;
-    if (force !== true && (STK.pend === day || (STK.d === day && Date.now() - STK.got < FRESH))) return;
+    if (force !== true && (STK.pend === day || (STK.d === day && Date.now() - STK.got < FRESH && !retOff()))) return;   // retOff: ตีกลับลงจากหน้าอื่น ต้องอ่านใหม่ทุกครั้งที่กลับมา
     if (force === true) STK.plist = null;   // (2026-12-02) กดค้นหา = อ่านแบรนด์ / สินค้าใหม่
     const my = ++STK.seq; STK.pend = day; $('stStk').textContent = 'กำลังโหลด…'; $('stStk').classList.remove('bad'); const pop = STK.ld = force === true || STK.d !== day ? ldPop('กำลังโหลดสต็อกวันนี้', day, Math.round((new Date(todayL() + 'T00:00:00') - new Date(day + 'T00:00:00')) / 864e5) > 3 ? ['สต๊อกจริง'] : ['TikTok', 'Shopee', 'Lazada', 'Facebook', 'สต๊อกจริง'], S.view === 'stock') : null;   // กดค้นหาซ้ำระหว่างโหลด = ใช้ผลของครั้งล่าสุด
     try {
