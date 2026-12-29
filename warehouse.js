@@ -929,13 +929,13 @@
     const T = { open: 0, w: 0, r: 0, ls: 0, lsm: 0, out: 0, need: 0, bad: 0, bopen: 0, rc: 0, big: 0, badb: 0 }; let noBase = 0;
     const rf = STK.rf || '', rq = (STK.rq || '').trim().toUpperCase(); let shown = 0, nNeed = 0, nBad = 0, nTodo = 0;
     const hs = new Set(R.hid || []), nHid = skus.filter(s => hs.has(s) && (!STK.br || brOf(s) === STK.br)).length;   // (2026-12-02) SKU ที่กดซ่อน (ไม่มีสต๊อกแล้ว) ไม่แสดง / ไม่นับในการ์ด · ดูได้ที่ตัวกรอง "ซ่อนไว้"
-    const loc = STK.loc || 's';
+    const loc = STK.loc || 's', cutLost = retOff();   // (2026-12-29) ตั้งแต่วันเริ่ม "นับขาด" หักสต็อกเล็ก (แทนของหายที่แจ้งเท่านั้น)
     const body = skus.map(s => {
       if (STK.br && brOf(s) !== STK.br) return '';
       if ((rf === 'hid') !== hs.has(s)) return '';   // (2026-12-08) ปุ่มซ่อนกลับมา: SKU ที่ซ่อน ไม่แสดง / ไม่นับ · ดูได้ที่ตัวกรอง "ซ่อนไว้"
       const x = row[s] || { open: null, big: null, w: 0, r: 0, rc: 0, ls: 0, ls_m: 0, dealer: 0 }, o = on[s] || { TikTok: 0, Marketplace: 0, Online: 0, Fasai: 0 };
       const cnt = val('cnt', s, x.cnt), cntb = val('cntb', s, x.cntb), w = x.w || 0, r = x.r || 0, rc = x.rc || 0, ls = x.ls || 0, lsm = x.ls_m || 0;
-      const out = R.noLive ? null : o.TikTok + o.Marketplace + o.Online + (o.Fasai || 0) + (x.dealer || 0), base = x.open != null, exp = base && out != null ? x.open + w + r - out : null;   // (2026-12-07) ของหาย = แจ้งเท่านั้น ไม่หักสต๊อก   // (2026-12-02) ยอดออกวันนี้โหลดไม่ครบ = ไม่คิดต้องเหลือ (เดิมใช้ 0 ตัวเลขผิดทั้งตาราง)
+      const out = R.noLive ? null : o.TikTok + o.Marketplace + o.Online + (o.Fasai || 0) + (x.dealer || 0), base = x.open != null, exp = base && out != null ? x.open + w + r - out - (cutLost ? ls : 0) : null;   // (2026-12-07) ของหาย = แจ้งเท่านั้น ไม่หักสต๊อก   // (2026-12-02) ยอดออกวันนี้โหลดไม่ครบ = ไม่คิดต้องเหลือ (เดิมใช้ 0 ตัวเลขผิดทั้งตาราง)
       const d = isN(cnt) && base && exp != null ? Number(cnt) - exp : null, bigNow = x.big != null ? x.big + rc - w : null, db = isN(cntb) && bigNow != null ? Number(cntb) - bigNow : null;
       const isNeed = exp != null && exp < 0, isBad = !!d || !!db, todo = !isN(cnt) && (!!(out || w || r || rc || ls) || (exp || 0) > 0), moved = !!(out || w || r || rc || ls);   // (2026-12-07) ยังไม่นับ = มีของ / มีความเคลื่อนไหว (เลิกปุ่มซ่อน)
       if (isNeed) nNeed++; if (isBad) nBad++; if (todo) nTodo++;
@@ -958,7 +958,7 @@
     }).join('');
     $('realHead').innerHTML = loc === 'b'
       ? `<tr><th class="l">SKU</th><th class="l">ชื่อสินค้า</th><th class="gs">เหลือเมื่อวาน</th><th>รับเข้า</th><th>เบิกออก</th><th>คงเหลือ</th><th>นับได้จริง</th><th>ต่าง</th><th class="hc"></th></tr>`
-      : `<tr><th class="l" rowspan="2">SKU</th><th class="l" rowspan="2">ชื่อสินค้า</th><th class="gs" rowspan="2">เหลือเมื่อวาน</th><th rowspan="2">เบิกเข้า</th><th rowspan="2">ตีกลับ</th><th rowspan="2">ออกวันนี้</th><th rowspan="2">ต้องเหลือ</th><th rowspan="2">นับได้จริง</th><th rowspan="2">ต่าง</th><th colspan="2" class="wh-gh gs" title="แจ้งเท่านั้น ไม่หักสต๊อก">ของหาย</th><th class="hc" rowspan="2"></th></tr>`
+      : `<tr><th class="l" rowspan="2">SKU</th><th class="l" rowspan="2">ชื่อสินค้า</th><th class="gs" rowspan="2">เหลือเมื่อวาน</th><th rowspan="2">เบิกเข้า</th><th rowspan="2">ตีกลับ</th><th rowspan="2">ออกวันนี้</th><th rowspan="2">ต้องเหลือ</th><th rowspan="2">นับได้จริง</th><th rowspan="2">ต่าง</th><th colspan="2" class="wh-gh gs" title="${cutLost ? 'หักออกจากสต็อกเล็ก' : 'แจ้งเท่านั้น ไม่หักสต็อก'}">${cutLost ? 'นับขาด' : 'ของหาย'}</th><th class="hc" rowspan="2"></th></tr>`
       + `<tr><th class="gs">วันนี้</th><th title="ตั้งแต่วันที่ 1 ของเดือน · เริ่มนับใหม่ทุกเดือน">สะสมเดือนนี้</th></tr>`;
     el.innerHTML = body || `<tr><td colspan="${loc === 'b' ? 9 : 12}" class="wh-sub" style="text-align:center;padding:14px">${rf === 'hid' ? 'ยังไม่มี SKU ที่ซ่อนไว้' : 'ไม่มีรายการตามตัวกรอง'}</td></tr>`;
     { $('kNeed').textContent = num(nNeed); $('kNeedS').textContent = nNeed ? 'สต๊อกเล็กไม่พอ ต้องเบิกจากใหญ่' : 'สต๊อกเล็กพอทุก SKU';
@@ -977,10 +977,11 @@
     drawMoves();
   }
   // ───── ฟอร์ม เบิกจากใหญ่ / ตีกลับ / รับเข้าใหญ่ (ท้ายหน้า · บันทึกทีละรายการ) ─────
-  const MK = { return: 'ตีกลับ / คืนเข้าเล็ก', over: 'นับเกิน (เพิ่มเข้าสต็อกเล็ก)', withdraw: 'เบิกจากใหญ่ → เล็ก', receive: 'รับเข้าสต๊อกใหญ่', lost: 'ของหาย (แจ้งเท่านั้น ไม่หักสต๊อก)' };   // (2026-12-04) ของหาย
-  const mkOf = m => MK[m.kind === 'return' && /^นับเกิน/.test(m.note || '') ? 'over' : m.kind] || m.kind;   // (2026-12-29) นับเกิน เก็บเป็น return + หมายเหตุขึ้นต้น "นับเกิน" (ฐานข้อมูลใช้คำนี้แยกจากพัสดุตีกลับ)
+  const MK = { return: 'ตีกลับ / คืนเข้าเล็ก', over: 'นับเกิน (เพิ่มเข้าสต็อกเล็ก)', short: 'นับขาด (หักสต็อกเล็ก)', withdraw: 'เบิกจากใหญ่ → เล็ก', receive: 'รับเข้าสต๊อกใหญ่', lost: 'ของหาย (แจ้งเท่านั้น ไม่หักสต๊อก)' };   // (2026-12-04) ของหาย
+  const mkOf = m => MK[m.kind === 'return' && /^นับเกิน/.test(m.note || '') ? 'over' : m.kind] || m.kind;   // (2026-12-29) นับเกิน = return · นับขาด = lost + หมายเหตุขึ้นต้นด้วยคำนั้น (ฐานข้อมูลใช้คำนี้แยก)
+  const PRE = { over: ['return', 'นับเกิน'], short: ['lost', 'นับขาด'] };
   const retOff = () => { const f = ((STK.real || {}).g || {}).ret_from; return !!f && STK.d >= f; };   // (2026-12-28) ตั้งแต่วันที่เริ่มใช้ ตีกลับลงที่หน้ารับสินค้าตีกลับแห่งเดียว
-  function mvKindDraw() { const off = retOff(); if (off && STK.mvKind === 'return') STK.mvKind = ''; dd('mvKind', [...(off ? [['', 'เลือกประเภท']] : []), ...Object.entries(MK).filter(([k]) => !(off && k === 'return'))], STK.mvKind, v => { STK.mvKind = v; mvKindDraw(); }); }
+  function mvKindDraw() { const off = retOff(), no = off ? ['return', 'lost'] : ['over', 'short']; if (no.includes(STK.mvKind)) STK.mvKind = off ? '' : 'return'; dd('mvKind', [...(off ? [['', 'เลือกประเภท']] : []), ...Object.entries(MK).filter(([k]) => !no.includes(k))], STK.mvKind, v => { STK.mvKind = v; mvKindDraw(); }); }
   // (2026-12-02) รายการให้เลือกในฟอร์ม = ทุกสินค้า (รวมเลิกขาย) + SKU ที่มียอดนับ / ยอดออก (เช่น LIPMASK ที่ไม่มีในตารางสินค้า)
   const brOf = s => (STK.brandOf || {})[s] || 'ETC';   // ไม่มีในตารางสินค้า = ETC
   const mvSkus = () => { const R = STK.real || {}; return [...new Set([...(STK.allSkus || []), ...(R.pl || []), ...((R.g && R.g.rows) || []).map(r => r.sku), ...([]).map(r => r.sku)])].filter(Boolean).sort(); };
@@ -1022,7 +1023,7 @@
     if (!/^\d+$/.test(q) || Number(q) <= 0) { toast('กรอกจำนวนชิ้น'); $('mvQty').focus(); return; }
     $('mvSave').disabled = true;
     try {
-      await Auth.rpc('wh_small_move_add', { p_day: STK.d, p_rows: [STK.mvKind === 'over' ? { sku, qty: q, note: 'นับเกิน' + (note ? ' · ' + note : ''), kind: 'return' } : { sku, qty: q, note, kind: STK.mvKind }] });
+      await Auth.rpc('wh_small_move_add', { p_day: STK.d, p_rows: [PRE[STK.mvKind] ? { sku, qty: q, note: PRE[STK.mvKind][1] + (note ? ' · ' + note : ''), kind: PRE[STK.mvKind][0] } : { sku, qty: q, note, kind: STK.mvKind }] });
       toast(`บันทึก ${MK[STK.mvKind]} · ${sku} × ${num(q)}`);
       $('mvSku').value = ''; $('mvSku').dataset.s = ''; $('mvQty').value = ''; $('mvNote').value = ''; $('mvSku').focus();
       STK.mvPage = 1; await reloadSmall();
