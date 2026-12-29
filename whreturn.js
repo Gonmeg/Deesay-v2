@@ -27,7 +27,9 @@
   const sum = (L, k) => L.reduce((a, x) => a + (Number(x[k]) || 0), 0), miss = x => Math.max(0, x.sent - (Number(x.good) || 0) - (Number(x.bad) || 0)), lack = L => L.reduce((a, x) => a + miss(x), 0);
   // เครื่องสแกนพิมพ์ตามภาษาแป้นพิมพ์: ค้างภาษาไทยอยู่ = แปลงกลับเป็นอังกฤษให้
   const KB = (() => { const th = 'ๅ/-ภถุึคตจ' + 'ๆไำพะัีรนย' + 'ฟหกดเ้่าส' + 'ผปแอิืท' + '+๑๒๓๔ู฿๕๖๗' + '๐"ฎฑธํ๊ณฯญ' + 'ฤฆฏโฌ็๋ษศ' + '()ฉฮฺ์?', en = '1234567890QWERTYUIOPASDFGHJKLZXCVBNM', m = {}; [...th].forEach((c, i) => { m[c] = en[i % en.length]; }); return m; })();
-  const norm = v => { let s = String(v || '').replace(/\s/g, ''); if (/[\u0E00-\u0E7F]/.test(s)) s = [...s].map(c => KB[c] || c).join(''); return s.toUpperCase(); };
+  // เครื่องสแกนบางครั้งส่งเลข 0 / 1 หรือรหัสชนิดบาร์โค้ด (]C1) นำหน้าเลขจริง: ตัดออกเมื่อส่วนที่เหลือเป็นเลขพัสดุ / เลขคำสั่งซื้อเต็มรูปแบบเท่านั้น
+  const cut = s => s.replace(/^(?:\][A-Z]\d|[^A-Z])+(?=(?:JTTH\d{12}|SPXTH\d{11}[A-Z]|THT\d{2}[0-9A-Z]{10}|TH\d{2}[0-9A-Z]{10,11})$)/, '').replace(/^(?:\]C\d)?[01]*(?=(?:3\d{18}|5\d{17})$)/, '');
+  const norm = v => { let s = String(v || '').replace(/\s/g, ''); if (/[\u0E00-\u0E7F]/.test(s)) s = [...s].map(c => KB[c] || c).join(''); return cut(s.toUpperCase()); };
 
   function dd(el, items, value, onPick, ph) {
     const cur = items.find(x => x[0] === value);
@@ -39,13 +41,15 @@
   const setFind = on => { C.finding = on; $('retGo').disabled = on; $('retGo').textContent = on ? 'กำลังค้นหา…' : 'ค้นหา'; $('retBody').inert = on; $('retList').inert = on; };   // ระหว่างค้นหา ล็อกแบบฟอร์ม + ตาราง (กันผลค้นหามาทับสิ่งที่กำลังกรอก)
   function reset(focus) { C.f = C.miss = C.pick = null; $('retQ').value = ''; draw(); if (focus !== false) $('retQ').focus(); }
   async function find(raw, trk) {   // trk = เลขพัสดุที่หาไม่พบ แล้วมาค้นด้วยเลขคำสั่งซื้อ (ผูกเลขให้)
-    const q = norm(raw); if (!q) return; if (C.busy) { if (C.del) toast('กำลังลบรายการ รอสักครู่แล้วสแกนใหม่'); return; }
+    let q = norm(raw); if (!q) return; if (C.busy) { if (C.del) toast('กำลังลบรายการ รอสักครู่แล้วสแกนใหม่'); return; }
     if (C.pend) { toast('รายการก่อนหน้ายังไม่รู้ผล กดส่งอีกครั้งก่อน'); return; }
     if (dirty()) { toast('พัสดุก่อนหน้ายังไม่ได้บันทึก กดบันทึกหรือล้างก่อน'); $('retQ').value = C.f.q || ''; return; }
     if (q.length < 6) { toast('เลขสั้นเกินไป ตรวจแล้วลองใหม่'); return; }
     const my = ++C.find; setFind(true);
     try {
-      const j = await Auth.rpc('wh_ret_scan', { p_q: q }); if (my !== C.find) return;
+      let j = await Auth.rpc('wh_ret_scan', { p_q: q }); if (my !== C.find) return;
+      const q2 = q.replace(/^[01]+/, '');   // ไม่พบ และขึ้นต้นด้วย 0 / 1 = ลองค้นอีกครั้งโดยตัดเลขนำหน้าออก
+      if (!(j.orders || []).length && !j.got && q2 !== q && q2.length >= 9) { const k = await Auth.rpc('wh_ret_scan', { p_q: q2 }); if (my !== C.find) return; if ((k.orders || []).length || k.got) { j = k; q = q2; } }
       const L = j.orders || [], byOrder = L.length > 0 && L.every(o => o.order_id.toUpperCase() === q), had = trk && C.miss && C.miss.trk === trk ? C.miss.got : null; C.f = C.miss = C.pick = null;
       if (!trk) $('retQ').value = q;
       if (!L.length) { C.miss = trk ? { trk, ord: q, got: had } : { trk: q, ord: '', got: j.got }; draw(); if ($('retOrd')) { $('retOrd').focus(); $('retOrd').select(); } if (trk) toast(`ไม่พบคำสั่งซื้อ ${q}`); return; }
