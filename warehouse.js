@@ -1060,7 +1060,7 @@
   }
   async function loadStock(force) {
     const day = $('stkDate').value; if (!day) return;
-    if (force !== true && (STK.pend === day || (STK.d === day && Date.now() - STK.got < FRESH && !retOff()))) return;   // retOff: ตีกลับลงจากหน้าอื่น ต้องอ่านใหม่ทุกครั้งที่กลับมา
+    if (force !== true && (STK.pend === day || (STK.d === day && Date.now() - STK.got < FRESH))) return;
     if (force === true) STK.plist = null;   // (2026-12-02) กดค้นหา = อ่านแบรนด์ / สินค้าใหม่
     const my = ++STK.seq; STK.pend = day; $('stStk').textContent = 'กำลังโหลด…'; $('stStk').classList.remove('bad'); const pop = STK.ld = force === true || STK.d !== day ? ldPop('กำลังโหลดสต็อกวันนี้', day, Math.round((new Date(todayL() + 'T00:00:00') - new Date(day + 'T00:00:00')) / 864e5) > 3 ? ['สต๊อกจริง'] : ['TikTok', 'Shopee', 'Lazada', 'Facebook', 'สต๊อกจริง'], S.view === 'stock') : null;   // กดค้นหาซ้ำระหว่างโหลด = ใช้ผลของครั้งล่าสุด
     try {
@@ -1184,7 +1184,7 @@
     document.querySelectorAll('.wh-side a[data-view]').forEach(a => a.classList.toggle('on', a.dataset.view === v));
     document.querySelectorAll('.wh-page').forEach(p => p.classList.toggle('on', p.id === 'v-' + v));
     if ($('ldOv2')) $('ldOv2').classList.remove('on');   // กล่องของเมนูก่อนหน้า
-    if (v === 'summary') { loadSummary(); if (SC.ld) SC.ld.show(); } if (v === 'history') loadHistory(); if (v === 'stock') { loadStock(); if (STK.ld) STK.ld.show(); } if (v === 'upload' && window.LZ) LZ.show(); if (v === 'upload' && window.FBW) FBW.show(); if (v === 'upload' && window.FSW) FSW.show(); if (v === 'cod' && window.WHCOD) WHCOD.show(); if (v === 'move' && window.WHMOVE) WHMOVE.show(); if (v === 'ret' && window.WHRET) WHRET.show(); if (v === 'retsum' && window.WHRETSUM) WHRETSUM.show();   // สรุป: ใช้ผลเดิมถ้ายังไม่เกิน 5 นาที · ประวัติ: อ่านจากตารางเรา เร็วอยู่แล้ว
+    if (v === 'summary') { loadSummary(); if (SC.ld) SC.ld.show(); } if (v === 'history') loadHistory(); if (v === 'stock') { loadStock(); if (STK.ld) STK.ld.show(); if (!STK.pend && retOff()) reloadSmall().catch(() => {}); }   /* ตีกลับลงจากหน้าอื่น: เปิดเมนูแล้วอ่านยอดสต็อกเล็กใหม่ (ไม่ดึง Platform ซ้ำ) */ if (v === 'upload' && window.LZ) LZ.show(); if (v === 'upload' && window.FBW) FBW.show(); if (v === 'upload' && window.FSW) FSW.show(); if (v === 'cod' && window.WHCOD) WHCOD.show(); if (v === 'move' && window.WHMOVE) WHMOVE.show(); if (v === 'ret' && window.WHRET) WHRET.show(); if (v === 'retsum' && window.WHRETSUM) WHRETSUM.show();   // สรุป: ใช้ผลเดิมถ้ายังไม่เกิน 5 นาที · ประวัติ: อ่านจากตารางเรา เร็วอยู่แล้ว
   }
   function bind() {
     document.querySelectorAll('.wh-side a[data-view]').forEach(a => a.onclick = () => setView(a.dataset.view));
