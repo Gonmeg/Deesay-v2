@@ -311,8 +311,8 @@
   async function shopOf(x) {
     const r = await Auth.rpc('wh_track_shop', { p_plat: x.plat, p_ids: x.ids });
     if (x.plat === 'lazada') { if (r.lm === r.l24) throw new Error('ระบุไม่ได้ว่าเป็น Lazada Mall หรือ Lazada 24hr (ไม่พบเลขคำสั่งซื้อที่เคย Upload ไว้)'); return r.lm > r.l24 ? 'lm' : 'l24'; }
-    if (r.deesay > r.fasai) throw new Error(`เป็นไฟล์ ${PLAT[x.plat].name} ของ Deesay ซึ่งอัปเดตให้เองที่แท็บติดตามพัสดุ`);
-    if (!r.fasai) throw new Error(`ระบุไม่ได้ว่าเป็น ${PLAT[x.plat].name} Fasai (ไม่พบเลขคำสั่งซื้อที่เคย Upload ไว้)`);
+    if (r.deesay > r.fasai) throw new Error(`เป็นไฟล์ ${PLAT[x.plat].name} ของ Deesay ซึ่งอัปเดตให้เองที่แท็บติดตามพัสดุ`);   // คำสั่งซื้อของ Deesay อยู่ในระบบครบ ไม่พบเลย = ไฟล์ของ Fasai (รวมการ Upload ครั้งแรก)
+    x.first = !r.fasai;
     return x.plat === 'tiktok' ? 'ft' : 'fs';
   }
   async function upload(files) {
@@ -321,10 +321,10 @@
     say(`กำลังอ่าน ${num(files.length)} ไฟล์…`);
     try {
       const got = [], errs = [];
-      for (const f of files) { try { const x = await readFile(f); if (!x.orders.length) throw new Error(x.bad ? 'เลขคำสั่งซื้อในไฟล์ถูก Excel ปัดเลข กรุณาใช้ไฟล์ที่ดาวน์โหลดจาก Seller Center โดยตรง' : 'ไม่พบคำสั่งซื้อที่จัดส่งแล้ว'); got.push({ ...x, file: f.name, shop: await shopOf(x) }); } catch (e) { errs.push(`${f.name}: ${e.message}`); } }
+      for (const f of files) { try { const x = await readFile(f); if (!x.orders.length) throw new Error(x.bad ? 'เลขคำสั่งซื้อในไฟล์ถูก Excel ปัดเลข กรุณาใช้ไฟล์ที่ดาวน์โหลดจาก Seller Center โดยตรง' : 'ไม่พบคำสั่งซื้อที่จัดส่งแล้ว'); const shop = await shopOf(x); got.push({ ...x, file: f.name, shop }); } catch (e) { errs.push(`${f.name}: ${e.message}`); } }
       if (!got.length) throw new Error(errs.join(' · '));
       say(''); const span = l => { const a = l.map(o => o.t).sort(); return `สั่งซื้อ ${fD(a[0])} – ${fD(a[a.length - 1])}`; };
-      const ok = await uiConfirm('Upload ไฟล์คำสั่งซื้อย้อนหลัง', { text: got.map(x => `${nameOf(x.shop)} · ${num(x.n)} คำสั่งซื้อ · ${span(x.orders)}`).join('\n') + (errs.length ? '\n\nไฟล์ที่ไม่ใช้\n' + errs.join('\n') : '') + '\n\nอัปเดตเฉพาะสถานะพัสดุ ไม่ตัดสต็อก และไม่เพิ่มยอดขาย', ok: 'Upload', tone: errs.length ? 'bad' : 'pri' });
+      const ok = await uiConfirm('Upload ไฟล์คำสั่งซื้อย้อนหลัง', { text: got.map(x => `${nameOf(x.shop)} · ${num(x.n)} คำสั่งซื้อ · ${span(x.orders)}`).join('\n') + (got.some(x => x.first) ? '\n\nไม่พบเลขคำสั่งซื้อในระบบ จึงบันทึกเป็นร้าน Fasai กรุณาตรวจสอบชื่อร้านก่อน Upload' : '') + (errs.length ? '\n\nไฟล์ที่ไม่ใช้\n' + errs.join('\n') : '') + '\n\nอัปเดตเฉพาะสถานะพัสดุ ไม่ตัดสต็อก และไม่เพิ่มยอดขาย', ok: 'Upload', tone: errs.length ? 'bad' : 'pri' });
       if (!ok) { say(''); return; }
       say('กำลังบันทึก…');
       let old = 0; got.sort((a, b) => a.asof < b.asof ? -1 : 1);   // ทีละไฟล์ เก่า → ใหม่ เลขซ้ำหลายไฟล์ = ใช้ไฟล์ที่ใหม่กว่า
