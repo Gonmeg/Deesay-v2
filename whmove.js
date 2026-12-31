@@ -3,7 +3,7 @@
 // kind 'mt' = ของออกจากคลังที่ไม่มีออเดอร์: กดออก แล้วเลือกไปที่ = ขายออก (MT และตัวแทนมีในไฟล์ Facebook อยู่แล้ว ไม่ต้องกรอก)
 // kind 'waste' (2026-12-25) = ของเสีย: ตัดยอดคงเหลือ แต่ไม่นับเป็นยอดขายออก
 // เก็บที่ตาราง wh_move ผ่าน RPC wh_move_save / wh_move_day / wh_move_edit (สิทธิ์ wh_can_use) · แก้ / ยกเลิกเก็บแถวเดิมไว้
-// ช่วงทดลอง: ชีทยังเป็นตัวจริง ยอดที่ลงที่นี่ยังไม่เข้า inventory_movements (กันนับซ้ำ) · "มีอยู่ที่ต้นทาง" = ยอดตามชีทรอบล่าสุด
+// C.web (จาก wh_move_day) = ใช้ยอดจากเว็บแล้ว: รายการที่ลงที่นี่เข้ายอดสต็อกทันที · ยังไม่ใช้ = ชีทเป็นตัวจริง ยอดที่ลงที่นี่ยังไม่เข้า inventory_movements (กันนับซ้ำ) · หน้าเปลี่ยนข้อความเอง
 (function () {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -20,7 +20,7 @@
   const kindOf = x => x.kind === 'mt' ? CUT : x.kind === 'waste' ? BAD : grp(x) === 'transfer' ? 'โอน' : x.kind === 'receive' || !WH.includes(x.src) ? 'รับเข้าคลัง' : 'ออกจากคลัง';
   let KEY = 'wh_move_draft', PKEY = 'wh_move_pending';   // + รหัสผู้ใช้ (เครื่องที่ใช้ร่วมกันไม่เห็นร่างของกัน)
   const blank = () => ({ sku: '', dir: 'in', wh: WH[0], loc: '', q: {} }), fresh = () => ({ note: '', rows: [blank()] });   // wh = ฝั่งที่ของเข้า (คลัง) / ฝั่งที่ของออก (คลังหรือช่องทาง) · loc = อีกฝั่ง (มาจากไหน / ไปที่ไหน)
-  const C = { d: null, day: null, saved: [], pos: {}, names: {}, skus: [], flt: '', page: 1, size: 10, seq: 0, busy: false, pend: null, edit: null, got: 0 };
+  const C = { d: null, day: null, saved: [], pos: {}, names: {}, skus: [], flt: '', page: 1, size: 10, seq: 0, busy: false, web: false, pend: null, edit: null, got: 0 };
   const cur = () => C.d, last = () => cur().rows.at(-1) || blank();
   const at = (sku, l) => (C.pos[sku] || {})[l] || 0, have = r => at(r.sku, r.wh);
   const qn = r => Number(r.q[QTY]) || 0;
@@ -65,10 +65,10 @@
   }
 
   // ───── ตารางกรอก ─────
-  const head = () => `<tr><th>#</th><th>เข้า / ออก</th><th class="l">สินค้า</th><th class="l">จาก ${iFrom}</th><th class="l">ไปที่</th><th>จำนวน (ชิ้น)</th><th>มีอยู่ ${iHave}</th><th>เหลือ ${iLeft}</th><th></th></tr>`;
-  const iHave = info('มีอยู่', 'ยอดของคลังที่ของเข้า หรือคลัง / ช่องทางที่ของออก ตามชีทตัดสต็อกรอบล่าสุดที่ระบบดึงมา<br><b>ไม่รวม</b> รายการที่ลงในหน้านี้ (ช่วงทดลองยังใช้ชีทเป็นตัวจริง)');
+  const head = () => `<tr><th>#</th><th>เข้า / ออก</th><th class="l">สินค้า</th><th class="l">จาก ${iFrom}</th><th class="l">ไปที่</th><th>จำนวน (ชิ้น)</th><th>มีอยู่ ${iHave()}</th><th>เหลือ ${iLeft()}</th><th></th></tr>`;
+  const iHave = () => info('มีอยู่', C.web ? 'ยอดคงเหลือในระบบของคลังที่ของเข้า หรือคลัง / ช่องทางที่ของออก<br><b>รวม</b> รายการที่บันทึกในหน้านี้แล้ว และของที่ขายออกทุกช่องทาง<br><b>ไม่รวม</b> บรรทัดที่ยังไม่ได้บันทึก' : 'ยอดของคลังที่ของเข้า หรือคลัง / ช่องทางที่ของออก ตามชีทตัดสต็อกรอบล่าสุดที่ระบบดึงมา<br><b>ไม่รวม</b> รายการที่ลงในหน้านี้ (ช่วงทดลองยังใช้ชีทเป็นตัวจริง)');
   const iFrom = info('จาก / ไปที่', '<b>เข้า</b> = ของเข้าคลัง เลือกว่ามาจากไหน (โรงงาน คลังอื่น หรือช่องทางที่คืนของ) ไม่ต้องการระบุให้เลือก <b>-</b> ระบบจะเพิ่มยอดคลังที่ของเข้าอย่างเดียว ไม่หักยอดจากที่ไหน ถ้าของมาจากคลังอื่นหรือช่องทาง ให้เลือกชื่อนั้น ยอดต้นทางจะได้ลดด้วย<br><b>ออก</b> = ของออกจากคลัง เลือกว่าไปที่ไหน (ช่องทาง หรือคลังอื่น)<br><b>โอนระหว่างช่องทาง</b> = กดออก แล้วเลือกช่องทางทั้งจากและไปที่ เช่น จาก Online ไปที่ TikTok ลงบรรทัดเดียว<br>ฝั่งคลังใส่ 111/53 ให้ก่อน เปลี่ยนได้<br>ของย้ายระหว่างคลัง ลงบรรทัดเดียว ระบบคิดให้ทั้ง 2 คลัง<br><b>ขายออก</b> = ของออกโดยไม่มีออเดอร์ในระบบ เช่น ของที่ออกจากพระราม2 โดยตรง ไม่ต้องลงของที่ขายทาง TikTok, Shopee, Lazada, Facebook, ตัวแทน และ Modern Trade เพราะระบบนับให้แล้ว<br><b>ของเสีย</b> = ของชำรุด หมดอายุ หรือลูกค้าเปิดใช้แล้ว เลือก <b>จาก</b> เป็นคลังหรือช่องทางที่ของนั้นอยู่ ยอดคงเหลือลดลง แต่ <b>ไม่รวม</b> ในยอดขายออก');
-  const iLeft = info('เหลือ', 'ยอดของคลัง / ช่องทางในบรรทัดนั้น = มีอยู่ + เข้า − ออก ของสินค้าเดียวกันในรายการนี้ นับถึงบรรทัดนั้น (นับของเข้าก่อน)<br>สีแดง = ออกมากกว่ายอดในระบบ ช่วงทดลองยังบันทึกได้ ระบบจะถามยืนยันก่อน');
+  const iLeft = () => info('เหลือ', 'ยอดของคลัง / ช่องทางในบรรทัดนั้น = มีอยู่ + เข้า − ออก ของสินค้าเดียวกันในรายการนี้ นับถึงบรรทัดนั้น (นับของเข้าก่อน)<br>สีแดง = ออกมากกว่ายอดในระบบ ยังบันทึกได้ ระบบจะถามยืนยันก่อน');
   function draw() {
     $('mvtNote').value = cur().note; $('mvtDay').textContent = C.day ? `วันที่ ${thd(C.day)}` : '';
     $('mvtHead').innerHTML = head();
@@ -265,9 +265,9 @@
     try {
       const j = await Auth.rpc('wh_move_day', { p_day: day }); if (my !== C.seq) return;
       C.pos = {}; (j.pos || []).forEach(([s, l, n]) => { (C.pos[s] ||= {})[l] = n; }); C.names = {}; Object.keys(C.pos).forEach(s => { C.names[s] = ''; }); (j.skus || []).forEach(([s, n]) => { C.names[s] = n || ''; }); C.skus = Object.keys(C.names).sort();
-      const re = C.day !== day || !C.got; C.saved = j.rows || []; if (C.day !== day) { C.page = 1; C.edit = null; } C.day = day; C.got = Date.now(); $('mvtBtn').classList.remove('dirty');
+      const re = C.day !== day || !C.got; C.saved = j.rows || []; if (C.web !== !!j.web) { C.web = !!j.web; $('mvtHead').innerHTML = head(); $('mvtTrial').style.display = C.web ? 'none' : ''; } if (C.day !== day) { C.page = 1; C.edit = null; } C.day = day; C.got = Date.now(); $('mvtBtn').classList.remove('dirty');
       let at = ''; try { at = hm(new Date(JSON.parse(j.synced).at)); } catch (e) { /* */ }
-      $('stMvt').textContent = 'Updated ' + hm(new Date()); $('stMvt').title = at ? `ยอดคงเหลือตามชีท ณ ${at} น.` : ''; if (re) $('mvtDay').textContent = `วันที่ ${thd(day)}`; calc(); drawSaved();
+      $('stMvt').textContent = 'Updated ' + hm(new Date()); $('stMvt').title = at ? `ยอดคงเหลือ${C.web ? '' : 'ตามชีท'} ณ ${at} น.` : ''; if (re) $('mvtDay').textContent = `วันที่ ${thd(day)}`; calc(); drawSaved();
     } catch (e) { if (my !== C.seq) return; $('stMvt').textContent = '1 alert'; $('stMvt').classList.add('bad'); $('stMvt').title = 'โหลดข้อมูลไม่ได้: ' + e.message; if (!C.day) $('mvtList').innerHTML = `<tr><td colspan="9" class="wh-sub" style="padding:18px">โหลดข้อมูลไม่ได้ กดค้นหาอีกครั้ง</td></tr>`; }
   }
 

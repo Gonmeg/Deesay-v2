@@ -827,7 +827,7 @@
   async function sheetSold(day) {
     const out = {};
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await Auth.client.from('inventory_movements').select('sku, qty').eq('location', 'TikTok').eq('move_type', 'sold').eq('move_date', day).or('voided.is.null,voided.eq.false').range(from, from + 999);
+      const { data, error } = await Auth.client.from('inventory_movements').select('sku, qty').eq('source', 'sheet').eq('location', 'TikTok').eq('move_type', 'sold').eq('move_date', day).or('voided.is.null,voided.eq.false').range(from, from + 999);
       if (error) throw new Error(error.message);
       (data || []).forEach(r => { const k = String(r.sku || '').trim().toUpperCase(); if (k) out[k] = (out[k] || 0) - Number(r.qty || 0); });
       if (!data || data.length < 1000) break;
