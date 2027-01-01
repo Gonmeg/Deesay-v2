@@ -88,7 +88,18 @@ table.wh-t{width:100%;border-collapse:collapse;font-size:13px}
 .lz-shops{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}.lz-shop{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:6px 12px;align-items:center;padding:14px 16px;border-radius:10px;background:var(--bg3);border-left:3px solid var(--amber,#f59e0b)}.lz-shop.done{border-left-color:var(--green)}
 .lz-h{display:flex;align-items:center;gap:8px;font-size:14px}.lz-dot{width:8px;height:8px;border-radius:50%;background:var(--amber,#f59e0b)}.lz-shop.done .lz-dot{background:var(--green)}.lz-st{grid-column:1;font-size:13px}.lz-act{grid-column:2;grid-row:1/3;display:flex;gap:6px;align-items:center}.lz-shop label.wh-btn{display:inline-flex;align-items:center;gap:6px}.lz-del{color:var(--red)}#v-upload .wh-card+.wh-card{margin-top:14px}.lz-none{color:var(--amber,#f59e0b)}
 #lzUpSt:not(:empty){margin-top:12px}#lzUpSt.ok{color:var(--green)}#lzUpSt.bad{color:var(--red)}
-#v-print.is-lz .lz-hide{display:none!important}
+#v-print.is-lz:not(.is-chat) .lz-hide,#v-print.is-lz .lz-hide:not(.fb-tab){display:none!important}
+/* (2027-01-01) บิลจากแชทเข้าคลัง (whchat.js) */
+#v-print:not(.is-chat) .wc-t,#v-print:not(.is-slip) #wcSlip,#v-print.tk-on #wcSlip{display:none!important}
+#v-print.is-slip:not(.tk-on) .wh-fbar,#v-print.is-slip:not(.tk-on) .wh-card:has(>#tabs)>:not(#tabs):not(#wcSlip){display:none!important}
+.wc-sl{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}.wc-sl .nw,.wh-dlg .nw{white-space:nowrap}.wc-sl .wh-t td{font-variant-numeric:tabular-nums}
+.wc-sl tr.on td{background:var(--row-sum)}.wc-sl tr.on td:first-child{box-shadow:inset 3px 0 0 var(--accent)}.wc-no{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer}
+.wc-d{border:1px solid var(--border);border-radius:12px;padding:16px;position:sticky;top:12px}.wc-h{display:flex;align-items:baseline;gap:8px;margin-bottom:12px}.wc-h b{font-size:16px;white-space:nowrap}.wc-h span{color:var(--text2);font-size:12px}.wc-h .r{margin-left:auto;white-space:nowrap}
+.wc-b{display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr);gap:18px}.wc-img{height:340px;width:100%;border:1px solid var(--border);border-radius:10px;background:var(--bg3);color:var(--text2);padding:0;font:inherit;font-size:13px;overflow:hidden;cursor:zoom-in;display:flex;flex-direction:column;align-items:center;justify-content:center}.wc-img:disabled{cursor:default}.wc-img img{flex:1;min-height:0;max-width:100%;object-fit:contain}.wc-img span{padding:5px 0;font-size:12px}
+.wc-amt{font-size:28px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}.wc-kv{display:grid;grid-template-columns:84px minmax(0,1fr);gap:7px 10px;font-size:13px;margin-top:12px}.wc-kv>span{color:var(--text2)}.wc-bad{color:var(--bad)}
+.wc-ck{margin-top:14px;padding-top:12px;border-top:1px solid var(--row-border);font-size:13px;display:grid;gap:9px}.wc-ck input{accent-color:var(--accent)}.wc-ck label{display:flex;gap:8px;align-items:center;cursor:pointer}.wc-f{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
+.wc-pl{margin-top:3px}body.light-theme .wc-pl .wh-pill.cod{color:#8F4700}.wc-k{display:flex;gap:28px;margin-bottom:14px}.wc-k b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}.wc-k span{font-size:13px;color:var(--text2)}.wc-k b:not(.wc-bad){color:var(--text)}
+.wc-lb{position:fixed;inset:0;z-index:9999;background:rgba(8,12,20,.82);display:grid;place-items:center;cursor:zoom-out}.wc-lb img{max-width:94vw;max-height:94vh;object-fit:contain}
 .lz-logo.fb{background:var(--ch-facebook,#1877F2)}.lz-logo.tt{background:#111;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}.lz-logo.shp{background:var(--ch-shopee,#EE4D2D)}@media (min-width:1100px){#fsShops{grid-template-columns:repeat(3,minmax(0,1fr))}}.lz-brand{font-size:13px;font-weight:600;color:var(--text2);margin:0 0 8px}.lz-brand.fs{margin-top:16px}#fsUpSt:not(:empty){margin-top:12px}#fsUpSt.ok{color:var(--green)}#fsUpSt.bad{color:var(--red)}
 .wh-plab{font-size:13px;color:var(--text2)}#fbUpSt:not(:empty){margin-top:12px}#fbUpSt.ok{color:var(--green)}#fbUpSt.bad{color:var(--red)}.lz-shops .lz-logo{font-size:11px}
 #realBody input.cnt.bad{border-color:var(--bad,#dc2626);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad,#dc2626) 20%,transparent)}
@@ -296,18 +307,21 @@ html{--sb-thumb:#3E4C5E}html:has(body.light-theme){--sb-thumb:#B9C3D0}
     </div>
     <div class="wh-card">
       <div class="wh-tabs" id="tabs">
+        <button data-tab="slip" class="wc-t" type="button">รอตรวจสลิป<small id="nSlip"></small></button>
         <button data-tab="ship" class="on" type="button">รอจัดส่ง<small id="nShip"></small></button>
-        <button data-tab="pack" class="lz-hide" type="button">กำลังแพ็ค<small id="nPack"></small></button>
-        <button data-tab="collect" class="lz-hide" type="button">รอเข้ารับ<small id="nCollect"></small></button>
-        <button data-tab="cancel" class="lz-hide" type="button">ยกเลิกหลังพิมพ์<small id="nCancel"></small></button>
+        <button data-tab="pack" class="lz-hide fb-tab" type="button">กำลังแพ็ค<small id="nPack"></small></button>
+        <button data-tab="collect" class="lz-hide fb-tab" type="button">รอเข้ารับ<small id="nCollect"></small></button>
+        <button data-tab="cancel" class="lz-hide fb-tab" type="button">ยกเลิกหลังพิมพ์<small id="nCancel"></small></button>
         <button data-tk="auto" type="button">ติดตามพัสดุ<small class="tk-n" id="nTrack"></small></button>
         <button data-tk="file" type="button">ติดตามพัสดุจากไฟล์<small class="tk-n" id="nTrackF"></small></button>
       </div>
       <div class="wh-bar"><span class="n" id="selN"></span><span class="m" id="selM"></span><span class="sp"></span>
         <label class="wh-cxin" id="cxIn" style="display:none"><input type="checkbox" checked> รวมยกเลิกหลังพิมพ์ <b id="cxInN"></b> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รวมยกเลิกหลังพิมพ์</b><br>เพิ่มคำสั่งซื้อที่พิมพ์ใบปะหน้าแล้วแต่ถูกยกเลิก (พิมพ์ตั้งแต่วันแรกที่ยังรอเข้ารับ ย้อนได้ไม่เกินเมื่อวาน · เลขบนแท็บไม่นับรวม) เพื่อให้รายการเตรียมสินค้าตรงกับใบที่พิมพ์จริง<br>หยิบสินค้าครบตามรายการ แล้วแยกตัวที่ยกเลิกเข้าตีกลับ<br>พิมพ์ใบปะหน้าซ้ำไม่ได้ เพราะคำสั่งซื้อถูกยกเลิกแล้ว</span></span></label>
         <button class="wh-btn" id="pickBtn" type="button">รายการเตรียมสินค้า</button>
+        <button class="wh-btn" id="wcAgain" type="button" style="display:none">ส่งออกไฟล์อีกครั้ง</button>
         <button class="wh-btn" id="backBtn" type="button" style="display:none">ย้ายกลับรอจัดส่ง</button>
         <button class="wh-btn pri" id="goBtn" type="button">จัดส่ง + พิมพ์ใบปะหน้า</button></div>
+      <div id="wcSlip"></div>
       <table class="wh-t"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
       <div class="wh-empty" id="empty" style="display:none"></div>
       <div class="wh-pager"><span id="pgInfo"></span><span class="pg" id="pgBtns"></span>
@@ -487,6 +501,8 @@ html{--sb-thumb:#3E4C5E}html:has(body.light-theme){--sb-thumb:#B9C3D0}
 
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="flashform.js?v=1"></script>
+<script src="whchat.js?v=1"></script>
 <script src="warehouse.js?v=1"></script>
 <script src="lzup.js?v=1"></script>
 <script src="fbup.js?v=1"></script>

@@ -1,0 +1,258 @@
+// whchat.js (2027-01-01) — หน้า Warehouse > คำสั่งซื้อ > Facebook: บิลจากแชท (FBC-) เข้าคลังเอง ไม่ต้อง Upload ไฟล์
+//   รอตรวจสลิป (บิลโอนเงิน) → รอจัดส่ง (COD เข้าทันที) → ส่งออกไฟล์ Flash → กำลังแพ็ค → นำเข้าเลขพัสดุ → รอเข้ารับ
+//   ข้อมูล / เปลี่ยนสถานะผ่าน RPC wh_chat_* ทั้งหมด (ยอดขาย + รายการคลัง + สต็อก คิดในฐานข้อมูล) · wh_chat_list ตอบ on:false = ยังไม่เปิดใช้ หน้าเดิมทำงานเหมือนเดิม
+//   warehouse.js เรียก: load / rows / tabs / render / bar / sub / act
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const num = v => Number(v || 0).toLocaleString('en-US');
+  const p2 = n => String(n).padStart(2, '0');
+  const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  const when = v => { const d = new Date(v), t = `${p2(d.getHours())}:${p2(d.getMinutes())}`; return d.toDateString() === new Date().toDateString() ? t : `${d.getDate()} ${MON[d.getMonth()]} ${t}`; };
+  const info = (t, h) => ` <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>${t}</b><br>${h}</span></span>`;
+  const W = { on: false, rows: [], fix: 0, cur: '', ok: {}, url: {}, busy: false, pg: 1, shown: null };   // shown = บิลที่อยู่บนจอตอนนี้ (เลข ยอด สลิป) — ยืนยันได้เฉพาะบิลนี้
+  const sig = b => `${b.no}|${b.total}|${b.slip}`;   // ยอด / สลิปเปลี่ยน = ต้องติ๊กตรวจใหม่
+  const TAB = { slip: 'slip', ready: 'ship', pack: 'pack', wait: 'collect', cancel: 'cancel' };
+
+  async function load() {
+    const j = await Auth.rpc('wh_chat_list', {}) || {};
+    W.on = !!j.on; W.rows = j.rows || []; W.fix = j.fix || 0;
+    const v = $('v-print'); if (v) v.classList.toggle('fb-flow', W.on);
+  }
+  const PG = 20;
+  const ofTab = t => W.rows.filter(b => TAB[b.st] === t);
+  const bill = no => W.rows.find(b => b.no === no);
+  // รูปแบบเดียวกับ FBW.orders · cst = สถานะของบิลจากแชท (ไม่มี = มาจากไฟล์ที่ Upload)
+  const rows = t => ofTab(t).map(b => ({ id: b.no, shop: b.page, st: 'AWAITING_SHIPMENT', t: Math.floor(new Date(b.t).getTime() / 1000), carrier: b.car || 'Flash Express', tracking: b.trk || '', pay: b.pay, cod: b.pay === 'cod', ns: '', cst: b.st, lines: [{ sku: b.sku, pname: b.page }] }));
+  const pcs = s => String(s || '').split('+').map(x => x.replace(/x(\d+)$/, '\u00a0×\u00a0$1')).join(' + ');
+
+  // ───── ข้อความใต้เลขคำสั่งซื้อ / ช่องขนส่ง ─────
+  const keyOf = b => `${b.phone}|${String(b.name || '').replace(/\s/g, '')}`;
+  function sub(o) {
+    const b = o.cst && bill(o.id); if (!b) return o.cst ? '' : '<div class="wc-pl"><span class="wh-pill">จากไฟล์ Upload</span></div>';
+    const L = [];
+    if (b.pay === 'tr' && b.slip_by) L.push(`<span class="wh-pill" title="${esc(`${b.slip_by} · ${when(b.slip_at)}`)}">โอนเงิน · ยืนยันสลิปแล้ว</span>`);
+    if (b.st === 'ready' || b.st === 'pack') {
+      const same = W.rows.filter(x => x.st !== 'cancel' && x.st !== 'wait' && keyOf(x) === keyOf(b));
+      if (same.length > 1) L.push(`<span class="wh-pill cod" title="${esc(same.map(x => x.no).join('\n'))}">ผู้รับเดียวกัน ${same.length} บิล</span>`);
+    }
+    return L.length ? `<div class="wc-pl">${L.join(' ')}</div>` : '';
+  }
+  function carSub(o) {
+    const b = o.cst && bill(o.id); if (!b) return '';
+    if (b.st === 'pack') return `<div class="wc-pl"><span class="wh-pill cod">รอเลขพัสดุ</span></div><div class="wh-sub">ส่งออก ${esc(when(b.exp_at))}</div>`;
+    if (b.st === 'cancel') return `<div class="wc-pl"><span class="wh-pill bad">ยกเลิก ${esc(when(b.cancel_at))}</span></div><div class="wh-sub">${esc(b.note || '')}</div>`;
+    return '';
+  }
+
+  // ───── แท็บรอตรวจสลิป ─────
+  function render(state) {   // state: 'load' กำลังโหลด · 'err' โหลดไม่สำเร็จ
+    const box = $('wcSlip'); if (!box) return; W.shown = null;
+    if (state) { box.innerHTML = `<div class="wh-empty" style="display:block">${state === 'load' ? 'กำลังโหลด…' : 'โหลดข้อมูลไม่สำเร็จ <button type="button" class="wh-btn sm" id="wcRe">โหลดอีกครั้ง</button>'}</div>`; return; }
+    const L = ofTab('slip');
+    if (!L.length) { box.innerHTML = `<div class="wh-empty" style="display:block">ไม่มีบิลโอนเงินที่รอตรวจสลิป${W.fix ? ` · ส่งกลับให้แอดมินแก้ไข ${num(W.fix)} บิล` : ''}</div>`; return; }
+    if (!L.some(b => b.no === W.cur)) W.cur = L[0].no;
+    const k = L.findIndex(b => b.no === W.cur), b = L[k], ck = W.ok[sig(b)] || [false, false], u = W.url[b.slip];
+    const pages = Math.ceil(L.length / PG); if (W.seen !== b.no) { W.seen = b.no; W.pg = Math.floor(k / PG) + 1; } W.pg = Math.min(Math.max(1, W.pg), pages);
+    W.shown = { no: b.no, total: b.total, slip: b.slip, dup: b.dup, sig: sig(b) };
+    box.innerHTML = `<div class="wc-sl"><div><table class="wh-t"><thead><tr><th>เวลาสั่ง</th><th>เลขคำสั่งซื้อ</th><th class="l">ผู้รับ</th><th class="l">สินค้า (SKU × จำนวน)</th><th>ยอดบิล</th><th>พนักงานขาย</th></tr></thead><tbody>${L.slice((W.pg - 1) * PG, W.pg * PG).map(x => `<tr class="pick ${x.no === b.no ? 'on' : ''}" data-no="${esc(x.no)}"><td class="nw">${esc(when(x.t))}</td><td class="nw"><button type="button" class="wc-no"${x.no === b.no ? ' aria-current="true"' : ''}>${esc(x.no)}</button>${x.dup ? '<div class="wc-pl"><span class="wh-pill bad">สลิปซ้ำ</span></div>' : ''}</td><td class="l">${esc(x.name)}<div class="wh-sub">${esc(x.prov)}</div></td><td class="l">${esc(pcs(x.sku))}</td><td><b>${num(x.total)}</b></td><td class="nw">${esc(x.admin || '—')}</td></tr>`).join('')}</tbody></table>${pages > 1 ? `<div class="wh-pager"><span>${num(L.length)} บิล</span><span class="pg"><button class="wh-btn sm" data-pg="-1" type="button"${W.pg <= 1 ? ' disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${W.pg} / ${pages}</span><button class="wh-btn sm" data-pg="1" type="button"${W.pg >= pages ? ' disabled' : ''}>ถัดไป ›</button></span></div>` : ''}
+      ${W.fix ? `<div class="wh-sub" style="margin-top:10px">ส่งกลับให้แอดมินแก้ไขแล้ว ${num(W.fix)} บิล · กลับมาที่นี่เมื่อแอดมินแก้บิล</div>` : ''}</div>
+      <div class="wc-d"><div class="wc-h"><b>${esc(b.no)}</b><span>${esc(b.page.replace(/^\d+\. FB - \w - /, ''))} · ${esc(when(b.t))}</span><span class="r">${k + 1} / ${L.length}</span></div>
+      <div class="wc-b"><button type="button" class="wc-img" id="wcImg"${u && (u.url || u.err) ? '' : ' disabled'}>${!b.slip ? 'ไม่ได้แนบสลิป' : u && u.url ? `<img src="${esc(u.url)}" alt="สลิปของบิล ${esc(b.no)}"><span>ดูรูปเต็ม</span>` : u && u.err ? `${esc(u.err)}<span><u>โหลดอีกครั้ง</u></span>` : 'กำลังโหลดสลิป…'}</button>
+      <div><div class="wh-sub">ยอดที่ต้องได้รับ</div><div class="wc-amt">${num(b.total)}</div>
+      <div class="wc-kv"><span>ผู้รับ</span><div>${esc(b.name)} · ${esc(b.prov)}</div><span>สินค้า</span><div>${esc(pcs(b.sku))}</div><span>พนักงานขาย</span><div>${esc(b.admin || '—')}</div>${b.memo ? `<span>หมายเหตุ</span><div>${esc(b.memo)}</div>` : ''}<span>สลิปซ้ำ${info('สลิปซ้ำ', 'เทียบไฟล์รูปกับสลิปของทุกบิล ถ้าเป็นรูปเดียวกันจะแสดงเลขบิลที่ซ้ำ<br><b>ไม่รวม</b> รูปที่ถ่ายหรือบันทึกหน้าจอใหม่')}</span><div>${b.dup ? `<b class="wc-bad">รูปเดียวกับ ${esc(b.dup.join(', '))}</b>` : 'ไม่พบ'}</div></div>
+      <div class="wc-ck"><label><input type="checkbox" data-c="0"${ck[0] ? ' checked' : ''}> ${b.dup ? 'ยอดเงินตรงกับยอดรวมของบิลที่ใช้สลิปนี้' : 'ยอดเงินตรงกับบิล'}</label><label><input type="checkbox" data-c="1"${ck[1] ? ' checked' : ''}> ชื่อบัญชีผู้รับเป็นบัญชีของร้าน</label></div></div></div>
+      <div class="wc-f"><button type="button" class="wh-btn" id="wcBack"${W.busy ? ' disabled' : ''}>ส่งกลับให้แก้ไข</button><button type="button" class="wh-btn pri" id="wcOk"${!W.busy && ck[0] && ck[1] && b.slip && u && u.url ? '' : ' disabled'}>ยืนยันสลิป</button></div></div></div>`;
+    if (b.slip && !u) view(b.slip);
+  }
+  async function view(path) {
+    W.url[path] = { ld: 1 };
+    try {
+      const r = await fetch(window.SUPABASE_URL + '/functions/v1/chat-slip', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + Auth.token(), apikey: window.SUPABASE_ANON_KEY }, body: JSON.stringify({ action: 'view', path }) });
+      const j = await r.json().catch(() => ({})); if (!r.ok || !j.url) throw new Error(j.error || 'เปิดสลิปไม่ได้');
+      W.url[path] = { url: j.url }; setTimeout(() => delete W.url[path], 50 * 60000);   // ลิงก์ใช้ได้ 1 ชม.
+    } catch (e) { W.url[path] = { err: e.message }; }
+    const b = bill(W.cur); if (b && b.slip === path) render();
+  }
+  async function decide(ok) {
+    const b = W.shown; if (!b || W.busy) return; let note = null;
+    { const a = W.ok[b.sig]; if (ok && !(a && a[0] && a[1])) return; }
+    if (ok && b.dup && !(await uiConfirm('สลิปซ้ำ', { text: `สลิปของ ${b.no} เป็นรูปเดียวกับ ${b.dup.join(', ')}\nยืนยันว่าลูกค้าโอนยอดรวมหลายบิลใน 1 สลิปแล้ว`, ok: 'ยืนยันสลิป', tone: 'bad' }))) return;
+    if (!ok) { note = await uiPrompt('ส่งกลับให้แก้ไข', { text: `${b.no} · แอดมินเห็นเหตุผลนี้ในหน้าออเดอร์จากแชท`, placeholder: 'เช่น ยอดไม่ตรงกับบิล', ok: 'ส่งกลับ' }); if (note === null) return; if (!note.trim()) { uiAlert('ระบุเหตุผล', { text: 'แอดมินต้องทราบว่าต้องแก้ไขส่วนใด' }); return; } }
+    if (W.shown && W.shown.sig !== b.sig) { uiAlert('บิลนี้เปลี่ยนแปลงระหว่างตรวจ', { text: 'ตรวจยอดและสลิปอีกครั้ง' }); return; }
+    const L = ofTab('slip'), i = L.findIndex(x => x.no === b.no), nx = L[i + 1] || L[i - 1];
+    await run(async () => { await Auth.rpc('wh_chat_slip', { p_no: b.no, p_ok: ok, p_note: note, p_total: b.total, p_slip: b.slip }); delete W.ok[b.sig]; W.cur = nx ? nx.no : ''; return ok ? `${b.no} ย้ายไปรอจัดส่งแล้ว` : `ส่ง ${b.no} กลับให้แอดมินแล้ว`; }, 'บันทึกไม่สำเร็จ');
+  }
+  // ทำงาน → โหลดใหม่เสมอ (สำเร็จหรือไม่ก็ตาม เพราะอาจมีคนอื่นย้ายไปแล้ว)
+  async function run(fn, bad) {
+    if (W.busy) return; W.busy = true; let msg = '', err = null; ['wcOk', 'wcBack', 'goBtn', 'backBtn', 'wcAgain'].forEach(i => { const e = $(i); if (e) e.disabled = true; });
+    try { msg = await fn(); } catch (e) { err = e; }
+    try { await window.whAfterLz('facebook'); } finally { W.busy = false; }
+    if (window.whFbRedraw) window.whFbRedraw();
+    if (err) uiAlert(bad, { text: err.message, tone: 'bad' }); else if (msg) window.whToast(msg);
+  }
+
+  // ───── ไฟล์ Flash ─────
+  const clip = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n) : s; };
+  const addr = b => `${b.addr} ${b.sub} ${b.dist} ${b.prov}`.replace(/\s+/g, ' ').trim();
+  function remark(b) {   // "SKU (จำนวน), …" ไม่เกิน 80 ตัวอักษร · ยาวเกิน = ตัดท้ายแล้วบอกจำนวนรายการที่เหลือ
+    const L = (b.items || []).map(i => `${i.sku} (${i.qty})`); let s = L.join(', ');
+    for (let k = L.length - 1; s.length > 80 && k > 0; k--) s = `${L.slice(0, k).join(', ')} +${L.length - k} รายการ`;
+    return clip(s, 80);
+  }
+  function goods(b) {   // ชื่อ | ขนาด | สี | จำนวน · ได้ 5 ช่อง เกินนั้นรวมไว้ช่องที่ 5
+    const f = i => { const m = /^(.*\S)\s+(\d{2})$/.exec(i.name || ''), nm = (m ? m[1] : i.name || i.sku).replace(/\|/g, ' '); return [nm, m ? m[2] : '-', i.qty]; };
+    const L = (b.items || []).map(f), out = L.slice(0, L.length > 5 ? 4 : 5).map(([n, c, q]) => `${n} | S/1 | ${c} | ${q}`);
+    if (L.length > 5) { const r = L.slice(4); out.push(`${r.map(([n, c, q]) => `${n}${c === '-' ? '' : ' ' + c} ${q} ชิ้น`).join(' และ ')} | S/1 | - | ${r.reduce((a, x) => a + x[2], 0)}`); }
+    return out;
+  }
+  function check(b) {   // ข้อจำกัดของแบบฟอร์ม Flash → เหตุผลที่ส่งออกไม่ได้
+    const e = [];
+    if (String(b.name).length > 50) e.push('ชื่อผู้รับเกิน 50 ตัวอักษร');
+    if (addr(b).length > 300) e.push('ที่อยู่เกิน 300 ตัวอักษร');
+    if (!/^0\d{8,9}$/.test(b.phone)) e.push('เบอร์โทรไม่ถูกต้อง');
+    if (!/^\d{5}$/.test(b.zip)) e.push('รหัสไปรษณีย์ไม่ถูกต้อง');
+    if (b.pay === 'cod' && (!Number.isInteger(Number(b.total)) || b.total < 0 || b.total > 50000)) e.push('ยอด COD ต้องเป็นจำนวนเต็ม 1–50,000');
+    return e;
+  }
+  const A = i => XLSX.utils.encode_col(i);
+  function book(list) {
+    const F = window.FLASH_FORM, n = F.head[0].length;
+    const data = list.map(b => { const r = Array(n).fill(null), g = goods(b);
+      r[0] = b.no; r[1] = b.name; r[2] = addr(b); r[3] = b.zip; r[4] = b.phone; if (b.pay === 'cod' && Number(b.total) > 0) r[7] = Number(b.total); g.forEach((x, i) => { r[8 + i] = x; });
+      r[13] = 'เครื่องสำอางค์'; r[14] = 1; r[23] = 'Standard'; r[24] = 'payment by sender'; r[25] = remark(b); return r; });
+    const ws = XLSX.utils.aoa_to_sheet([...F.head, ...data]);
+    data.forEach((r, k) => [0, 1, 2, 3, 4, 25].forEach(c => { const x = ws[A(c) + (k + 3)]; if (x) x.z = '@'; }));
+    ws['!cols'] = F.head[0].map((_, i) => ({ wch: i === 2 ? 50 : 18 })); ws['!rows'] = [{ hpt: 60 }, { hpt: 60 }];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, F.sheet); return wb;
+  }
+  function saveFile(list) { const d = new Date(); XLSX.writeFile(book(list), `Flash_${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}_${list.length}.xlsx`, { bookSST: true }); }
+  async function exportFlash(ids, again) {
+    if (W.busy) return;
+    if (!window.XLSX || !window.FLASH_FORM) { uiAlert('ยังโหลดตัวสร้างไฟล์ไม่เสร็จ', { text: 'กดอีกครั้งในอีกสักครู่' }); return; }
+    try { await load(); } catch (e) { uiAlert('ส่งออกไม่สำเร็จ', { text: e.message, tone: 'bad' }); return; }   // ข้อมูลล่าสุดก่อนตรวจ (แอดมินอาจเพิ่งแก้บิล)
+    const L = ids.map(bill).filter(b => b && b.st === (again ? 'pack' : 'ready')), nFile = ids.filter(x => !/^FBC-/.test(x)).length;
+    if (!L.length) { uiAlert('ไม่มีบิลที่ส่งออกได้', { text: 'สถานะของบิลที่เลือกเปลี่ยนไปแล้ว' }); window.whAfterLz('facebook'); return; }
+    if (L.length > 1000) { uiAlert('เลือกได้ครั้งละ 1,000 บิล', { text: `เลือกอยู่ ${num(L.length)} บิล` }); return; }
+    const bad = L.map(b => [b, check(b)]).filter(x => x[1].length), good = L.filter(b => !bad.some(x => x[0] === b));
+    const cod = good.filter(b => b.pay === 'cod'), eng = good.filter(b => /[A-Za-z]/.test(addr(b)));
+    const many = good.filter(b => (b.items || []).length > 5);
+    const line = [`${num(good.length)} บิล · COD ${num(cod.length)} บิล ยอดเก็บเงิน ${num(cod.reduce((a, b) => a + Number(b.total), 0))}`];
+    if (!again) line.push('บิลย้ายไปกำลังแพ็ค และตัดสต็อกของวันนี้');
+    if (nFile) line.push(`ไม่รวมคำสั่งซื้อจากไฟล์ Upload ${num(nFile)} รายการ`);
+    if (bad.length) line.push(`ส่งออกไม่ได้ ${num(bad.length)} บิล แจ้งแอดมินแก้ไข:\n` + bad.slice(0, 8).map(([b, e]) => `${b.no} ${e.join(', ')}`).join('\n') + (bad.length > 8 ? `\nและอีก ${num(bad.length - 8)} บิล` : ''));
+    if (eng.length) line.push(`ที่อยู่มีตัวอักษรอังกฤษ ตรวจใน Flash อีกครั้ง: ${eng.slice(0, 8).map(b => b.no).join(', ')}${eng.length > 8 ? ` และอีก ${num(eng.length - 8)} บิล` : ''}`);
+    if (many.length) line.push(`สินค้าเกิน 5 รายการ รวมไว้ในช่องที่ 5: ${many.slice(0, 8).map(b => b.no).join(', ')}`);
+    if (!good.length) { uiAlert('ส่งออกไฟล์ Flash ไม่ได้', { text: line.filter(x => x.startsWith('ส่งออกไม่ได้')).join('\n'), tone: 'bad' }); return; }
+    if (!(await uiConfirm(again ? 'ส่งออกไฟล์ Flash อีกครั้ง' : 'ส่งออกไฟล์ Flash', { text: line.join('\n') + (again ? '\nหากนำเข้าไฟล์เดิมใน Flash ไปแล้ว การนำเข้าซ้ำจะได้พัสดุซ้ำ' : ''), ok: `ส่งออก ${num(good.length)} บิล`, tone: bad.length || again ? 'bad' : 'pri' }))) return;
+    await run(async () => {
+      const r = await Auth.rpc('wh_chat_export', { p_nos: good.map(b => b.no), p_again: !!again }) || [];
+      if (!r.length) throw new Error('บิลที่เลือกถูกย้ายไปแล้ว ตรวจรายการอีกครั้ง');
+      saveFile(r);
+      const late = r.filter(b => check(b).length); if (late.length) throw new Error(`ส่งออกไฟล์แล้ว แต่มีบิลที่แอดมินเพิ่งแก้ไขและข้อมูลไม่ตรงแบบฟอร์ม ตรวจก่อนนำเข้า Flash:\n${late.map(b => `${b.no} ${check(b).join(', ')}`).join('\n')}`);
+      return `ส่งออก ${num(r.length)} บิลแล้ว${r.length < good.length ? ` · ข้าม ${num(good.length - r.length)} บิลที่สถานะเปลี่ยนไปแล้ว` : ''}`;
+    }, 'ส่งออกไม่สำเร็จ');
+  }
+
+  // ───── นำเข้าเลขพัสดุ (ไฟล์คำสั่งซื้อที่ Export จาก Flash) ─────
+  function pick() { let f = $('wcFile'); if (!f) { f = document.createElement('input'); f.type = 'file'; f.id = 'wcFile'; f.accept = '.xlsx,.xls,.csv'; f.hidden = true; document.body.appendChild(f); f.onchange = () => { const x = f.files[0]; f.value = ''; if (x) read(x); }; } f.click(); }
+  function parse(wb) {
+    for (const n of wb.SheetNames) {
+      const g = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '', raw: false });
+      for (let h = 0; h < Math.min(g.length, 5); h++) {
+        const H = g[h].map(x => String(x).trim()), no = H.indexOf('เลขออเดอร์'), tk = H.indexOf('เลขพัสดุ'), cd = H.indexOf('ยอดCOD'), ss = [H.indexOf('Order status'), H.indexOf('สถานะงานรับ')].filter(i => i >= 0); if (no < 0 || tk < 0) continue;
+        return g.slice(h + 1).map(r => ({ no: String(r[no] || '').trim().toUpperCase(), trk: String(r[tk] || '').replace(/\s/g, '').toUpperCase(), cod: cd < 0 ? null : Number(String(r[cd] || '0').replace(/,/g, '')) || 0, cx: ss.some(i => /ยกเลิก|cancel/i.test(String(r[i] || ''))) })).filter(r => (r.no || r.trk) && !r.cx);   // พัสดุที่ยกเลิกใน Flash ไม่นำเข้า (บิลที่ย้ายกลับแล้วส่งออกใหม่ จะมี 2 แถว)
+      }
+    }
+    throw new Error('ไฟล์นี้ไม่มีคอลัมน์ "เลขออเดอร์" และ "เลขพัสดุ" ใช้ไฟล์รายการคำสั่งซื้อที่ Export จาก Flash');
+  }
+  // จับคู่กับบิลในกำลังแพ็ค · ตรวจยอด COD เทียบบิล
+  function match(F) {
+    const all = {}, dup = {}, R = { ok: [], bad: [], same: 0, other: 0, left: [] };
+    F.forEach(r => { if (all[r.no] && all[r.no].trk !== r.trk) dup[r.no] = 1; all[r.no] = r; });
+    const used = {}; Object.values(all).forEach(r => { (used[r.trk] ||= []).push(r.no); });
+    Object.values(all).forEach(r => {
+      const b = bill(r.no);
+      if (!/^FBC-/.test(r.no)) { R.other++; return; }   // บิลจากโปรแกรมเดิม / ไม่มีเลขออเดอร์
+      if (dup[r.no]) return R.bad.push([r.no, b && b.name, 'มีเลขพัสดุมากกว่า 1 เลขในไฟล์ จะไม่นำเข้า']);
+      if (b && b.st === 'wait' && b.trk === r.trk) { R.same++; return; }
+      if (!b) return R.bad.push([r.no, '', 'ไม่พบบิลในกำลังแพ็ค จะไม่นำเข้า']);
+      if (b.st !== 'pack') return R.bad.push([r.no, b.name, b.st === 'wait' ? `มีเลขพัสดุ ${b.trk} แล้ว จะไม่นำเข้า` : b.st === 'cancel' ? 'บิลถูกยกเลิกแล้ว ให้ยกเลิกพัสดุใน Flash' : 'บิลยังไม่ได้ส่งออกไฟล์ Flash จะไม่นำเข้า']);
+      if (!/^[A-Z0-9]{8,30}$/.test(r.trk)) return R.bad.push([r.no, b.name, 'ไม่มีเลขพัสดุในไฟล์']);
+      if (used[r.trk].length > 1) return R.bad.push([r.no, b.name, `เลขพัสดุ ${r.trk} ซ้ำกับบิลอื่นในไฟล์ จะไม่นำเข้า`]);
+      const want = b.pay === 'cod' ? Number(b.total) : 0;
+      if (r.cod !== null && r.cod !== want) return R.bad.push([r.no, b.name, `ยอด COD ใน Flash ${num(r.cod)} ไม่ตรงกับบิล ${num(want)} จะไม่นำเข้า`]);
+      R.ok.push({ no: r.no, trk: r.trk });
+    });
+    const seen = new Set(Object.keys(all)); R.left = ofTab('pack').filter(b => !seen.has(b.no)); R.n = Object.keys(all).length;
+    return R;
+  }
+  async function read(file) {
+    try {
+      const wb = XLSX.read(new Uint8Array(await file.arrayBuffer()), { type: 'array' }); const F = parse(wb);
+      await load();   // สถานะล่าสุดก่อนจับคู่
+      dialog(file.name, match(F));
+    } catch (e) { uiAlert('อ่านไฟล์ไม่สำเร็จ', { text: e.message, tone: 'bad' }); }
+  }
+  function dialog(fname, R) {
+    const L = [...R.bad, ...R.left.map(b => [b.no, b.name, 'ไม่อยู่ในไฟล์ คงสถานะรอเลขพัสดุ'])], PG = 10; let pg = 1;
+    const note = [R.same ? `นำเข้าไปแล้ว ${num(R.same)} บิล` : '', R.other ? `ไม่ใช่บิลจากแชท ${num(R.other)} รายการ` : ''].filter(Boolean).join(' · ');
+    const draw = () => {
+      const pages = Math.max(1, Math.ceil(L.length / PG));
+      $('dlg').innerHTML = `<h2>นำเข้าเลขพัสดุ</h2><div class="s">${esc(fname)} · ${num(R.n)} รายการ${note ? ' · ' + note : ''}</div>
+        <div class="wc-k"><span><b>${num(R.ok.length)}</b>จับคู่กับบิลได้</span><span><b class="${R.bad.length ? 'wc-bad' : ''}">${num(R.bad.length)}</b>นำเข้าไม่ได้</span><span><b>${num(R.left.length)}</b>ไม่อยู่ในไฟล์</span></div>
+        ${L.length ? `<table class="wh-t"><thead><tr><th class="l">เลขคำสั่งซื้อ</th><th class="l">ผู้รับ</th><th class="l">รายละเอียด</th></tr></thead><tbody>${L.slice((pg - 1) * PG, pg * PG).map(([a, b, c]) => `<tr><td class="l nw">${esc(a)}</td><td class="l">${esc(b || '—')}</td><td class="l">${esc(c)}</td></tr>`).join('')}</tbody></table>${pages > 1 ? `<div class="wh-pager"><span>${num(L.length)} รายการ</span><span class="pg"><button class="wh-btn sm" data-p="-1" type="button"${pg <= 1 ? ' disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${pg} / ${pages}</span><button class="wh-btn sm" data-p="1" type="button"${pg >= pages ? ' disabled' : ''}>ถัดไป ›</button></span></div>` : ''}` : ''}
+        <div class="wh-act" style="margin-top:18px"><button class="wh-btn" id="wcNo" type="button">ยกเลิก</button><button class="wh-btn pri" id="wcGo" type="button"${R.ok.length ? '' : ' disabled'}>นำเข้าเลขพัสดุ ${num(R.ok.length)} บิล</button></div>`;
+      const close = () => $('ov').classList.remove('on');
+      $('dlg').querySelectorAll('[data-p]').forEach(x => { x.onclick = () => { pg += Number(x.dataset.p); draw(); }; });
+      $('wcNo').onclick = close;
+      $('wcGo').onclick = async () => { $('wcGo').disabled = true; await run(async () => { const r = await Auth.rpc('wh_chat_track', { p_rows: R.ok }); close(); return `นำเข้าเลขพัสดุ ${num(r.n)} บิลแล้ว${(r.miss || []).length ? ` · ข้าม ${num(r.miss.length)} บิลที่สถานะเปลี่ยนไปแล้ว` : ''}`; }, 'นำเข้าไม่สำเร็จ'); const g = $('wcGo'); if (g) g.disabled = false; };
+    };
+    draw(); $('ov').classList.add('on');
+  }
+
+  // ───── ปุ่มเหนือตาราง ─────
+  async function back(ids, tab) {
+    if (tab === 'collect') {
+      const C = ids.map(bill).filter(b => b && b.st === 'wait'); if (!C.length) return;
+      if (!(await uiConfirm('ย้ายกลับกำลังแพ็ค', { text: `${num(C.length)} บิล · ใช้เมื่อเลขพัสดุไม่ถูกต้อง\nเลขพัสดุเดิมถูกล้างและรอนำเข้าใหม่ หากแอดมินแจ้งลูกค้าไปแล้ว ต้องแจ้งเลขใหม่`, ok: 'ย้ายกลับ', tone: 'pri' }))) return;
+      return run(async () => { const r = await Auth.rpc('wh_chat_back', { p_nos: C.map(b => b.no), p_to: 'pack' }); return `ย้ายกลับ ${num(r.n)} บิลแล้ว`; }, 'ย้ายกลับไม่สำเร็จ');
+    }
+    const L = ids.map(bill).filter(b => b && (tab === 'pack' ? b.st === 'pack' : b.st === 'ready' && b.pay === 'tr' && Number(b.total) > 0)); if (!L.length) return;
+    const pack = tab === 'pack';
+    if (!(await uiConfirm(pack ? 'ย้ายกลับรอจัดส่ง' : 'ย้ายกลับรอตรวจสลิป', { text: pack ? `${num(L.length)} บิล · ออกจากรายการคลังและคืนสต็อก\nหากนำเข้าไฟล์ใน Flash แล้ว ให้ยกเลิกพัสดุใน Flash ด้วย` : `${num(L.length)} บิล · ไม่นับเป็นยอดขายจนกว่าจะยืนยันสลิปอีกครั้ง`, ok: 'ย้ายกลับ', tone: 'pri' }))) return;
+    await run(async () => { const r = await Auth.rpc('wh_chat_back', { p_nos: L.map(b => b.no), p_to: pack ? 'ready' : 'slip' }); return `ย้ายกลับ ${num(r.n)} บิลแล้ว`; }, 'ย้ายกลับไม่สำเร็จ');
+  }
+  function bar(tab, sel) {   // เรียกท้าย renderSel ของ warehouse.js
+    const B = sel.map(o => o.cst && bill(o.id)).filter(Boolean), go = $('goBtn'), bk = $('backBtn'), pk = $('pickBtn'), x = $('xOrd'), ag = $('wcAgain');
+    const show = (e, on) => { if (e) e.style.display = on ? '' : 'none'; };
+    show(x, false); show(ag, tab === 'pack'); show(pk, tab !== 'cancel'); show(go, tab === 'ship' || tab === 'pack'); show(bk, tab !== 'cancel');
+    if (tab === 'ship') {
+      const tr = B.filter(b => b.pay === 'tr' && Number(b.total) > 0).length;
+      go.textContent = 'ส่งออกไฟล์ Flash'; go.disabled = !B.length; bk.textContent = 'ย้ายกลับรอตรวจสลิป'; bk.disabled = !tr; go.title = sel.length && !B.length ? 'คำสั่งซื้อจากไฟล์ Upload ไม่ต้องส่งออก' : '';
+      bk.title = B.length && !tr ? 'ใช้กับบิลโอนเงินเท่านั้น' : '';
+    } else if (tab === 'pack') { go.textContent = 'นำเข้าเลขพัสดุ'; go.disabled = false; bk.textContent = 'ย้ายกลับรอจัดส่ง'; bk.disabled = !B.length; bk.title = ''; go.title = ''; ag.disabled = !B.length; }
+    else if (tab === 'collect') { bk.textContent = 'ย้ายกลับกำลังแพ็ค'; bk.disabled = !B.length; bk.title = 'ใช้เมื่อเลขพัสดุไม่ถูกต้อง'; }
+    if (W.busy) [go, bk, ag].forEach(e => { e.disabled = true; });
+    const T = { ship: ['รอจัดส่ง', 'บิลจากแชท (COD เข้าทันที · โอนเงินเข้าหลังยืนยันสลิป) และออเดอร์จากไฟล์ที่ Upload วันนี้<br><b>นับเป็นยอดขาย Facebook</b> ตามวันที่สั่งซื้อ · สต็อกตัดในวันที่ส่งออกไฟล์ Flash'],
+      pack: ['กำลังแพ็ค', 'บิลที่ส่งออกไฟล์ Flash แล้วและรอเลขพัสดุ · ตัดสต็อกในวันที่ส่งออก<br>นำเข้าไฟล์ใน Flash แล้ว Export รายการคำสั่งซื้อจาก Flash มานำเข้าที่ปุ่ม "นำเข้าเลขพัสดุ"'],
+      collect: ['รอเข้ารับ', 'บิลที่ได้เลขพัสดุแล้ว แสดง 48 ชั่วโมงหลังนำเข้าเลขพัสดุ<br>เลขพัสดุแสดงในหน้าออเดอร์จากแชทของแอดมินทันที'],
+      cancel: ['ยกเลิกหลังส่งออกไฟล์ Flash', 'แอดมินยกเลิกหลังส่งบิลเข้า Flash แล้ว ให้แยกสินค้ากลับเข้าคลังและยกเลิกพัสดุใน Flash · แสดง 7 วัน<br><b>ไม่รวม</b>ในยอดขายและสต็อกที่ตัดแล้ว ไม่ต้องลงรับสินค้าตีกลับ'] }[tab];
+    const n = $('selN'); if (T && n) { if (tab === 'cancel') n.textContent = 'แยกสินค้ากลับเข้าคลัง และยกเลิกพัสดุใน Flash'; n.insertAdjacentHTML('beforeend', info(T[0], T[1])); }
+  }
+  function act(k, tab, ids) { if (k === 'again') exportFlash(ids, true); else if (k === 'back') back(ids, tab); else if (tab === 'pack') pick(); else exportFlash(ids); }
+  function bind() {
+    const box = $('wcSlip'); if (!box) return;
+    box.addEventListener('click', e => {
+      const tr = e.target.closest('tr[data-no]'); if (tr) { if (!W.busy) { W.cur = tr.dataset.no; render(); } return; }
+      if (e.target.closest('#wcOk')) return decide(true); if (e.target.closest('#wcBack')) return decide(false);
+      if (e.target.closest('#wcRe')) { render('load'); return window.whAfterLz('facebook'); }
+      const pb = e.target.closest('[data-pg]'); if (pb) { W.pg += Number(pb.dataset.pg); return render(); }
+      if (e.target.closest('#wcImg')) { const p = (W.shown || {}).slip, u = W.url[p]; if (u && u.err) { delete W.url[p]; return render(); } if (u && u.url) { const d = document.createElement('div'); d.className = 'wc-lb'; d.innerHTML = `<img src="${esc(u.url)}" alt="สลิปขนาดเต็ม">`; const end = () => { d.remove(); document.removeEventListener('keydown', k); }, k = ev => { if (ev.key === 'Escape') end(); }; d.onclick = end; document.addEventListener('keydown', k); document.body.appendChild(d); } }
+    });
+    box.addEventListener('change', e => { const c = e.target.closest('[data-c]'); if (!c) return; if (!W.shown) return; const a = (W.ok[W.shown.sig] ||= [false, false]); a[+c.dataset.c] = c.checked; const u = W.url[W.shown.slip]; $('wcOk').disabled = !(!W.busy && a[0] && a[1] && u && u.url); });
+  }
+  bind();
+  window.WHC = { get on() { return W.on; }, load, rows, count: t => ofTab(t).length, render, sub, carSub, bar, act, _t: { book, parse, match, goods, remark, check, W } };
+})();

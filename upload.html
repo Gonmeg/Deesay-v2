@@ -1174,9 +1174,9 @@ document.getElementById('btnBulkDeleteCheck').addEventListener('click', async ()
   const { from, to } = monthToRange(monthStr)
   bulkDeleteResultEl.innerHTML = '<div style="font-size:12px;color:var(--muted);">กำลังเช็ค...</div>'
   try {
-    const { count: ordersCount, error: e1 } = await DB.from('orders').select('*', { count: 'exact', head: true }).eq('channel', channel).gte('date', from).lte('date', to)
+    const { count: ordersCount, error: e1 } = await DB.from('orders').select('*', { count: 'exact', head: true }).eq('channel', channel).gte('date', from).lte('date', to).not('order_id', 'like', 'FBC-*')
     if (e1) throw e1
-    const { count: skuCount, error: e2 } = await DB.from('sku_revenue').select('*', { count: 'exact', head: true }).eq('channel', channel).gte('date', from).lte('date', to)
+    const { count: skuCount, error: e2 } = await DB.from('sku_revenue').select('*', { count: 'exact', head: true }).eq('channel', channel).gte('date', from).lte('date', to).not('order_id', 'like', 'FBC-*')
     if (e2) throw e2
     bulkDeleteResultEl.innerHTML = `
       <div style="font-size:12px;color:var(--text);margin-bottom:8px;">
@@ -1294,15 +1294,15 @@ async function executeBulkDelete(channel, from, to, ordersCount, skuCount) {
     { const { data: sw, error: swErr } = await DB.from('api_core_switch').select('from_date').eq('channel', channel).limit(1)
       if (swErr) throw swErr
       if (sw && sw[0] && to >= String(sw[0].from_date)) { bulkDeleteResultEl.innerHTML = `<div style="font-size:12px;color:var(--text);">ช่องทาง ${channel} ดึงออเดอร์จาก API ตั้งแต่ ${String(sw[0].from_date).slice(0, 10)} — ไม่ต้องลบ อัปไฟล์บัญชีที่หน้าปิดเดือนได้เลย ระบบจะเทียบและแก้ให้เอง</div>`; return } }
-    // ลบ sku_revenue ก่อนเสมอ (กัน FK/ข้อมูลกำพร้า)
-    const { error: e1 } = await DB.from('sku_revenue').delete().eq('channel', channel).gte('date', from).lte('date', to).not('order_id', 'like', 'MTSO-*')   // (2026-09-30) ไม่ลบยอด MT จากไฟล์รายงานร้าน
+    // (2027-01-01) บิลจากแชท (FBC-) ไม่ลบ — ยอดขายมาจากหน้าแชท ไม่ได้มาจากไฟล์ อัปไฟล์ใหม่แล้วไม่กลับมา · ลบ sku_revenue ก่อนเสมอ (กัน FK/ข้อมูลกำพร้า)
+    const { error: e1 } = await DB.from('sku_revenue').delete().eq('channel', channel).gte('date', from).lte('date', to).not('order_id', 'like', 'FBC-*').not('order_id', 'like', 'MTSO-*')   // (2026-09-30) ไม่ลบยอด MT จากไฟล์รายงานร้าน
     if (e1) throw e1
-    const { error: e2 } = await DB.from('orders').delete().eq('channel', channel).gte('date', from).lte('date', to)
+    const { error: e2 } = await DB.from('orders').delete().eq('channel', channel).gte('date', from).lte('date', to).not('order_id', 'like', 'FBC-*')
     if (e2) throw e2
     // (2026-12-03) เช็คว่าลบจริง — ไม่มีสิทธิ์ลบ / เดือนที่ปิดแล้ว ฐานข้อมูลอาจไม่ลบโดยไม่แจ้ง error
-    const { count: leftO, error: e3 } = await DB.from('orders').select('*', { count: 'exact', head: true }).eq('channel', channel).gte('date', from).lte('date', to)
+    const { count: leftO, error: e3 } = await DB.from('orders').select('*', { count: 'exact', head: true }).eq('channel', channel).gte('date', from).lte('date', to).not('order_id', 'like', 'FBC-*')
     if (e3) throw e3
-    const { count: leftS, error: e4 } = await DB.from('sku_revenue').select('*', { count: 'exact', head: true }).eq('channel', channel).gte('date', from).lte('date', to).not('order_id', 'like', 'MTSO-*')
+    const { count: leftS, error: e4 } = await DB.from('sku_revenue').select('*', { count: 'exact', head: true }).eq('channel', channel).gte('date', from).lte('date', to).not('order_id', 'like', 'FBC-*').not('order_id', 'like', 'MTSO-*')
     if (e4) throw e4
     if ((leftO || 0) > 0 || (leftS || 0) > 0) throw new Error(`ลบไม่ครบ ยังเหลือ ${(leftO || 0).toLocaleString()} orders / ${(leftS || 0).toLocaleString()} sku_revenue — บัญชีนี้อาจไม่มีสิทธิ์ลบ หรือเดือนนี้ปิดบัญชีแล้ว ติดต่อผู้ดูแลระบบ`)
     bulkDeleteResultEl.innerHTML = `<div style="font-size:12px;color:#34d399;">✅ ลบสำเร็จ ${(ordersCount||0).toLocaleString()} orders / ${(skuCount||0).toLocaleString()} sku_revenue (${channel}, ${from} – ${to}) — อัพโหลดไฟล์ใหม่ได้เลย</div>`
@@ -2502,6 +2502,12 @@ async function handleConfirm() {
       logUpload({ upload_type:'settlement', channel, sub_channel:null, file_name:(fileInput.files[0]?.name||null), total_rows:processed.length, success_count:0, not_matched_count:null, total_revenue:null, status:'error', error_message:e.message })
     }
     return
+  }
+
+  // (2027-01-01) บิลจากแชท (FBC-) เข้ายอดขายเองจากหน้าแชท / คลัง → ไม่รับจากไฟล์ (กันบิลที่ยกเลิกแล้วกลับมา)
+  if (channel === 'Facebook' && uploadMode !== 'settlement') {
+    const keep = processed.filter(r => !/^FBC-/i.test(r.order_id)); processed.splice(0, processed.length, ...keep)
+    if (!processed.length) { uiAlert('ไม่มีออเดอร์ที่ต้องอัปโหลด', { text: 'ไฟล์นี้มีแต่บิลจากแชท ซึ่งเข้ายอดขายเองแล้ว' }); btn.disabled = false; back.disabled = false; btn.textContent = '✓ ยืนยัน Upload'; pt.style.display = 'none'; return }
   }
 
   // Facebook: เทียบยอดที่คำนวณกับคอลัมน์ "รวมทั้งสิ้น" ในไฟล์ — กันจับคู่คอลัมน์ผิดแล้วหักส่วนลด/บวกค่าส่งซ้ำ (เคย 8–10 ส.ค. 69)

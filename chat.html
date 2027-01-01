@@ -296,7 +296,11 @@ table.or-t{width:100%;border-collapse:collapse;font-size:13px}
 .or-t td.nw{white-space:nowrap}
 .or-t td.it2{min-width:220px;max-width:440px;font-size:12px;line-height:1.5}
 .or-t td small{display:block;font-size:12px;color:var(--text3)}
-@media (max-width:1500px){.or-t th,.or-t td{padding-left:6px;padding-right:6px}#oWrap .or-t tbody td:nth-child(2),#oWrap .or-t tbody td:nth-child(3){white-space:normal;min-width:115px}}   /* (2026-12-24) จอ 1440 คอลัมน์สินค้าโดนบีบเหลือ 40px (แถวสูง 10 บรรทัด) → เพจ / ผู้รับ ตัดบรรทัดได้ */
+@media (max-width:1500px){.or-t th,.or-t td{padding-left:6px;padding-right:6px}#oWrap .or-t tbody td.pg,#oWrap .or-t tbody td.rcp{min-width:115px}}   /* (2026-12-24) จอ 1440 คอลัมน์สินค้าโดนบีบเหลือ 40px (แถวสูง 10 บรรทัด) → เพจ / ผู้รับ ตัดบรรทัดได้ */
+.or-t td.pg{min-width:130px;max-width:190px}.or-t td.rcp{min-width:150px}
+.or-st{margin-bottom:10px}.or-st small{font-size:12px;margin-left:3px;opacity:.85}.or-t tr.off td{color:var(--text3)}.or-t tr.off b{font-weight:400;text-decoration:line-through}
+.st-p{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;background:var(--bg3);color:var(--text2);white-space:nowrap}.st-p.warn{background:var(--warn-bg);color:var(--warn)}.st-p.bad{background:var(--dn-bg);color:var(--bad)}.st-p.good{background:var(--up-bg);color:var(--good)}body.light-theme .st-p.warn{color:#8F4700}
+.or-t td small.st-w{color:var(--warn);font-weight:600}body.light-theme .or-t td small.st-w{color:#8F4700}.or-t td small.st-n{max-width:150px;margin:2px auto 0;color:var(--text2)}
 .or-t tfoot td{border-top:1px solid var(--tot-line);font-weight:700;background:var(--row-sum)}
 .wh-pager{display:flex;justify-content:space-between;align-items:center;color:var(--text2);font-size:13px;padding-top:12px;gap:12px;flex-wrap:wrap}
 .wh-pager .pg{display:flex;gap:6px;align-items:center}
@@ -467,7 +471,7 @@ html{--sb-thumb:#3E4C5E}html:has(body.light-theme){--sb-thumb:#B9C3D0}
 
   <!-- ออเดอร์จากแชท -->
   <section class="ch-view" id="v-orders">
-    <div class="wh-top"><h1>ออเดอร์จากแชท</h1><span class="tag-pilot">ทดลอง</span><span class="wh-status ld" id="stOrders">กำลังโหลด…</span><span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ออเดอร์จากแชท (ระยะทดลอง)</b><br>คำสั่งซื้อที่สร้างจากหน้ากล่องแชท นับตามวันที่สร้าง (เวลาไทย)<br><b>ยังไม่รวม</b> ในยอดขาย Dashboard และยังไม่ส่งไป Warehouse — ระหว่างนี้ส่งออก Excel ไปเปิดบิลต่อในโปรแกรมเดิม จนกว่าจะต่อระบบขนส่ง<br>รวมทั้งสิ้น = ยอดรวมสินค้า − ส่วนลดท้ายบิล + ค่าส่ง</span></span><span class="sp"></span>
+    <div class="wh-top"><h1>ออเดอร์จากแชท</h1><span class="tag-pilot">ทดลอง</span><span class="wh-status ld" id="stOrders">กำลังโหลด…</span><span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ออเดอร์จากแชท (ระยะทดลอง)</b><br>คำสั่งซื้อที่สร้างจากหน้ากล่องแชท นับตามวันที่สร้าง (เวลาไทย)<br>เก็บปลายทางเข้าหน้า Warehouse ทันที · โอนเงินเข้าหลังคลังยืนยันสลิป แล้วจึงนับเป็นยอดขาย Facebook ใน Dashboard<br>แถวรวม<b>ไม่รวม</b>บิลที่ยกเลิก แต่รวมบิลที่ยังรอตรวจสลิป<br>รวมทั้งสิ้น = ยอดรวมสินค้า − ส่วนลดท้ายบิล + ค่าส่ง</span></span><span class="sp"></span>
       <input class="wh-in oq" id="oQ" placeholder="ค้นหาเลขออเดอร์ / ชื่อ / เบอร์ / เลขพัสดุ" autocomplete="off">
       <label for="oFrom" style="font-size:12px;color:var(--text2)">ตั้งแต่</label><input class="wh-in" type="date" id="oFrom">
       <label for="oTo" style="font-size:12px;color:var(--text2)">ถึง</label><input class="wh-in" type="date" id="oTo">
@@ -475,6 +479,7 @@ html{--sb-thumb:#3E4C5E}html:has(body.light-theme){--sb-thumb:#B9C3D0}
       <button class="wh-btn" id="oXls">ส่งออก Excel</button>
     </div>
     <div class="wh-card">
+      <div class="wh-seg or-st" id="oSt" style="display:none"></div>
       <div class="or-wrap" id="oWrap"><div class="empty">กำลังโหลด…</div></div>
       <div class="wh-pager" id="oPagerBox" style="display:none"><span id="oPgInfo"></span><span class="pg" id="oPgBtns"></span>
         <span>แสดงต่อหน้า &nbsp;<span class="wh-seg" id="oPgSize"><button data-v="50" type="button">50</button><button data-v="100" type="button">100</button><button data-v="250" type="button">250</button></span></span></div>

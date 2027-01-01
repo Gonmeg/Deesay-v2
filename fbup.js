@@ -248,13 +248,16 @@
       let bad = 0, badDiff = 0;
       if (totalCol) rows.forEach(r => { const v = r[totalCol]; if (v === null || v === undefined || v === '') return; const d = calcRevenue(mp, r) - (parseFloat(String(v).replace(/,/g, '')) || 0); if (Math.abs(d) > 1) { bad++; badDiff += d; } });
       const { orders, newSubs } = await processRows(rows, mp, prods);
-      if (!orders.length) throw new Error('ไม่พบออเดอร์ในไฟล์');
+      // (2027-01-01) บิลจากแชท (FBC-) เข้าคลังและยอดขายเองแล้ว → ไม่รับจากไฟล์ กันสถานะ / วันที่ตัดสต็อกซ้อนกัน
+      let nChat = 0; if (window.WHC) { await WHC.load(); if (WHC.on) { const k = orders.filter(o => !/^FBC-/i.test(o.order_id)); nChat = orders.length - k.length; orders.splice(0, orders.length, ...k); } }
+      if (!orders.length) throw new Error(nChat ? 'ไฟล์นี้มีแต่บิลจากแชท ซึ่งเข้ารายการคลังเองแล้ว ไม่ต้อง Upload' : 'ไม่พบออเดอร์ในไฟล์');
       const items = orders.reduce((a, o) => a + qtyOf(o._child), 0);
       // ออเดอร์ที่อยู่ในรายการคลังของวันอื่นแล้ว → ไม่ใส่ซ้ำในวันนี้ (ยอดขายยังอัปเดตตามปกติ)
       let seen = {}; try { seen = (await Auth.rpc('wh_fb_seen', { p_date: day, p_ids: orders.map(o => o.order_id) })) || {}; } catch (e) { seen = {}; }
       const nSeen = orders.filter(o => seen[o.order_id]).length;
       const known = new Set(((await get(day, true).catch(() => null))?.orders || []).map(o => o.id)), dup = orders.filter(o => known.has(o.order_id)).length;
       const ok = await uiConfirm('อัปไฟล์ Facebook', { text: `วันที่ส่ง ${day} · ${files.length} ไฟล์ · ${num(orders.length)} ออเดอร์ · ${num(items)} ชิ้น`
+        + (nChat ? `\n${num(nChat)} บิลจากแชทเข้ารายการคลังเองแล้ว จะข้ามในไฟล์นี้` : '')
         + (dup ? `\n${num(dup)} ออเดอร์มีในรายการวันนี้แล้ว จะใช้ข้อมูลจากไฟล์นี้แทน (ไม่นับซ้ำ)` : '')
         + (nSeen ? `\n${num(nSeen)} ออเดอร์อยู่ในรายการคลังของวันอื่นแล้ว จะไม่ใส่ในวันนี้ซ้ำ` : '')
         + (bad ? `\n⚠ ${num(bad)} แถวยอดไม่เท่าคอลัมน์ "รวมทั้งสิ้น" (ต่างรวม ${num(Math.round(badDiff))}) — ถ้าไม่แน่ใจให้กดยกเลิกแล้วแจ้งผู้ดูแลระบบ` : '')
@@ -305,7 +308,7 @@
   }
   const fmtT = v => { if (!v) return '—'; const d = new Date(String(v).replace(' ', 'T')); return isNaN(d) ? '—' : `${d.getDate()}/${d.getMonth() + 1} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   function render() {
-    const j = F.data || { orders: [], log: [] }, os = j.orders || [];
+    const j = F.data || { orders: [], log: [] }, all = j.orders || [], os = all.filter(o => o.b != null || !/^FBC-/.test(o.id));   // บิลจากแชทที่ส่งออกไฟล์ Flash แล้ว (ไม่มีเลขไฟล์) ไม่นับเป็นไฟล์ที่ Upload
     const q = os.reduce((a, o) => a + (o.qty || 0), 0), pages = new Set(os.map(o => o.page || 'Facebook')).size;
     const files = (j.log || []).filter(r => r.action === 'upload' && !r.removed);
     $('fbSum').innerHTML = os.length ? `<b>${num(os.length)}</b> ออเดอร์ · <b>${num(q)}</b> ชิ้น · ${num(pages)} เพจ<div class="wh-sub">อัป ${num(files.length)} ไฟล์ · ล่าสุด ${fmtT(files[0] && files[0].at)}</div>` : '<span class="lz-none">ยังไม่อัปไฟล์ของวันนี้</span>';

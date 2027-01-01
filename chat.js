@@ -679,12 +679,13 @@
   function billsHtml() {
     const os = (S.thread && S.thread.orders) || []; if (!os.length) return '';
     const show = S.obAll === keyOf() ? os : os.slice(0, 2);
-    return `<div class="obills"><div class="ob-h">บิลที่สร้างจากหน้านี้ (${num(os.length)}) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>บิลที่สร้างจากหน้านี้</b><br>บิลของลูกค้าคนนี้ แก้ได้ตลอด ไม่จำกัดเวลา · ระบบเก็บประวัติก่อน / หลังแก้ และชื่อคนแก้ทุกครั้ง<br>ไม่รวมบิลจากโปรแกรมเปิดบิลเดิม (เลขที่ขึ้นต้น OD) ต้องแก้ในโปรแกรมนั้น</span></span>${os.length > 2 && show.length < os.length ? '<button type="button" class="lnk" id="obMore">ดูทั้งหมด</button>' : ''}</div>${show.map(o => `<div class="ob"><span><b>${esc(o.order_no)}</b><small>${esc(fmtWhen(o.at))}</small></span><b>${num(o.total)}</b><button type="button" class="wh-btn sm" data-edit-bill="${esc(o.order_no)}">แก้ไข</button></div>`).join('')}</div>`;
+    return `<div class="obills"><div class="ob-h">บิลที่สร้างจากหน้านี้ (${num(os.length)}) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>บิลที่สร้างจากหน้านี้</b><br>บิลของลูกค้าคนนี้ แก้ไขได้จนกว่าคลังส่งเข้า Flash (สถานะกำลังแพ็ค) · ระบบเก็บประวัติก่อน / หลังแก้ และชื่อคนแก้ทุกครั้ง<br>ไม่รวมบิลจากโปรแกรมเปิดบิลเดิม (เลขที่ขึ้นต้น OD) ต้องแก้ในโปรแกรมนั้น</span></span>${os.length > 2 && show.length < os.length ? '<button type="button" class="lnk" id="obMore">ดูทั้งหมด</button>' : ''}</div>${show.map(o => `<div class="ob"><span><b>${esc(o.order_no)}</b><small>${esc(fmtWhen(o.at))}</small></span><b>${num(o.total)}</b><button type="button" class="wh-btn sm" data-edit-bill="${esc(o.order_no)}">แก้ไข</button></div>`).join('')}</div>`;
   }
   async function editBill(no) {
     if (!curThread() || S.busy) return;
     const k = keyOf(); let o;
     try { o = await Auth.rpc('chat_order_get', { p_no: no }); } catch (e) { return uiAlert('เปิดบิลไม่ได้', { text: e.message, tone: 'bad' }); }
+    if (LOCK[o.wh_st]) return uiAlert('แก้ไขบิลไม่ได้', { text: LOCK[o.wh_st] });
     if (keyOf() !== k || !curThread()) return;
     const old = S.drafts[k]; delete S.drafts[k]; const f = draft();
     Object.assign(f, { edit: o, back: old && !old.done && !old.edit ? old : old && old.back || null, step: 1,
@@ -1383,9 +1384,11 @@
     $('oQ').addEventListener('input', () => { $('oGo').classList.add('dirty'); });
     $('oWrap').onclick = async e => {
       const be = e.target.closest('[data-bedit]'); if (be) return editFromOrders(S.orders.find(o => String(o.id) === be.dataset.bedit));
+      const cx = e.target.closest('[data-bcancel]'); if (cx) return cancelBill(S.orders.find(o => String(o.id) === cx.dataset.bcancel));
       const te = e.target.closest('[data-tedit]'); if (te) return editTracking(S.orders.find(o => String(o.id) === te.dataset.tedit));
       const ts = e.target.closest('[data-tsend]'); if (ts) return sendTracking(S.orders.find(o => String(o.id) === ts.dataset.tsend));
       const b = e.target.closest('[data-slip]'); if (!b) return; try { showImg((await fnCall('chat-slip', { action: 'view', path: b.dataset.slip })).url); } catch (x) { uiAlert('เปิดสลิปไม่ได้', { text: x.message, tone: 'bad' }); } };
+    $('oSt').onclick = e => { const b = e.target.closest('button[data-st]'); if (b) { S.oSt = b.dataset.st; S.oPage = 1; renderOrders(); } };
     $('oPgBtns').onclick = e => { const b = e.target.closest('button[data-p]'); if (b) { S.oPage += Number(b.dataset.p); renderOrders(); window.scrollTo(0, 0); } };
     $('oPgSize').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; S.oSize = Number(b.dataset.v); try { localStorage.setItem('chat_page_size', String(S.oSize)); } catch (e2) {} S.oPage = 1; renderOrders(); };
   }
@@ -1407,18 +1410,42 @@
       setStatus('stOrders', 'Updated ' + fmtT(new Date())); renderOrders();
     } catch (e) { setStatus('stOrders', 'โหลดไม่ได้: ' + e.message, 'bad'); $('oWrap').innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
   }
+  // ───── (2027-01-01) สถานะบิลในคลัง (chat_orders.wh_st) · บิลจากแชทเข้าหน้า Warehouse เอง (whchat.js) ─────
+  const WST = { slip: ['รอตรวจสลิป', 'warn'], fix: ['สลิปต้องแก้ไข', 'bad'], ready: ['รอจัดส่ง', ''], pack: ['กำลังแพ็ค', ''], wait: ['ได้เลขพัสดุแล้ว', 'good'], cancel: ['ยกเลิก', ''] };
+  const LOCK = { pack: 'คลังส่งบิลนี้เข้า Flash แล้ว แจ้งคลังให้กด "ย้ายกลับรอจัดส่ง" ก่อนแก้ไข', wait: 'บิลนี้มีเลขพัสดุแล้ว', cancel: 'บิลนี้ถูกยกเลิกแล้ว' };
+  const canCancel = o => ['slip', 'fix', 'ready', 'pack'].includes(o.wh_st) || (o.wh_st === 'wait' && o.ship_day === isoDate(new Date()));
+  function stCell(o) {
+    const w = WST[o.wh_st]; if (!w) return '—';
+    return `<span class="st-p ${w[1]}">${w[0]}</span>${(o.wh_st === 'fix' || o.wh_st === 'cancel') && o.wh_note ? `<small class="st-n">${esc(o.wh_note)}</small>` : ''}`;
+  }
+  async function cancelBill(o) {
+    if (!o) return;
+    const out = o.wh_st === 'pack' || o.wh_st === 'wait';
+    const note = await uiPrompt('ยกเลิกบิล ' + o.order_no, { text: `${o.recipient_name} · ${num(o.total)}\nไม่นับเป็นยอดขายและไม่จัดส่ง ยกเลิกแล้วเปิดกลับไม่ได้${out ? '\nบิลนี้ส่งเข้า Flash แล้ว แจ้งคลังให้แยกพัสดุออกด้วย' : ''}`, placeholder: 'เหตุผลที่ยกเลิก', ok: 'ยกเลิกบิล' });
+    if (note === null) return;
+    if (!note.trim()) { uiAlert('ระบุเหตุผล', { text: 'คลังต้องทราบเหตุผลที่ยกเลิก' }); return; }
+    try { await Auth.rpc('chat_order_cancel', { p_no: o.order_no, p_note: note.trim() }); } catch (x) { uiAlert('ยกเลิกไม่สำเร็จ', { text: x.message, tone: 'bad' }); }
+    loadOrders();
+  }
   function renderOrders() {
-    const rows = S.orders, pages = Math.max(1, Math.ceil(rows.length / S.oSize)); S.oPage = Math.min(S.oPage, pages);
-    if (!rows.length) { $('oWrap').innerHTML = `<div class="empty">${S.oQuery ? 'ไม่พบคำสั่งซื้อที่ตรงกับคำค้น (ค้นทุกวันที่)' : 'ยังไม่มีคำสั่งซื้อจากแชทในช่วงวันที่นี้'}</div>`; $('oPagerBox').style.display = 'none'; return; }
+    const flow = S.orders.some(o => o.wh_st); $('oSt').style.display = flow ? '' : 'none'; if (!flow) S.oSt = '';
+    $('oSt').innerHTML = [['', 'ทั้งหมด'], ...Object.entries(WST).map(([k, v]) => [k, v[0]])].map(([k, t]) => `<button type="button" data-st="${k}"${(S.oSt || '') === k ? ' class="on"' : ''}>${t} <small>${num(k ? S.orders.filter(o => o.wh_st === k).length : S.orders.length)}</small></button>`).join('');
+    const rows = S.oSt ? S.orders.filter(o => o.wh_st === S.oSt) : S.orders, pages = Math.max(1, Math.ceil(rows.length / S.oSize)); S.oPage = Math.min(S.oPage, pages);
+    if (!rows.length) { $('oWrap').innerHTML = `<div class="empty">${S.oSt ? `ไม่มีบิลสถานะ${WST[S.oSt][0]}ในรายการนี้` : S.oQuery ? 'ไม่พบคำสั่งซื้อที่ตรงกับคำค้น (ค้นทุกวันที่)' : 'ยังไม่มีคำสั่งซื้อจากแชทในช่วงวันที่นี้'}</div>`; $('oPagerBox').style.display = 'none'; return; }
     const part = rows.slice((S.oPage - 1) * S.oSize, S.oPage * S.oSize);
-    const sum = rows.reduce((s, o) => s + Number(o.total || 0), 0);
+    const sum = rows.reduce((s, o) => s + (o.wh_st === 'cancel' ? 0 : Number(o.total || 0)), 0), nc = rows.filter(o => o.wh_st === 'cancel').length;
     const pgLabel = sub => { const p = S.pages.find(x => x.sub === sub); return p ? (p.name || p.label) : sub; };
     const items = c => String(c || '').split('+').map(x => { const m = x.match(/^(.*)x(\d+)$/); return m ? `${(S.prodBy[m[1]] || {}).name || m[1]} ×${m[2]}` : x; }).join(' · ');
     const payShort = p => p === PAYS[0] ? 'เก็บปลายทาง' : p === PAYS[1] ? 'โอนเงิน' : p;
-    $('oWrap').innerHTML = `<table class="or-t"><thead><tr><th>เลขที่ / เวลา</th><th>เพจ</th><th>ผู้รับ</th><th>สินค้า</th><th>ยอดรวมสินค้า</th><th>ส่วนลดท้ายบิล</th><th>ค่าส่ง</th><th>รวมทั้งสิ้น</th><th>ชำระเงิน</th><th>เลขพัสดุ</th><th>พนักงานขาย</th></tr></thead><tbody>${part.map(o => `<tr>
-      <td class="nw">${esc(o.order_no)}<small>${esc(fmtWhen(o.created_at))} · <button type="button" class="lnk" data-bedit="${o.id}">แก้ไขบิล</button></small>${o.edited_at ? `<small class="edt">แก้ล่าสุด ${esc(fmtWhen(o.edited_at))}<br>โดย ${esc(o.edited_by || '')}</small>` : ''}${o.ad_id && o.ad_account ? `<small><a class="amlink" href="${esc(amUrl(o.ad_account, o.ad_id))}" target="_blank" rel="noopener" title="เปิด Ads ที่ลูกค้ากดมา">Ads Manager ↗</a></small>` : ''}</td><td class="nw" title="${esc(o.sub_channel)}">${esc(pgLabel(o.sub_channel))}</td><td class="l nw">${esc(o.recipient_name)}<small>${esc(o.phone)} · ${esc(o.province)}</small></td><td class="l it2" title="${esc(o.sku_promotion_child)}">${esc(items(o.sku_promotion_child))}</td>
-      <td>${num(o.subtotal)}</td><td>${num(o.bill_discount)}</td><td>${num(o.shipping)}</td><td><b>${num(o.total)}</b></td><td class="nw">${esc(payShort(o.payment_method))}${o.slip_path ? `<small><button type="button" class="lnk" data-slip="${esc(o.slip_path)}">ดูสลิป</button></small>` : ''}</td><td class="trk">${trkCell(o)}</td><td class="nw">${esc(o.sales_admin || '')}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td>รวม</td><td colspan="6" style="text-align:left">${num(rows.length)} คำสั่งซื้อ</td><td>${num(sum)}</td><td colspan="3"></td></tr></tfoot></table>`;
+    // ผู้รับเดียวกัน (เบอร์ + ชื่อ) ที่ยังไม่ได้เลขพัสดุ → เตือนให้ตรวจว่าสั่งซ้ำหรือไม่
+    const rk = o => `${o.phone}|${String(o.recipient_name || '').replace(/\s/g, '')}`, same = {};
+    S.orders.forEach(o => { if (['slip', 'fix', 'ready', 'pack'].includes(o.wh_st)) (same[rk(o)] ||= []).push(o.order_no); });
+    const twin = o => { const l = (['slip', 'fix', 'ready', 'pack'].includes(o.wh_st) && same[rk(o)] || []).filter(n => n !== o.order_no); return l.length ? `<small class="st-w" title="${esc(l.join('\n'))}">ผู้รับเดียวกับบิล ${esc(l.slice(0, 2).map(n => n.split('-').pop()).join(', '))}${l.length > 2 ? ` +${l.length - 2}` : ''}</small>` : ''; };
+    const stTh = `<th>สถานะ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>สถานะ</b><br><b>รอตรวจสลิป</b> บิลโอนเงินที่คลังยังไม่ยืนยันสลิป<br><b>สลิปต้องแก้ไข</b> คลังส่งกลับพร้อมเหตุผล แก้บิลแล้วกลับไปรอตรวจสลิป<br><b>รอจัดส่ง</b> เก็บปลายทาง หรือยืนยันสลิปแล้ว ยังแก้บิลได้<br><b>กำลังแพ็ค</b> คลังส่งเข้า Flash แล้ว แก้บิลไม่ได้<br><b>ได้เลขพัสดุแล้ว</b> อยู่ในแท็บรอเข้ารับของคลัง ส่งเลขให้ลูกค้าได้จากคอลัมน์เลขพัสดุ<br><b>ยกเลิก</b> ไม่นับเป็นยอดขาย</span></span></th>`;
+    $('oWrap').innerHTML = `<table class="or-t${flow ? ' flow' : ''}"><thead><tr><th>เลขที่ / เวลา</th>${flow ? stTh : ''}<th>เพจ</th><th>ผู้รับ</th><th>สินค้า</th><th>รวมทั้งสิ้น</th><th>ชำระเงิน</th><th>เลขพัสดุ</th><th>พนักงานขาย</th></tr></thead><tbody>${part.map(o => `<tr${o.wh_st === 'cancel' ? ' class="off"' : ''}>
+      <td class="nw">${esc(o.order_no)}<small>${esc(fmtWhen(o.created_at))}${LOCK[o.wh_st] ? '' : ` · <button type="button" class="lnk" data-bedit="${o.id}">แก้ไขบิล</button>`}${canCancel(o) ? ` · <button type="button" class="lnk" data-bcancel="${o.id}" style="color:var(--bad)">ยกเลิกบิล</button>` : ''}</small>${o.edited_at ? `<small class="edt">แก้ล่าสุด ${esc(fmtWhen(o.edited_at))}<br>โดย ${esc(o.edited_by || '')}</small>` : ''}${o.ad_id && o.ad_account ? `<small><a class="amlink" href="${esc(amUrl(o.ad_account, o.ad_id))}" target="_blank" rel="noopener" title="เปิด Ads ที่ลูกค้ากดมา">Ads Manager ↗</a></small>` : ''}</td>${flow ? `<td>${stCell(o)}</td>` : ''}<td class="pg" title="${esc(o.sub_channel)}">${esc(pgLabel(o.sub_channel))}</td><td class="l rcp">${esc(o.recipient_name)}<small>${esc(o.phone)} · ${esc(o.province)}</small>${twin(o)}</td><td class="l it2" title="${esc(o.sku_promotion_child)}">${esc(items(o.sku_promotion_child))}</td>
+      <td class="nw" title="ยอดรวมสินค้า ${num(o.subtotal)} − ส่วนลดท้ายบิล ${num(o.bill_discount)} + ค่าส่ง ${num(o.shipping)}"><b>${num(o.total)}</b>${Number(o.bill_discount) ? `<small>ลด ${num(o.bill_discount)}</small>` : ''}${Number(o.shipping) ? `<small>ค่าส่ง ${num(o.shipping)}</small>` : ''}</td><td class="nw">${esc(payShort(o.payment_method))}${o.slip_path ? `<small><button type="button" class="lnk" data-slip="${esc(o.slip_path)}">ดูสลิป</button></small>` : ''}</td><td class="trk">${trkCell(o)}</td><td class="nw">${esc(o.sales_admin || '')}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td>รวม</td><td colspan="${flow ? 4 : 3}" style="text-align:left">${num(rows.length - nc)} คำสั่งซื้อ${nc ? ` (ไม่รวมยกเลิก ${num(nc)} บิล)` : ''}</td><td>${num(sum)}</td><td colspan="3"></td></tr></tfoot></table>`;
     $('oPagerBox').style.display = '';
     $('oPgInfo').textContent = `แสดง ${num((S.oPage - 1) * S.oSize + 1)}–${num(Math.min(S.oPage * S.oSize, rows.length))} จาก ${num(rows.length)} คำสั่งซื้อ`;
     $('oPgBtns').innerHTML = pages > 1 ? `<button class="wh-btn sm" data-p="-1" ${S.oPage <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${S.oPage} / ${pages}</span><button class="wh-btn sm" data-p="1" ${S.oPage >= pages ? 'disabled' : ''}>ถัดไป ›</button>` : '';
@@ -1429,6 +1456,7 @@
   const COURIERS = [['Flash Express', 'https://www.flashexpress.co.th/fle/tracking'], ['Kerry Express', 'https://th.kex-express.com/th/track/'], ['J&T Express', 'https://www.jtexpress.co.th/service/track'], ['ไปรษณีย์ไทย', 'https://track.thailandpost.co.th/'], ['อื่น ๆ', '']];
   const trackUrl = c => (COURIERS.find(x => x[0] === c) || [])[1] || '';
   function trkCell(o) {
+    if (o.wh_st) return !o.tracking_no ? '—' : `${esc(o.courier || '')}<small>${esc(o.tracking_no)}</small>${o.wh_st === 'cancel' ? '' : `<small>${o.tracking_sent_at ? `แจ้งลูกค้าแล้ว ${esc(fmtWhen(o.tracking_sent_at))}` : `<button type="button" class="lnk" data-tsend="${o.id}">ส่งให้ลูกค้า</button>`}</small>`}`;   // เลขมาจากคลัง แก้ที่นี่ไม่ได้
     if (!o.tracking_no) return `<button type="button" class="lnk" data-tedit="${o.id}">+ ใส่เลขพัสดุ</button>`;
     return `${esc(o.courier || '')}<small>${esc(o.tracking_no)}</small><small>${o.tracking_sent_at ? `แจ้งลูกค้าแล้ว ${esc(fmtWhen(o.tracking_sent_at))}` : `<button type="button" class="lnk" data-tsend="${o.id}">ส่งให้ลูกค้า</button>`} · <button type="button" class="lnk" data-tedit="${o.id}">แก้</button></small>`;
   }
@@ -1479,7 +1507,7 @@
       'ชื่อลูกค้า': o.recipient_name, 'เบอร์โทร': o.phone, 'ที่อยู่': o.address_line, 'ตำบล/ แขวง': o.subdistrict, 'เขต/ อำเภอ': o.district,
       'จังหวัด': o.province, 'รหัสไปรษณีย์': o.zipcode, 'รหัสสินค้า (SKU) (จำนวน)': skuQty(o.sku_promotion_child),
       'ยอดรวมสินค้า': Number(o.subtotal), 'ส่วนลดท้ายบิล': Number(o.bill_discount), 'ค่าขนส่ง': Number(o.shipping), 'รวมทั้งสิ้น': Number(o.total),
-      'การชำระเงิน': o.payment_method, 'สลิป': o.slip_path ? 'แนบแล้ว' : '', 'พนักงานขาย': o.sales_admin || '', 'หมายเหตุ': o.note || '', 'ชื่อเฟซ': o.customer_fb_name || '', 'รหัส Ads': o.ad_id || '' }));
+      'การชำระเงิน': o.payment_method, 'สลิป': o.slip_path ? 'แนบแล้ว' : '', 'พนักงานขาย': o.sales_admin || '', 'หมายเหตุ': o.note || '', 'ชื่อเฟซ': o.customer_fb_name || '', 'รหัส Ads': o.ad_id || '', 'สถานะ': (WST[o.wh_st] || [''])[0], 'เลขพัสดุ': o.tracking_no || '' }));
     const ws = XLSX.utils.json_to_sheet(rows), wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'ออเดอร์จากแชท');
     const [rf, rt] = S.ordersRange || [$('oFrom').value, $('oTo').value];
