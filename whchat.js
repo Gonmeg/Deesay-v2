@@ -42,7 +42,7 @@
   function carSub(o) {
     const b = o.cst && bill(o.id); if (!b) return '';
     if (b.st === 'pack') return `<div class="wc-pl"><span class="wh-pill cod">รอเลขพัสดุ</span></div><div class="wh-sub">ส่งออก ${esc(when(b.exp_at))}</div>`;
-    if (b.st === 'cancel') return `<div class="wc-pl"><span class="wh-pill bad">ยกเลิก ${esc(when(b.cancel_at))}</span></div><div class="wh-sub">${esc(b.note || '')}</div>`;
+    if (b.st === 'cancel') return `<div class="wc-pl"><span class="wh-pill bad">ยกเลิก ${esc(when(b.cancel_at))}</span>${b.exp_at ? '' : ' <span class="wh-pill">ยังไม่ได้ส่งเข้า Flash</span>'}</div><div class="wh-sub">${esc(b.note || '')}</div>`;
     return '';
   }
 
@@ -86,7 +86,7 @@
   }
   // ทำงาน → โหลดใหม่เสมอ (สำเร็จหรือไม่ก็ตาม เพราะอาจมีคนอื่นย้ายไปแล้ว)
   async function run(fn, bad) {
-    if (W.busy) return; W.busy = true; let msg = '', err = null; ['wcOk', 'wcBack', 'goBtn', 'backBtn', 'wcAgain'].forEach(i => { const e = $(i); if (e) e.disabled = true; });
+    if (W.busy) return; W.busy = true; let msg = '', err = null; ['wcOk', 'wcBack', 'goBtn', 'backBtn', 'wcAgain', 'wcCx'].forEach(i => { const e = $(i); if (e) e.disabled = true; });
     try { msg = await fn(); } catch (e) { err = e; }
     try { await window.whAfterLz('facebook'); } finally { W.busy = false; }
     if (window.whFbRedraw) window.whFbRedraw();
@@ -224,24 +224,34 @@
     if (!(await uiConfirm(pack ? 'ย้ายกลับรอจัดส่ง' : 'ย้ายกลับรอตรวจสลิป', { text: pack ? `${num(L.length)} บิล · ออกจากรายการคลังและคืนสต็อก\nหากนำเข้าไฟล์ใน Flash แล้ว ให้ยกเลิกพัสดุใน Flash ด้วย` : `${num(L.length)} บิล · ไม่นับเป็นยอดขายจนกว่าจะยืนยันสลิปอีกครั้ง`, ok: 'ย้ายกลับ', tone: 'pri' }))) return;
     await run(async () => { const r = await Auth.rpc('wh_chat_back', { p_nos: L.map(b => b.no), p_to: pack ? 'ready' : 'slip' }); return `ย้ายกลับ ${num(r.n)} บิลแล้ว`; }, 'ย้ายกลับไม่สำเร็จ');
   }
+  // ยกเลิกบิลที่รอจัดส่ง (COD และโอนเงิน) · ย้อนกลับไม่ได้ ต้องให้แอดมินเปิดบิลใหม่
+  async function cancelBills(ids) {
+    if (W.busy) return;
+    try { await load(); } catch (e) { uiAlert('ยกเลิกไม่สำเร็จ', { text: e.message, tone: 'bad' }); return; }   // ข้อมูลล่าสุดก่อนยืนยัน (แอดมินอาจเพิ่งแก้บิล)
+    const L = ids.map(bill).filter(b => b && b.st === 'ready'), tr = L.filter(b => b.pay === 'tr' && Number(b.total) > 0);
+    if (!L.length) { uiAlert('ไม่มีบิลที่ยกเลิกได้', { text: 'สถานะของบิลที่เลือกเปลี่ยนไปแล้ว' }); window.whAfterLz('facebook'); return; }
+    const note = await uiPrompt('ยกเลิกบิล', { text: `${L.slice(0, 5).map(b => `${b.no} · ${b.name} · ${num(b.total)}`).join('\n')}${L.length > 5 ? `\nและอีก ${num(L.length - 5)} บิล` : ''}\n\nออกจากยอดขาย และย้อนกลับไม่ได้ · แอดมินเห็นเหตุผลในหน้าออเดอร์จากแชท${tr.length ? `\nลูกค้าโอนเงินแล้ว ${num(tr.length)} บิล แจ้งแอดมินเรื่องคืนเงิน` : ''}`, placeholder: 'เหตุผล เช่น ลูกค้าขอยกเลิก', ok: `ยกเลิก ${num(L.length)} บิล`, cancel: 'ไม่ยกเลิก', tone: 'bad' });
+    if (note === null) return; if (!note.trim()) { uiAlert('ระบุเหตุผล', { text: 'แอดมินต้องทราบสาเหตุที่ยกเลิก' }); return; }
+    await run(async () => { const r = await Auth.rpc('wh_chat_cancel', { p_nos: L.map(b => b.no), p_note: note }); if (!r.n) throw new Error('บิลที่เลือกถูกย้ายไปแล้ว ตรวจรายการอีกครั้ง'); return `ยกเลิก ${num(r.n)} บิลแล้ว${r.skip ? ` · ข้าม ${num(r.skip)} บิลที่สถานะเปลี่ยนไปแล้ว` : ''}`; }, 'ยกเลิกไม่สำเร็จ');
+  }
   function bar(tab, sel) {   // เรียกท้าย renderSel ของ warehouse.js
-    const B = sel.map(o => o.cst && bill(o.id)).filter(Boolean), go = $('goBtn'), bk = $('backBtn'), pk = $('pickBtn'), x = $('xOrd'), ag = $('wcAgain');
+    const B = sel.map(o => o.cst && bill(o.id)).filter(Boolean), go = $('goBtn'), bk = $('backBtn'), pk = $('pickBtn'), x = $('xOrd'), ag = $('wcAgain'), cx = $('wcCx');
     const show = (e, on) => { if (e) e.style.display = on ? '' : 'none'; };
-    show(x, false); show(ag, tab === 'pack'); show(pk, tab !== 'cancel'); show(go, tab === 'ship' || tab === 'pack'); show(bk, tab !== 'cancel');
+    show(x, false); show(ag, tab === 'pack'); show(cx, tab === 'ship'); if (cx) cx.disabled = !B.length; show(pk, tab !== 'cancel'); show(go, tab === 'ship' || tab === 'pack'); show(bk, tab !== 'cancel');
     if (tab === 'ship') {
       const tr = B.filter(b => b.pay === 'tr' && Number(b.total) > 0).length;
       go.textContent = 'ส่งออกไฟล์ Flash'; go.disabled = !B.length; bk.textContent = 'ย้ายกลับรอตรวจสลิป'; bk.disabled = !tr; go.title = sel.length && !B.length ? 'คำสั่งซื้อจากไฟล์ Upload ไม่ต้องส่งออก' : '';
       bk.title = B.length && !tr ? 'ใช้กับบิลโอนเงินเท่านั้น' : '';
     } else if (tab === 'pack') { go.textContent = 'นำเข้าเลขพัสดุ'; go.disabled = false; bk.textContent = 'ย้ายกลับรอจัดส่ง'; bk.disabled = !B.length; bk.title = ''; go.title = ''; ag.disabled = !B.length; }
     else if (tab === 'collect') { bk.textContent = 'ย้ายกลับกำลังแพ็ค'; bk.disabled = !B.length; bk.title = 'ใช้เมื่อเลขพัสดุไม่ถูกต้อง'; }
-    if (W.busy) [go, bk, ag].forEach(e => { e.disabled = true; });
+    if (W.busy) [go, bk, ag, cx].forEach(e => { e.disabled = true; });
     const T = { ship: ['รอจัดส่ง', 'บิลจากแชท (COD เข้าทันที · โอนเงินเข้าหลังยืนยันสลิป) และออเดอร์จากไฟล์ที่ Upload วันนี้<br><b>นับเป็นยอดขาย Facebook</b> ตามวันที่สั่งซื้อ · สต็อกตัดในวันที่ส่งออกไฟล์ Flash'],
       pack: ['กำลังแพ็ค', 'บิลที่ส่งออกไฟล์ Flash แล้วและรอเลขพัสดุ · ตัดสต็อกในวันที่ส่งออก<br>นำเข้าไฟล์ใน Flash แล้ว Export รายการคำสั่งซื้อจาก Flash มานำเข้าที่ปุ่ม "นำเข้าเลขพัสดุ"'],
       collect: ['รอเข้ารับ', 'บิลที่ได้เลขพัสดุแล้ว แสดง 48 ชั่วโมงหลังนำเข้าเลขพัสดุ<br>เลขพัสดุแสดงในหน้าออเดอร์จากแชทของแอดมินทันที'],
-      cancel: ['ยกเลิกหลังส่งออกไฟล์ Flash', 'แอดมินยกเลิกหลังส่งบิลเข้า Flash แล้ว ให้แยกสินค้ากลับเข้าคลังและยกเลิกพัสดุใน Flash · แสดง 7 วัน<br><b>ไม่รวม</b>ในยอดขายและสต็อกที่ตัดแล้ว ไม่ต้องลงรับสินค้าตีกลับ'] }[tab];
-    const n = $('selN'); if (T && n) { if (tab === 'cancel') n.textContent = 'แยกสินค้ากลับเข้าคลัง และยกเลิกพัสดุใน Flash'; n.insertAdjacentHTML('beforeend', info(T[0], T[1])); }
+      cancel: ['บิลที่ยกเลิก', 'บิลที่ยกเลิกหลังส่งออกไฟล์ Flash ให้แยกสินค้ากลับเข้าคลังและยกเลิกพัสดุใน Flash<br>บิลที่คลังยกเลิกตอนรอจัดส่ง มีป้าย "ยังไม่ได้ส่งเข้า Flash" ไม่ต้องทำอะไรเพิ่ม · แสดง 7 วัน<br><b>ไม่รวม</b>ในยอดขายและสต็อกที่ตัดแล้ว ไม่ต้องลงรับสินค้าตีกลับ'] }[tab];
+    const n = $('selN'); if (T && n) { if (tab === 'cancel') { const q = ofTab('cancel').filter(b => b.exp_at).length; n.textContent = q ? `แยกสินค้ากลับเข้าคลัง และยกเลิกพัสดุใน Flash ${num(q)} บิล` : `บิลที่ยกเลิก ${num(ofTab('cancel').length)} บิล`; } n.insertAdjacentHTML('beforeend', info(T[0], T[1])); }
   }
-  function act(k, tab, ids) { if (k === 'again') exportFlash(ids, true); else if (k === 'back') back(ids, tab); else if (tab === 'pack') pick(); else exportFlash(ids); }
+  function act(k, tab, ids) { if (k === 'again') exportFlash(ids, true); else if (k === 'cancel') cancelBills(ids); else if (k === 'back') back(ids, tab); else if (tab === 'pack') pick(); else exportFlash(ids); }
   function bind() {
     const box = $('wcSlip'); if (!box) return;
     box.addEventListener('click', e => {
