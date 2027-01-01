@@ -12,6 +12,8 @@
   const when = v => { const d = new Date(v), t = `${p2(d.getHours())}:${p2(d.getMinutes())}`; return d.toDateString() === new Date().toDateString() ? t : `${d.getDate()} ${MON[d.getMonth()]} ${t}`; };
   const info = (t, h) => ` <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>${t}</b><br>${h}</span></span>`;
   const W = { on: false, rows: [], fix: 0, cur: '', ok: {}, url: {}, sel: {}, look: {}, open: false, multi: null, busy: false, pg: 1, shown: null };   // shown = บิลที่อยู่บนจอตอนนี้ (เลข ยอด สลิป) — ยืนยันได้เฉพาะบิลนี้
+  try { (JSON.parse(localStorage.getItem('wh_slip_seen')) || []).forEach(x => { W.look[x] = 1; }); } catch (e) { /* */ }
+  const saw = p => { if (W.look[p]) return; W.look[p] = 1; try { localStorage.setItem('wh_slip_seen', JSON.stringify(Object.keys(W.look).slice(-500))); } catch (e) { /* */ } };   // จำไว้ในเครื่อง เปิดหน้าใหม่ไม่หาย
   const sig = b => `${b.no}|${b.total}|${b.slip}|${(b.dup || []).join()}`;   // ยอด / สลิปเปลี่ยน = ต้องติ๊กตรวจใหม่
   const oid = (v, what) => window.whOid(v, what);   // ปุ่มคัดลอกแบบเดียวกับแท็บอื่น
   const mkey = L => L.map(sig).join('~');   // รายการที่เลือก / ยอด / สลิปเปลี่ยน = ต้องติ๊กตรวจใหม่
@@ -60,10 +62,9 @@
     const k = L.findIndex(b => b.no === W.cur), b = L[k];
     const pages = Math.ceil(L.length / PG); if (b && W.seen !== b.no) W.pg = Math.floor(k / PG) + 1; W.seen = W.cur; W.pg = Math.min(Math.max(1, W.pg), pages);
     const part = L.slice((W.pg - 1) * PG, W.pg * PG), can = part.filter(x => x.slip), allOn = can.length > 0 && can.every(x => W.sel[x.no]);
-    if (b && (W.url[b.slip] || {}).url) W.look[b.slip] = 1;   // เปิดดูสลิปแล้ว
-    W.multi = M.length ? { key: mkey(M), list: M.map(x => ({ no: x.no, total: x.total, slip: x.slip, dup: x.dup, seen: !!W.look[x.slip] })) } : null;
+    W.multi = M.length ? { key: mkey(M), list: M.map(x => ({ no: x.no, total: x.total, slip: x.slip, dup: x.dup, name: x.name })) } : null;
     box.innerHTML = `<div class="wh-bar"><span class="n">${M.length ? `เลือกแล้ว ${num(M.length)} บิล` : `${num(L.length)} บิลรอตรวจสลิป`}</span><span class="m">${M.length ? `ยอดรวม ${num(M.reduce((a, x) => a + Number(x.total), 0))}` : 'กดที่บิลเพื่อดูสลิป'}</span><span class="sp"></span>${M.length ? `<button type="button" class="wh-btn" id="wcClr"${W.busy ? ' disabled' : ''}>ล้างที่เลือก</button>` : ''}<button type="button" class="wh-btn pri" id="wcOkN"${M.length && !W.busy ? '' : ' disabled'}>ยืนยันสลิป${M.length ? ` ${num(M.length)} บิล` : ''}</button></div>
-      <table class="wh-t"><thead><tr><th><input type="checkbox" id="wcAll" aria-label="เลือกทุกบิลในหน้านี้"${allOn ? ' checked' : ''}${can.length && !W.busy ? '' : ' disabled'}></th><th>เวลาสั่ง</th><th>เลขคำสั่งซื้อ</th><th class="l">ผู้รับ</th><th>เบอร์โทร</th><th class="l">สินค้า (SKU × จำนวน)</th><th>ยอดบิล</th><th>สลิป</th><th>พนักงานขาย</th></tr></thead><tbody>${part.map(x => `<tr class="pick ${x.no === W.cur ? 'on' : W.sel[x.no] ? 'sel' : ''}" data-no="${esc(x.no)}"><td><input type="checkbox" data-sel="${esc(x.no)}" aria-label="เลือก ${esc(x.no)}"${W.sel[x.no] ? ' checked' : ''}${x.slip && !W.busy ? '' : ' disabled'}></td><td class="nw">${esc(when(x.t))}</td><td class="nw">${oid(x.no)}</td><td class="l"><button type="button" class="wc-no" aria-expanded="${x.no === W.cur}" title="ดูสลิป">${esc(x.name)}</button><div class="wh-sub">${esc(x.prov)}</div></td><td class="nw">${x.phone ? oid(x.phone, 'เบอร์โทร') : '—'}</td><td class="l">${esc(pcs(x.sku))}</td><td><b>${num(x.total)}</b></td><td class="nw">${!x.slip ? '<span class="wh-pill cod">ไม่มีสลิป</span>' : x.dup ? `<span class="wh-pill bad" title="รูปเดียวกับ ${esc(x.dup.join(', '))}">สลิปซ้ำ</span>` : W.look[x.slip] ? '<span class="wh-pill">เปิดดูแล้ว</span>' : '<span class="wh-sub">ยังไม่ได้เปิดดู</span>'}</td><td class="nw">${esc(x.admin || '—')}</td></tr>`).join('')}</tbody></table>${pages > 1 ? `<div class="wh-pager"><span>${num(L.length)} บิล</span><span class="pg"><button class="wh-btn sm" data-pg="-1" type="button"${W.pg <= 1 ? ' disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${W.pg} / ${pages}</span><button class="wh-btn sm" data-pg="1" type="button"${W.pg >= pages ? ' disabled' : ''}>ถัดไป ›</button></span></div>` : ''}
+      <table class="wh-t"><thead><tr><th><input type="checkbox" id="wcAll" aria-label="เลือกทุกบิลในหน้านี้"${allOn ? ' checked' : ''}${can.length && !W.busy ? '' : ' disabled'}></th><th>เวลาสั่ง</th><th>เลขคำสั่งซื้อ</th><th class="l">ผู้รับ</th><th>เบอร์โทร</th><th class="l">สินค้า (SKU × จำนวน)</th><th>ยอดบิล</th><th>สถานะสลิป${info('สถานะสลิป', '<b>เปิดดูแล้ว</b> กดที่บิลและรูปสลิปแสดงแล้วในเครื่องนี้<br><b>ยังไม่ได้เปิดดู</b> ยังไม่เคยกดดูสลิปของบิลนี้ในเครื่องนี้<br><b>สลิปซ้ำ</b> ไฟล์รูปเดียวกับสลิปของบิลอื่น')}</th><th>พนักงานขาย</th></tr></thead><tbody>${part.map(x => `<tr class="pick ${x.no === W.cur ? 'on' : W.sel[x.no] ? 'sel' : ''}" data-no="${esc(x.no)}"><td><input type="checkbox" data-sel="${esc(x.no)}" aria-label="เลือก ${esc(x.no)}"${W.sel[x.no] ? ' checked' : ''}${x.slip && !W.busy ? '' : ' disabled'}></td><td class="nw">${esc(when(x.t))}</td><td class="nw">${oid(x.no)}</td><td class="l"><button type="button" class="wc-no" aria-expanded="${x.no === W.cur}" title="ดูสลิป">${esc(x.name)}</button><div class="wh-sub">${esc(x.prov)}</div></td><td class="nw">${x.phone ? oid(x.phone, 'เบอร์โทร') : '—'}</td><td class="l">${esc(pcs(x.sku))}</td><td><b>${num(x.total)}</b></td><td class="nw">${slipSt(x)}</td><td class="nw">${esc(x.admin || '—')}</td></tr>`).join('')}</tbody></table>${pages > 1 ? `<div class="wh-pager"><span>${num(L.length)} บิล</span><span class="pg"><button class="wh-btn sm" data-pg="-1" type="button"${W.pg <= 1 ? ' disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${W.pg} / ${pages}</span><button class="wh-btn sm" data-pg="1" type="button"${W.pg >= pages ? ' disabled' : ''}>ถัดไป ›</button></span></div>` : ''}
       ${W.fix ? `<div class="wh-sub" style="margin-top:10px">ส่งกลับให้แอดมินแก้ไขแล้ว ${num(W.fix)} บิล · กลับมาที่นี่เมื่อแอดมินแก้บิล</div>` : ''}${b ? panel(b, k, L) : ''}`;
     W.open = !!b;
     if (b && b.slip && !W.url[b.slip]) view(b.slip);
@@ -81,13 +82,27 @@
       <div class="wc-f"><button type="button" class="wh-btn" id="wcBack"${W.busy ? ' disabled' : ''}>ส่งกลับให้แก้ไข</button><button type="button" class="wh-btn pri" id="wcOk"${!W.busy && ck[0] && ck[1] && b.slip && u && u.url ? '' : ' disabled'}>ยืนยันสลิป</button></div></aside>`;
   }
   const close = () => { W.cur = ''; render(); };
-  async function decideMany() {
-    const S = W.multi; if (!S || W.busy) return;
-    const d = S.list.filter(b => b.dup), un = S.list.filter(b => !b.seen), few = l => l.slice(0, 8).map(b => b.no).join(', ') + (l.length > 8 ? ` และอีก ${num(l.length - 8)} บิล` : '');
-    const t = [`ยอดรวม ${num(S.list.reduce((a, b) => a + Number(b.total), 0))} · บิลย้ายไปรอจัดส่งและนับเป็นยอดขาย`, 'ยืนยันว่ายอดเงินตรงกับบิล และโอนเข้าบัญชีของร้านทุกบิล'];
-    if (un.length) t.push(`ยังไม่ได้เปิดดูสลิป ${num(un.length)} บิล: ${few(un)}`);
-    if (d.length) t.push(`สลิปซ้ำ ${num(d.length)} บิล ยอดโอนต้องเท่ากับยอดรวมของบิลที่ใช้สลิปเดียวกัน:\n${d.slice(0, 8).map(b => `${b.no} เป็นรูปเดียวกับ ${b.dup.join(', ')}`).join('\n')}${d.length > 8 ? `\nและอีก ${num(d.length - 8)} บิล` : ''}`);
-    if (!(await uiConfirm(`ยืนยันสลิป ${num(S.list.length)} บิล`, { text: t.join('\n'), ok: `ยืนยัน ${num(S.list.length)} บิล`, tone: un.length || d.length ? 'bad' : 'pri' }))) return;
+  // ป้ายสถานะสลิป (ตาราง + กล่องยืนยันหลายบิล ใช้ชุดเดียวกัน)
+  const slipSt = b => !b.slip ? '<span class="wh-pill cod">ไม่มีสลิป</span>' : (W.look[b.slip] ? '<span class="wh-pill good">✓ เปิดดูแล้ว</span>' : '<span class="wh-pill cod">ยังไม่ได้เปิดดู</span>') + (b.dup ? `<div class="wc-pl"><span class="wh-pill bad" title="รูปเดียวกับ ${esc(b.dup.join(', '))}">สลิปซ้ำ</span></div>` : '');
+  function askMany() {   // กล่องยืนยันหลายบิล: 1 บิล 1 บรรทัด · บิลที่ต้องระวังอยู่บนสุด
+    if (!W.multi || W.busy) return;
+    W.cur = ''; render();
+    if (!W.multi) { uiAlert('รายการเปลี่ยนแปลงระหว่างตรวจ', { text: 'บิลที่เลือกถูกย้ายหรือแก้ไขแล้ว เลือกใหม่อีกครั้ง' }); return; }
+    const S = W.multi, rank = b => b.dup ? 0 : W.look[b.slip] ? 2 : 1, L = S.list.slice().sort((a, b) => rank(a) - rank(b)), un = L.filter(b => !W.look[b.slip]).length, dn = L.filter(b => b.dup).length, PG = 10, pages = Math.ceil(L.length / PG); let pg = 1;
+    const draw = () => {
+      $('dlg').innerHTML = `<h2>ยืนยันสลิป ${num(L.length)} บิล</h2><div class="s">ยอดเงินต้องตรงกับบิลและโอนเข้าบัญชีของร้านทุกบิล · ยืนยันแล้วย้ายไปรอจัดส่งและนับเป็นยอดขาย</div>
+        <div class="wc-k"><span><b>${num(L.reduce((a, b) => a + Number(b.total), 0))}</b>ยอดรวม</span><span><b>${num(L.length - un)}</b>เปิดดูแล้ว</span><span><b class="${un ? 'wc-wn' : ''}">${num(un)}</b>ยังไม่ได้เปิดดู</span><span><b class="${dn ? 'wc-bad' : ''}">${num(dn)}</b>สลิปซ้ำ</span></div>
+        <table class="wh-t"><thead><tr><th class="l">เลขคำสั่งซื้อ</th><th class="l">ผู้รับ</th><th>ยอดบิล</th><th>สถานะสลิป</th><th></th></tr></thead><tbody>${L.slice((pg - 1) * PG, pg * PG).map(b => `<tr><td class="l nw">${esc(b.no)}</td><td class="l">${esc(b.name)}</td><td><b>${num(b.total)}</b></td><td class="nw">${slipSt(b)}${b.dup ? b.dup.map(n => `<div class="wh-sub">รูปเดียวกับ ${esc(n)}</div>`).join('') : ''}</td><td class="nw"><button type="button" class="wh-btn sm" data-see="${esc(b.no)}" aria-label="ดูสลิป ${esc(b.no)}">ดูสลิป</button></td></tr>`).join('')}</tbody></table>${pages > 1 ? `<div class="wh-pager"><span>${num(L.length)} บิล</span><span class="pg"><button class="wh-btn sm" data-p="-1" type="button"${pg <= 1 ? ' disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${pg} / ${pages}</span><button class="wh-btn sm" data-p="1" type="button"${pg >= pages ? ' disabled' : ''}>ถัดไป ›</button></span></div>` : ''}
+        <div class="wh-act" style="margin-top:18px"><button class="wh-btn" id="wcNo" type="button">ยกเลิก</button><button class="wh-btn pri" id="wcGoN" type="button">ยืนยัน ${num(L.length)} บิล</button></div>`;
+      const end = () => $('ov').classList.remove('on');
+      $('dlg').querySelectorAll('[data-p]').forEach(x => { x.onclick = () => { pg += Number(x.dataset.p); draw(); }; });
+      $('dlg').querySelectorAll('[data-see]').forEach(x => { x.onclick = () => { end(); W.cur = x.dataset.see; render(); }; });   // บิลที่ติ๊กไว้ยังอยู่ ปิดแผงแล้วกดยืนยันต่อได้
+      $('wcNo').onclick = end; $('wcGoN').onclick = () => { end(); decideMany(S); };
+    };
+    draw(); $('ov').classList.add('on'); $('wcNo').focus();
+  }
+  async function decideMany(S) {
+    if (W.busy) return;
     if (!W.multi || W.multi.key !== S.key) { uiAlert('รายการเปลี่ยนแปลงระหว่างตรวจ', { text: 'ตรวจยอดและสลิปอีกครั้ง' }); return; }
     await run(async () => {
       let n = 0; const bad = [];   // ทีละบิล: บิลที่ไม่ผ่าน (แอดมินเพิ่งแก้ / คนอื่นย้ายไปแล้ว) ไม่ทำให้บิลอื่นหยุด
@@ -297,12 +312,13 @@
       const tr = e.target.closest('tr[data-no]'); if (tr) { if (W.busy || e.detail > 1) return; const no = tr.dataset.no; W.cur = W.cur === no ? '' : no; render(); const d = box.querySelector('.wc-d'); if (d) d.focus({ preventScroll: true }); return; }   // กดบิลเดิมซ้ำ = ปิด
       if (e.target.closest('#wcX')) return close();
       const g = e.target.closest('[data-go]'); if (g) { const x = ofTab('slip')[+g.dataset.go]; if (x) { W.cur = x.no; render(); } return; }
-      if (e.target.closest('#wcOkN')) return decideMany(); if (e.target.closest('#wcClr')) { W.sel = {}; return render(); }
+      if (e.target.closest('#wcOkN')) return askMany(); if (e.target.closest('#wcClr')) { W.sel = {}; return render(); }
       if (e.target.closest('#wcOk')) return decide(true); if (e.target.closest('#wcBack')) return decide(false);
       if (e.target.closest('#wcRe')) { render('load'); return window.whAfterLz('facebook'); }
       const pb = e.target.closest('[data-pg]'); if (pb) { W.pg += Number(pb.dataset.pg); W.cur = ''; return render(); }
       const zm = e.target.closest('#wcImg'); if (zm) { const p = (W.shown || {}).slip, u = W.url[p]; if (u && u.err) { delete W.url[p]; return render(); } if (u && u.url) { const d = document.createElement('div'); d.className = 'wc-lb'; d.innerHTML = `<img src="${esc(u.url)}" alt="สลิปขนาดเต็ม">`; const end = () => { d.remove(); document.removeEventListener('keydown', k); }, k = ev => { if (ev.key === 'Escape') end(); }; d.onclick = end; document.addEventListener('keydown', k); document.body.appendChild(d); } }
     });
+    box.addEventListener('load', e => { const p = W.shown && W.shown.slip; if (p && e.target.matches('#wcImg img') && !W.look[p]) { saw(p); render(); } }, true);   // รูปสลิปแสดงจริงแล้ว = เปิดดูแล้ว
     box.addEventListener('change', e => {
       if (e.target.id === 'wcAll') return pickSel([...box.querySelectorAll('[data-sel]')].map(x => x.dataset.sel), e.target.checked);
       if (e.target.dataset.sel) return pickSel([e.target.dataset.sel], e.target.checked);
@@ -310,7 +326,7 @@
       if (!W.shown) return; const a = (W.ok[W.shown.sig] ||= [false, false]); a[+c.dataset.c] = c.checked; const u = W.url[W.shown.slip]; $('wcOk').disabled = !(!W.busy && a[0] && a[1] && u && u.url); });
   }
   // Esc = ปิดแผง (ถ้าเปิดกล่องยืนยัน / รูปเต็มอยู่ ปิดอันนั้นก่อน)
-  document.addEventListener('keydown', e => { const b = $('wcSlip'); if (e.key === 'Escape' && W.cur && !W.busy && b && b.offsetParent && !document.querySelector('.ui-dlg-bg, .wc-lb')) close(); }, true);
+  document.addEventListener('keydown', e => { const b = $('wcSlip'); if (e.key === 'Escape' && $('wcGoN') && $('ov').classList.contains('on')) return $('wcNo').click(); if (e.key === 'Escape' && W.cur && !W.busy && b && b.offsetParent && !document.querySelector('.ui-dlg-bg, .wc-lb')) close(); }, true);
   bind();
   window.WHC = { get on() { return W.on; }, load, rows, count: t => ofTab(t).length, render, close: () => { W.cur = ''; W.open = false; const d = document.querySelector('#wcSlip .wc-d'); if (d) d.remove(); }, sub, carSub, bar, act, _t: { book, parse, match, goods, remark, check, W } };
 })();
