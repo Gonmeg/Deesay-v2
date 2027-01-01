@@ -530,10 +530,23 @@
     const zip = zips[zips.length - 1];
     let phone = phoneM[0].replace(/\D/g, ''); if (phone.startsWith('66')) phone = '0' + phone.slice(2);
     const flat = noPhone.replace(/\s+/g, ' '), cands = byZip[zip];
-    let best = null, bestScore = -1;
-    for (const c of cands) { let sc = 0; if (flat.includes(c.sub)) sc += 3; if (flat.includes(c.dist)) sc += 2; if (flat.includes(c.prov)) sc += 1; if (sc > bestScore) { bestScore = sc; best = c; } }
-    if (cands.length === 1) { best = cands[0]; bestScore = Math.max(bestScore, 3); }
-    const sure = bestScore >= 3;
+    // (2027-01-01) ตำบลต้องเจอจริงในข้อความ: คำหลัง ต./ตำบล/แขวง ก่อน ไม่มีค่อยหาชื่อตำบลหลังตัดชื่ออำเภอ จังหวัด ถนน ซอยออก · ชื่อยาวสุดที่ตรง · ไม่แน่ใจ = เว้นว่างให้แอดมินเลือก
+    //   เดิมนับว่าชื่อตำบลตรงแม้คำนั้นเป็นชื่ออำเภอ / จังหวัด (เช่น ต.หอคำ อ.เมืองบึงกาฬ → ได้ตำบลบึงกาฬ)
+    const mkSub = flat.match(/(?:ต\.|ตำบล|แขวง)\s*([ก-๙][ก-๙.-]*)/), dScore = c => (flat.includes(c.dist) ? 2 : 0) + (flat.includes(c.prov) ? 1 : 0);
+    const longest = a => { const n = Math.max(0, ...a.map(c => c.sub.length)); return a.filter(c => c.sub.length === n); };
+    let hits;
+    if (mkSub) hits = longest(cands.filter(c => mkSub[1].startsWith(c.sub)));
+    else if (cands.length === 1) hits = cands;
+    else {
+      let tx = flat.replace(/(ถนน|ถ\.|ซอย|ซ\.|หมู่บ้าน|บ้าน|คอนโด|อาคาร)\s*[^\s]+/g, ' ');
+      const cut = w => { const i = tx.lastIndexOf(w); if (i >= 0) tx = tx.slice(0, i) + ' ' + tx.slice(i + w.length); };
+      for (const w of new Set(cands.map(c => c.prov))) cut(w);
+      for (const w of [...new Set(cands.map(c => c.dist))].sort((a, b) => b.length - a.length)) cut(w);
+      const all = cands.filter(c => tx.includes(c.sub));
+      hits = all.filter(c => !all.some(o => o.sub !== c.sub && o.sub.includes(c.sub)));
+    }
+    if (hits.length > 1 && hits.every(c => c.sub === hits[0].sub)) { const m = Math.max(...hits.map(dScore)); hits = hits.filter(c => dScore(c) === m); }   // ชื่อตำบลซ้ำในรหัสเดียวกัน → ดูอำเภอ
+    const sure = hits.length === 1, best = sure ? hits[0] : [...cands].sort((a, b) => dScore(b) - dScore(a))[0];
     const clean = l => l.replace(phoneM[0], ' ').replace(new RegExp('(^|\\D)' + zip + '(?!\\d)'), '$1 ').replace(/(โทร(ศัพท์)?|เบอร์(โทร)?|tel\.?|mobile)\s*[:：.]?/gi, ' ').replace(/\s+/g, ' ').trim();
     const lines = raw.split('\n').map(clean).filter(Boolean);
     const isName = l => !/\d/.test(l) && !new RegExp('(^|\\s)' + MARK).test(l) && !/(หมู่|ซอย|ซ\.|ถนน|ถ\.|บ้านเลขที่|หมู่บ้าน|คอนโด|อาคาร|ชั้น)/.test(l) && !ORDERW.test(l) && /[ก-๙a-z]/i.test(l) && l.length <= 60
@@ -560,11 +573,12 @@
     name = name.replace(/^(ชื่อ(ผู้รับ)?|ผู้รับ)\s*[:：]?\s*/, '').replace(/^(คุณ|k\.)\s*/i, '').replace(/[,，:：\-]+$/, '').trim();
     let line = rest.filter(l => !ORDERW.test(l)).join(' ');
     const cuts = [], mk = line.match(new RegExp('(^|\\s)' + MARK)); if (mk) cuts.push(mk.index + mk[1].length);
-    if (best) for (const w of [best.sub, best.dist, best.prov]) { const i = line.search(new RegExp('(^|\\s)' + reEsc(w))); if (i >= 0) cuts.push(i); }
+    if (best) for (const w of sure ? [best.sub, best.dist, best.prov] : [best.dist, best.prov]) { const i = line.search(new RegExp('(^|\\s)' + reEsc(w))); if (i >= 0) cuts.push(i); }
     for (const w of ['กรุงเทพฯ', 'กรุงเทพ', 'กทม']) { const i = line.indexOf(w); if (i > 0) cuts.push(i); }
-    if (cuts.length) line = line.slice(0, Math.min(...cuts));
+    let tail = '';   // ส่วนตำบล อำเภอ จังหวัดที่ลูกค้าพิมพ์ — ถ้าระบบไม่แน่ใจ โชว์ให้แอดมินเลือกตำบลตาม
+    if (cuts.length) { const at = Math.min(...cuts); tail = line.slice(at).trim(); line = line.slice(0, at); }
     line = line.replace(/^(ส่ง(ที่)?|ที่อยู่(จัดส่ง)?|บ้านเลขที่)\s*[:：]?\s*/, '').replace(/\s{2,}/g, ' ').replace(/^[\s,，-]+|[\s,，-]+$/g, '').trim();
-    return { ok: true, name, phone, line, zip, sub: sure ? best.sub : '', dist: sure ? best.dist : '', prov: sure ? best.prov : '', sure };
+    return { ok: true, name, phone, line, zip, sub: sure ? best.sub : '', dist: sure ? best.dist : '', prov: sure ? best.prov : '', sure, tail: sure ? '' : tail };
   }
 
   // ───── ฟอร์มสร้างคำสั่งซื้อ (แยกตามแชท ไม่หายเมื่อสลับไปแชทอื่น) ─────
@@ -615,7 +629,7 @@
   const provOk = f => !S.addr || S.addr.err || S.addr.provs.includes(f.prov);
   const addrOk = f => /^[1-9]\d{4}$/.test(f.zip) && !!f.sub && !!f.dist && !!f.prov && provOk(f);
   const rowsOf = f => S.addr ? S.addr.all.filter(c => c.sub === f.sub && c.dist === f.dist && c.prov === f.prov) : [];   // ตำบลนี้มีในฐานข้อมูล แต่ใช้รหัสอื่น
-  const zipBad = f => !!S.addr && f.zip.length === 5 && !S.addr.byZip[f.zip] && !addrOk(f);
+  const zipBad = f => !!S.addr && !S.addr.err && f.zip.length === 5 && !S.addr.byZip[f.zip] && !addrOk(f);
   function cleanPlace(key, v) {
     v = String(v || '').replace(/\s+/g, ' ').trim();
     if (key === 'sub') return v.replace(/^(ต\.|ตำบล|แขวง)\s*/, '');
@@ -625,15 +639,17 @@
   }
   function addrStat(f) {   // [สี, ข้อความ]
     if (!S.addr) return ['', 'กำลังโหลดฐานข้อมูลไปรษณีย์…'];
+    if (S.addr.err) return addrOk(f) ? ['', ''] : ['no', 'โหลดฐานข้อมูลไปรษณีย์ไม่ได้ พิมพ์ตำบล อำเภอ จังหวัดเอง หรือรีเฟรชหน้า'];
     if (!f.zip && !f.sub) return ['', 'ใส่รหัสไปรษณีย์แล้วเลือกตำบล หรือพิมพ์ชื่อตำบลได้เลย'];
     if (addrValid(f)) return ['ok', '✓ ตำบล อำเภอ จังหวัด และรหัสไปรษณีย์ ตรงกันตามฐานข้อมูลไปรษณีย์'];
     if (!/^[1-9]\d{4}$/.test(f.zip)) return ['no', 'ใส่รหัสไปรษณีย์ 5 หลัก'];
+    if (!f.sub && f.tail) return ['no', `ลูกค้าพิมพ์ว่า "${esc(f.tail)}" เลือกตำบลให้ตรง`];
     if (!f.sub) return ['no', S.addr.byZip[f.zip] ? 'เลือกตำบล หรือพิมพ์เอง' : 'ไม่พบรหัสไปรษณีย์นี้ในฐานข้อมูล ตรวจเลขอีกครั้ง หรือพิมพ์ชื่อตำบลเพื่อค้นหา'];
     if (!f.dist || !f.prov) return ['no', 'ใส่อำเภอและจังหวัด'];
     if (!provOk(f)) return ['no', 'ไม่พบจังหวัดนี้ ตรวจตัวสะกดอีกครั้ง'];
     const z = [...new Set(rowsOf(f).map(x => x.zip))];
-    if (z.length) return ['warn', `ตำบลนี้ในฐานข้อมูลใช้รหัส ${esc(z.join(' / '))} · ${z.map(x => `<button type="button" class="lnk" data-usezip="${esc(x)}">ใช้ ${esc(x)}</button>`).join(' ')} · ถ้าลูกค้ายืนยันรหัสเดิม บันทึกได้เลย`];
-    return ['warn', 'ที่อยู่นี้ไม่มีในฐานข้อมูลไปรษณีย์ ตรวจกับลูกค้าอีกครั้ง บันทึกได้'];
+    if (z.length) return ['warn', `รหัส ${esc(f.zip)} ไม่ตรงกับตำบลนี้ (ฐานข้อมูลใช้ ${esc(z.join(' / '))})<br>${z.map(x => `<button type="button" class="lnk" data-usezip="${esc(x)}">ใช้ ${esc(x)}</button>`).join(' ')} หรือถ้าลูกค้ายืนยันรหัส ${esc(f.zip)} ใช้ต่อได้`];
+    return ['warn', 'ไม่พบตำบล อำเภอ จังหวัดชุดนี้ในฐานข้อมูลไปรษณีย์<br>ตรวจกับลูกค้าอีกครั้ง ถ้าถูกต้องใช้ต่อได้'];
   }
   const phoneOk = p => /^0\d{8,9}$/.test(String(p || '').replace(/\D/g, ''));
   function missing(f) {
@@ -653,7 +669,7 @@
   function billsHtml() {
     const os = (S.thread && S.thread.orders) || []; if (!os.length) return '';
     const show = S.obAll === keyOf() ? os : os.slice(0, 2);
-    return `<div class="obills"><div class="ob-h">บิลของลูกค้าคนนี้ (${num(os.length)}) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>บิลของลูกค้าคนนี้</b><br>บิลที่สร้างจากหน้านี้ แก้ได้ตลอด ไม่จำกัดเวลา · ระบบเก็บประวัติก่อน / หลังแก้ และชื่อคนแก้ทุกครั้ง<br>ไม่รวมบิลจากโปรแกรมเปิดบิลเดิม (เลขที่ขึ้นต้น OD) ต้องแก้ในโปรแกรมนั้น</span></span>${os.length > 2 && show.length < os.length ? '<button type="button" class="lnk" id="obMore">ดูทั้งหมด</button>' : ''}</div>${show.map(o => `<div class="ob"><span><b>${esc(o.order_no)}</b><small>${esc(fmtWhen(o.at))}</small></span><b>${num(o.total)}</b><button type="button" class="wh-btn sm" data-edit-bill="${esc(o.order_no)}">แก้ไข</button></div>`).join('')}</div>`;
+    return `<div class="obills"><div class="ob-h">บิลที่สร้างจากหน้านี้ (${num(os.length)}) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>บิลที่สร้างจากหน้านี้</b><br>บิลของลูกค้าคนนี้ แก้ได้ตลอด ไม่จำกัดเวลา · ระบบเก็บประวัติก่อน / หลังแก้ และชื่อคนแก้ทุกครั้ง<br>ไม่รวมบิลจากโปรแกรมเปิดบิลเดิม (เลขที่ขึ้นต้น OD) ต้องแก้ในโปรแกรมนั้น</span></span>${os.length > 2 && show.length < os.length ? '<button type="button" class="lnk" id="obMore">ดูทั้งหมด</button>' : ''}</div>${show.map(o => `<div class="ob"><span><b>${esc(o.order_no)}</b><small>${esc(fmtWhen(o.at))}</small></span><b>${num(o.total)}</b><button type="button" class="wh-btn sm" data-edit-bill="${esc(o.order_no)}">แก้ไข</button></div>`).join('')}</div>`;
   }
   async function editBill(no) {
     if (!curThread() || S.busy) return;
@@ -898,7 +914,7 @@
   function syncForm(f) {
     if (!S.thread || f.done || f !== S.drafts[keyOf()]) return;
     const c = calc(f), of = $('of');
-    for (let n = 1; n <= 4; n++) { const el = of.querySelector(`.stp-h[data-step="${n}"]`); if (el) el.outerHTML = headHtml(f, n, c); }
+    for (let n = 1; n <= 4; n++) { const el = of.querySelector(`.stp-h[data-step="${n}"]`); if (!el) continue; const tmp = document.createElement('div'); tmp.innerHTML = headHtml(f, n, c); if (tmp.firstChild.outerHTML !== el.outerHTML) el.replaceWith(tmp.firstChild); }   // ไม่เปลี่ยน = ไม่วาดใหม่ การกดที่ค้างอยู่ไม่หลุด
     const set = (id, html) => { const el = $(id); if (el && el.innerHTML !== html) el.innerHTML = html; };
     if ($('fTotal')) $('fTotal').textContent = num(c.total);
     if ($('pHint')) { set('pHint', hintHtml(f, c)); $('pHint').classList.toggle('ed', !!f.priceEdited); }
@@ -918,13 +934,13 @@
     const draw = q => {
       if (!S.addr) return; last = q;
       const inZip = S.addr.byZip[f.zip] || [], hit = x => !q || x.sub.includes(q);
-      const a = inZip.filter(hit);
-      const b = q.length >= 2 ? S.addr.all.filter(x => x.zip !== f.zip && x.sub.includes(q)).sort((x, y) => (y.sub === q) - (x.sub === q) || y.sub.startsWith(q) - x.sub.startsWith(q)) : [];
+      const a = inZip.filter(hit), near = inZip.length ? inZip[0].prov : '';
+      const b = q.length >= 2 ? S.addr.all.filter(x => x.zip !== f.zip && x.sub.includes(q)).sort((x, y) => (y.sub === q) - (x.sub === q) || (y.prov === near) - (x.prov === near) || y.sub.startsWith(q) - x.sub.startsWith(q)) : [];
       const n = all ? a.length : Math.min(a.length, SUB_MAX); rows = [...a.slice(0, n), ...b.slice(0, a.length ? 5 : SUB_MAX)];
       const it = (x, i) => `<button type="button" class="ui-dd-item" role="option" tabindex="-1" data-i="${i}" aria-selected="${x.sub === f.sub && x.dist === f.dist && x.zip === f.zip}"><span>${esc(x.sub)}<small>${esc(x.dist)} · ${esc(x.prov)}${x.zip !== f.zip ? ' · ' + esc(x.zip) : ''}</small></span></button>`;
       let h = '';
-      if (a.length) h += `<div class="ui-dd-h">รหัส ${esc(f.zip)} (${num(a.length)} ตำบล)</div>` + rows.slice(0, n).map(it).join('') + (n < a.length ? `<button type="button" class="ui-dd-item more" tabindex="-1" data-all="1">ดูทั้งหมด ${num(a.length)} ตำบล</button>` : '');
-      if (rows.length > n) h += `<div class="ui-dd-h">${f.zip ? 'รหัสไปรษณีย์อื่น' : 'ตำบลที่ตรงกับคำค้น'}</div>` + rows.slice(n).map((x, i) => it(x, n + i)).join('');
+      if (a.length) h += `<div class="ui-dd-h">รหัส ${esc(f.zip)}${q ? '' : ` (${num(a.length)} ตำบล)`}</div>` + rows.slice(0, n).map(it).join('') + (n < a.length ? `<button type="button" class="ui-dd-item more" tabindex="-1" data-all="1">ดูทั้งหมด ${num(a.length)} ตำบล</button>` : '');
+      if (rows.length > n) h += `<div class="ui-dd-h">${f.zip ? 'รหัสไปรษณีย์อื่น' : 'ตำบลที่ตรงกับคำค้น'}</div>` + rows.slice(n).map((x, i) => it(x, n + i)).join('') + (b.length > rows.length - n ? `<div class="ui-dd-h">มีอีก ${num(b.length - rows.length + n)} ตำบล พิมพ์ชื่อเพิ่มเพื่อค้นหา</div>` : '');
       if (!rows.length) h = `<div class="ui-dd-h">${q ? 'ไม่มีในฐานข้อมูล ใช้ชื่อที่พิมพ์ได้ แล้วใส่อำเภอ จังหวัดเอง' : 'พิมพ์ชื่อตำบลเพื่อค้นหา'}</div>`;
       menu.innerHTML = h; if (at >= rows.length) at = -1; mark();
       document.querySelectorAll('.ui-dd.is-open').forEach(x => x !== box && x.classList.remove('is-open'));
@@ -936,7 +952,7 @@
     inp.onfocus = inp.onclick = () => { if (!box.classList.contains('is-open')) { all = false; draw(''); } };
     inp.oninput = () => {
       const q = cleanPlace('sub', inp.value); if (q === f.sub) return;
-      if (rowsOf(f).length) { f.dist = ''; f.prov = ''; $('fDist').value = ''; $('fProv').value = ''; }   // อำเภอ จังหวัดของตำบลเดิม ไม่ค้างไปกับตำบลใหม่
+      if (f.dist || f.prov) { f.dist = ''; f.prov = ''; $('fDist').value = ''; $('fProv').value = ''; }   // อำเภอ จังหวัดของตำบลเดิม ไม่ค้างไปกับตำบลใหม่
       f.sub = q; f.zipFill = false; at = -1; all = false;
       draw(q); syncForm(f);
     };
@@ -1001,7 +1017,7 @@
     bindTx('fName', 'name'); bindTx('fPhone', 'phone'); bindTx('fLine', 'line'); bindTx('fNote', 'note');
     // Enter = ไปช่องถัดไป (กรอกด้วยคีย์บอร์ดได้ตลอด)
     const order = ['fName', 'fPhone', 'fLine', 'fZip', 'fSub', 'fDist', 'fProv', 'fNote'];
-    order.forEach((id, i) => { const el = $(id); if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.defaultPrevented) { e.preventDefault(); const nx = $(order[i + 1]); if (nx) nx.focus(); } }); });
+    order.forEach((id, i) => { const el = $(id); if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter' && !(id === 'fSub' && $('subMenu').querySelector('.at') && $('subDd').classList.contains('is-open'))) { e.preventDefault(); const nx = $(order[i + 1]); if (nx) nx.focus(); } }); });
     const z = $('fZip'); if (z) z.oninput = () => {
       if (addrValid(f)) f.zipFill = true;   // ตำบลเดิมตรงกับรหัสเดิม → เปลี่ยนรหัสแล้วต้องเลือกใหม่ · ตำบลที่แอดมินเลือกข้ามรหัส / พิมพ์เอง → คงไว้
       f.zip = z.value.replace(/\D/g, '').slice(0, 5); if (z.value !== f.zip) z.value = f.zip;
@@ -1087,7 +1103,7 @@
 
   function applyAddress(a, rerender, from) {
     const f = draft();
-    Object.assign(f, { name: a.name || f.name, phone: a.phone || f.phone, line: a.line || f.line, zip: a.zip || f.zip, sub: a.sub, dist: a.dist, prov: a.prov });
+    Object.assign(f, { name: a.name || f.name, phone: a.phone || f.phone, line: a.line || f.line, zip: a.zip || f.zip, sub: a.sub, dist: a.dist, prov: a.prov, tail: a.tail || '', zipFill: false });
     f.autoFilledFrom = from || 'ในแชท'; f.pasteOpen = false;
     if (f.step < 3 && rerender) f.step = 3;
     lookupSoon(f, 0);
