@@ -1193,7 +1193,7 @@
 
   // ───── เมนู / ปุ่ม ─────
   function setView(v) {
-    S.view = v;
+    S.view = v; if (window.WHC) WHC.close();
     document.querySelectorAll('.wh-side a[data-view]').forEach(a => a.classList.toggle('on', a.dataset.view === v));
     document.querySelectorAll('.wh-page').forEach(p => p.classList.toggle('on', p.id === 'v-' + v));
     if ($('ldOv2')) $('ldOv2').classList.remove('on');   // กล่องของเมนูก่อนหน้า
@@ -1249,7 +1249,7 @@
     $('cutSave').onclick = () => { if ($('cut1').value) cuts.c1 = $('cut1').value; if ($('cut2').value) cuts.c2 = $('cut2').value; try { localStorage.setItem('wh_cuts', JSON.stringify(cuts)); } catch (e) {} $('roundCfg').classList.remove('on'); if (S.round !== 'c') setRound(S.round); };
     $('searchBtn').onclick = () => { S.sel.clear(); fillOptions(); applyFilters(); loadAll(true); };   // ใช้ช่วงเวลาที่ตั้ง + ดึงข้อมูลสดจากแพลตฟอร์ม
     $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.tk) { if (window.WHT && WHT.on !== b.dataset.tk) { WHT.show(b.dataset.tk, S.platform); render(); } return; }   // (2026-12-24) ติดตามพัสดุ = whtrack.js
+      if (b.dataset.tk) { if (window.WHC) WHC.close(); if (window.WHT && WHT.on !== b.dataset.tk) { WHT.show(b.dataset.tk, S.platform); render(); } return; }   // (2026-12-24) ติดตามพัสดุ = whtrack.js
       if (window.WHT && WHT.on) { WHT.hide(); if (b.dataset.tab === S.tab) { render(); return; } } else if (b.dataset.tab === S.tab) return; S.tab = b.dataset.tab; S.sel.clear(); showTab(); if (!fresh(S.tab)) loadAll(); };   // สลับแท็บ = ขึ้นทันทีจากที่โหลดไว้ · เก่าเกิน 5 นาที อัปเดตเบื้องหลัง
     $('tbody').onclick = e => { const cp = e.target.closest('[data-copy]'); if (cp) { e.stopPropagation(); copyText(cp.dataset.copy); return; } const rm = e.target.closest('button[data-rm]'); if (rm) { const o = S.rows.find(x => x.id === rm.dataset.rm); if (o) packMove(false, [o]); return; } const tr = e.target.closest('tr.pick'); if (!tr) return; const id = tr.dataset.id; if (S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); render(); };
     $('thead').onclick = e => { if (e.target.id !== 'chkAll') return; const can = S.rows.filter(o => !o.gone); if (S.sel.size === can.length) S.sel.clear(); else S.sel = new Set(can.map(o => o.id)); render(); };
