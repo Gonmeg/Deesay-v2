@@ -861,7 +861,7 @@
       <div class="fld"><label for="fLine">บ้านเลขที่ / หมู่ / ซอย / ถนน</label><input class="wh-in" id="fLine" value="${esc(f.line)}" autocomplete="off"></div>
       <div class="g2">
         <div class="fld"><label for="fZip">รหัสไปรษณีย์</label><input class="wh-in${zipBad(f) ? ' bad' : ''}" id="fZip" value="${esc(f.zip)}" inputmode="numeric" maxlength="5" autocomplete="off"></div>
-        <div class="fld"><label for="fSub">ตำบล / แขวง</label><div class="ui-dd sub-dd" id="subDd"><input class="wh-in" id="fSub" value="${esc(f.sub)}" placeholder="เลือก หรือพิมพ์ชื่อตำบล" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="subMenu"><div class="ui-dd-menu" id="subMenu" role="listbox"></div></div></div>
+        <div class="fld"><label for="fSub">ตำบล / แขวง</label><div class="ui-dd sub-dd" id="subDd"><input class="wh-in" id="fSub" value="${esc(f.sub)}" placeholder="เลือก / พิมพ์เอง" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="subMenu"><div class="ui-dd-menu" id="subMenu" role="listbox"></div></div></div>
         <div class="fld"><label for="fDist">อำเภอ / เขต</label><input class="wh-in" id="fDist" value="${esc(f.dist)}" autocomplete="off"></div>
         <div class="fld"><label for="fProv">จังหวัด</label><input class="wh-in${f.prov && !provOk(f) ? ' bad' : ''}" id="fProv" value="${esc(f.prov)}" autocomplete="off"></div>
       </div>
@@ -929,6 +929,8 @@
       menu.innerHTML = h; if (at >= rows.length) at = -1; mark();
       document.querySelectorAll('.ui-dd.is-open').forEach(x => x !== box && x.classList.remove('is-open'));
       box.classList.add('is-open'); inp.setAttribute('aria-expanded', 'true');
+      const of = $('of'), over = menu.getBoundingClientRect().bottom + 8 - of.getBoundingClientRect().bottom;   // รายการยาวเกินแผง → เลื่อนแผงให้เห็นรายการ
+      if (over > 0) of.scrollTop += Math.min(over, Math.max(0, inp.getBoundingClientRect().top - of.getBoundingClientRect().top - 32));
     };
     const pick = x => { Object.assign(f, { sub: x.sub, dist: x.dist, prov: x.prov, zipFill: false }); if (!/^\d{5}$/.test(f.zip)) f.zip = x.zip; fill(); close(); syncForm(f); };   // มีรหัสอยู่แล้ว = ไม่เปลี่ยนให้เอง (บอกใต้ช่อง)
     inp.onfocus = inp.onclick = () => { if (!box.classList.contains('is-open')) { all = false; draw(''); } };
@@ -939,12 +941,12 @@
       draw(q); syncForm(f);
     };
     inp.onblur = () => {   // พิมพ์ชื่อตำบลครบแล้วไปช่องอื่น → เติมอำเภอ จังหวัดให้ ถ้ามีที่เดียว
-      close();
+      close(); const was = f.dist + f.prov + f.zip;
       if (f.sub && !f.dist && !f.prov && S.addr) {
         let c = (S.addr.byZip[f.zip] || []).filter(x => x.sub === f.sub); if (!c.length) c = S.addr.all.filter(x => x.sub === f.sub);
         if (c.length && c.every(x => x.dist === c[0].dist && x.prov === c[0].prov)) { Object.assign(f, { dist: c[0].dist, prov: c[0].prov }); if (!f.zip && c.length === 1) f.zip = c[0].zip; }
       }
-      fill(); syncForm(f);
+      fill(); if (f.dist + f.prov + f.zip !== was) setTimeout(() => syncForm(f), 250);   // รอให้การกดที่ทำให้ออกจากช่องนี้เสร็จก่อน ไม่งั้นหัวขั้นตอนถูกวาดใหม่แล้วปุ่มไม่ติด
     };
     inp.onkeydown = e => {
       const open = box.classList.contains('is-open');
