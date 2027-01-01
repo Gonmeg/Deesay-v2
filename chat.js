@@ -850,7 +850,7 @@
       ${combos.length ? `<div class="sug">ชุดที่ขายบ่อย <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ชุดที่ขายบ่อย</b><br>ชุดสินค้าบน Facebook ที่มีสินค้าของ Ads นี้ เรียงตามจำนวนออเดอร์ 30 วันล่าสุด (ไม่รวมตัวแทน / Modern Trade) · กดแล้วใส่ตะกร้าทั้งชุดในราคาชุด · ของที่เพิ่มนอกชุดคิดราคาเต็ม</span></span> · <b>${esc(ad.product || '')}</b> (สินค้าใน Ads นี้)</div>
         <div class="qs">${combos.map(x => `<button type="button" data-combo="${esc(x.combo)}"><span>${esc(comboName(x.combo))}</span><b>${num(x.price)}</b></button>`).join('')}</div>` : ''}
       <div class="bk">${f.lines.length ? f.lines.map((l, i) => {
-        const p = S.prodBy[l.sku], kids = S.products.filter(x => x.parent === l.parent && x.status !== 'Discontinued');
+        const p = S.prodBy[l.sku], kids = shadesOf(l.parent);
         return `<div class="bl"><div class="bn"><b title="${esc(p ? p.name : '')}">${esc(p ? p.name : (S.parentName[l.parent] || l.parent))}</b>
           <small>${l.sku ? `${p && p.gift ? '<i class="gift">ของแถม</i> ' : ''}${p && p.status === 'Discontinued' ? '<i class="old">เลิกผลิต</i> ' : ''}${esc(l.sku)} · ${p && p.stock != null ? 'คงเหลือ ' + num(p.stock) : 'ไม่มีข้อมูลสต็อก'}` : `<span class="no">เลือกเฉด:</span> ${kids.map(k => `<button type="button" class="lnk" data-shade="${i}" data-sku="${esc(k.sku)}"${k.stock != null && k.stock <= 0 ? ' disabled title="หมด"' : ''}>${esc(k.name.replace(k.pname, '').trim() || k.sku)}</button>`).join(' · ')}`}</small></div>
           <div class="stq"><button type="button" data-q="${i}" data-d="-1" aria-label="ลดจำนวน">−</button><input data-qi="${i}" value="${l.qty}" inputmode="numeric" aria-label="จำนวน"><button type="button" data-q="${i}" data-d="1" aria-label="เพิ่มจำนวน">+</button></div>
@@ -1007,7 +1007,7 @@
       const cb = e.target.closest('[data-combo]'); if (cb) { addCombo(f, cb.dataset.combo); return; }
       const q = e.target.closest('[data-q]'); if (q) { const l = f.lines[q.dataset.q]; l.qty = Math.max(1, Math.min(999, l.qty + Number(q.dataset.d))); afterLines(f); return; }
       const rm = e.target.closest('[data-rm]'); if (rm) { f.lines.splice(Number(rm.dataset.rm), 1); afterLines(f); return; }
-      const shd = e.target.closest('[data-shade]'); if (shd) { if (shd.disabled) return; const l = f.lines[shd.dataset.shade]; l.sku = shd.dataset.sku; mergeLines(f); afterLines(f); return; }
+      const shd = e.target.closest('[data-shade]'); if (shd) { if (shd.disabled) return; pickShade(f, Number(shd.dataset.shade), shd.dataset.sku); mergeLines(f); afterLines(f); return; }
       const pay = e.target.closest('[data-pay]'); if (pay) { f.pay = pay.dataset.pay; f.payFrom = ''; renderForm(); return; }
       const oa = e.target.closest('[data-oa]'); if (oa) { const a = f.cust.addresses[oa.dataset.oa]; Object.assign(f, { name: a.name, line: a.line, sub: a.sub, dist: a.dist, prov: a.prov, zip: a.zip }); renderForm(); return; }
       const sp0 = e.target.closest('[data-slipmsg]'); if (sp0) { attachSlip(f, { action: 'from_chat', msg_id: Number(sp0.dataset.slipmsg), idx: Number(sp0.dataset.idx) }, sp0.dataset.src); return; }
@@ -1058,7 +1058,8 @@
   }
 
   // ───── ค้นหาสินค้า ─────
-  const nrm = s => String(s || '').toLowerCase().replace(/\s+/g, '');
+  const nrm = s => String(s || '').toLowerCase().replace(/[\s\u0e4c]+/g, '');   // ไม่สนช่องว่างและการันต์ (ลิปมาสก์ = ลิปมาส์ก)
+  const ALIAS = { DSTWB: 'ลิปทวิสท์ ลิปทวิสต์ twist', DSTWBSET: 'ลิปทวิสท์ ลิปทวิสต์ twist' };   // ชื่อที่แอดมินเรียก แต่ไม่มีในชื่อสินค้า
   function bindSearch(f) {
     const q = $('pQ'), list = $('pList'); if (!q) return;
     let hits = [], idx = 0;
@@ -1066,7 +1067,7 @@
       const k = nrm(q.value);
       if (!k) { list.classList.remove('on'); return; }
       const rank = p => (p.stock > 0 ? 0 : 2) + (p.status === 'Discontinued' ? 1 : 0);
-      hits = S.products.filter(p => nrm(p.name).includes(k) || nrm(p.pname).includes(k) || nrm(p.sku).includes(k)).sort((a, b) => rank(a) - rank(b) || a.sku.localeCompare(b.sku)).slice(0, 30);
+      hits = S.products.filter(p => nrm(p.name).includes(k) || nrm(p.pname).includes(k) || nrm(p.sku).includes(k) || nrm(ALIAS[p.parent]).includes(k)).sort((a, b) => rank(a) - rank(b) || a.sku.localeCompare(b.sku)).slice(0, 30);
       idx = hits.findIndex(p => !(p.stock <= 0)); if (idx < 0) idx = 0;
       list.innerHTML = `<div class="dl-h">พบ ${num(hits.length)} รายการ</div>` + (hits.length ? hits.map((p, i) => {
         const out = p.stock != null && p.stock <= 0;
@@ -1089,6 +1090,13 @@
     for (const l of f.lines) { const same = l.sku && out.find(x => x.sku === l.sku); if (same) same.qty = Math.min(999, same.qty + l.qty); else out.push(l); }
     f.lines = out;
   }
+  // (2027-01-01 เมฆแจ้ง) เฉดที่เลือกได้ = ทุกเฉดของสินค้านั้น รวมตัวที่สถานะ "เลิกผลิต" แต่ยังขายอยู่ (เช่น ทวิสท์ คุชชั่น) — เดิมตัดออก ชุดที่มีสินค้ากลุ่มนี้เลยไม่มีเฉดให้เลือก · หมดสต็อก = กดไม่ได้
+  const shadesOf = parent => S.products.filter(x => x.parent === parent);
+  // กดเฉด 1 ครั้ง = 1 ชิ้น (ชุด 2 ชิ้นเลือกคนละสีได้) · แถวที่ยังเลือกไม่ครบอยู่ที่เดิม กดซ้ำเฉดเดิม = เพิ่มจำนวนเฉดนั้น
+  function pickShade(f, i, sku) {
+    const l = f.lines[i]; if (!l || l.sku) return;
+    if (l.qty > 1) { l.qty--; f.lines.splice(i + 1, 0, { sku, parent: l.parent, qty: 1 }); } else l.sku = sku;
+  }
   const qtyOf = f => f.lines.reduce((n, l) => n + (Number(l.qty) || 0), 0);
   function afterLines(f, focusSearch) {
     // ชุดที่ถูกเอาของออกจนไม่ครบ = เลิกเป็นชุด (เพิ่มกลับทีหลังคิดราคาเต็ม ต้องกดเลือกชุดใหม่)
@@ -1104,7 +1112,7 @@
   function addCombo(f, combo) {
     for (const part of combo.split('+')) {
       const m = part.match(/^(.*)x(\d+)$/); if (!m) continue;
-      const kids = S.products.filter(x => x.parent === m[1] && x.status !== 'Discontinued');
+      const kids = shadesOf(m[1]);
       const only = kids.length === 1 ? kids[0].sku : null;
       f.lines.push({ sku: only, parent: m[1], qty: Number(m[2]) });
     }
