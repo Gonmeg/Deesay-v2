@@ -338,13 +338,13 @@
   const payOf = v => { v = String(v || ''); return /ปลายทาง|cod/i.test(v) ? 'cod' : v ? 'tr' : ''; };
   async function payMap(ids) {
     const m = {}; ids = [...new Set(ids)];
-    for (let i = 0; i < ids.length; i += 200) { const { data, error } = await DB().from('orders').select('order_id,payment_method').in('order_id', ids.slice(i, i + 200)); if (error) throw new Error(error.message); (data || []).forEach(r => { m[r.order_id] = r.payment_method; }); }
+    for (let i = 0; i < ids.length; i += 200) { const { data, error } = await DB().from('orders').select('order_id,payment_method,customer_name,phone').in('order_id', ids.slice(i, i + 200)); if (error) throw new Error(error.message); (data || []).forEach(r => { m[r.order_id] = r; }); }
     return m;
   }
   async function orders(d, force) {
     const [j, ns] = await Promise.all([get(d, force), nonSale().catch(() => ({})), products()]);
     const pm = await payMap((j.orders || []).map(o => o.id)).catch(() => ({}));   // ดึงไม่ได้ = ยังแสดงรายการ (ตัวกรอง COD / โอนเงินไม่มีผล)
-    return { names: { ...F.names }, orders: (j.orders || []).map(o => ({ id: o.id, shop: o.page || 'Facebook', st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: carFix(o.car) || 'Facebook (ไม่ระบุขนส่ง)', tracking: o.trk || '', pay: payOf(pm[o.id]), cod: payOf(pm[o.id]) === 'cod', ns: ns[o.page] || '', lines: [{ sku: o.sku, pname: o.page || 'Facebook' }] })) };
+    return { names: { ...F.names }, orders: (j.orders || []).map(o => { const r = pm[o.id] || {}, pay = payOf(r.payment_method); return { id: o.id, shop: o.page || 'Facebook', st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: carFix(o.car) || 'Facebook (ไม่ระบุขนส่ง)', tracking: o.trk || '', pay, cod: pay === 'cod', name: r.customer_name || '', phone: r.phone || '', ns: ns[o.page] || '', lines: [{ sku: o.sku, pname: o.page || 'Facebook' }] }; }) };
   }
   // หน้าสต็อกวันนี้ / สรุปการจัดส่ง
   const carFix = c => /thailand\s*post/i.test(String(c || '')) ? 'ส่งเอง' : c;   // (2026-12-02) Facebook: Thailand Post = ส่งเอง (คลังส่งเอง)
