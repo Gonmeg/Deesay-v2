@@ -338,9 +338,19 @@
   // (2026-11-27) แนบรูป (jpg / png / gif ไม่เกิน 5 MB) + อีโมจิ (เมฆขอ)
   S.cmp = {}; S.cmpImg = {}; S.sending = false; S.noteMode = false; S.qrImgs = {}; S.qr = [];
   const EMO = ['🙏', '😊', '🥰', '😍', '😘', '🤗', '😄', '😂', '😅', '🥺', '🙇‍♀️', '👍', '👌', '👇', '👉', '💖', '💕', '💜', '💙', '❤️', '✨', '🌸', '🎁', '🎉', '🔥', '⭐', '💯', '✅', '‼️', '❗', '🚚', '📦', '🛒', '💰', '💳', '📍', '📞', '⏰', '💄', '🧴'];
+  function commentAt() {   // เวลาข้อความอัตโนมัติล่าสุดที่เกิดจากคอมเมนต์ (เงื่อนไขเดียวกับป้ายในแชท)
+    const ms = (S.thread && S.thread.messages) || [];
+    for (let i = ms.length - 1; i >= 0; i--) {
+      const m = ms[i], d = new Date(m.at).getTime(); if (m.dir !== 'out' || m.app_id !== META_AUTO) continue;
+      if (!ms.some(x => x.dir === 'in' && new Date(x.at) <= d && d - new Date(x.at) < 600000)) return d;
+    }
+    return 0;
+  }
   function winOf(t, ad) {
     const now = Date.now(), lastIn = t.last_in_at ? new Date(t.last_in_at).getTime() : 0, left = lastIn + 864e5 - now;
     if (lastIn && left > 0) return { open: true, cls: left < 3600e3 ? 'warn' : '', txt: `ตอบได้อีก ${left >= 3600e3 ? Math.floor(left / 3600e3) + ' ชม. ' : ''}${Math.floor((left % 3600e3) / 60e3)} นาที` };
+    const cAt = commentAt();   // (2027-01-01) คอมเมนต์ใต้โพสต์ไม่เกิน 7 วัน → ให้ลองส่ง Facebook เป็นคนตัดสิน
+    if (cAt && now - cAt < 7 * 864e5) return { open: true, cls: 'warn', txt: `แชทจากคอมเมนต์ ลองส่งได้ถึง ${fmtWhen(new Date(cAt + 7 * 864e5).toISOString())} (ถ้า Facebook ไม่รับ ให้ตอบใน Business Suite)` };
     const adAt = ad && ad.at ? new Date(ad.at).getTime() : 0;
     if (lastIn && adAt && now - adAt < 7 * 864e5) return { open: true, cls: 'warn', txt: `แชทจาก Ads ตอบได้ถึง ${fmtWhen(new Date(adAt + 7 * 864e5).toISOString())} (ถ้า Meta ไม่รับ ให้ตอบใน Business Suite)` };
     return { open: false, cls: 'bad', txt: lastIn ? 'เกิน 24 ชม. หลังลูกค้าทักล่าสุดแล้ว — ตอบใน Business Suite (ปุ่ม "เปิดใน Facebook")' : 'ลูกค้ายังไม่ได้ทักเพจ — ส่งข้อความไม่ได้' };
