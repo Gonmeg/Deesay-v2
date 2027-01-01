@@ -1,4 +1,4 @@
-// fbup.js (2026-12-01) — หน้า Warehouse: Upload ไฟล์ Facebook (Export Orders) + Platform: Facebook ในเมนูออเดอร์วันนี้
+// fbup.js (2026-12-01) — หน้า Warehouse: Upload ไฟล์ Facebook (Export Orders) + Platform: Facebook ในเมนูคำสั่งซื้อ
 // น้องคลังอัปไฟล์ Export Orders (ไฟล์เดียวกับที่อัปยอดขายทุกวัน · อัปได้หลายไฟล์ต่อวัน เช่น รอบเที่ยง (1) + ที่เหลือของเมื่อวาน (2)) → ทำ 2 อย่างพร้อมกัน
 //   1) ยอดขาย: orders + sku_revenue + จับคู่ Promotion + upload_logs — วิธีคิดลอกจาก upload.html (ช่อง Facebook) ตัวเลขเท่ากับอัปจากหน้าอัปโหลด
 //      ถ้าแก้วิธีคิด Facebook ใน upload.html ต้องแก้ที่นี่ด้วย (ค้นคำว่า "ลอกจาก upload.html")
@@ -315,7 +315,7 @@
   async function del(id) {
     if (F.busy) return;
     const r = ((F.data || {}).log || []).find(x => String(x.id) === String(id)); if (!r) return;
-    const ok = await uiConfirm('ลบไฟล์ Facebook', { text: `${r.file || 'ไฟล์นี้'} · ${num(r.live)} ออเดอร์\nลบออกจากเมนูออเดอร์วันนี้ / สต็อกวันนี้ / สรุปการจัดส่ง\nออเดอร์ที่อยู่ในไฟล์อื่นของวันนี้ด้วยจะยังอยู่ · ยอดขายที่เข้าไปแล้วไม่ถูกลบ`, ok: 'ลบ', tone: 'bad' });
+    const ok = await uiConfirm('ลบไฟล์ Facebook', { text: `${r.file || 'ไฟล์นี้'} · ${num(r.live)} ออเดอร์\nลบออกจากเมนูคำสั่งซื้อ / สต็อกวันนี้ / สรุปการจัดส่ง\nออเดอร์ที่อยู่ในไฟล์อื่นของวันนี้ด้วยจะยังอยู่ · ยอดขายที่เข้าไปแล้วไม่ถูกลบ`, ok: 'ลบ', tone: 'bad' });
     if (!ok) return;
     F.busy = true; const st = $('fbUpSt');
     try { const n = await Auth.rpc('wh_fb_del', { p_batch: Number(id) }); st.textContent = `ลบไฟล์แล้ว · ${num(n)} ออเดอร์`; st.className = 'wh-sub ok'; delete F.cache[F.day]; await load(true); }
@@ -329,7 +329,7 @@
   const tsec = v => { if (!v) return 0; const d = new Date(String(v).replace(' ', 'T')); return isNaN(d) ? 0 : Math.floor(d.getTime() / 1000); };
   // ประวัติสำหรับตารางประวัติการ Upload (รวมกับ Lazada)
   const log = () => ((F.data || {}).log || []).map(r => ({ id: r.id, at: r.at, shop: 'Facebook', action: r.action, file: r.file, n: r.n, q: r.q, by: r.by, removed: r.removed, live: r.live }));
-  // เมนูออเดอร์วันนี้ (Platform: Facebook) · shop = ชื่อเพจ
+  // เมนูคำสั่งซื้อ (Platform: Facebook) · shop = ชื่อเพจ
   // (2026-12-14) pay = การชำระเงินตามไฟล์ที่อัป (orders.payment_method · ไฟล์เดียวกันเข้ายอดขาย): cod = เก็บเงินปลายทาง · tr = โอนเงิน · '' = ไม่มีข้อมูล
   //   ns = เพจที่ไม่ใช่เพจขาย (excluded_fb_subchannels) → หัวใบหยิบใช้ชื่อเพจ
   const payOf = v => { v = String(v || ''); return /ปลายทาง|cod/i.test(v) ? 'cod' : v ? 'tr' : ''; };

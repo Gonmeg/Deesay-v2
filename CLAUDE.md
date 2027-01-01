@@ -11,7 +11,7 @@
 * `dashboard.html` (~1 MB) หน้าหลัก รวมหลายหน้าไว้ในไฟล์เดียว (กำลังทยอยแยกโค้ดแต่ละหน้าออกเป็นไฟล์ .js) · `exec.html` = เปิด dashboard โหมดผู้บริหาร (`?app=exec`)
 * หน้าอื่น: `upload.html` อัปไฟล์ · `admin.html` · `health.html` (สถานะระบบ / Data Guard) · `login.html` · `shopee-callback.html` (รับรหัสเชื่อมร้าน Shopee) · `index.html` = พาไป dashboard
 * ส่วนกลาง: `ui.css` (สี ฟอนต์ ชิ้นส่วนกลาง ทุกหน้าใช้) · `ui.js` (tooltip ⓘ ปฏิทิน กล่องยืนยัน ตัวเลขพอดีการ์ด) · `sidebar.js` (เมนูซ้าย) · `auth.js` (ล็อกอิน + สิทธิ์ + `Auth.rpc`) · `config.js` (URL + anon key ของ Supabase เท่านั้น)
-* โค้ดแยกรายหน้า (โหลดตอนเปิดหน้านั้น): `sales.js` ภาพรวมยอดขาย · `kpi.js` `kpisales.js` `admtargets.js` เป้าหมาย KPI · `fbads.js` Facebook Ads · `ttapi.js` `ttcontent.js` TikTok · `shsys.js` Shopee · `supply.js` Supply Chain · `skudeep.js` เจาะสินค้า · `products.js` สินค้า & ราคา · `promo.js` Promotion + ค่าธรรมเนียมช่องทาง · `ordprofit.js` กำไรต่อคำสั่งซื้อ · `bizinsight.js` Business Insight · `invvalue.js` มูลค่าสินค้าคงคลัง
+* โค้ดแยกรายหน้า (โหลดตอนเปิดหน้านั้น): `sales.js` ภาพรวมยอดขาย · `kpi.js` `kpisales.js` `admtargets.js` เป้าหมาย KPI · `fbads.js` Facebook Ads · `ttapi.js` `ttcontent.js` TikTok · `shsys.js` Shopee · `supply.js` Supply Chain · `skudeep.js` เจาะสินค้า · `products.js` สินค้า & ราคา · `promo.js` Promotion + ค่าธรรมเนียมช่องทาง · `ordprofit.js` กำไรต่อคำสั่งซื้อ · `bizinsight.js` Business Insight · `invvalue.js` มูลค่าสินค้าคงคลัง · `home.js` หน้าแรก (ตัววาดหน้า ส่วนโหลดข้อมูล / ช่วงวันที่อยู่ dashboard.html)
 * ชื่อไฟล์ตัวพิมพ์เล็กทั้งหมด (GitHub Pages แยกตัวพิมพ์เล็ก-ใหญ่)
 * เลขเวอร์ชันไฟล์ (`?v=`) ระบบใส่ให้อัตโนมัติตอนเผยแพร่ (`.github/workflows/pages.yml` → `tests/stamp-versions.mjs` คิดจากเนื้อไฟล์) — ไม่ต้องเปลี่ยนเลขเอง และ push เฉพาะไฟล์ที่แก้ · ไฟล์ใหม่ให้เรียกแบบมี `?v=` เสมอ (เช่น `ใหม่.js?v=1`)
 * ทุกครั้งที่แก้ `dashboard.html` ให้ขยับ `data-build` (เช่น v2026.11.02-e → v2026.11.02-f / วันใหม่เริ่ม -a)
@@ -21,6 +21,9 @@
 
 * แก้เฉพาะที่ถูกขอ ไม่แก้อย่างอื่นเพิ่มเอง
 * ก่อน push ตรวจว่า script ใน HTML ไม่มี syntax error (`node -e` แยก `<script>` แล้ว `new vm.Script`)
+* (2026-12-27) **ด่านกติกา** `node tests/rules-check.mjs` — รันก่อน push ทุกครั้ง และ `pages.yml` รันซ้ำก่อนเผยแพร่ (ผิด = เว็บไม่อัปเดต) · หลัง push ดูให้แน่ใจว่างาน "เผยแพร่เว็บ" ผ่าน
+  * กัน: ฿ · "แอด" · คำภาษาพูดในรายการ · "สต๊อก" (ใช้ สต็อก) · ชื่อเมฆ · alert / confirm / prompt · รหัสลับ / ไฟล์ข้อมูล / รูปหน้าจอ · ข้อมูลที่เลิกใช้ / ไลบรารีไม่ล็อกเวอร์ชัน · แก้ dashboard.html ไม่ขยับ `data-build` — เตือน: คำทับศัพท์ภาษาไทย · คำว่า API ในหน้าที่ทีมเห็น · ตารางเลื่อนในกล่อง
+  * จุดเดิมอยู่ใน `tests/rules-baseline.json` (ไม่กัน) · แก้จุดเดิมแล้วรัน `--prune` · ห้ามเพิ่มจุดใหม่เข้าไฟล์นี้หรือผ่อนกติกาเองถ้าเมฆยังไม่โอเค · เมฆเจอคำภาษาพูดใหม่ ให้เพิ่มที่ `SPOKEN` ใน rules-check.mjs
 * (2026-12-03) **ด่านตรวจงาน 5 ด่าน** — แต่ละด่านใช้ agent ใหม่ที่ไม่ได้เขียนงานนั้น · ผู้เขียนยืนยันทุกข้อที่เจอเองก่อนแก้ · ข้อความส่งงานมีตารางผลตรวจ ด่านละ 1 บรรทัด (ผ่าน / เจออะไร แก้แล้ว / ไม่เกี่ยว)
   1. **ออกแบบก่อนลงมือ** (หน้าใหม่ / รื้อหน้า / เพิ่มกราฟ-ตาราง): ใช้ skill `dashboard-design:dashboard-layout` + `dashboard-design:data-display` วางโครง (ตอบคำถามอะไร ตัวเลขหลักกี่ตัว กราฟ / ตารางแบบไหน) + เทียบหน้าแบบเดียวกันของระบบจริงด้วย `ui-design-review:ui-compare` → ทำรูปหน้าจริง (ข้อมูลจำลอง) ให้เมฆเลือกก่อนเขียนโค้ดจริง
   2. **ตรวจโค้ด**: อ่าน diff + โค้ดฝั่ง Supabase ที่เกี่ยว (RPC / Edge Function / cron) หาบั๊ก ช่องโหว่สิทธิ์

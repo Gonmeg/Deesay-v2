@@ -10,7 +10,7 @@
   const CH_C = { TikTok: 'var(--ch-tiktok)', Facebook: 'var(--ch-facebook)', Shopee: 'var(--ch-shopee)', Lazada: 'var(--ch-lazada)', 'ตัวแทน': 'var(--ch-dealer)', 'Modern Trade': 'var(--ch-mt)' };
   const START = typeof SALES_DATA_START !== 'undefined' ? SALES_DATA_START : '2026-01-01';
   const PG = 10;   // รายการในแผงเกิน 10 แถว = แบ่งหน้า
-  const pager = (n, p, id) => n <= PG ? '' : `<div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:12.5px"><button type="button" class="btn btn-ghost" data-pg="${id}" data-p="${p - 1}" ${p <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span style="color:var(--text3)">หน้า ${p} / ${Math.ceil(n / PG)}</span><button type="button" class="btn btn-ghost" data-pg="${id}" data-p="${p + 1}" ${p >= Math.ceil(n / PG) ? 'disabled' : ''}>ถัดไป ›</button></div>`;
+  const pager = (n, p, id) => n <= PG ? '' : `<div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:13px"><button type="button" class="btn btn-ghost" data-pg="${id}" data-p="${p - 1}" ${p <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span style="color:var(--text3)">หน้า ${p} / ${Math.ceil(n / PG)}</span><button type="button" class="btn btn-ghost" data-pg="${id}" data-p="${p + 1}" ${p >= Math.ceil(n / PG) ? 'disabled' : ''}>ถัดไป ›</button></div>`;
   const pd = s => { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); };
   const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const add = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return iso(d); };
@@ -29,35 +29,35 @@
       .mc-wrap{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:16px;align-items:start;font-family:Sarabun,sans-serif}
       @media (max-width:1300px){.mc-wrap{grid-template-columns:minmax(0,1fr) 380px}}
       .mc-box{background:var(--bg2);box-shadow:var(--sh);border-radius:14px;padding:16px 18px}
-      .mc-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap} .mc-top h2{margin:0;font-size:21px;font-weight:700;min-width:150px;text-align:center}
+      .mc-top{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap} .mc-top h2{margin:0;font-size:20px;font-weight:700;min-width:150px;text-align:center}
       .mc-nav{border:0;background:var(--bg3);color:var(--text2);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:16px}
       .mc-nav:disabled{opacity:.35;cursor:default}
       .mc-lg{margin-left:auto;display:flex;gap:6px;align-items:center}
-      .mc-add{border:0;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer}
+      .mc-add{border:0;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:7px 12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
       .mc-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
       .mc-h{font-size:14px;color:var(--text3);text-align:center;padding:2px 0 4px}
       .mc-d{min-height:128px;border-radius:12px;background:var(--bg3);padding:9px 10px;display:flex;flex-direction:column;gap:5px;cursor:pointer;border:2px solid transparent;text-align:left;font:inherit;color:inherit;min-width:0}
       .mc-d:hover{border-color:var(--border)} .mc-d.out{visibility:hidden;cursor:default} .mc-d.sel{border-color:var(--accent)}
-      .mc-n{font-size:16px;font-weight:700;color:var(--text)} .mc-n small{color:var(--accent-text);font-size:12.5px;font-weight:600}
+      .mc-n{font-size:16px;font-weight:700;color:var(--text)} .mc-n small{color:var(--accent-text);font-size:13px;font-weight:600}
       .mc-s{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
       .mc-s .pt{color:var(--text3);font-weight:500} .mc-s .ui-chip{font-size:12px;padding:0 6px}
       .mc-c{display:block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
       .mc-lg .mc-c,.mc-p h4 .mc-c{display:inline-block}
       .mc-c.k{background:rgba(139,92,246,.15);color:#7c3aed} .mc-c.l{background:rgba(244,63,94,.14);color:#e11d48} .mc-c.e{background:rgba(245,158,11,.17);color:#b45309}
       body:not(.light-theme) .mc-c.k{color:#c4b5fd} body:not(.light-theme) .mc-c.l{color:#fda4af} body:not(.light-theme) .mc-c.e{color:#fcd34d}
-      .mc-more{font-size:12.5px;color:var(--text3)}
+      .mc-more{font-size:13px;color:var(--text3)}
       .mc-p h3{margin:0;font-size:20px;font-weight:700} .mc-p .sub{font-size:13px;color:var(--text3);margin:2px 0 10px}
-      .mc-big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums} .mc-p h4{font-size:15px;margin:20px 0 8px;font-weight:700;display:flex;gap:8px;align-items:center}
-      .mc-r{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;font-size:14.5px;padding:8px 0;border-bottom:1px solid var(--border)} .mc-r small{color:var(--text3)}
+      .mc-big{font-size:28px;font-weight:700;font-variant-numeric:tabular-nums} .mc-p h4{font-size:16px;margin:20px 0 8px;font-weight:700;display:flex;gap:8px;align-items:center}
+      .mc-r{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;font-size:14px;padding:8px 0;border-bottom:1px solid var(--border)} .mc-r small{color:var(--text3)}
       .mc-r .h{font-size:14px;font-weight:600} .mc-r.ck{cursor:pointer} .mc-r.ck:hover{background:var(--bg3)}
-      .mc-ch{display:grid;grid-template-columns:1fr auto 74px;gap:10px;align-items:center;font-size:14.5px;padding:7px 0;border-bottom:1px solid var(--border)}
+      .mc-ch{display:grid;grid-template-columns:1fr auto 74px;gap:10px;align-items:center;font-size:14px;padding:7px 0;border-bottom:1px solid var(--border)}
       .mc-ch .n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums} .mc-ch .ui-chip{justify-self:end}
       .mc-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
       .mc-bar{height:5px;border-radius:3px;background:var(--bg3);margin-top:4px;overflow:hidden} .mc-bar i{display:block;height:100%;border-radius:3px}
-      .mc-none{font-size:13.5px;color:var(--text3);padding:6px 0}
-      .mc-act{display:flex;gap:6px} .mc-act button{border:1px solid var(--border);background:var(--bg3);color:var(--text2);border-radius:6px;padding:2px 8px;font:inherit;font-size:12.5px;cursor:pointer}
+      .mc-none{font-size:14px;color:var(--text3);padding:6px 0}
+      .mc-act{display:flex;gap:6px} .mc-act button{border:1px solid var(--border);background:var(--bg3);color:var(--text2);border-radius:6px;padding:2px 8px;font:inherit;font-size:13px;cursor:pointer}
       .mc-sk{background:var(--bg3);border-radius:12px;min-height:128px;animation:mcPulse 1.2s ease-in-out infinite} @keyframes mcPulse{50%{opacity:.55}}
-      .mc-pick{position:relative} .mc-pick .ui-dd-menu{width:300px;max-height:none} .mc-pick input{width:100%;box-sizing:border-box;height:32px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--text);padding:0 10px;font:inherit;font-size:13.5px;margin-bottom:6px}
+      .mc-pick{position:relative} .mc-pick .ui-dd-menu{width:300px;max-height:none} .mc-pick input{width:100%;box-sizing:border-box;height:32px;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--text);padding:0 10px;font:inherit;font-size:14px;margin-bottom:6px}
       .mc-pick .lst{max-height:300px;overflow:auto}
       .mc-fm{display:grid;grid-template-columns:96px minmax(260px,1fr);gap:10px 12px;align-items:center;margin:14px 0 4px;font-size:14px}
       .mc-fm input,.mc-fm select,.mc-fm textarea{width:100%;box-sizing:border-box;border:1px solid var(--border);border-radius:8px;background:var(--bg3);color:var(--text);padding:7px 10px;font:inherit;font-size:14px}
@@ -159,7 +159,7 @@
     h += `<h4><span class="mc-c k">KOL</span> ${k.length ? f(k.length) + ' งาน' + (fut ? ' (แผน)' : '') : ''}${tip('งานในไฟล์ทีม KOL ตามวันโพสต์ · ตาม Channel แถบบน (ทุกช่องทาง = ทุก Platform ในไฟล์) · กดเพื่อดูแนวโน้มสินค้าที่ KOL ทำ')}</h4>`
       + (k.length ? k.slice((S.kp - 1) * PG, S.kp * PG).map(r => `<div class="mc-r${r.sku ? ' ck' : ''}" ${r.sku ? `data-sku="${esc(r.sku)}"` : ''}><span><span class="h">@${esc(r.h)}</span> <small>· ${esc(r.pf || '')} · ${esc(r.sku ? nm(r.sku) : r.p || '')}${r.t ? ' · ' + esc(r.t) : ''}</small></span><small>${esc(fut ? 'แผน' : r.pg || '—')}</small></div>`).join('') : '<div class="mc-none">ไม่มีงาน KOL</div>') + pager(k.length, S.kp, 'kol');
     const c = campsOn(d);
-    h += `<h4><span class="mc-c e">แคมเปญ</span>${X.canEdit ? ' <button type="button" class="mc-add" id="mcAddDay" style="margin-left:auto;padding:4px 10px;font-size:12.5px">+ เพิ่ม</button>' : ''}</h4>`
+    h += `<h4><span class="mc-c e">แคมเปญ</span>${X.canEdit ? ' <button type="button" class="mc-add" id="mcAddDay" style="margin-left:auto;padding:4px 10px;font-size:13px">+ เพิ่ม</button>' : ''}</h4>`
       + (c.length ? c.map(r => `<div class="mc-r"><span>${esc(r.n)} <small>· ${esc(r.ch || 'ทุกช่องทาง')} · ${dL(r.s)}${r.e !== r.s ? ' – ' + dL(r.e) : ''}${r.note ? ' · ' + esc(r.note) : ''}</small></span>${X.canEdit ? `<span class="mc-act"><button type="button" data-ed="${r.id}">แก้</button><button type="button" data-del="${r.id}">ลบ</button></span>` : ''}</div>`).join('') : '<div class="mc-none">ไม่มีแคมเปญ</div>');
     if (!fut && !isT) {
       const u = X.up[d] || [];

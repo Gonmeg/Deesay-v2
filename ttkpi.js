@@ -178,17 +178,17 @@
       #ttkpi-root:not([hidden]) { display:flex; flex-direction:column; gap:16px; }
       .ttk-kpi { grid-template-columns:repeat(5, minmax(0,1fr)) !important; }
       .ttk-kpi .ui-metric-d { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:6px; }
-      .ttk-kpi .ui-metric-d small { color:var(--text3); font-size:11.5px; }
+      .ttk-kpi .ui-metric-d small { color:var(--text3); font-size:12px; }
       .ttk-hd { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
-      .ttk-hd h2 { margin:0; font-size:15px; font-weight:700; display:flex; gap:6px; align-items:center; }
+      .ttk-hd h2 { margin:0; font-size:16px; font-weight:700; display:flex; gap:6px; align-items:center; }
       .ttk-tbl th, .ttk-tbl td { text-align:center !important; padding:9px 8px; }
       .ttk-tbl th.l, .ttk-tbl td.l { text-align:left !important; }
       .ttk-tbl th[data-k] { cursor:pointer; user-select:none; }
       #ttkClipTbl th { white-space:normal; line-height:1.3; }
       #ttkClipTbl th, #ttkClipTbl td { padding-left:6px; padding-right:6px; } #ttkClipTbl th:not(.l) { min-width:64px; }
-      .ttk-nc { display:inline-block; padding:1px 7px; border-radius:6px; background:var(--bg3); color:var(--text3); font-size:11.5px; white-space:nowrap; }
+      .ttk-nc { display:inline-block; padding:1px 7px; border-radius:6px; background:var(--bg3); color:var(--text3); font-size:12px; white-space:nowrap; }
       .ttk-clip { display:flex; gap:10px; align-items:center; }
-      .ttk-cr b { font-weight:600; } .ttk-cr small { display:block; color:var(--text3); font-size:11.5px; max-width:170px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .ttk-cr b { font-weight:600; } .ttk-cr small { display:block; color:var(--text3); font-size:12px; max-width:170px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .ttk-cov { position:relative; flex:none; width:36px; height:64px; border-radius:6px; background:var(--bg3); display:flex; align-items:center; justify-content:center; color:var(--text3); font-size:11px; }
       .ttk-cov img { width:100%; height:100%; object-fit:cover; border-radius:6px; display:block; }
       .ttk-pop { display:none; position:absolute; left:46px; top:-60px; width:150px; height:267px; border-radius:10px; overflow:hidden; box-shadow:var(--sh); z-index:30; background:var(--bg3); }
@@ -197,7 +197,7 @@
       .ttk-v { display:inline-block; padding:1px 8px; border-radius:6px; font-size:12px; font-weight:700; white-space:nowrap; }
       .ttk-v.up { background:var(--up-bg); color:var(--good); } .ttk-v.dn { background:var(--dn-bg); color:var(--bad); } .ttk-v.n { background:var(--bg3); color:var(--text2); }
       .ttk-dg { width:220px; max-width:220px; white-space:normal !important; }
-      .ttk-dg small { display:block; margin-top:3px; color:var(--text2); font-size:11.5px; line-height:1.45; }
+      .ttk-dg small { display:block; margin-top:3px; color:var(--text2); font-size:12px; line-height:1.45; }
       .ttk-empty { padding:28px; text-align:center; color:var(--text3); }
       .ttk-cols { position:relative; }
       .ttk-cols .ui-dd-menu { left:auto; right:0; min-width:240px; }
@@ -207,19 +207,19 @@
       .ttk-sum { display:grid; grid-template-columns:1fr 1.9fr; gap:14px; margin:4px 0 14px; }
       .ttk-sg { background:var(--bg); border-radius:10px; padding:12px 14px; }
       body.light-theme .ttk-sg { background:var(--bg3); }
-      .ttk-sg-h { display:flex; align-items:center; gap:6px; font-weight:700; font-size:13.5px; margin-bottom:10px; }
-      .ttk-sg-h small { margin-left:auto; font-weight:400; font-size:11.5px; color:var(--text3); }
+      .ttk-sg-h { display:flex; align-items:center; gap:6px; font-weight:700; font-size:14px; margin-bottom:10px; }
+      .ttk-sg-h small { margin-left:auto; font-weight:400; font-size:12px; color:var(--text3); }
       .ttk-sg-bar { display:flex; height:8px; border-radius:4px; overflow:hidden; background:var(--border); margin:8px 0 10px; }
       .ttk-sg-bar i { display:block; height:100%; }
       .ttk-sg-it { display:grid; gap:6px; }
       .ttk-sg-it .it { text-align:left; border:1px solid transparent; background:var(--bg2); border-radius:8px; padding:8px 10px; cursor:pointer; font:inherit; color:var(--text); display:flex; flex-direction:column; gap:1px; min-width:0; }
       .ttk-sg-it .it:hover { border-color:var(--accent); } .ttk-sg-it .it:focus-visible { outline:2px solid var(--accent); }
       .ttk-sg-it .it[aria-pressed="true"] { border-color:var(--accent); background:var(--accent-soft); }
-      .ttk-sg-it .l { display:flex; align-items:flex-start; gap:6px; font-size:12.5px; color:var(--text2); line-height:1.35; }
+      .ttk-sg-it .l { display:flex; align-items:flex-start; gap:6px; font-size:13px; color:var(--text2); line-height:1.35; }
       .ttk-sg-it .l i { margin-top:5px; } .ttk-sg-it b em { font-style:normal; font-size:12px; font-weight:500; color:var(--text3); }
       .ttk-sg-it .l i { width:8px; height:8px; border-radius:50%; flex:none; }
-      .ttk-sg-it b { font-size:22px; font-weight:700; line-height:1.25; }
-      .ttk-sg-it small { font-size:11.5px; color:var(--text3); line-height:1.4; }
+      .ttk-sg-it b { font-size:20px; font-weight:700; line-height:1.25; }
+      .ttk-sg-it small { font-size:12px; color:var(--text3); line-height:1.4; }
       .ttk-sum .g i, .ttk-sg-bar .g { background:var(--good); } .ttk-sum .r i, .ttk-sg-bar .r { background:var(--bad); }
       .ttk-sum .w i, .ttk-sg-bar .w { background:var(--warn, #d9a33a); } .ttk-sum .o i, .ttk-sg-bar .o { background:var(--text3); }
       .ttk-sum .n i, .ttk-sg-bar .n { background:var(--text3); opacity:.55; } .ttk-sum .x i, .ttk-sg-bar .x { background:var(--text3); opacity:.3; }
@@ -244,16 +244,16 @@
       #ttkClipTbl tbody tr.ttk-exp td { background:var(--accent-soft); padding:4px 14px 16px; }
       .ttk-exp-in { background:var(--bg2); border-radius:var(--r-md, 10px); padding:12px 14px; }
       .ttk-mets { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
-      .ttk-mets button { height:28px; padding:0 10px; border:1px solid var(--border); border-radius:14px; background:var(--bg2); color:var(--text2); font:inherit; font-size:12.5px; cursor:pointer; }
+      .ttk-mets button { height:28px; padding:0 10px; border:1px solid var(--border); border-radius:14px; background:var(--bg2); color:var(--text2); font:inherit; font-size:13px; cursor:pointer; }
       .ttk-mets button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-text); border-color:var(--accent); font-weight:600; }
-      .ttk-ft { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:6px; font-size:11.5px; font-weight:700; white-space:nowrap; }
+      .ttk-ft { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:6px; font-size:12px; font-weight:700; white-space:nowrap; }
       .ttk-ft.t { background:var(--dn-bg); color:var(--bad); } .ttk-ft.w { background:var(--bg3); color:var(--warn, #d9a33a); }
-      .ttk-fat-hd { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-weight:700; font-size:13.5px; }
+      .ttk-fat-hd { display:flex; align-items:center; gap:8px; margin-bottom:8px; font-weight:700; font-size:14px; }
       .ttk-mets button em { font-style:normal; font-size:11px; margin-left:6px; color:var(--text3); font-weight:600; }
       .ttk-mets button em.hit { color:var(--bad); } .ttk-mets .sep { width:1px; background:var(--border); margin:4px 4px; }
       .ttk-exp-note b.hit { color:var(--bad); }
       .ttk-v.wn { background:var(--bg3); color:var(--warn, #d9a33a); }
-      .ttk-q-c { width:120px; max-width:130px; white-space:normal !important; } .ttk-q-c small { display:block; margin-top:3px; color:var(--text2); font-size:11.5px; line-height:1.45; }
+      .ttk-q-c { width:120px; max-width:130px; white-space:normal !important; } .ttk-q-c small { display:block; margin-top:3px; color:var(--text2); font-size:12px; line-height:1.45; }
       .ttk-exp-note { font-size:12px; color:var(--text3); margin-top:6px; text-align:left; }
     `;
     document.head.appendChild(s);
@@ -282,13 +282,13 @@
       <section class="ui-metrics ttk-kpi" id="ttkKpi" style="min-height:206px"></section>
       <section class="card sa-panel"><div class="ttk-hd"><h2 id="ttkChTitle">&nbsp;</h2><div class="ui-legend" id="ttkLegend"></div></div><div class="chart-wrap" style="height:280px"><canvas id="ttkChart"></canvas></div></section>
       <section class="card sa-panel"><div class="ttk-hd"><h2>แยกตาม Campaign ${tip('เขียว / แดง = ดีกว่า / แย่กว่า baseline ของตัวชี้วัดนั้น · แถวรวมอยู่ท้ายตารางเสมอ')}</h2>
-        <div class="ui-dd ttk-cols" id="ttkColsDd"><button class="ui-dd-btn" type="button" onclick="ttKpi.ddToggle('ttkColsDd', event)">⚙ Metrics เพิ่มเติม <small id="ttkColsN"></small></button><div class="ui-dd-menu" id="ttkColsMenu"></div></div></div>
+        <div class="ui-dd ttk-cols" id="ttkColsDd"><button class="ui-dd-btn" type="button" onclick="ttKpi.ddToggle('ttkColsDd', event)"><i class="ui-ic ic-gear"></i> Metrics เพิ่มเติม <small id="ttkColsN"></small></button><div class="ui-dd-menu" id="ttkColsMenu"></div></div></div>
         <div class="table-wrap" style="overflow-x:auto"><table class="ui-table sa-tbl ttk-tbl" data-no-page data-no-sort id="ttkCampTbl"><tbody><tr><td class="ttk-empty">กำลังโหลด…</td></tr></tbody></table></div></section>
       <section class="card sa-panel"><div class="ttk-hd"><h2>แยกตามคลิป ${tip(`คลิปที่ใช้ใน ${TAB_NAME[tab]} ในช่วงที่เลือก · ชี้รูปปกเพื่อดูภาพใหญ่ · ผลประเมิน อ่านจากตัวชี้วัดหลักเทียบ baseline ตามลำดับ เห็นคลิป → ดูต่อ → กด → เข้าหน้าสินค้า → ใส่ตะกร้า → ซื้อ · คลิปที่ไม่มีลิงก์สินค้า (ไม่มีผู้เข้าหน้าสินค้าเลยในช่วงที่เลือก เช่น KOL ที่ยิงแบบ Video views) ประเมินจาก Hook rate → Hold rate → อัตราเข้าโปรไฟล์ (เข้าโปรไฟล์ ÷ Impression) แทน · อัตราเข้าโปรไฟล์เทียบกับ baseline ของคลิปไม่มีตะกร้าด้วยกัน · คลิปที่ Impression ไม่ถึง ${n0(MIN_IMP)} ยังไม่ตัดสิน`)}</h2>
         <div class="ttk-ctl"><input class="ttk-q" id="ttkQ" type="search" placeholder="ค้นหาชื่อคลิป / ครีเอเตอร์" oninput="ttKpi.search(this.value)">
           <div class="ui-dd ttk-fdd" id="ttkFDd"><button class="ui-dd-btn" type="button" onclick="ttKpi.ddToggle('ttkFDd', event)"><small>ผลประเมิน</small> <span id="ttkFLbl">ทั้งหมด</span></button><div class="ui-dd-menu" id="ttkFMenu"></div></div>
           <div class="ui-dd ttk-fdd" id="ttkQDd"><button class="ui-dd-btn" type="button" onclick="ttKpi.ddToggle('ttkQDd', event)"><small>แนวโน้มคลิป</small> <span id="ttkQLbl">ทั้งหมด</span></button><div class="ui-dd-menu" id="ttkQMenu"></div></div>
-          <span id="ttkClipN" style="color:var(--text3);font-size:12.5px"></span></div></div>
+          <span id="ttkClipN" style="color:var(--text3);font-size:13px"></span></div></div>
         <section class="ttk-sum" id="ttkClipSum" style="min-height:112px"></section>
         <div class="table-wrap" id="ttkClipWrap"><table class="ui-table sa-tbl ttk-tbl" data-no-page data-no-sort id="ttkClipTbl"><tbody><tr><td class="ttk-empty">กำลังโหลด…</td></tr></tbody></table></div><div id="ttkClipPager"></div></section>`;
   }

@@ -3,7 +3,7 @@
 //   1) shipping-<รหัส>-<วันที่>.xlsx = ค่าส่งรายพัสดุ (COD Amount, ค่าขนส่ง, COD Fee, Vat COD, ห่างไกล, Total) → flash_parcel
 //   2) cod-report-<รหัส>-<วันที่>.xlsx (แท็บ รายละเอียด) = ยอด COD ที่ Flash โอนเข้า → flash_cod
 // อัปไฟล์เดิมซ้ำ = ทับข้อมูลพัสดุเดิม (ยึดเลขพัสดุ) ไม่นับซ้ำ
-// จับคู่: เลขพัสดุ → ออเดอร์ Facebook (wh_fb_day) · พัสดุตีกลับ (Parcel Type = Return) → พัสดุขาไปที่ Order No. เดียวกัน · ออเดอร์ตีกลับ → รายการรับคืนจากชีทตีกลับ (fb_return_orders)
+// จับคู่: เลขพัสดุ → ออเดอร์ Facebook (wh_fb_day) · พัสดุตีกลับ (Parcel Type = Return) → พัสดุขาไปที่ Order No. เดียวกัน · ออเดอร์ตีกลับ → รายการรับคืนจากชีทตีกลับ (fb_return_orders) หรือหน้ารับสินค้าตีกลับ (wh_ret)
 // ข้อมูลทั้งหมดผ่าน RPC flash_put / flash_recon / flash_log_list (Supabase · สิทธิ์ wh_can_use)
 (function () {
   'use strict';
@@ -39,12 +39,21 @@
   }
   const SHIP = { pickup_date: 'วันที่รับงาน', acct: 'รหัส', tracking: 'tracking', order_no: 'order no.', parcel_type: 'parcel type', recipient: 'ผู้รับ', cod_amount: 'cod amount', freight: 'ค่าขนส่ง', remote: 'ห่างไกล', insurance: 'ประกัน', box_shield: 'box shield', ontime: 'ontime', happy_return: 'happy return', fuel: 'ค่าน้ำมัน', cod_fee: 'cod fee', vat_cod: 'vat cod', oversize: 'oversize', return_fee: 'ค่าตีกลับ', ppod_fee: 'ppod fee', total: 'total', remark: 'remark 1' };
   const CODF = { acct: 'id ผู้ส่ง', tracking: 'เลขพัสดุ', order_no: 'order no.', pickup_date: 'pick up time', dest_date: 'destination date', transfer_date: 'วันที่โอน cod', cod: 'cod' };
-  const NUMK = new Set(['cod_amount', 'freight', 'remote', 'insurance', 'box_shield', 'ontime', 'happy_return', 'fuel', 'cod_fee', 'vat_cod', 'oversize', 'return_fee', 'ppod_fee', 'total', 'cod']);
-  const DATEK = new Set(['pickup_date', 'dest_date', 'transfer_date']);
+  // ไฟล์ฟ้าใส (ส่งผ่านระบบรวมขนส่ง ไม่มีรหัสบัญชี Flash ในไฟล์) · Export Shipping (ค่าส่งรายพัสดุ) + COD Export (ยอดเก็บเงินปลายทางที่ยืนยันแล้ว) → เก็บเป็นรหัส "ฟ้าใส"
+  const SHIP_FS = { carrier: 'ขนส่ง', tracking: 'หมายเลขพัสดุ', order_no: 'หมายเลขคำสั่งซื้อ', recipient: 'ผู้รับ', status: 'สถานะการจัดส่ง', cod_amount: 'ยอดเงิน cod', cod_fee: 'ค่าธรรมเนียม cod', remote: 'ค่าธรรมเนียมพื้นที่ห่างไกล', tourist: 'ค่าธรรมเนียมพื้นที่ท่องเที่ยว', insurance: 'ค่าประกันสินค้า', freight: 'ค่าจัดส่งจริง', return_fee: 'ราคาตีกลับ', total: 'ค่าจัดส่งจริงทั้งหมด', pickup_date: 'วันที่จัดส่ง', created: 'วันที่สร้างหมายเลขพัสดุ', remark: 'สินค้า' };
+  const COD_FS = { carrier: 'ขนส่ง', transfer_date: 'วันที่ยืนยัน', pickup_date: 'วันที่สร้าง', tracking: 'หมายเลขพัสดุ', cod: 'ยอดเก็บเงินปลายทาง' };
+  const fsAcct = c => /flash/i.test(c || '') || !c ? 'ฟ้าใส' : 'ฟ้าใส · ' + c;
+  const postFsShip = o => { o.acct = fsAcct(o.carrier); o.remote = (o.remote || 0) + (o.tourist || 0); if (!o.pickup_date) o.pickup_date = o.created;
+    o.parcel_type = /return|ตีกลับ|ส่งคืน/i.test(o.status || '') ? 'ตีกลับ' : 'Pick Up'; ['carrier', 'tourist', 'created', 'status'].forEach(k => delete o[k]); };
+  const postFsCod = o => { o.acct = fsAcct(o.carrier); delete o.carrier; };
+  const NUMK = new Set(['tourist', 'cod_amount', 'freight', 'remote', 'insurance', 'box_shield', 'ontime', 'happy_return', 'fuel', 'cod_fee', 'vat_cod', 'oversize', 'return_fee', 'ppod_fee', 'total', 'cod']);
+  const DATEK = new Set(['pickup_date', 'dest_date', 'transfer_date', 'created']);
+  const FMTS = [['ship', SHIP, ['tracking', 'cod amount', 'ค่าขนส่ง', 'total']], ['cod', CODF, ['เลขพัสดุ', 'วันที่โอน cod', 'cod']],
+    ['ship', SHIP_FS, ['หมายเลขพัสดุ', 'ยอดเงิน cod', 'ค่าจัดส่งจริงทั้งหมด'], postFsShip], ['cod', COD_FS, ['หมายเลขพัสดุ', 'ยอดเก็บเงินปลายทาง', 'วันที่ยืนยัน'], postFsCod]];
   function parseBook(wb) {
     for (const name of wb.SheetNames) {
       const aoa = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '', raw: true });
-      for (const [kind, map, need] of [['ship', SHIP, ['tracking', 'cod amount', 'ค่าขนส่ง', 'total']], ['cod', CODF, ['เลขพัสดุ', 'วันที่โอน cod', 'cod']]]) {
+      for (const [kind, map, need, post] of FMTS) {
         const hi = findHead(aoa, need); if (hi < 0) continue;
         const h = aoa[hi].map(norm), idx = {}; Object.entries(map).forEach(([k, lab]) => { const j = h.indexOf(lab); if (j >= 0) idx[k] = j; });
         if (kind === 'ship' && idx.pickup_date == null) continue;
@@ -52,6 +61,7 @@
         aoa.slice(hi + 1).forEach(r => {
           const o = {}; Object.entries(idx).forEach(([k, j]) => { const v = r[j]; o[k] = NUMK.has(k) ? numv(v) : DATEK.has(k) ? toDate(v) : String(v ?? '').trim(); });
           if (!o.tracking || !/^[A-Z0-9-]{8,}$/i.test(o.tracking)) return;
+          if (post) post(o);
           if (kind === 'ship' && !o.pickup_date) return;
           rows.push(o);
         });
@@ -66,7 +76,7 @@
       for (const f of files) {
         st.textContent = `กำลังอ่าน ${f.name}…`;
         let p; try { p = parseBook(XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true })); } catch (e) { p = null; }
-        if (!p) { bad = true; msgs.push(`${f.name}: ไม่ใช่ไฟล์ค่าส่ง (shipping) หรือไฟล์ยอด COD (cod-report) ของ Flash`); continue; }
+        if (!p) { bad = true; msgs.push(`${f.name}: ไม่ใช่ไฟล์ Flash ที่ระบบรู้จัก (shipping / cod-report ของ Deesay หรือ Export Shipping / COD Export ของฟ้าใส)`); continue; }
         st.textContent = `กำลังบันทึก ${f.name} (${n0(p.rows.length)} รายการ)…`;
         let r = null, done = 0;
         try { for (let i = 0; i < p.rows.length; i += 2000) { r = await Auth.rpc('flash_put', { p_kind: p.kind, p_rows: p.rows.slice(i, i + 2000), p_file: f.name, p_batch: r ? r.batch : null }); done = Math.min(p.rows.length, i + 2000); } }   // ไฟล์ใหญ่ส่งทีละ 2,000 แถว รวมเป็นไฟล์เดียวในประวัติ
@@ -85,10 +95,10 @@
     r.cod = !r.ret && Number(r.cod_amount) > 0; r.age = ageOf(r.pickup_date);
     if (r.ret) r.st = 'rp';                                           // พัสดุตีกลับ (ขากลับ)
     else if (r.got != null) r.st = Math.abs(Number(r.got) - Number(r.cod_amount)) > 0.009 ? 'diff' : 'ok';
-    else if (r.ret_tracking || r.stock_tab) r.st = 'ret';            // ขาไปที่ Flash ส่งคืน หรือรับคืนเข้าสต็อกแล้ว (ชีทตีกลับ) = ไม่ต้องตามเงิน
+    else if (r.ret_tracking || r.stock_tab || r.parcel_type === 'ตีกลับ') r.st = 'ret';            // ขาไปที่ Flash ส่งคืน หรือรับคืนแล้ว (ชีทตีกลับ / หน้ารับสินค้าตีกลับ) = ไม่ต้องตามเงิน
     else if (!r.cod) r.st = 'nocod';
     else r.st = r.age > LATE ? 'late' : 'wait';
-    r.follow = r.st === 'late' || r.st === 'diff' || (r.st === 'ret' && !r.stock_tab);   // Flash ส่งคืนแล้วแต่ร้านยังไม่ได้รับของ (ไม่อยู่ในชีทตีกลับ) = ยังต้องตาม
+    r.follow = r.st === 'diff' || (!r.claim && (r.st === 'late' || (r.st === 'ret' && !r.stock_tab)));   // Flash ส่งคืนแล้วแต่ร้านยังไม่ได้รับของ (ไม่อยู่ในชีทตีกลับ / หน้ารับสินค้าตีกลับ) = ยังต้องตาม · อยู่ในรายการเคลมแล้ว = ตามที่หน้ารับสินค้าตีกลับ
     return r;
   }
   const PILL = r => ({
@@ -96,7 +106,7 @@
     diff: `<span class="wh-pill bad">ยอดเข้าไม่ตรง ${Number(r.got) - Number(r.cod_amount) > 0 ? '+' : '−'}${n0(Math.abs(Number(r.got) - Number(r.cod_amount)))}</span>`,
     late: `<span class="wh-pill bad">ยังไม่เข้า · ${r.age} วัน</span>`,
     wait: `<span class="wh-pill">ยังไม่เข้า · ${r.age} วัน</span>`,
-    ret: `<span class="wh-pill ${r.stock_tab ? 'cod' : 'bad'}">${r.stock_tab ? 'ตีกลับ' : 'ตีกลับ · ยังไม่ได้รับของ'}</span><div class="wh-sub ell" title="${[r.ret_date ? 'Flash ส่งคืน ' + thd(r.ret_date) : '', r.stock_tab ? 'รับเข้าสต็อกแล้ว' : 'ยังไม่อยู่ในชีทตีกลับ'].filter(Boolean).join(' · ')}">${[r.ret_date ? 'Flash ส่งคืน ' + thd(r.ret_date) : '', r.stock_tab ? 'รับเข้าสต็อกแล้ว' : 'ยังไม่อยู่ในชีทตีกลับ'].filter(Boolean).join(' · ')}</div>`,
+    ret: `<span class="wh-pill ${r.stock_tab || r.claim ? 'cod' : 'bad'}">${r.stock_tab || r.claim ? 'ตีกลับ' : 'ตีกลับ · ยังไม่ได้รับของ'}</span><div class="wh-sub ell" title="${[r.ret_date ? 'Flash ส่งคืน ' + thd(r.ret_date) : '', r.stock_tab ? 'บันทึกรับคืนแล้ว' : r.claim ? 'อยู่ในรายการเคลม' : 'ยังไม่บันทึกรับคืน'].filter(Boolean).join(' · ')}">${[r.ret_date ? 'Flash ส่งคืน ' + thd(r.ret_date) : '', r.stock_tab ? 'บันทึกรับคืนแล้ว' : r.claim ? 'อยู่ในรายการเคลม' : 'ยังไม่บันทึกรับคืน'].filter(Boolean).join(' · ')}</div>`,
     rp: `<span class="wh-pill cod">พัสดุตีกลับ</span><div class="wh-sub">${r.orig_tracking ? 'ขาไป <span class="mono">' + esc(r.orig_tracking) + '</span>' : 'ไม่พบพัสดุขาไป'}</div>`,
     nocod: '<span class="wh-pill">ไม่เก็บเงินปลายทาง</span>',
   })[r.st];
@@ -194,22 +204,27 @@
     [...$('codPgSize').children].forEach(b => b.classList.toggle('on', Number(b.dataset.v) === C.size));
   }
   // ───── โน้ตรายพัสดุ (ทีมเห็นร่วมกัน · flash_note) ─────
-  const NOTE = { lost: 'สูญหาย', not_ours: 'ตีกลับไม่ใช่ของร้าน', claim: 'รอเคลม', other: 'อื่น ๆ' };
-  const noteHtml = r => r.note_kind
+  const NOTE = { lost: 'สูญหาย', not_ours: 'ตีกลับไม่ใช่ของร้าน', claim: 'รอเคลม', other: 'อื่น ๆ' };   // เรื่องเคลมย้ายไปหน้ารับสินค้าตีกลับ
+  const CLM = { open: ['รอเคลม', 'cod'], paid: ['ได้รับยอดเคลมแล้ว', 'good'], reject: ['เคลมไม่ได้', ''] };
+  const noteHtml = r => r.claim   // เคลมอยู่ที่หน้ารับสินค้าตีกลับที่เดียว ที่นี่แสดงสถานะ
+    ? `<span class="wh-pill ${CLM[r.claim][1]}">${CLM[r.claim][0]}</span><button class="wh-link" type="button" data-claim="${esc(r.tracking)}" style="display:block;margin-top:2px">แสดงรายการเคลม</button>${r.note ? `<button class="cod-nt on" type="button" data-nt="${esc(r.tracking)}" title="${esc(r.note)}"><span class="wh-sub ell">${esc(r.note)}</span></button>` : ''}`
+    : r.note_kind
     ? `<button class="cod-nt on" type="button" data-nt="${esc(r.tracking)}" title="${esc((r.note ? r.note + ' · ' : '') + String(r.note_by || '').split('@')[0] + (r.note_at ? ' · ' + thd(ymd(new Date(r.note_at))) : ''))}"><span class="wh-pill${r.note_kind === 'lost' ? ' bad' : r.note_kind === 'claim' ? ' cod' : ''}">${NOTE[r.note_kind]}</span>${r.note ? `<span class="wh-sub ell">${esc(r.note)}</span>` : ''}</button>`
     : `<button class="wh-btn sm" type="button" data-nt="${esc(r.tracking)}">+ โน้ต</button>`;
+  const goRet = tr => { C.loaded = false; WHRET.open(tr); };   // กลับมาหน้านี้ = โหลดใหม่ ให้เห็นสถานะเคลมล่าสุด
   function noteDlg(tr) {
-    const r = (C.rows || []).find(x => x.tracking === tr); if (!r) return; let k = r.note_kind || '';
+    const r = (C.rows || []).find(x => x.tracking === tr); if (!r) return; let k = r.note_kind || 'other';
     $('dlg').innerHTML = `<h2>โน้ตพัสดุ</h2><div class="s"><span class="mono">${esc(r.tracking)}</span>${r.order_id ? ' · ' + esc(r.order_id) : ''} · รับงาน ${thd(r.pickup_date)}${r.cod ? ' · COD ' + n0(r.cod_amount) : ''}</div>
-      <div class="wh-seg" id="ntK">${Object.entries(NOTE).map(([v, l]) => `<button type="button" data-v="${v}" class="${k === v ? 'on' : ''}">${l}</button>`).join('')}</div>
-      <textarea class="wh-in" id="ntTx" rows="3" maxlength="500" placeholder="รายละเอียด เช่น เลขเคส Flash / วันที่แจ้งเคลม" style="height:auto;margin:12px 0;padding:8px 10px;resize:vertical;font-family:inherit;font-weight:400">${esc(r.note || '')}</textarea>
+      ${r.order_id ? '<div class="wh-note" style="display:flex;align-items:center;gap:12px;margin:0 0 4px"><span>พัสดุสูญหาย ชำรุด หรือได้รับสินค้าไม่ถูกต้อง บันทึกที่หน้ารับสินค้าตีกลับ</span><button class="wh-btn" id="ntGo" type="button" style="margin-left:auto;white-space:nowrap">ส่งเข้ารายการเคลม</button></div>' : `<div class="wh-seg" id="ntK">${Object.entries(NOTE).filter(([v]) => v === 'lost' || v === 'other' || v === k).map(([v, l]) => `<button type="button" data-v="${v}" class="${k === v ? 'on' : ''}">${l}</button>`).join('')}</div>`}
+      <textarea class="wh-in" id="ntTx" rows="3" maxlength="500" placeholder="หมายเหตุอื่นที่ให้ทีมเห็นร่วมกัน" style="height:auto;margin:12px 0;padding:8px 10px;resize:vertical;font-family:inherit;font-weight:400">${esc(r.note || '')}</textarea>
       <div class="wh-sub" id="ntSt" style="margin-bottom:10px"></div>
       <div class="wh-act">${r.note_kind ? '<button class="wh-btn" id="ntDel" type="button" style="margin-right:auto">ลบโน้ต</button>' : ''}<button class="wh-btn" id="ntX" type="button">ยกเลิก</button><button class="wh-btn pri" id="ntOk" type="button">บันทึก</button></div>`;
     $('dlg').classList.remove('wide'); $('ov').classList.add('on');
     const close = () => $('ov').classList.remove('on');
-    $('ntK').onclick = e => { const b = e.target.closest('button'); if (!b) return; k = b.dataset.v; [...$('ntK').children].forEach(x => x.classList.toggle('on', x === b)); };
+    if ($('ntK')) $('ntK').onclick = e => { const b = e.target.closest('button'); if (!b) return; k = b.dataset.v; [...$('ntK').children].forEach(x => x.classList.toggle('on', x === b)); };
+    if ($('ntGo')) $('ntGo').onclick = () => { close(); goRet(tr); };
     const save = async kind => {
-      if (kind && !k) { $('ntSt').textContent = 'เลือกประเภทโน้ตก่อน'; return; }
+      if (kind && k === 'other' && !$('ntTx').value.trim()) { $('ntSt').textContent = 'กรอกหมายเหตุก่อนบันทึก'; $('ntTx').focus(); return; }
       $('ntSt').textContent = 'กำลังบันทึก…'; const bs = [...$('dlg').querySelectorAll('.wh-act button')]; bs.forEach(b => b.disabled = true);
       try { const n = await Auth.rpc('flash_note_set', { p_tracking: tr, p_kind: kind ? k : null, p_note: $('ntTx').value });
         Object.assign(r, n ? { note_kind: n.kind, note: n.note, note_by: n.by_email, note_at: n.at } : { note_kind: null, note: null, note_by: null, note_at: null }); close(); renderList(); }
@@ -220,8 +235,8 @@
   const ST_TX = { ok: 'เงินเข้าแล้ว', diff: 'ยอดเข้าไม่ตรง', late: 'ยังไม่เข้า (ค้างเกิน ' + LATE + ' วัน)', wait: 'ยังไม่เข้า', ret: 'ตีกลับ', retw: 'ตีกลับ · ยังไม่ได้รับของ', rp: 'พัสดุตีกลับ (ขากลับ)', nocod: 'ไม่เก็บเงินปลายทาง' };
   function download() {
     const L = curList(); if (!L.length) return;
-    const aoa = [['วันที่รับงาน', 'เลขพัสดุ', 'Order No. (Flash)', 'เลขคำสั่งซื้อ', 'เพจ', 'Parcel Type', 'สินค้า', 'COD', 'เงินเข้า', 'วันที่โอน', 'สถานะ', 'ค้าง (วัน)', 'พัสดุตีกลับ / ขาไป', 'รับเข้าสต็อก (ชีทตีกลับ)', 'โน้ต', 'รายละเอียดโน้ต', 'ค่าขนส่ง', 'COD Fee', 'ห่างไกล', 'VAT COD', 'อื่น ๆ', 'ค่าส่งรวม']];
-    L.forEach(r => aoa.push([r.pickup_date, r.tracking, r.order_no || '', r.order_id || '', r.page || '', r.parcel_type || '', r.remark || '', +r.cod_amount, r.got != null ? +r.got : '', r.transfer_date || '', ST_TX[r.st === 'ret' && !r.stock_tab ? 'retw' : r.st], r.st === 'late' || r.st === 'wait' ? r.age : '', r.ret ? r.orig_tracking || '' : r.ret_tracking || '', r.stock_tab || '', r.note_kind ? NOTE[r.note_kind] : '', r.note || '', +r.freight, +r.cod_fee, +r.remote, +r.vat_cod, +r.other_fee + +r.return_fee, +r.total]));
+    const aoa = [['วันที่รับงาน', 'เลขพัสดุ', 'Order No. (Flash)', 'เลขคำสั่งซื้อ', 'เพจ', 'Parcel Type', 'สินค้า', 'COD', 'เงินเข้า', 'วันที่โอน', 'สถานะ', 'ค้าง (วัน)', 'พัสดุตีกลับ / ขาไป', 'แหล่งที่บันทึกรับคืน', 'เคลม', 'โน้ต', 'รายละเอียดโน้ต', 'ค่าขนส่ง', 'COD Fee', 'ห่างไกล', 'VAT COD', 'อื่น ๆ', 'ค่าส่งรวม']];
+    L.forEach(r => aoa.push([r.pickup_date, r.tracking, r.order_no || '', r.order_id || '', r.page || '', r.parcel_type || '', r.remark || '', +r.cod_amount, r.got != null ? +r.got : '', r.transfer_date || '', ST_TX[r.st === 'ret' && !r.stock_tab && !r.claim ? 'retw' : r.st], r.st === 'late' || r.st === 'wait' ? r.age : '', r.ret ? r.orig_tracking || '' : r.ret_tracking || '', r.stock_tab || '', r.claim ? CLM[r.claim][0] : '', r.note_kind ? NOTE[r.note_kind] : '', r.note || '', +r.freight, +r.cod_fee, +r.remote, +r.vat_cod, +r.other_fee + +r.return_fee, +r.total]));
     const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'data');
     XLSX.writeFile(wb, `กระทบยอดCOD_Flash_${(FLT.find(x => x[0] === C.flt) || FLT[0])[1]}_${C.from}_${C.to}.xlsx`);
   }
@@ -246,7 +261,7 @@
     $('codXls').onclick = download;
     $('codAcct').onclick = e => { const b = e.target.closest('button'); if (!b || b.dataset.v === C.acct) return; C.acct = b.dataset.v; applyAcct(); };
     $('codTab').onclick = e => { const b = e.target.closest('button'); if (!b) return; const v = b.dataset.v; [...$('codTab').children].forEach(x => x.classList.toggle('on', x === b)); document.querySelectorAll('#v-cod .cod-pane, #v-cod .cod-ti').forEach(x => { x.hidden = x.dataset.p !== v; }); };
-    $('codListB').onclick = e => { const b = e.target.closest('[data-nt]'); if (b) noteDlg(b.dataset.nt); };
+    $('codListB').onclick = e => { const b = e.target.closest('[data-nt]'); if (b) noteDlg(b.dataset.nt); const c = e.target.closest('[data-claim]'); if (c) goRet(c.dataset.claim); };
     document.querySelector('#v-cod .wh-kp').onclick = e => { const g = e.target.closest('[data-go]'); if (!g) return; C.flt = g.dataset.go; C.page = 1; renderList(); $('codListCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     if (window.UI && UI.enhanceDates) UI.enhanceDates($('v-cod'));
   }

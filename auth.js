@@ -47,19 +47,29 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
 // (2026-12-04) ป๊อปอัป "กำลังโหลดข้อมูล…" ใช้ทุกหน้า (ทุกหน้าโหลด auth.js) — นับคำขอไปฐานข้อมูล (ตาราง / RPC / Edge Function / ไฟล์) ที่ผู้ใช้เป็นคนเริ่ม
 //   = 15 วินาทีแรกหลังเปิดหน้า หรือภายใน 2 วินาทีหลังกด / พิมพ์ / เลือก · งานอัปเดตเบื้องหลัง (ทุก 1–5 นาที) ไม่ขึ้น
 //   (2026-12-22) เปิดหน้า / กดเมนู = ขึ้นแทบทันที (0.15 วิ) รวมช่วงเช็คสิทธิ์ + โหลดไฟล์โค้ดของหน้า · ออกไปหน้าไฟล์อื่น = ขึ้นเลย (เดิมหน้าค้างนิ่ง 0.4–1.3 วิ ก่อนขึ้น)
+//   (2026-12-23) ปุ่ม "ค้นหา" = 0.15 วิ เหมือนเมนู · กดเมนูระหว่างที่ข้อมูลชุดก่อนยังโหลดอยู่ก็ขึ้น
 //   การกดอย่างอื่น ขึ้นเมื่อรอเกิน 0.4 วินาที (โหลดเร็วไม่กระพริบ) · ไม่รับการกด กดอย่างอื่นได้ · รอเกิน 6 วินาที ย่อเป็นกล่องเล็กมุมขวาล่าง · ปิดเฉพาะหน้า: window.LOAD_POP = false
 (function () {
   if (window.__loadPop || !window.fetch) return; window.__loadPop = 1;
-  const T0 = Date.now(); let act = 0, n = 0, lastTrack = 0, lastEnd = 0, showT = 0, slowT = 0, hideT = 0, capT = 0, hidAt = 0, navAt = 0, miniAt = 0, watchT = 0, sup = 0, el = null;
+  const T0 = Date.now(); let act = 0, n = 0, lastTrack = 0, lastEnd = 0, showT = 0, slowT = 0, hideT = 0, capT = 0, hidAt = 0, navAt = 0, miniAt = 0, watchT = 0, sup = 0, dueAt = 0, el = null;
   // หน้าที่มีกล่องรอของตัวเองเปิดอยู่ (Warehouse / หน้าจอโหลดครั้งแรกของ dashboard) = ไม่ขึ้นป๊อปอัปซ้อนอีกชั้น
   const ownLoader = () => !!document.querySelector('#ldOv.on, #ldOv2.on');
   const bootOv = () => !!document.querySelector('#loadingOverlay:not(.hidden)');   // หน้าจอโหลดเต็มจอของ dashboard — ปิดแล้วยังโหลดไม่เสร็จ = ป๊อปอัปขึ้นต่อทันที ไม่เว้นช่วงว่าง
   const MENU = '.nav-item, .sb-gi, .sb-fly button, .wh-side a';   // เมนูซ้ายทุกระบบ
   // นับว่า "ผู้ใช้เริ่ม" เฉพาะการกดจริง (isTrusted) · พิมพ์ในช่องกรอก / แชท ไม่นับ ยกเว้น Enter (กันป๊อปอัปขึ้นตอนพิมพ์แล้วรอบดึงเบื้องหลังมาตรงจังหวะ)
   const typing = t => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
-  const acted = e => { act = Date.now(); if (e.target && e.target.closest && e.target.closest(MENU)) navAt = act; };
+  // (2026-12-23) ปุ่ม "ค้นหา" ทุกหน้า = ขึ้นเร็วเท่ากดเมนู
+  const isNav = t => { if (!t || !t.closest) return false; if (t.closest(MENU)) return true; const b = t.closest('button'); return !!b && b.textContent.trim() === 'ค้นหา'; };
+  const WH = /warehouse/.test(location.pathname);   // Warehouse เปิดกล่องของตัวเองตอนกดเมนู (รู้ว่าเมนูไหนมีข้อมูลแล้ว)
+  const acted = (e, go) => { act = Date.now(); if (isNav(e.target)) { navAt = act; if (n > 0 && go && !WH && !e.target.closest('button.sb-gi')) again(); } };
+  // (2026-12-23) กดเมนูตอนข้อมูลที่เริ่มดึงไว้ก่อนแล้วยังมาไม่ครบ (หน้าอื่นเริ่มดึงไว้แล้ว) = ไม่มีคำขอใหม่ให้นับ → ต้องสั่งขึ้นเอง · เลิกพักป๊อปอัปจากกล่องของหน้าในรอบก่อน
+  function again() {
+    sup = 0;
+    if (isOn()) { if (el.classList.contains('mini')) { el.classList.remove('mini'); el.querySelector('b').textContent = 'กำลังโหลดข้อมูล…'; timers(el); } return; }
+    clearTimeout(showT); dueAt = Date.now() + 150; showT = setTimeout(show, 150);
+  }
   addEventListener('pointerdown', e => { if (e.isTrusted) acted(e); }, true);
-  addEventListener('click', e => { if (e.isTrusted) acted(e); }, true);   // กดค้างนานแล้วปล่อย = นับจากตอนปล่อย (หน้าเปลี่ยนตอนนั้น)
+  addEventListener('click', e => { if (e.isTrusted) acted(e, true); }, true);   // กดค้างนานแล้วปล่อย = นับจากตอนปล่อย (หน้าเปลี่ยนตอนนั้น)
   addEventListener('change', e => { if (e.isTrusted) act = Date.now(); }, true);
   addEventListener('keydown', e => { if (e.isTrusted && (e.key === 'Enter' || !typing(e.target))) acted(e); }, true);
   const ours = u => { const b = String(window.SUPABASE_URL || ''); return !!b && u.indexOf(b) === 0 && u.indexOf('/auth/v1/') < 0; };
@@ -69,7 +79,7 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
     st.textContent = '.ld-pop{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;background:rgba(10,14,20,.28);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,visibility .18s}'   // พื้นหลังมืดลงนิดเดียว · ไม่รับการกด (กดอย่างอื่นได้ระหว่างรอ)
       + '.ld-pop.on{opacity:1;visibility:visible}.ld-pop.nobg,.ld-pop.mini{background:none}'
       + '.ld-pop.mini{align-items:flex-end;justify-content:flex-end;padding:0 22px 22px 0}.ld-pop.mini>div{min-width:0;gap:10px;padding:10px 16px 10px 12px;border-radius:12px;font-size:14px}.ld-pop.mini i{width:18px;height:18px;border-width:2px}'   // รอเกิน 6 วิ = ย่อเป็นกล่องเล็กมุมขวาล่าง ไม่บังข้อมูลที่โหลดเสร็จแล้ว
-      + '.ld-pop>div{display:flex;align-items:center;gap:16px;min-width:300px;padding:22px 30px 22px 24px;border-radius:16px;background:var(--bg2,#19212C);color:var(--text,#E8ECF1);box-shadow:var(--sh,0 14px 32px -14px rgba(0,0,0,.6)),0 20px 60px -20px rgba(0,0,0,.45);border:1px solid var(--border,transparent);font:500 17px/1.4 Sarabun,sans-serif;transform:translateY(6px) scale(.98);transition:transform .18s}'
+      + '.ld-pop>div{display:flex;align-items:center;gap:16px;min-width:300px;padding:22px 30px 22px 24px;border-radius:16px;background:var(--bg2,#19212C);color:var(--text,#E8ECF1);box-shadow:var(--sh,0 14px 32px -14px rgba(0,0,0,.6)),0 20px 60px -20px rgba(0,0,0,.45);border:1px solid var(--border,transparent);font:500 16px/1.4 Sarabun,sans-serif;transform:translateY(6px) scale(.98);transition:transform .18s}'
       + '.ld-pop.on>div{transform:none}'
       + '.ld-pop i{width:28px;height:28px;border-radius:50%;border:3px solid var(--accent-soft,rgba(212,176,114,.25));border-top-color:var(--accent,#D4B072);animation:ldspin .8s linear infinite;flex:none}'
       + '.ld-pop b{font-weight:600}.ld-pop small{display:block;margin-top:2px;color:var(--text2,#9AA6B2);font-size:13px;font-weight:400}.ld-pop small:empty{display:none}'
@@ -81,7 +91,7 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
   }
   const isOn = () => !!(el && el.classList.contains('on'));
   function show() {
-    showT = 0; if (window.LOAD_POP === false || n <= 0) return;
+    showT = 0; dueAt = 0; if (window.LOAD_POP === false || n <= 0) return;
     if (!document.body) { showT = setTimeout(show, 30); return; }
     if (bootOv()) { showT = setTimeout(show, 60); return; }   // รอหน้าจอโหลดเต็มจอปิดก่อน
     if (sup || ownLoader()) { sup = 1; return; }   // หน้ามีกล่องรอของตัวเองในรอบโหลดนี้ = ไม่ขึ้นของเราเลยจนโหลดรอบนี้เสร็จ (ไม่ขึ้น 2 แบบต่อกัน)
@@ -107,8 +117,9 @@ window.DEESAY_STAFF_PAGES = ['overview', 'channel', 'fbhub', 'tthub', 'ttcontent
     const now = Date.now(); lastTrack = now;
     if (wait == null) wait = now - navAt < 2000 && navAt > hidAt ? (now - navAt < 250 ? Math.max(0, navAt + 150 - now) : 150) : !hidAt && now - T0 < 15000 && act <= T0 ? 100 : act <= hidAt && now - hidAt < 2500 ? 1200 : 400;   // เพิ่งปิดไปและผู้ใช้ไม่ได้กดใหม่ = ขึ้นใหม่เฉพาะเมื่อรอนานจริง (กันขึ้นซ้ำ ๆ) · เปิดหน้าครั้งแรก = ขึ้นต่อจากช่วงเช็คสิทธิ์เลย
     if (isOn() && el.classList.contains('mini') && navAt > miniAt) { el.classList.remove('mini'); el.querySelector('b').textContent = 'กำลังโหลดข้อมูล…'; timers(el); }   // งานเก่ายังโหลดค้างเป็นกล่องเล็ก แล้วกดเมนูใหม่ = กลับมาขึ้นกลางจอ
+    if (!n && dueAt && !isOn() && now - lastEnd < 300) wait = Math.min(wait, Math.max(30, dueAt - now));   // (2026-12-23) หน้าดึงทีละชุดต่อกัน = นับเวลารอต่อจากชุดแรก (เดิมเริ่มนับใหม่ทุกชุด กล่องเลยขึ้นช้า / ไม่ขึ้นเลย)
     if (++n === 1 && isOn()) { clearTimeout(hideT); timers(el); }
-    else if (!isOn() && (n === 1 || wait < 400)) { clearTimeout(showT); showT = setTimeout(show, wait); }
+    else if (!isOn() && (n === 1 || wait < 400)) { clearTimeout(showT); dueAt = now + wait; showT = setTimeout(show, wait); }
     let ended = false; return () => { if (ended) return; ended = true; lastEnd = Date.now(); if (--n <= 0) { n = 0; done(); } };
   }
   // นับ: 15 วิแรกหลังเปิดหน้า · 2 วิหลังผู้ใช้กด · ต่อจากคำขอที่นับอยู่ (เริ่มภายใน 1 วิ หรือภายใน 1.5 วิหลังชุดก่อนจบ = หน้าดึงทีละชุดต่อกัน)
@@ -156,8 +167,8 @@ window.Auth = (function () {
     document.body.innerHTML = `
       <div style="position:fixed;inset:0;background:${bg};display:flex;align-items:center;justify-content:center;font-family:'Sarabun',sans-serif;color:${text};z-index:99999;">
         <div style="background:${bg2};border:1px solid ${border};border-radius:16px;padding:36px 40px;max-width:420px;width:92%;text-align:center;">
-          <div style="font-size:22px;font-weight:700;letter-spacing:2px;color:${accent};">DEESAY</div>
-          <div style="font-size:18px;font-weight:600;margin:18px 0 8px;">${title}</div>
+          <div style="font-size:20px;font-weight:700;letter-spacing:2px;color:${accent};">DEESAY</div>
+          <div style="font-size:20px;font-weight:600;margin:18px 0 8px;">${title}</div>
           <div style="font-size:14px;color:${text2};line-height:1.6;">${msg}</div>
           <div style="font-size:12px;color:${text2};margin-top:14px;">บัญชี: ${perm?.email || ''}</div>
           <div style="display:flex;gap:8px;justify-content:center;margin-top:22px;">
@@ -177,7 +188,8 @@ window.Auth = (function () {
 
   // (2026-09-28) 'home' (หน้าแรก) เปิดให้ทุกคนที่ใช้งานได้เสมอ — ในหน้าจะโชว์เฉพาะส่วนของหน้าที่คนนั้นมีสิทธิ์
   // (2026-10-15) execfee (ค่าธรรมเนียมช่องทาง) ใช้สิทธิ์เดียวกับ exec (หน้าผู้บริหาร)
-  function canPage(id) { if (id === 'execfee') id = 'exec'; if (id === 'ordprofit' || id === 'invvalue') id = 'cost'; /* (2026-10-26) กำไรต่อออเดอร์ ใช้สิทธิ์เดียวกับ Business Insight */ return !!perm && perm.is_active && (id === 'home' || perm.is_admin || perm.pages.includes('*') || perm.pages.includes(id)); }
+  // (2026-12-24) office (Deesay Office) เปิดทีละคน: ต้องติ๊กสิทธิ์นี้ตรงตัว — ผู้ดูแลระบบ / "ทุกหน้า" ไม่ได้อัตโนมัติ (ด่านเดียวกับ RPC office_page) · ตั้งที่ admin.html จึงไม่อยู่ในรายการ DEESAY_PAGES
+  function canPage(id) { if (id === 'office') return !!perm && perm.is_active && perm.pages.includes('office'); if (id === 'execfee') id = 'exec'; if (id === 'ordprofit' || id === 'invvalue') id = 'cost'; /* (2026-10-26) กำไรต่อออเดอร์ ใช้สิทธิ์เดียวกับ Business Insight */ return !!perm && perm.is_active && (id === 'home' || perm.is_admin || perm.pages.includes('*') || perm.pages.includes(id)); }
 
   // ด่านหลัก — where = 'dashboard' | 'upload' | 'admin' | 'health' | 'warehouse' | 'chat' | 'hub'
   async function require(where) {

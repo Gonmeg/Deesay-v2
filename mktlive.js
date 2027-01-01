@@ -39,18 +39,18 @@
 body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .mk .ui-metric:last-child{box-shadow:none}
 .mk .ui-metric-v{font-size:clamp(22px,2vw,30px)}
-.mk .ui-metric-d{margin-top:6px;font-size:12.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mk .ui-metric-d .mk-pc{font-size:15px;font-weight:700;color:var(--accent-text,var(--accent));margin-right:2px}
-.mk-note{margin:-6px 2px 0;font-size:12.5px;color:var(--text3)}
+.mk .ui-metric-d{margin-top:6px;font-size:13px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk .ui-metric-d .mk-pc{font-size:16px;font-weight:700;color:var(--accent-text,var(--accent));margin-right:2px}
+.mk-note{margin:-6px 2px 0;font-size:13px;color:var(--text3)}
 .mk-card{background:var(--bg2);border:1px solid var(--panel-line,var(--border));border-radius:var(--r-md,12px);padding:16px 18px;box-shadow:var(--sh,none);min-width:0}
 .mk-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
-.mk-head h2{margin:0;font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px}
-.mk-sub{font-size:12.5px;color:var(--text3);font-weight:400}
-.mk-leg{display:flex;gap:14px;font-size:12.5px;color:var(--text2)}.mk-leg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.mk-head h2{margin:0;font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px}
+.mk-sub{font-size:13px;color:var(--text3);font-weight:400}
+.mk-leg{display:flex;gap:14px;font-size:13px;color:var(--text2)}.mk-leg i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .mk-chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
 .mk-ch{background:var(--bg3);border-radius:10px;padding:10px 12px;min-width:0;min-height:74px}
-.mk-ch .l{font-size:12.5px;color:var(--text2);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mk-ch .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;margin:3px 0 1px;display:flex;align-items:center;gap:8px}
+.mk-ch .l{font-size:13px;color:var(--text2);display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-ch .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin:3px 0 1px;display:flex;align-items:center;gap:8px}
 .mk-ch .s{font-size:12px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mk-dot{width:9px;height:9px;border-radius:3px;flex:none;display:inline-block}
 .mk-tw{overflow-x:clip}
@@ -72,7 +72,7 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
 .mk-tbl tr.mk-cr.last td{box-shadow:inset 0 -1px 0 var(--border)}
 .mk-tbl tfoot td{vertical-align:middle}
 .mk-neg{color:var(--bad)}
-.mk-chnote{margin-top:10px;font-size:12.5px;color:var(--text3)}`;
+.mk-chnote{margin-top:10px;font-size:13px;color:var(--text3)}`;
     document.head.appendChild(s);
   }
 
@@ -96,7 +96,7 @@ body.light-theme .mk .ui-metric{box-shadow:1px 0 0 #EDF0F4}
         <div class="mk-chnote" id="mkChNote">ไม่แสดงตัวแทน / Modern Trade · ไม่มี Ads ของตัวเอง</div></div>
       <div class="mk-card" style="padding:16px 0 6px;">
         <div class="mk-head" style="padding:0 18px;"><h2>การตลาดต่อสินค้า (CM1) <span class="mk-sub" id="mkCount"></span></h2>
-          <button class="btn btn-ghost" type="button" id="mkExport">⬇ Export</button></div>
+          <button class="btn btn-ghost" type="button" id="mkExport"><i class="ui-ic ic-dl"></i> Export</button></div>
         <div class="mk-tw"><table class="ui-table mk-tbl" id="mkTbl" data-no-sort data-no-page><thead id="mkHead"></thead>
           <tbody id="mkBody"><tr><td colspan="6" class="empty">กำลังโหลด...</td></tr></tbody><tfoot id="mkFoot"></tfoot></table></div></div>
     </div>`;

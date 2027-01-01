@@ -109,8 +109,11 @@
         const host = tb.closest('section, .card, .sec') || tb.parentElement?.parentElement || tb;
         if (/ถัดไป|ต่อหน้า/.test(host.innerText || '') || [...tb.querySelectorAll('tbody tr')].some(x => x.style.display === 'none')) return;
         const rows = [...tb.querySelectorAll('tbody tr')].filter(x => x.offsetParent);
-        const tot = rows.find(x => /\b(tot|total|pl-total|sum)\b/.test(x.className) || /^\s*รวม/.test(x.cells[0]?.innerText || '')); if (!tot) return;
-        const body = rows.filter(x => x !== tot && !/\b(child|sub|pl-ch|op-sub|detail|tt-grp)\b/.test(x.className));
+        // (2026-12-22) แถว "รวมเฉพาะ ..." = ยอดรวมย่อย (เช่น รวมเฉพาะ Conversion ไม่นับ Ads PR) — ไม่ใช่แถวรวมของตาราง และไม่นับเป็นแถวข้อมูล
+        //   เดิมจับแถวนี้เป็นแถวรวม แล้วเอาแถวรวมจริงไปบวกซ้ำ → เตือนผิด
+        const partial = x => /^\s*รวมเฉพาะ/.test(x.cells[0]?.innerText || '');
+        const tot = rows.find(x => !partial(x) && (/\b(tot|total|pl-total|sum)\b/.test(x.className) || /^\s*รวม/.test(x.cells[0]?.innerText || ''))); if (!tot) return;
+        const body = rows.filter(x => x !== tot && !partial(x) && !/\b(child|sub|pl-ch|op-sub|detail|tt-grp)\b/.test(x.className));
         const grid = tr => { const o = []; [...tr.cells].forEach(c => { o.push(c.innerText); for (let k = 1; k < (c.colSpan || 1); k++) o.push(null); }); return o; };   // ช่องที่รวมคอลัมน์ (colspan)
         const hr = tb.querySelector('thead tr:last-child'), heads = hr ? grid(hr).map(h => (h || '').trim()) : [];
         const T = grid(tot), Bs = body.map(grid);

@@ -1,4 +1,4 @@
-// fsup.js (2026-12-08) — หน้า Warehouse: Upload ไฟล์ออเดอร์ของแบรนด์ Fasai (TikTok / Shopee) + Platform ฝั่ง Fasai ในเมนูออเดอร์วันนี้
+// fsup.js (2026-12-08) — หน้า Warehouse: Upload ไฟล์ออเดอร์ของแบรนด์ Fasai (TikTok / Shopee) + Platform ฝั่ง Fasai ในเมนูคำสั่งซื้อ
 // น้องคลังอัปไฟล์ export ออเดอร์จาก Seller Center ของร้าน Fasai → ตัดสต๊อกที่เดียวกับ Deesay (ไม่เข้ายอดขาย Dashboard)
 //   wh_fs_put(วันที่ส่ง, Platform, รายการ, ชื่อไฟล์) → อัปได้หลายรอบต่อวัน ไฟล์ใหม่บวกเพิ่ม · ออเดอร์ซ้ำวันเดียวกัน = ใช้ไฟล์ล่าสุด · อยู่ในวันอื่นแล้ว = ไม่นับซ้ำ
 //   ยอดออกเก็บที่ wh_stock_out_order (location 'Fasai') ทันทีหลังอัป / ลบ — ย้อนหลังกี่วันก็ได้
@@ -140,7 +140,7 @@
   async function del(id) {
     if (X.busy) return;
     const r = ((X.data || {}).log || []).find(x => String(x.id) === String(id)); if (!r) return;
-    const ok = await uiConfirm(`ลบไฟล์ ${PLAT[r.p]} Fasai`, { text: `${r.file || 'ไฟล์นี้'} · ${num(r.live)} ออเดอร์\nลบออกจากเมนูออเดอร์วันนี้ และยอดออกในสต็อกวันนี้\nออเดอร์ที่อยู่ในไฟล์อื่นของวันนี้ด้วยจะยังอยู่`, ok: 'ลบ', tone: 'bad' });
+    const ok = await uiConfirm(`ลบไฟล์ ${PLAT[r.p]} Fasai`, { text: `${r.file || 'ไฟล์นี้'} · ${num(r.live)} ออเดอร์\nลบออกจากเมนูคำสั่งซื้อ และยอดออกในสต็อกวันนี้\nออเดอร์ที่อยู่ในไฟล์อื่นของวันนี้ด้วยจะยังอยู่`, ok: 'ลบ', tone: 'bad' });
     if (!ok) return;
     X.busy = true; const st = $('fsUpSt');
     try { const n = await Auth.rpc('wh_fs_del', { p_batch: Number(id) }); st.textContent = `ลบไฟล์แล้ว · ${num(n)} ออเดอร์`; st.className = 'wh-sub ok'; delete X.cache[X.day]; await load(true, r.p); }
@@ -154,7 +154,7 @@
   const tsec = v => { if (!v) return 0; const d = new Date(String(v).replace(' ', 'T')); return isNaN(d) ? 0 : Math.floor(d.getTime() / 1000); };
   // ประวัติสำหรับตารางประวัติการ Upload (lzup.js) · ปุ่มลบ = ไฟล์ที่ยังใช้อยู่
   const log = () => ((X.data || {}).log || []).map(r => ({ id: r.id, at: r.at, p: r.p, action: r.action, file: r.file, n: r.n, q: r.q, by: r.by, removed: r.removed, live: r.live }));
-  // เมนูออเดอร์วันนี้ (Fasai · TikTok / Shopee)
+  // เมนูคำสั่งซื้อ (Fasai · TikTok / Shopee)
   async function orders(plat, d, force) {
     const [j] = await Promise.all([get(d, force), skuSet().catch(() => null)]);
     return { names: { ...X.names }, orders: (j.orders || []).filter(o => o.p === plat).map(o => ({ id: o.id, shop: `${PLAT[plat]} · Fasai`, st: 'AWAITING_SHIPMENT', t: tsec(o.t), carrier: o.car || `${PLAT[plat]} (ไม่ระบุขนส่ง)`, tracking: o.trk || '', cod: false, lines: [{ sku: o.sku, pname: `${PLAT[plat]} Fasai` }] })) };

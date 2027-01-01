@@ -508,12 +508,12 @@
   // ───── ที่อยู่: ฐานข้อมูลไปรษณีย์ + แยกที่อยู่จากข้อความ ─────
   async function loadAddr() {
     try {
-      const j = await (await fetch('th-address.json?v=1')).json();
-      const byZip = {}, provs = new Set();
-      for (const [prov, ams] of j.data) { provs.add(prov); for (const [dist, subs] of ams) for (const [sub, zip] of subs) (byZip[zip] ||= []).push({ sub, dist, prov, zip }); }
-      S.addr = { byZip, provs: [...provs] };
+      const j = await (await fetch('th-address.json?v=2')).json();
+      const byZip = {}, provs = new Set(), all = [];
+      for (const [prov, ams] of j.data) { provs.add(prov); for (const [dist, subs] of ams) for (const [sub, zip] of subs) { const x = { sub, dist, prov, zip }; (byZip[zip] ||= []).push(x); all.push(x); } }
+      S.addr = { byZip, provs: [...provs], all };
       if (S.thread) renderForm();
-    } catch (e) { S.addr = { byZip: {}, provs: [], err: true }; }
+    } catch (e) { S.addr = { byZip: {}, provs: [], all: [], err: true }; if (S.thread) renderForm(); }
   }
   // แยก ชื่อ / เบอร์ / ที่อยู่ จากข้อความลูกค้า — ต้องมีเบอร์โทร + รหัสไปรษณีย์ที่มีจริง · ตำบล อำเภอ จังหวัดเลือกจากรหัสไปรษณีย์ (ตรงกับคำในข้อความ)
   const MARK = '(?:ต\\.|ตำบล|แขวง|อ\\.|อำเภอ|เขต|จ\\.|จังหวัด)';
@@ -609,9 +609,31 @@
     const hit = !nSet && S.combos[comboKey(f.lines)];   // คีย์เองแล้วตรงกับชุดที่ขายบ่อย → บอกไว้ให้กดใช้ ไม่ลดให้เอง
     return { price: setSum + full, how, noPrice: [...new Set(noPrice)], hit: hit && Number(hit.price) < setSum + full ? hit : null };
   }
-  function addrValid(f) {
-    const cands = (S.addr && S.addr.byZip[f.zip]) || [];
-    return cands.some(c => c.sub === f.sub && c.dist === f.dist && c.prov === f.prov);
+  // (2027-01-01 เมฆขอ) ตำบล อำเภอ จังหวัด เลือกหรือพิมพ์เองได้ — ไม่ตรงฐานข้อมูลไปรษณีย์ = เตือนให้ตรวจ แต่บันทึกได้
+  const hasRow = (sub, dist, prov, zip) => ((S.addr && S.addr.byZip[zip]) || []).some(c => c.sub === sub && c.dist === dist && c.prov === prov);
+  const addrValid = f => hasRow(f.sub, f.dist, f.prov, f.zip);
+  const provOk = f => !S.addr || S.addr.err || S.addr.provs.includes(f.prov);
+  const addrOk = f => /^[1-9]\d{4}$/.test(f.zip) && !!f.sub && !!f.dist && !!f.prov && provOk(f);
+  const rowsOf = f => S.addr ? S.addr.all.filter(c => c.sub === f.sub && c.dist === f.dist && c.prov === f.prov) : [];   // ตำบลนี้มีในฐานข้อมูล แต่ใช้รหัสอื่น
+  const zipBad = f => !!S.addr && f.zip.length === 5 && !S.addr.byZip[f.zip] && !addrOk(f);
+  function cleanPlace(key, v) {
+    v = String(v || '').replace(/\s+/g, ' ').trim();
+    if (key === 'sub') return v.replace(/^(ต\.|ตำบล|แขวง)\s*/, '');
+    if (key === 'dist') return v.replace(/^(อ\.|อำเภอ|เขต)\s*/, '');
+    v = v.replace(/^(จ\.|จังหวัด)\s*/, '');
+    return /^(กทม\.?|ก\.ท\.ม\.?|กรุงเทพ(ฯ|มหานคร)?)$/.test(v) ? 'กรุงเทพมหานคร' : v;
+  }
+  function addrStat(f) {   // [สี, ข้อความ]
+    if (!S.addr) return ['', 'กำลังโหลดฐานข้อมูลไปรษณีย์…'];
+    if (!f.zip && !f.sub) return ['', 'ใส่รหัสไปรษณีย์แล้วเลือกตำบล หรือพิมพ์ชื่อตำบลได้เลย'];
+    if (addrValid(f)) return ['ok', '✓ ตำบล อำเภอ จังหวัด และรหัสไปรษณีย์ ตรงกันตามฐานข้อมูลไปรษณีย์'];
+    if (!/^[1-9]\d{4}$/.test(f.zip)) return ['no', 'ใส่รหัสไปรษณีย์ 5 หลัก'];
+    if (!f.sub) return ['no', S.addr.byZip[f.zip] ? 'เลือกตำบล หรือพิมพ์เอง' : 'ไม่พบรหัสไปรษณีย์นี้ในฐานข้อมูล ตรวจเลขอีกครั้ง หรือพิมพ์ชื่อตำบลเพื่อค้นหา'];
+    if (!f.dist || !f.prov) return ['no', 'ใส่อำเภอและจังหวัด'];
+    if (!provOk(f)) return ['no', 'ไม่พบจังหวัดนี้ ตรวจตัวสะกดอีกครั้ง'];
+    const z = [...new Set(rowsOf(f).map(x => x.zip))];
+    if (z.length) return ['warn', `ตำบลนี้ในฐานข้อมูลใช้รหัส ${esc(z.join(' / '))} · ${z.map(x => `<button type="button" class="lnk" data-usezip="${esc(x)}">ใช้ ${esc(x)}</button>`).join(' ')} · ถ้าลูกค้ายืนยันรหัสเดิม บันทึกได้เลย`];
+    return ['warn', 'ที่อยู่นี้ไม่มีในฐานข้อมูลไปรษณีย์ ตรวจกับลูกค้าอีกครั้ง บันทึกได้'];
   }
   const phoneOk = p => /^0\d{8,9}$/.test(String(p || '').replace(/\D/g, ''));
   function missing(f) {
@@ -623,7 +645,7 @@
     if (Number(f.disc) > Number(f.price)) m.push('ส่วนลดเกินราคา');
     if (!f.name.trim()) m.push('ชื่อผู้รับ');
     if (!phoneOk(f.phone)) m.push('เบอร์โทร');
-    if (!f.line.trim() || !addrValid(f)) m.push('ที่อยู่');   // (2026-12-08) รวมเป็นคำเดียว ให้ข้อความไม่ล้น · ช่องที่ขาดเป็นสีแดงในฟอร์มอยู่แล้ว
+    if (!f.line.trim() || !addrOk(f)) m.push('ที่อยู่');   // (2026-12-08) รวมเป็นคำเดียว ให้ข้อความไม่ล้น · ช่องที่ขาดเป็นสีแดงในฟอร์มอยู่แล้ว
     return m;
   }
 
@@ -670,7 +692,7 @@
   // ค่าที่ใช้ซ้ำในฟอร์ม (คำนวณใหม่ทุกครั้งที่ข้อมูลเปลี่ยน ไม่แก้ค่าในฟอร์ม)
   function calc(f) {
     const total = Number(f.price || 0) - Number(f.disc || 0) + Number(f.ship || 0);
-    const s1 = f.lines.length && !f.lines.some(l => !l.sku), s3 = !!(f.name.trim() && phoneOk(f.phone) && f.line.trim() && addrValid(f));
+    const s1 = f.lines.length && !f.lines.some(l => !l.sku), s3 = !!(f.name.trim() && phoneOk(f.phone) && f.line.trim() && addrOk(f));
     const itemsTx = f.lines.map(l => (S.prodBy[l.sku]?.name || S.parentName[l.parent] || l.parent) + ' ×' + l.qty + (S.prodBy[l.sku]?.gift ? ' (แถม)' : '')).join(' · ');
     return { total, s1, s3, itemsTx, sg: suggest(f) };
   }
@@ -826,9 +848,7 @@
       <div style="text-align:right;margin-top:8px"><button type="button" class="wh-btn" data-go="3">ต่อไป</button></div>
     </div>`;
     // ③ ที่อยู่จัดส่ง
-    const cands = (S.addr && S.addr.byZip[f.zip]) || [];
-    const dists = [...new Set(cands.map(x => x.dist))];
-    const zipBad = f.zip && f.zip.length === 5 && !cands.length;
+    const st = addrStat(f);
     h += headHtml(f, 3, c);
     h += `<div class="stp-b${f.step === 3 ? ' on' : ''}">
       ${f.autoFilledFrom ? `<div class="found">📍 กรอกจากข้อความลูกค้า ${esc(f.autoFilledFrom)} · ตรวจอีกครั้งก่อนสร้าง</div>` : ''}
@@ -840,12 +860,12 @@
       <div class="fld"><label for="fPhone">เบอร์โทร <span id="phStat">${phStatHtml(f)}</span></label><input class="wh-in${f.phone && !phoneOk(f.phone) ? ' bad' : ''}" id="fPhone" value="${esc(f.phone)}" inputmode="tel" autocomplete="off"></div>
       <div class="fld"><label for="fLine">บ้านเลขที่ / หมู่ / ซอย / ถนน</label><input class="wh-in" id="fLine" value="${esc(f.line)}" autocomplete="off"></div>
       <div class="g2">
-        <div class="fld"><label for="fZip">รหัสไปรษณีย์</label><input class="wh-in${zipBad ? ' bad' : ''}" id="fZip" value="${esc(f.zip)}" inputmode="numeric" maxlength="5" autocomplete="off"></div>
-        <div class="fld"><label>ตำบล / แขวง</label><div class="ui-dd" id="fSub"></div></div>
-        <div class="fld"><label>อำเภอ / เขต</label><input class="wh-in" value="${esc(f.dist)}" readonly tabindex="-1" placeholder="${dists.length > 1 ? 'เลือกตำบลก่อน' : ''}"></div>
-        <div class="fld"><label>จังหวัด</label><input class="wh-in" value="${esc(f.prov)}" readonly tabindex="-1"></div>
+        <div class="fld"><label for="fZip">รหัสไปรษณีย์</label><input class="wh-in${zipBad(f) ? ' bad' : ''}" id="fZip" value="${esc(f.zip)}" inputmode="numeric" maxlength="5" autocomplete="off"></div>
+        <div class="fld"><label for="fSub">ตำบล / แขวง</label><div class="ui-dd sub-dd" id="subDd"><input class="wh-in" id="fSub" value="${esc(f.sub)}" placeholder="เลือก หรือพิมพ์ชื่อตำบล" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="subMenu"><div class="ui-dd-menu" id="subMenu" role="listbox"></div></div></div>
+        <div class="fld"><label for="fDist">อำเภอ / เขต</label><input class="wh-in" id="fDist" value="${esc(f.dist)}" autocomplete="off"></div>
+        <div class="fld"><label for="fProv">จังหวัด</label><input class="wh-in${f.prov && !provOk(f) ? ' bad' : ''}" id="fProv" value="${esc(f.prov)}" autocomplete="off"></div>
       </div>
-      <div class="chk ${f.zip ? (addrValid(f) ? 'ok' : 'no') : ''}">${!S.addr ? 'กำลังโหลดฐานข้อมูลไปรษณีย์…' : !f.zip ? 'ใส่รหัสไปรษณีย์ แล้วเลือกตำบล — อำเภอและจังหวัดเติมให้เอง' : zipBad ? 'ไม่พบรหัสไปรษณีย์นี้ในฐานข้อมูลไปรษณีย์' : addrValid(f) ? '✓ ตำบล อำเภอ จังหวัด และรหัสไปรษณีย์ ตรงกันตามฐานข้อมูลไปรษณีย์' : 'เลือกตำบลให้ตรงกับรหัสไปรษณีย์'}</div>
+      <div class="chk ${st[0]}" id="addrStat">${st[1]}</div>
       <div class="chk" id="custLine">${custHtml(f)}</div>
       <div class="fld"><label for="fNote">หมายเหตุถึงคลัง / ขนส่ง (ถ้ามี)</label><input class="wh-in" id="fNote" value="${esc(f.note)}" placeholder="เช่น โทรก่อนส่ง" autocomplete="off"></div>
       <div style="text-align:right;margin-top:4px"><button type="button" class="wh-btn" data-go="4">ต่อไป</button></div>
@@ -882,9 +902,59 @@
     const set = (id, html) => { const el = $(id); if (el && el.innerHTML !== html) el.innerHTML = html; };
     if ($('fTotal')) $('fTotal').textContent = num(c.total);
     if ($('pHint')) { set('pHint', hintHtml(f, c)); $('pHint').classList.toggle('ed', !!f.priceEdited); }
-    set('payNote', payNoteHtml(f, c)); set('phStat', phStatHtml(f)); set('custLine', custHtml(f)); set('oldAddr', oldAddrHtml(f)); set('s4', s4Html(f, c));
+    set('payNote', payNoteHtml(f, c)); set('phStat', phStatHtml(f)); set('custLine', custHtml(f)); { const st = addrStat(f); set('addrStat', st[1]); if ($('addrStat')) $('addrStat').className = 'chk ' + st[0]; } set('oldAddr', oldAddrHtml(f)); set('s4', s4Html(f, c));
     if ($('fPhone')) $('fPhone').classList.toggle('bad', !!f.phone && !phoneOk(f.phone));
+    if ($('fProv')) { $('fProv').classList.toggle('bad', !!f.prov && !provOk(f)); $('fZip').classList.toggle('bad', zipBad(f)); }
     syncFoot(f);
+  }
+
+  // ช่องตำบล: กดแล้วขึ้นตำบลของรหัสไปรษณีย์ที่ใส่ · พิมพ์ = ค้นทั้งประเทศ · ไม่มีในรายการก็ใช้ชื่อที่พิมพ์ได้
+  const SUB_MAX = 8;
+  function bindSub(f, fill) {
+    const inp = $('fSub'), box = $('subDd'), menu = $('subMenu'); if (!inp) return;
+    let rows = [], at = -1, all = false, last = '';
+    const close = () => { box.classList.remove('is-open'); inp.setAttribute('aria-expanded', 'false'); at = -1; };
+    const mark = () => menu.querySelectorAll('.ui-dd-item[data-i]').forEach(b => b.classList.toggle('at', Number(b.dataset.i) === at));
+    const draw = q => {
+      if (!S.addr) return; last = q;
+      const inZip = S.addr.byZip[f.zip] || [], hit = x => !q || x.sub.includes(q);
+      const a = inZip.filter(hit);
+      const b = q.length >= 2 ? S.addr.all.filter(x => x.zip !== f.zip && x.sub.includes(q)).sort((x, y) => (y.sub === q) - (x.sub === q) || y.sub.startsWith(q) - x.sub.startsWith(q)) : [];
+      const n = all ? a.length : Math.min(a.length, SUB_MAX); rows = [...a.slice(0, n), ...b.slice(0, a.length ? 5 : SUB_MAX)];
+      const it = (x, i) => `<button type="button" class="ui-dd-item" role="option" tabindex="-1" data-i="${i}" aria-selected="${x.sub === f.sub && x.dist === f.dist && x.zip === f.zip}"><span>${esc(x.sub)}<small>${esc(x.dist)} · ${esc(x.prov)}${x.zip !== f.zip ? ' · ' + esc(x.zip) : ''}</small></span></button>`;
+      let h = '';
+      if (a.length) h += `<div class="ui-dd-h">รหัส ${esc(f.zip)} (${num(a.length)} ตำบล)</div>` + rows.slice(0, n).map(it).join('') + (n < a.length ? `<button type="button" class="ui-dd-item more" tabindex="-1" data-all="1">ดูทั้งหมด ${num(a.length)} ตำบล</button>` : '');
+      if (rows.length > n) h += `<div class="ui-dd-h">${f.zip ? 'รหัสไปรษณีย์อื่น' : 'ตำบลที่ตรงกับคำค้น'}</div>` + rows.slice(n).map((x, i) => it(x, n + i)).join('');
+      if (!rows.length) h = `<div class="ui-dd-h">${q ? 'ไม่มีในฐานข้อมูล ใช้ชื่อที่พิมพ์ได้ แล้วใส่อำเภอ จังหวัดเอง' : 'พิมพ์ชื่อตำบลเพื่อค้นหา'}</div>`;
+      menu.innerHTML = h; if (at >= rows.length) at = -1; mark();
+      document.querySelectorAll('.ui-dd.is-open').forEach(x => x !== box && x.classList.remove('is-open'));
+      box.classList.add('is-open'); inp.setAttribute('aria-expanded', 'true');
+    };
+    const pick = x => { Object.assign(f, { sub: x.sub, dist: x.dist, prov: x.prov, zipFill: false }); if (!/^\d{5}$/.test(f.zip)) f.zip = x.zip; fill(); close(); syncForm(f); };   // มีรหัสอยู่แล้ว = ไม่เปลี่ยนให้เอง (บอกใต้ช่อง)
+    inp.onfocus = inp.onclick = () => { if (!box.classList.contains('is-open')) { all = false; draw(''); } };
+    inp.oninput = () => {
+      const q = cleanPlace('sub', inp.value); if (q === f.sub) return;
+      if (rowsOf(f).length) { f.dist = ''; f.prov = ''; $('fDist').value = ''; $('fProv').value = ''; }   // อำเภอ จังหวัดของตำบลเดิม ไม่ค้างไปกับตำบลใหม่
+      f.sub = q; f.zipFill = false; at = -1; all = false;
+      draw(q); syncForm(f);
+    };
+    inp.onblur = () => {   // พิมพ์ชื่อตำบลครบแล้วไปช่องอื่น → เติมอำเภอ จังหวัดให้ ถ้ามีที่เดียว
+      close();
+      if (f.sub && !f.dist && !f.prov && S.addr) {
+        let c = (S.addr.byZip[f.zip] || []).filter(x => x.sub === f.sub); if (!c.length) c = S.addr.all.filter(x => x.sub === f.sub);
+        if (c.length && c.every(x => x.dist === c[0].dist && x.prov === c[0].prov)) { Object.assign(f, { dist: c[0].dist, prov: c[0].prov }); if (!f.zip && c.length === 1) f.zip = c[0].zip; }
+      }
+      fill(); syncForm(f);
+    };
+    inp.onkeydown = e => {
+      const open = box.classList.contains('is-open');
+      if (e.key === 'Escape' && open) { e.stopPropagation(); close(); }
+      else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open && rows.length) { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + rows.length) % rows.length; mark(); }
+      else if (e.key === 'Enter' && !e.isComposing && open && at >= 0) { e.preventDefault(); pick(rows[at]); }
+      else if (e.key === 'Enter' || e.key === 'Tab') close();
+    };
+    menu.onmousedown = e => e.preventDefault();   // กดในรายการแล้วช่องไม่หลุดโฟกัส
+    menu.onclick = e => { e.stopPropagation(); if (e.target.closest('[data-all]')) { all = true; draw(last); return; } const b = e.target.closest('[data-i]'); if (b) pick(rows[b.dataset.i]); };
   }
 
   function bindForm(f) {
@@ -928,15 +998,24 @@
     const bindTx = (id, key) => { const el = $(id); if (!el) return; el.oninput = () => { f[key] = el.value; if (key === 'phone') lookupSoon(f); syncForm(f); }; };
     bindTx('fName', 'name'); bindTx('fPhone', 'phone'); bindTx('fLine', 'line'); bindTx('fNote', 'note');
     // Enter = ไปช่องถัดไป (กรอกด้วยคีย์บอร์ดได้ตลอด)
-    const order = ['fName', 'fPhone', 'fLine', 'fZip', 'fNote'];
-    order.forEach((id, i) => { const el = $(id); if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); const nx = $(order[i + 1]); if (nx) nx.focus(); } }); });
-    const z = $('fZip'); if (z) z.oninput = () => { f.zip = z.value.replace(/\D/g, '').slice(0, 5); if (f.zip.length === 5 || !f.zip) { const c = (S.addr && S.addr.byZip[f.zip]) || []; const pick = c.length === 1 ? c[0] : c.find(x => x.sub === f.sub); Object.assign(f, pick ? { sub: pick.sub, dist: pick.dist, prov: pick.prov } : { sub: '', dist: '', prov: '' }); renderForm(); setTimeout(() => { const zz = $('fZip'); if (zz) { zz.focus(); zz.setSelectionRange(zz.value.length, zz.value.length); } }, 0); } else syncForm(f); };
-    const subEl = $('fSub');
-    if (subEl) {
-      const c = (S.addr && S.addr.byZip[f.zip]) || [];
-      const items = [['', c.length ? 'เลือกตำบล' : 'ใส่รหัสไปรษณีย์ก่อน'], ...c.map(x => [x.sub + '|' + x.dist, c.filter(y => y.sub === x.sub).length > 1 ? `${x.sub} (${x.dist})` : x.sub])];
-      dd(subEl, items, f.sub ? f.sub + '|' + f.dist : '', v => { const [s, d] = v.split('|'); const p = c.find(x => x.sub === s && x.dist === d); Object.assign(f, p ? { sub: p.sub, dist: p.dist, prov: p.prov } : { sub: '', dist: '', prov: '' }); renderForm(); }, '100%');
-    }
+    const order = ['fName', 'fPhone', 'fLine', 'fZip', 'fSub', 'fDist', 'fProv', 'fNote'];
+    order.forEach((id, i) => { const el = $(id); if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.defaultPrevented) { e.preventDefault(); const nx = $(order[i + 1]); if (nx) nx.focus(); } }); });
+    const z = $('fZip'); if (z) z.oninput = () => {
+      if (addrValid(f)) f.zipFill = true;   // ตำบลเดิมตรงกับรหัสเดิม → เปลี่ยนรหัสแล้วต้องเลือกใหม่ · ตำบลที่แอดมินเลือกข้ามรหัส / พิมพ์เอง → คงไว้
+      f.zip = z.value.replace(/\D/g, '').slice(0, 5); if (z.value !== f.zip) z.value = f.zip;
+      if (f.zip.length === 5 || !f.zip) {
+        const c = (S.addr && S.addr.byZip[f.zip]) || [], same = c.filter(x => x.sub === f.sub);
+        const pick = same.find(x => x.dist === f.dist) || (same.length === 1 ? same[0] : c.length === 1 && (f.zipFill || !f.sub) ? c[0] : null);
+        if (pick) Object.assign(f, { sub: pick.sub, dist: pick.dist, prov: pick.prov });
+        else if (f.zipFill) Object.assign(f, { sub: '', dist: '', prov: '' });
+        f.zipFill = false; fillPlace();
+      }
+      syncForm(f);
+    };
+    const fillPlace = () => { [['fSub', 'sub'], ['fDist', 'dist'], ['fProv', 'prov'], ['fZip', 'zip']].forEach(([id, k]) => { const el = $(id); if (el && el.value !== f[k]) el.value = f[k]; }); };
+    for (const [id, k] of [['fDist', 'dist'], ['fProv', 'prov']]) { const el = $(id); if (el) { el.oninput = () => { f[k] = cleanPlace(k, el.value); f.zipFill = false; syncForm(f); }; el.onchange = fillPlace; } }
+    const st = $('addrStat'); if (st) st.onclick = e => { const b = e.target.closest('[data-usezip]'); if (b) { f.zip = b.dataset.usezip; fillPlace(); syncForm(f); } };
+    bindSub(f, fillPlace);
     const sf = $('slipFile'); if (sf) sf.onchange = () => {
       const file = sf.files && sf.files[0]; sf.value = ''; if (!file) return;
       if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { uiAlert('แนบสลิปไม่ได้', { text: 'รับเฉพาะรูป jpg / png / webp', tone: 'bad' }); return; }

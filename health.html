@@ -30,40 +30,42 @@
   nav { border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 28px; height:54px; position:sticky; top:0; background:var(--bg); z-index:10; }
   .nav-logo { font-size:13px; font-weight:700; letter-spacing:3px; color:var(--accent); font-family:'Sarabun',sans-serif; }
   .nav-right { display:flex; align-items:center; gap:16px; }
-  .nav-link { font-size:12.5px; color:var(--muted); text-decoration:none; } .nav-link:hover { color:var(--text); }
+  .nav-link { font-size:13px; color:var(--muted); text-decoration:none; } .nav-link:hover { color:var(--text); }
   .btn-ghost { font-size:12px; font-weight:600; color:var(--muted); background:var(--surface2); border:1px solid var(--border); padding:6px 13px; border-radius:6px; cursor:pointer; font-family:'Sarabun',sans-serif; transition:all .15s; }
   .btn-ghost:hover { color:var(--text); border-color:var(--muted2); }
   main { display:block; padding:22px 28px 48px; } .shell { width:100%; max-width:none; }   /* (2026-10-27) เต็มความกว้างจอ */
-  .hp-status { display:flex; flex-wrap:wrap; gap:6px 20px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px 16px; margin-bottom:14px; font-size:13.5px; }
+  .hp-status { display:flex; flex-wrap:wrap; gap:6px 20px; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px 16px; margin-bottom:14px; font-size:14px; }
   .dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; flex:none; vertical-align:0; }
   .dot.bad { background:var(--danger); } .dot.warn { background:var(--orange); } .dot.ok { background:var(--success); }
-  .hp-status b { font-size:15px; } .hp-status .n { margin-left:auto; font-size:12px; color:var(--muted); }
+  .hp-status b { font-size:16px; } .hp-status .n { margin-left:auto; font-size:12px; color:var(--muted); }
   .hp-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:12px 16px; margin-bottom:14px; }
   .hp-h { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:4px; } .hp-h h2 { font-size:14px; font-weight:600; } .hp-h span { font-size:12px; color:var(--muted); }
   .hp-it { border-top:1px solid var(--border); }
-  .hp-it > summary { list-style:none; cursor:pointer; display:grid; grid-template-columns:16px 1fr auto; gap:2px 8px; align-items:center; padding:10px 2px; font-size:13.5px; }
+  .hp-it > summary { list-style:none; cursor:pointer; display:grid; grid-template-columns:16px 1fr auto; gap:2px 8px; align-items:center; padding:10px 2px; font-size:14px; }
   .hp-it > summary::-webkit-details-marker, .hp-info > summary::-webkit-details-marker { display:none; }
-  .hp-it .dot { margin:0; } .hp-it .t { font-weight:600; } .hp-it .since { font-size:11.5px; color:var(--muted2); white-space:nowrap; }
-  .hp-it .d { grid-column:2/4; font-size:12.5px; color:var(--muted); } .hp-it .act { grid-column:2/4; font-size:12.5px; color:var(--accent); }
-  .hp-dt { font-size:12.5px; color:var(--muted); padding:0 2px 12px 26px; line-height:1.7; }
-  .hp-info { border-top:1px solid var(--border); } .hp-info > summary { list-style:none; cursor:pointer; padding:10px 2px; font-size:12.5px; color:var(--muted); }
+  .hp-it .dot { margin:0; } .hp-it .t { font-weight:600; } .hp-it .since { font-size:12px; color:var(--muted2); white-space:nowrap; }
+  .hp-it .d { grid-column:2/4; font-size:13px; color:var(--muted); } .hp-it .act { grid-column:2/4; font-size:13px; color:var(--accent); }
+  .hp-dt { font-size:13px; color:var(--muted); padding:0 2px 12px 26px; line-height:1.7; }
+  .hp-info { border-top:1px solid var(--border); } .hp-info > summary { list-style:none; cursor:pointer; padding:10px 2px; font-size:13px; color:var(--muted); }
   .hp-none { font-size:13px; color:var(--success); padding:10px 2px; }
   .hp-tabs-card { padding:0; } .hp-tabs { display:flex; flex-wrap:wrap; gap:2px; border-bottom:1px solid var(--border); padding:0 10px; }
   .hp-tabs button { font:inherit; font-size:13px; border:0; background:none; color:var(--muted); padding:11px 12px; border-bottom:2px solid transparent; margin-bottom:-1px; cursor:pointer; }
   .hp-tabs button.on { color:var(--text); font-weight:600; border-bottom-color:var(--accent); }
-  .hp-tabs .c { font-size:10.5px; font-weight:700; padding:0 6px; border-radius:8px; background:rgba(251,146,60,.15); color:var(--orange); margin-left:5px; }
+  .hp-tabs .c { font-size:11px; font-weight:700; padding:0 6px; border-radius:8px; background:rgba(251,146,60,.15); color:var(--orange); margin-left:5px; }
   .hp-pane { padding:14px 16px; } .hp-pane .card { box-shadow:none !important; background:transparent !important; border:0 !important; margin-bottom:22px; } .hp-pane .card-head { padding:4px 2px 10px; }   /* (2026-12-03) ตารางในแท็บไม่ซ้อนกล่อง */
   .hp-pane .card { margin-bottom:14px; } .hp-pane > .card:last-child { margin-bottom:0; }
-  .hp-seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:12px; } .hp-seg button { font:inherit; font-size:12.5px; border:0; background:none; color:var(--muted); padding:6px 12px; cursor:pointer; } .hp-seg button.on { background:var(--surface2); color:var(--text); font-weight:600; }
+  .hp-seg { display:inline-flex; border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:12px; } .hp-seg button { font:inherit; font-size:13px; border:0; background:none; color:var(--muted); padding:6px 12px; cursor:pointer; } .hp-seg button.on { background:var(--surface2); color:var(--text); font-weight:600; }
   .kpi-grid { gap:12px; margin-bottom:14px; } .kpi-card { padding:14px 16px; min-width:0; }
   .kpi-label { text-transform:none; letter-spacing:0; font-family:'Sarabun',sans-serif; font-size:12px; margin-bottom:6px; }
   .kpi-val { font-family:'Sarabun',sans-serif; font-size:clamp(18px,1.8vw,22px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .page-header { margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-  .page-header h1 { font-size:19px; font-weight:600; margin-bottom:5px; }
-  .page-header p { font-size:12.5px; color:var(--muted); }
-  .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:16px; margin-bottom:20px; }
-  .kpi-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); padding:18px; }
-  .kpi-label { font-size:11px; color:var(--muted2); text-transform:uppercase; letter-spacing:1.5px; font-family:'Sarabun',sans-serif; margin-bottom:10px; }
+  .page-header h1 { font-size:20px; font-weight:600; margin-bottom:5px; }
+  .page-header p { font-size:13px; color:var(--muted); }
+  /* (2026-12-24) แถบตัวเลขหลักแบบเดียวกับหน้าอื่น */
+  .kpi-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); margin-bottom:20px; border:1.5px solid transparent; border-radius:14px; background:var(--hero) padding-box, var(--hero-line) border-box; box-shadow:var(--sh); }
+  body .kpi-grid > .kpi-card { background:transparent; border:0; border-radius:0; box-shadow:1px 0 0 var(--border); padding:14px 18px 15px; } body .kpi-grid > .kpi-card:last-child { box-shadow:none; }
+  @media (max-width:1100px) { .kpi-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } } @media (max-width:640px) { .kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  .kpi-label { font-size:11px; color:var(--muted2); text-transform:uppercase;  font-family:'Sarabun',sans-serif; margin-bottom:10px; }
   .kpi-val { font-size:24px; font-weight:700; line-height:1; font-family:'Sarabun',sans-serif; }
   .kpi-sub { font-size:12px; color:var(--muted); margin-top:7px; line-height:1.4; }
   .ok { color:var(--success); } .warn { color:var(--orange); } .bad { color:var(--danger); } .muted { color:var(--muted); }
@@ -101,9 +103,9 @@
 <div id="sbMount" data-page="health"></div>
 <script src="sidebar.js?v=20261103a"></script>
 <main><div class="shell">
-  <div class="page-header">
+  <div class="page-header ui-topbar" style="--mt:22px;--mx:28px;">
     <div><h1>สถานะระบบข้อมูล</h1><p>ข้อมูลมาครบไหม · ตัวเลขข้ามหน้าตรงกันไหม · หน้าเว็บและงานตั้งเวลาทำงานปกติไหม</p></div>
-    <div style="display:flex;gap:8px;align-items:center;"><span id="genAt" style="font-size:12px;color:var(--muted);"></span><button class="btn-ghost" id="refreshBtn">↻ รีเฟรช</button></div>
+    <div style="display:flex;gap:8px;align-items:center;"><span id="genAt" style="font-size:12px;color:var(--muted);"></span><button class="btn-ghost" id="refreshBtn"><i class="ui-ic ic-refresh"></i> รีเฟรช</button></div>
   </div>
   <div id="hpStatus" class="hp-status"><span class="muted">กำลังตรวจสอบ…</span></div>
   <div id="hpActions"></div>
@@ -198,6 +200,7 @@ const JOB_DESC = {
   'tiktok-creative-insight-sync-daily-morning': 'ผลแอดรายคลิป (รอบเช้า)',
   'tiktok-gmv-max-creative-sync-daily': 'GMV Max รายคลิป (รอบเที่ยง)',
   'tiktok-gmv-max-creative-sync-daily-morning': 'GMV Max รายคลิป (รอบเช้า)',
+  'tiktok-gmv-clip-product-sync': 'GMV Max รายคลิปแยกตามสินค้า (หน้าเจาะสินค้า)',
   'tiktok-creative-attributes-sync-frequent': 'ชื่อ/แคปชันของคลิปที่ยิงแอด',
   'fill-tiktok-creative-attributes': 'เติมชื่อคลิปที่ยังว่างจาก tiktok_videos / ปกคลิป',
   'tiktok-ad-covers-sync': 'ปกคลิปที่ยิงแอด (ทีละชุด identity)',
@@ -212,11 +215,15 @@ const JOB_DESC = {
   'refresh-facebook-thumbnails-daily': 'รูปปกโพสต์ Facebook ที่หมดอายุ',
   'kol-clip-start': 'ยอดคลิป KOL TikTok (วิว ไลค์ คอมเมนต์ แชร์ บันทึก) — เริ่มรอบดึงผ่าน Apify วันละครั้ง 05:13 (ใช้เวลาประมาณ 50 นาที)', 'kol-clip-collect': 'เก็บผลยอดคลิป KOL ที่ Apify ดึงเสร็จ → kol_clip_stats (เช็คทุกชั่วโมงนาทีที่ 41)', 'kol-fb-start': 'ยอดโพสต์ KOL Facebook (Reactions / Comments / Shares) — เริ่มรอบดึงผ่าน Apify วันละ 1 รอบ 05:17 · เฉพาะโพสต์อายุไม่เกิน 14 วัน (ไม่รวมกลุ่ม / Reels)', 'kol-fb-collect': 'เก็บผลยอดโพสต์ KOL Facebook ที่ Apify ดึงเสร็จ → kol_fb_stats (เช็คทุกชั่วโมงนาทีที่ 47)', 'wh-labels-cleanup': 'ลบไฟล์ใบปะหน้าที่เก็บไว้เกิน 30 วัน (Storage wh-labels · ใช้พิมพ์ซ้ำหลังขนส่งรับ) วันละครั้ง 03:47', 'wh-warm-tiktok': 'Warehouse: คิดสรุปการจัดส่ง + สต็อกวันนี้ ฝั่ง TikTok ไว้ล่วงหน้า (หน้าเปิดเร็ว) ทุก 5 นาที 07:00–21:55', 'wh-warm-shopee': 'Warehouse: คิดสรุปการจัดส่งวันนี้ ฝั่ง Shopee 2 ร้าน ไว้ล่วงหน้า ทุก 5 นาที 07:00–21:55',
   'sync-kol-posts': 'โพสต์ KOL จากชีททีม KOL → kol_posts', 'kol-cost-sync': 'ฟอร์มเบิกเงิน KOL → kol_cost_sheet (บัญชีลง) + kol_claims (ทุกใบเบิก ใช้เป็นสถานะเบิกจ่าย)', 'refresh-kol-plan': 'สรุปงาน KOL ทั้งชุด (refresh_kol_views) หลังซิงก์ไฟล์ทีม KOL',
+  'wh-track-sync': 'Warehouse: สถานะขนส่งของพัสดุ TikTok / Shopee (Deesay) → wh_track (แท็บติดตามพัสดุ) ทุก 20 นาที รอบละไม่เกิน 500 คำสั่งซื้อต่อ Platform · พัสดุแต่ละชิ้นอัปเดตประมาณชั่วโมงละครั้ง',
+  'wh-collect': 'เก็บออเดอร์ TikTok / Shopee ที่จัดส่งวันนี้ลงยอดออกของคลัง ชั่วโมงละ 3 ครั้ง (นาทีที่ 12, 42, 57) 09:12–23:57 (ไม่ต้องรอคนเปิดหน้าสต็อก)', 'wh-ship-check': 'Data Guard: ออเดอร์ TikTok / Shopee ที่จัดส่งแล้วมีในยอดออกของคลังครบไหม (ทุกคืน 00:05)',
   'run-data-checks': 'Data Guard: ตรวจข้อมูลครบ / สรุปไม่ค้าง / ตัวเลขข้ามหน้าเท่ากัน (ผลอยู่การ์ดด้านบน) · Ads Facebook ขาด → สั่งดึงซ้ำเอง',
   'meta-ads-sync-2': 'Ads Facebook บัญชี Deesay Cosmetics (แยกรอบ ไม่ให้หมดเวลา)',
   'meta-ads-sync-3': 'Ads Facebook บัญชีแป้งแก้มบุ๋ม · ลิปสักปาก · KOL · CPAS',
   'meta-ads-sync-4': 'Ads Facebook บัญชีที่เหลือ (Makeup, กันแดด, PR, MT, Conversion เดิม)',
-  'sync-inventory-log': 'log น้องแพ็ค (ของเข้า-ออก) → inventory_movements',
+  'sync-inventory-log': 'log น้องแพ็ค (ของเข้า-ออก) → inventory_movements · ตั้งแต่ 1 ม.ค. 70 อ่านเฉพาะรายการก่อนวันนั้น',
+  'wh-inv-web': 'สต็อกจากเว็บ (ตั้งแต่ 1 ม.ค. 70): ของขายออก รับเข้า / โอนคลัง ตีกลับ → inventory_movements ทุก 10 นาที ย้อนหลัง 45 วัน',
+  'wh-inv-web-all': 'สต็อกจากเว็บ: คิดใหม่ทั้งช่วงตั้งแต่ 1 ม.ค. 70 (ทุกคืน 02:25)',
   'refresh-supply-views': 'คำนวณสต็อก / forecast / แผนเติมสต็อก',
   'api-to-core-tiktok': 'ออเดอร์ TikTok จาก API → ตารางหลัก orders / sku_revenue (ตั้งแต่ 1 ต.ค. 69 · 3 วันล่าสุด ทุก 15 นาที) + สถานะได้เงิน',
   'api-to-core-tiktok-nightly-a': 'ไล่สร้างออเดอร์ TikTok จาก API ย้อน 12 วัน (จับคนที่ยกเลิก / คืนทีหลัง)',
@@ -238,6 +245,7 @@ const JOB_DESC = {
   'acct-src-sync': 'ดึงไฟล์ต้นฉบับบัญชีทีละแท็บเดือน → acct_src_lines (โหลดใหม่เฉพาะแท็บที่เนื้อหาเปลี่ยน) · ใช้กับ Business Insight',
   'fb-inbox-names': 'แชท Facebook: เก็บตกชื่อลูกค้า + ลิงก์แชทที่ดึงรอบแรกไม่สำเร็จ (ปกติดึงทันทีตอนลูกค้าทัก) → fb_chat_threads · ทุก 5 นาที',
   'fb-return-sync': 'ดึงเลขออเดอร์จากชีทตีกลับทีละแท็บเดือน (Google ตอบช้า ยิงพร้อมกันแล้ว timeout) → fb_return_orders · ใช้เฉพาะหน้าพนักงานขาย',
+  'wh-ret-sheet': 'ดึงรายละเอียดจากชีทตีกลับทีละแท็บ → wh_ret_sheet · ใช้ในหน้า Warehouse > สรุปตีกลับ · เดือนนี้และเดือนก่อนทุก 1 ชั่วโมง เดือนอื่นวันละครั้ง',
   'kpi-lock-prices': 'ล็อกราคาต่อชิ้นที่ใช้คิดเป้าเงินของเดือนที่จบแล้ว (หน้าเป้าหมาย KPI) → kpi_price_lock · ตัวเลขเป้าเงินเดือนเก่าจะไม่ขยับเมื่อมีการแก้ยอดย้อนหลัง',
   'refresh-mv-sales-daily': 'เก็บเศษสตางค์จากการแบ่งยอดออเดอร์ลงรายสินค้าให้รวมกลับเท่ายอดออเดอร์พอดีก่อน (เฉพาะเดือนที่ยังไม่ปิดบัญชี) แล้วตารางสรุปยอดขายทุกตัว (ยอดรวม / SKU / โปร / จังหวัด / ลูกค้า / ครีเอเตอร์ / พนักงานขาย) refresh พร้อมกันในคำสั่งเดียว ทุก 30 นาที → ยอดทุกหน้าตรงกันเสมอ · ตัวแยกนาทีเดิม 7 ตัวปิดไว้',
   'refresh-mv-ad-spend': 'รีเฟรชสรุปค่าแอดทุกช่องทาง (หน้า Ad Performance / Hub)',
@@ -488,7 +496,7 @@ async function render(d, unknown, extra) {
       ahRows.slice().sort((a, b) => (b.bad_days || 0) - (a.bad_days || 0) || String(a.source).localeCompare(String(b.source)))
         .map(r => `<tr><td><b>${esc(r.source)}</b></td>` +
           `<td style="color:${(r.bad_days || 0) > 0 ? '#f87171' : '#4ade80'};font-weight:600;">${r.bad_days || 0}</td>` +
-          `<td style="font-size:11.5px;">${esc(r.latest_bad_day || '—')}</td>` +
+          `<td style="font-size:12px;">${esc(r.latest_bad_day || '—')}</td>` +
           `<td>${Number(r.total_35d || 0).toLocaleString()}</td></tr>`).join('') +
       `</tbody></table></div>`
   }
@@ -507,7 +515,7 @@ async function render(d, unknown, extra) {
     ['ภาพรวม TikTok / TikTok Ads', 'TikTok Ads API (mv_tiktok_creative_performance, mv_tiktok_objective_summary) · ยอดขายจาก orders · (2026-10-18) แผงตัวเลข / ตารางในหน้าภาพรวม: ค่า Ads + ROAS อ่านจาก mv_ad_spend_daily (แหล่งเดียวกับ Ad Performance) แยกร้านตาม sub_channel · (2026-11-03) TikTok Ads ตาราง "ค่า Ads แยกประเภท เทียบยอดขายจริง" + รายงานรายวัน: ค่า Ads แยกประเภท mv_tiktok_objective_summary + ยอดขายแยกช่องทาง mv_tt_channel_daily · LIVE GMV Max รายแคมเปญ tiktok_gmv_max_live_campaign_daily (แยก In House / Affiliate / Presenter จากชื่อแคมเปญ) · Live Presenter / Affiliate จาก mv_creator_daily (RPC tta_daily_report)', 'tiktok-*-sync 08:xx + 12:xx · MV รีเฟรชรายชั่วโมง'],
     ['ผลงานคอนเทนต์ TikTok', 'TikTok Accounts API (tiktok_videos) + ปกคลิปจาก Ads API', 'tiktok-organic-sync 07:30/19:30 · covers ทุก 15 นาที'],
     ['Creator Performance', 'ยอดครีเอเตอร์ = orders (creator_handle / order_channel · ป้ายครีเอเตอร์ตาม TikTok Affiliate API ทุกเดือนตั้งแต่ ม.ค. 69) ผ่าน mv_creator_daily: การ์ด + แถบช่องทาง + ตาราง Creator ทั้งหมด = creator_summary · 7 วันล่าสุด / เทียบ 7 วันก่อน = creator_trend · กราฟ = creator_daily · Top SKU = creator_top_sku (mv_creator_sku_daily) · ป้าย/ตัวกรอง KOL–Affiliate = v_creator_type (มีงานในไฟล์ทีม KOL) + บัญชีร้าน deesaythailand / ช่องรอง deesay_cosmetics (creator_kind) · ค่า Ads = TikTok Ads API · ค่าจ้าง KOL = ไฟล์งานทีม KOL งาน TikTok ตามวันโพสต์ (mv_kol_plan_jobs)', 'mv_creator_daily รายชั่วโมง · refresh-creator-api ทุก 2 ชม.'],
-    ['หน้าแรก', 'RPC home_trend: ยอด = mv_sales_daily · ค่า Ads = mv_ad_spend_daily (แยก Facebook PR / KOL ไม่นับ ROAS) · ROAS ไม่นับยอดตัวแทน / MT · ยอดเข้าครบ: ช่องทาง API = เมื่อวาน, ช่องทางอัปไฟล์ = วันก่อนวันที่อัปไฟล์ล่าสุด (ป้าย Pending upload / Partial) · RPC home_brief: วันเริ่มต้น = วันล่าสุดที่ Facebook มียอด · Ads ดี/แย่ (สินค้าจาก v_fb_ad_product / mv_tt_clips_by_product · ต่ำ = ROAS < 2x) · คนทักทั้งหมดจาก mv_fb_ads_daily_b · สินค้าขายดี · สต็อก', 'ตาม mv_sales_daily ทุก 30 นาที · home_brief cache 15 นาที'],
+    ['หน้าแรก', 'RPC home_trend: ยอด = mv_sales_daily · ค่า Ads = mv_ad_spend_daily (แยก Facebook PR / KOL ไม่นับ ROAS) · ROAS ไม่นับยอดตัวแทน / MT · ยอดเข้าครบ: ช่องทาง API = เมื่อวาน, ช่องทางอัปไฟล์ = วันก่อนวันที่อัปไฟล์ล่าสุด (ป้าย Pending upload / Partial) · RPC home_brief: วันเริ่มต้น = วันล่าสุดที่ Facebook มียอด · Ads ดี/แย่ (สินค้าจาก v_fb_ad_product / mv_tt_clips_by_product · ต่ำ = ROAS < 2x · ค่าปกติ = 7 วันก่อนหน้าของ Ads / คลิปตัวนั้นเอง) · คนทักทั้งหมดจาก mv_fb_ads_daily_b · สินค้าขายดี / ยอดเปลี่ยนแรง = mv_sku_daily เฉพาะออนไลน์ · สต็อก', 'ตาม mv_sales_daily ทุก 30 นาที · home_brief cache ไม่เกิน 60 นาที (คิดใหม่เมื่อตารางสรุปอัปเดต)'],
     ['พนักงานขาย (Facebook / Line)', 'RPC sales_admin_page: ยอด/ออเดอร์ = mv_fb_admin_daily (refresh พร้อม mv_sales_daily ทุกชั่วโมง + หลังอัปไฟล์ → เท่ายอด Facebook ทุกหน้าเสมอ) · ลูกค้า / สินค้าขายดี จาก orders + sku_revenue · ชื่อจากช่อง sales_admin = คอลัมน์ "พนักงานขาย" ในไฟล์ออเดอร์ Facebook (upload.html) · ส.ค.–ก.ย. 69 เติมจากไฟล์ export ที่เมฆส่ง · ตีกลับ = เลขออเดอร์ในคอลัมน์ C ของชีทตีกลับ (ทุกแท็บเดือน) → fb_return_orders ใช้หน้านี้หน้าเดียว', 'ตามการอัปไฟล์ Facebook · ตีกลับ fb-return-sync ทุก 5 นาที (ดึงทีละแท็บ แต่ละแท็บวันละครั้ง)'],
     ['ค้นหา Live', 'รายการรอบ Live = RPC tiktok_lives_list (tiktok_lives_api: เวลาเริ่ม/จบ GMV ลูกค้า ผู้ชม ตาม TikTok LIVE + ค่า Ads ต่อห้อง Live จาก tiktok_live_room_ads_daily) ตามช่วงวันที่ด้านบน · ยอดขายจริง = RPC live_search_orders_json: บัญชีที่ไม่ใช่ร้าน = TikTok Affiliate API (ใครขาย / Live หรือคลิป) · บัญชีร้าน (creator_kind = own) + วันที่ API ยังไม่มีข้อมูล = orders · ยอดเงิน = orders (ไม่มี → tiktok_orders_api_net_t) · สินค้า/โปร = sku_revenue · ค่า Ads = TikTok ต่อห้อง Live (รอบที่เลือก หรือรวมทุกรอบ Live ของ Creator ที่เลือกในช่วงเวลา) · ช่องกรอกเอง / เซฟการค้นหา เลิกใช้ 4 พ.ย. 69 (ข้อมูลเดิมยังอยู่ใน live_sessions)', 'รอบ Live: tiktok-lives-hourly ทุกชั่วโมง (:19) · ค่า Ads ต่อห้อง: tiktok-live-room-ads-sync 08:30 / 12:30 · ออเดอร์อัตโนมัติทุก 30 นาที · tiktok-affiliate-sync ทุก 3 ชม.'],
     ['ภาพรวม Shopee / Shopee Ads', 'Shopee Open API (shopee_ads_daily) + Cowork offapi (shopee_ads_manual: Brand/Live/Meta ในแอป/เหรียญ) + CPAS จาก Meta API บัญชี Deesay Shopee CPAS (view shopee_cpas_meta_daily) · (2026-10-18) แผงตัวเลข / ตารางในหน้าภาพรวม: ค่า Ads + ROAS อ่านจาก mv_ad_spend_daily (แหล่งเดียวกับ Ad Performance) แยกร้านตาม sub_channel — ยอดเท่ากับ 4 แหล่งนี้รวมกันทุกเดือน · ยอดขาย Shopee ตั้งแต่ 1 ต.ค. 69 = Shopee Open API (api-to-core) เหมือนภาพรวมยอดขาย', 'shopee-ads-sync-daily 08:10 · manual ตอนเช้าโดย Cowork'],
@@ -524,7 +532,7 @@ async function render(d, unknown, extra) {
   ]
   html += `<div class="card"><div class="card-head"><h2>แหล่งข้อมูลของแต่ละหน้า</h2><span>แต่ละหน้าใช้ข้อมูลจากแหล่งใด และอัปเดตโดยงานใด</span></div><div class="tbl-wrap"><table>
     <thead><tr><th>หน้า</th><th>ข้อมูลมาจาก</th><th>อัปเดตโดย</th></tr></thead><tbody>` +
-    PAGE_SOURCES.map(([p, src, upd]) => `<tr><td><b>${esc(p)}</b></td><td style="font-size:11.5px;">${esc(src)}</td><td style="font-size:11px;color:var(--text3);">${esc(upd)}</td></tr>`).join('') + `</tbody></table></div></div>`
+    PAGE_SOURCES.map(([p, src, upd]) => `<tr><td><b>${esc(p)}</b></td><td style="font-size:12px;">${esc(src)}</td><td style="font-size:11px;color:var(--text3);">${esc(upd)}</td></tr>`).join('') + `</tbody></table></div></div>`
 
   cut('src')
   // --- ตารางเวลาประจำวัน (เฉพาะ job ที่รันเป็นเวลาแน่นอน เรียงตามเวลาไทย) ---
@@ -533,7 +541,7 @@ async function render(d, unknown, extra) {
     .sort((a, b) => a.t - b.t)
   html += `<div class="card"><div class="card-head"><h2>ลำดับรอบการทำงานประจำวัน (เวลาไทย)</h2><span>งานที่ทำงานตามเวลาแน่นอนในแต่ละวัน · งานที่ทำงานทุกชั่วโมงหรือทุกกี่นาทีดูได้ที่ตารางงานตั้งเวลาทั้งหมด</span></div><div class="tbl-wrap"><table>
     <thead><tr><th>เวลาไทย</th><th>งาน</th><th>ทำอะไร</th><th>รอบล่าสุด</th><th>สถานะ</th></tr></thead><tbody>` +
-    daily.map(({ j, t }) => { const [c, st] = cronState(j); return `<tr><td class="mono"><b>${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}</b></td><td>${esc(j.jobname)}</td><td style="font-size:11.5px;">${esc(JOB_DESC[j.jobname] || j.target || '')}</td><td>${th(j.last_start)}</td><td><span class="pill ${c}">${st}</span></td></tr>` }).join('') +
+    daily.map(({ j, t }) => { const [c, st] = cronState(j); return `<tr><td class="mono"><b>${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}</b></td><td>${esc(j.jobname)}</td><td style="font-size:12px;">${esc(JOB_DESC[j.jobname] || j.target || '')}</td><td>${th(j.last_start)}</td><td><span class="pill ${c}">${st}</span></td></tr>` }).join('') +
     `</tbody></table></div></div>`
 
   cut('daily')
@@ -541,7 +549,7 @@ async function render(d, unknown, extra) {
   html += `<div class="card"><div class="card-head"><h2>งานตั้งเวลาทั้งหมด (${cron.length})</h2><span>สถานะจากรอบรันล่าสุด · เวลาไทย</span></div><div class="tbl-wrap"><table>
     <thead><tr><th>#</th><th>งาน</th><th>ทำอะไร</th><th>เวลาไทย</th><th>ประเภท</th><th>เป้าหมาย</th><th>ตาราง (UTC)</th><th>รันล่าสุด</th><th>ใช้เวลา</th><th>24 ชม.</th><th>สถานะ</th></tr></thead><tbody>` +
     cron.map(j => { const [c, t] = cronState(j); return `<tr><td class="mono">${j.jobid}</td><td><b>${esc(j.jobname||'(ไม่มีชื่อ)')}</b>${j.last_msg && c!=='ok' ? `<div class="muted" style="font-size:11px;">${esc(j.last_msg)}</div>` : ''}</td>
-      <td style="font-size:11.5px;">${esc(JOB_DESC[j.jobname] || '')}</td><td style="white-space:nowrap;">${esc(thaiSched(j.schedule))}</td>
+      <td style="font-size:12px;">${esc(JOB_DESC[j.jobname] || '')}</td><td style="white-space:nowrap;">${esc(thaiSched(j.schedule))}</td>
       <td>${{mv:'รีเฟรช MV',edge:'Edge Function',sql:'SQL'}[j.kind]||j.kind}</td><td class="mono">${esc(j.target||'')}</td><td class="mono">${esc(j.schedule)}</td>
       <td>${th(j.last_start)}<div class="muted" style="font-size:11px;">${ago(j.last_start)}</div></td><td>${j.last_ms != null ? (j.last_ms >= 1000 ? (j.last_ms/1000).toFixed(1)+' วิ' : j.last_ms+' ms') : '—'}</td>
       <td>${fmt(j.runs_24h)} รัน${j.fails_24h ? ` <span class="bad">/ ล้ม ${j.fails_24h}</span>` : ''}</td><td><span class="pill ${c}">${t}</span></td></tr>` }).join('') +
@@ -570,11 +578,11 @@ async function render(d, unknown, extra) {
   P.qa = `<div class="card"><div class="card-head"><h2>ทดสอบหน้าเว็บอัตโนมัติ</h2><span>${esc(qaWhen)} · เปิดทุกหน้าด้วยบัญชีทดสอบ ตรวจโหลดได้ · ตัวเลขข้ามหน้าตรงกัน · หน้าไม่ล้นจอ · กดดูที่มาได้</span></div>`
     + (!qaRep.length ? '<div class="loading">อ่านผลทดสอบไม่ได้</div>'
       : `<div class="tbl-wrap"><table><thead><tr><th>หน้า</th><th>สิ่งที่เจอ</th><th>เวลาโหลด</th><th>ผล</th></tr></thead><tbody>${qaShow.map(qaRow).join('') || '<tr><td colspan="4" class="ok">ผ่านทุกหน้า ไม่มีข้อสังเกต</td></tr>'}</tbody></table></div>`
-        + (qaPass.length ? `<details style="padding:8px 18px 12px;"><summary class="muted" style="cursor:pointer;font-size:12.5px;">หน้าที่ผ่านทุกข้อ (${qaPass.length})</summary><div class="tbl-wrap" style="margin-top:8px;"><table><tbody>${qaPass.map(qaRow).join('')}</tbody></table></div></details>` : ''))
+        + (qaPass.length ? `<details style="padding:8px 18px 12px;"><summary class="muted" style="cursor:pointer;font-size:13px;">หน้าที่ผ่านทุกข้อ (${qaPass.length})</summary><div class="tbl-wrap" style="margin-top:8px;"><table><tbody>${qaPass.map(qaRow).join('')}</tbody></table></div></details>` : ''))
     + `</div>`
   // งานตั้งเวลา: เปิดมาเห็นเฉพาะงานที่มีปัญหา
   const probs = [...badCron, ...warnCron]
-  const probTbl = probs.length ? `<div class="tbl-wrap"><table><thead><tr><th>งาน</th><th>อาการ</th><th>รอบ</th><th>ทำงานล่าสุด</th></tr></thead><tbody>${probs.map(j => { const [c, t] = cronState(j); return `<tr><td><b>${esc(j.jobname)}</b><div class="muted" style="font-size:11.5px;">${esc(JOB_DESC[j.jobname] || '')}</div></td><td><span class="pill ${c}">${esc(t)}</span>${j.last_msg ? `<div class="muted" style="font-size:11.5px;">${esc(String(j.last_msg).slice(0, 200))}</div>` : ''}</td><td>${esc(thaiSched(j.schedule))}</td><td>${th(j.last_start)}</td></tr>` }).join('')}</tbody></table></div>`
+  const probTbl = probs.length ? `<div class="tbl-wrap"><table><thead><tr><th>งาน</th><th>อาการ</th><th>รอบ</th><th>ทำงานล่าสุด</th></tr></thead><tbody>${probs.map(j => { const [c, t] = cronState(j); return `<tr><td><b>${esc(j.jobname)}</b><div class="muted" style="font-size:12px;">${esc(JOB_DESC[j.jobname] || '')}</div></td><td><span class="pill ${c}">${esc(t)}</span>${j.last_msg ? `<div class="muted" style="font-size:12px;">${esc(String(j.last_msg).slice(0, 200))}</div>` : ''}</td><td>${esc(thaiSched(j.schedule))}</td><td>${th(j.last_start)}</td></tr>` }).join('')}</tbody></table></div>`
     : '<div class="hp-none">✓ ไม่มีงานที่ทำงานไม่สำเร็จหรือหยุดทำงาน</div>'
   const sysView = () => P.qa + dgTbl(dgSys, 'สุขภาพระบบ', 'ปกติ')
     + `<div class="card"><div class="card-head"><h2>งานตั้งเวลา</h2><div class="hp-seg" style="margin:0;"><button type="button" class="${CRON_ALL ? '' : 'on'}" onclick="hpCronAll(false)">เฉพาะที่มีปัญหา (${probs.length})</button><button type="button" class="${CRON_ALL ? 'on' : ''}" onclick="hpCronAll(true)">ทั้งหมด ${cron.length} งาน</button></div></div>${CRON_ALL ? (P.cron || '').replace(/^<div class="card"><div class="card-head">[\s\S]*?<\/div>/, '<div>') : `<div style="padding:12px 18px;">${probTbl}</div>`}</div>`
