@@ -11,8 +11,10 @@
   const MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   const when = v => { const d = new Date(v), t = `${p2(d.getHours())}:${p2(d.getMinutes())}`; return d.toDateString() === new Date().toDateString() ? t : `${d.getDate()} ${MON[d.getMonth()]} ${t}`; };
   const info = (t, h) => ` <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>${t}</b><br>${h}</span></span>`;
-  const W = { on: false, rows: [], fix: 0, cur: '', ok: {}, url: {}, busy: false, pg: 1, shown: null };   // shown = บิลที่อยู่บนจอตอนนี้ (เลข ยอด สลิป) — ยืนยันได้เฉพาะบิลนี้
+  const W = { on: false, rows: [], fix: 0, cur: '', ok: {}, url: {}, sel: {}, multi: null, busy: false, pg: 1, shown: null };   // shown = บิลที่อยู่บนจอตอนนี้ (เลข ยอด สลิป) — ยืนยันได้เฉพาะบิลนี้
   const sig = b => `${b.no}|${b.total}|${b.slip}`;   // ยอด / สลิปเปลี่ยน = ต้องติ๊กตรวจใหม่
+  const oid = (v, what) => window.whOid(v, what);   // ปุ่มคัดลอกแบบเดียวกับแท็บอื่น
+  const mkey = L => L.map(sig).join('~');   // รายการที่เลือก / ยอด / สลิปเปลี่ยน = ต้องติ๊กตรวจใหม่
   const TAB = { slip: 'slip', ready: 'ship', pack: 'pack', wait: 'collect', cancel: 'cancel' };
 
   async function load() {
@@ -20,7 +22,7 @@
     W.on = !!j.on; W.rows = j.rows || []; W.fix = j.fix || 0;
     const v = $('v-print'); if (v) v.classList.toggle('fb-flow', W.on);
   }
-  const PG = 20;
+  const PG = 20, MAXSEL = 40;
   const ofTab = t => W.rows.filter(b => TAB[b.st] === t);
   const bill = no => W.rows.find(b => b.no === no);
   // รูปแบบเดียวกับ FBW.orders · cst = สถานะของบิลจากแชท (ไม่มี = มาจากไฟล์ที่ Upload)
@@ -48,23 +50,54 @@
 
   // ───── แท็บรอตรวจสลิป ─────
   function render(state) {   // state: 'load' กำลังโหลด · 'err' โหลดไม่สำเร็จ
-    const box = $('wcSlip'); if (!box) return; W.shown = null;
+    const box = $('wcSlip'); if (!box) return; W.shown = null; W.multi = null;
     if (state) { box.innerHTML = `<div class="wh-empty" style="display:block">${state === 'load' ? 'กำลังโหลด…' : 'โหลดข้อมูลไม่สำเร็จ <button type="button" class="wh-btn sm" id="wcRe">โหลดอีกครั้ง</button>'}</div>`; return; }
     const L = ofTab('slip');
     if (!L.length) { box.innerHTML = `<div class="wh-empty" style="display:block">ไม่มีบิลโอนเงินที่รอตรวจสลิป${W.fix ? ` · ส่งกลับให้แอดมินแก้ไข ${num(W.fix)} บิล` : ''}</div>`; return; }
     if (!L.some(b => b.no === W.cur)) W.cur = L[0].no;
+    Object.keys(W.sel).forEach(n => { const x = L.find(b => b.no === n); if (!x || sig(x) !== W.sel[n]) delete W.sel[n]; });   // บิลที่ย้ายไปแล้ว / ยอดหรือสลิปเปลี่ยน = เอาออกจากที่เลือก
+    const M = L.filter(b => W.sel[b.no]);
     const k = L.findIndex(b => b.no === W.cur), b = L[k], ck = W.ok[sig(b)] || [false, false], u = W.url[b.slip];
     const pages = Math.ceil(L.length / PG); if (W.seen !== b.no) { W.seen = b.no; W.pg = Math.floor(k / PG) + 1; } W.pg = Math.min(Math.max(1, W.pg), pages);
-    W.shown = { no: b.no, total: b.total, slip: b.slip, dup: b.dup, sig: sig(b) };
-    box.innerHTML = `<div class="wc-sl"><div><table class="wh-t"><thead><tr><th>เวลาสั่ง</th><th>เลขคำสั่งซื้อ</th><th class="l">ผู้รับ</th><th class="l">สินค้า (SKU × จำนวน)</th><th>ยอดบิล</th><th>พนักงานขาย</th></tr></thead><tbody>${L.slice((W.pg - 1) * PG, W.pg * PG).map(x => `<tr class="pick ${x.no === b.no ? 'on' : ''}" data-no="${esc(x.no)}"><td class="nw">${esc(when(x.t))}</td><td class="nw"><button type="button" class="wc-no"${x.no === b.no ? ' aria-current="true"' : ''}>${esc(x.no)}</button>${x.dup ? '<div class="wc-pl"><span class="wh-pill bad">สลิปซ้ำ</span></div>' : ''}</td><td class="l">${esc(x.name)}<div class="wh-sub">${esc(x.prov)}</div></td><td class="l">${esc(pcs(x.sku))}</td><td><b>${num(x.total)}</b></td><td class="nw">${esc(x.admin || '—')}</td></tr>`).join('')}</tbody></table>${pages > 1 ? `<div class="wh-pager"><span>${num(L.length)} บิล</span><span class="pg"><button class="wh-btn sm" data-pg="-1" type="button"${W.pg <= 1 ? ' disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${W.pg} / ${pages}</span><button class="wh-btn sm" data-pg="1" type="button"${W.pg >= pages ? ' disabled' : ''}>ถัดไป ›</button></span></div>` : ''}
+    const part = L.slice((W.pg - 1) * PG, W.pg * PG), can = part.filter(x => x.slip), allOn = can.length > 0 && can.every(x => W.sel[x.no]);
+    if (!M.length) W.shown = { no: b.no, total: b.total, slip: b.slip, dup: b.dup, sig: sig(b) };
+    box.innerHTML = `<div class="wc-sl"><div><table class="wh-t"><thead><tr><th><input type="checkbox" id="wcAll" aria-label="เลือกทุกบิลในหน้านี้"${allOn ? ' checked' : ''}${can.length && !W.busy ? '' : ' disabled'}></th><th>เวลาสั่ง</th><th>เลขคำสั่งซื้อ</th><th class="l">ผู้รับ</th><th class="l">สินค้า (SKU × จำนวน)</th><th>ยอดบิล</th><th>พนักงานขาย</th></tr></thead><tbody>${part.map(x => `<tr class="pick ${(M.length ? W.sel[x.no] : x.no === b.no) ? 'on' : ''}" data-no="${esc(x.no)}"><td><input type="checkbox" data-sel="${esc(x.no)}" aria-label="เลือก ${esc(x.no)}"${W.sel[x.no] ? ' checked' : ''}${x.slip && !W.busy ? '' : ' disabled'}></td><td class="nw">${esc(when(x.t))}</td><td class="nw">${oid(x.no)}${!x.slip ? '<div class="wc-pl"><span class="wh-pill cod">ไม่มีสลิป</span></div>' : ''}${x.dup ? '<div class="wc-pl"><span class="wh-pill bad">สลิปซ้ำ</span></div>' : ''}</td><td class="l"><button type="button" class="wc-no"${!M.length && x.no === b.no ? ' aria-current="true"' : ''}>${esc(x.name)}</button><div class="wh-sub">${esc(x.prov)}</div></td><td class="l">${esc(pcs(x.sku))}</td><td><b>${num(x.total)}</b></td><td class="nw">${esc(x.admin || '—')}</td></tr>`).join('')}</tbody></table>${pages > 1 ? `<div class="wh-pager"><span>${num(L.length)} บิล</span><span class="pg"><button class="wh-btn sm" data-pg="-1" type="button"${W.pg <= 1 ? ' disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${W.pg} / ${pages}</span><button class="wh-btn sm" data-pg="1" type="button"${W.pg >= pages ? ' disabled' : ''}>ถัดไป ›</button></span></div>` : ''}
       ${W.fix ? `<div class="wh-sub" style="margin-top:10px">ส่งกลับให้แอดมินแก้ไขแล้ว ${num(W.fix)} บิล · กลับมาที่นี่เมื่อแอดมินแก้บิล</div>` : ''}</div>
-      <div class="wc-d"><div class="wc-h"><b>${esc(b.no)}</b><span>${esc(b.page.replace(/^\d+\. FB - \w - /, ''))} · ${esc(when(b.t))}</span><span class="r">${k + 1} / ${L.length}</span></div>
+      ${M.length ? multi(M) : `<div class="wc-d"><div class="wc-h"><b>${oid(b.no)}</b><span>${esc(b.page.replace(/^\d+\. FB - \w - /, ''))} · ${esc(when(b.t))}</span><span class="r">${k + 1} / ${L.length}</span></div>
       <div class="wc-b"><button type="button" class="wc-img" id="wcImg"${u && (u.url || u.err) ? '' : ' disabled'}>${!b.slip ? 'ไม่ได้แนบสลิป' : u && u.url ? `<img src="${esc(u.url)}" alt="สลิปของบิล ${esc(b.no)}"><span>ดูรูปเต็ม</span>` : u && u.err ? `${esc(u.err)}<span><u>โหลดอีกครั้ง</u></span>` : 'กำลังโหลดสลิป…'}</button>
       <div><div class="wh-sub">ยอดที่ต้องได้รับ</div><div class="wc-amt">${num(b.total)}</div>
-      <div class="wc-kv"><span>ผู้รับ</span><div>${esc(b.name)} · ${esc(b.prov)}</div><span>สินค้า</span><div>${esc(pcs(b.sku))}</div><span>พนักงานขาย</span><div>${esc(b.admin || '—')}</div>${b.memo ? `<span>หมายเหตุ</span><div>${esc(b.memo)}</div>` : ''}<span>สลิปซ้ำ${info('สลิปซ้ำ', 'เทียบไฟล์รูปกับสลิปของทุกบิล ถ้าเป็นรูปเดียวกันจะแสดงเลขบิลที่ซ้ำ<br><b>ไม่รวม</b> รูปที่ถ่ายหรือบันทึกหน้าจอใหม่')}</span><div>${b.dup ? `<b class="wc-bad">รูปเดียวกับ ${esc(b.dup.join(', '))}</b>` : 'ไม่พบ'}</div></div>
+      <div class="wc-kv"><span>ผู้รับ</span><div>${esc(b.name)} · ${esc(b.prov)}</div><span>เบอร์โทร</span><div>${b.phone ? oid(b.phone, 'เบอร์โทร') : '—'}</div><span>สินค้า</span><div>${esc(pcs(b.sku))}</div><span>พนักงานขาย</span><div>${esc(b.admin || '—')}</div>${b.memo ? `<span>หมายเหตุ</span><div>${esc(b.memo)}</div>` : ''}<span>สลิปซ้ำ${info('สลิปซ้ำ', 'เทียบไฟล์รูปกับสลิปของทุกบิล ถ้าเป็นรูปเดียวกันจะแสดงเลขบิลที่ซ้ำ<br><b>ไม่รวม</b> รูปที่ถ่ายหรือบันทึกหน้าจอใหม่')}</span><div>${b.dup ? `<b class="wc-bad">รูปเดียวกับ ${esc(b.dup.join(', '))}</b>` : 'ไม่พบ'}</div></div>
       <div class="wc-ck"><label><input type="checkbox" data-c="0"${ck[0] ? ' checked' : ''}> ${b.dup ? 'ยอดเงินตรงกับยอดรวมของบิลที่ใช้สลิปนี้' : 'ยอดเงินตรงกับบิล'}</label><label><input type="checkbox" data-c="1"${ck[1] ? ' checked' : ''}> ชื่อบัญชีผู้รับเป็นบัญชีของร้าน</label></div></div></div>
-      <div class="wc-f"><button type="button" class="wh-btn" id="wcBack"${W.busy ? ' disabled' : ''}>ส่งกลับให้แก้ไข</button><button type="button" class="wh-btn pri" id="wcOk"${!W.busy && ck[0] && ck[1] && b.slip && u && u.url ? '' : ' disabled'}>ยืนยันสลิป</button></div></div></div>`;
-    if (b.slip && !u) view(b.slip);
+      <div class="wc-f"><button type="button" class="wh-btn" id="wcBack"${W.busy ? ' disabled' : ''}>ส่งกลับให้แก้ไข</button><button type="button" class="wh-btn pri" id="wcOk"${!W.busy && ck[0] && ck[1] && b.slip && u && u.url ? '' : ' disabled'}>ยืนยันสลิป</button></div></div>`}</div>`;
+    if (M.length) M.forEach(x => { if (!W.url[x.slip]) view(x.slip); }); else if (b.slip && !u) view(b.slip);
+  }
+  // เลือกด้วยช่องติ๊ก: สลิปของทุกบิลที่เลือกเรียงให้เทียบยอด แล้วยืนยันครั้งเดียว
+  const ready = M => M.every(x => W.url[x.slip] && W.url[x.slip].url);
+  function multi(M) {
+    const key = mkey(M), ck = W.ok[key] || [false, false], dup = M.filter(x => x.dup).length, rd = ready(M);
+    W.multi = { key, list: M.map(x => ({ no: x.no, total: x.total, slip: x.slip, dup: x.dup })) };
+    return `<div class="wc-d wc-m"><div class="wc-h"><b>เลือก ${num(M.length)} บิล</b><span>ยอดรวม ${num(M.reduce((a, x) => a + Number(x.total), 0))}</span><button type="button" class="wh-btn sm r" id="wcClr"${W.busy ? ' disabled' : ''}>ล้างที่เลือก</button></div>
+      <div class="wc-g">${M.map(x => { const u = W.url[x.slip]; return `<div class="wc-c"><button type="button" class="wc-img" data-z="${esc(x.slip)}" aria-label="ดูสลิปของ ${esc(x.no)}"${u && (u.url || u.err) ? '' : ' disabled'}>${u && u.url ? `<img src="${esc(u.url)}" alt="สลิปของบิล ${esc(x.no)}">` : u && u.err ? `${esc(u.err)}<span><u>โหลดอีกครั้ง</u></span>` : 'กำลังโหลดสลิป…'}</button><div class="wc-amt">${num(x.total)}</div><div class="wh-sub">${esc(x.no.split('-').pop())} · ${esc(x.name)}</div>${x.memo ? `<div class="wh-sub">หมายเหตุ: ${esc(x.memo)}</div>` : ''}${x.dup ? `<div class="wc-pl"><span class="wh-pill bad" title="รูปเดียวกับ ${esc(x.dup.join(', '))}">สลิปซ้ำ</span></div>` : ''}</div>`; }).join('')}</div>
+      <div class="wc-ck"><label><input type="checkbox" data-c="0"${ck[0] ? ' checked' : ''}${rd ? '' : ' disabled'}> ยอดเงินในสลิปตรงกับยอดบิลทุกบิล${dup ? ' (สลิปซ้ำ: ตรงกับยอดรวมของบิลที่ใช้สลิปนั้น)' : ''}</label><label><input type="checkbox" data-c="1"${ck[1] ? ' checked' : ''}${rd ? '' : ' disabled'}> ชื่อบัญชีผู้รับเป็นบัญชีของร้านทุกสลิป</label></div>
+      <div class="wc-f"><button type="button" class="wh-btn pri" id="wcOkN"${!W.busy && ck[0] && ck[1] && rd ? '' : ' disabled'}>ยืนยันสลิป ${num(M.length)} บิล</button></div></div>`;
+  }
+  async function decideMany() {
+    const S = W.multi, a = S && W.ok[S.key]; if (!S || W.busy || !(a && a[0] && a[1])) return;
+    const d = S.list.filter(b => b.dup);
+    if (d.length && !(await uiConfirm('สลิปซ้ำ', { text: `${d.slice(0, 8).map(b => `${b.no} เป็นรูปเดียวกับ ${b.dup.join(', ')}`).join('\n')}${d.length > 8 ? `\nและอีก ${num(d.length - 8)} บิล` : ''}\nยืนยันว่าลูกค้าโอนยอดรวมหลายบิลใน 1 สลิปแล้ว`, ok: `ยืนยันสลิป ${num(S.list.length)} บิล`, tone: 'bad' }))) return;
+    if (!W.multi || W.multi.key !== S.key) { uiAlert('รายการเปลี่ยนแปลงระหว่างตรวจ', { text: 'ตรวจยอดและสลิปอีกครั้ง' }); return; }
+    await run(async () => {
+      let n = 0; const bad = [];   // ทีละบิล: บิลที่ไม่ผ่าน (แอดมินเพิ่งแก้ / คนอื่นย้ายไปแล้ว) ไม่ทำให้บิลอื่นหยุด
+      for (const b of S.list) { const go = $('wcOkN'); if (go) go.textContent = `กำลังยืนยัน ${n + bad.length + 1} / ${S.list.length}`; try { await Auth.rpc('wh_chat_slip', { p_no: b.no, p_ok: true, p_note: null, p_total: b.total, p_slip: b.slip }); delete W.sel[b.no]; n++; } catch (e) { bad.push(`${b.no} ${e.message}`); } }
+      delete W.ok[S.key];
+      if (bad.length) throw new Error(`ยืนยันแล้ว ${num(n)} บิล · ไม่สำเร็จ ${num(bad.length)} บิล\n${bad.slice(0, 8).join('\n')}${bad.length > 8 ? `\nและอีก ${num(bad.length - 8)} บิล` : ''}`);
+      return `ยืนยันสลิป ${num(n)} บิล ย้ายไปรอจัดส่งแล้ว`;
+    }, 'ยืนยันไม่ครบทุกบิล');
+  }
+  function pickSel(nos, on) {
+    const L = nos.map(bill).filter(b => b && b.st === 'slip' && b.slip), add = on ? L.filter(b => !W.sel[b.no]) : [], room = MAXSEL - Object.keys(W.sel).length;
+    if (on) add.slice(0, room).forEach(b => { W.sel[b.no] = sig(b); }); else L.forEach(b => delete W.sel[b.no]);
+    render(); if (add.length > room) uiAlert(`เลือกได้ครั้งละ ${MAXSEL} บิล`, { text: 'ยืนยันชุดนี้ก่อน แล้วเลือกชุดถัดไป' });
   }
   async function view(path) {
     W.url[path] = { ld: 1 };
@@ -73,6 +106,7 @@
       const j = await r.json().catch(() => ({})); if (!r.ok || !j.url) throw new Error(j.error || 'เปิดสลิปไม่ได้');
       W.url[path] = { url: j.url }; setTimeout(() => delete W.url[path], 50 * 60000);   // ลิงก์ใช้ได้ 1 ชม.
     } catch (e) { W.url[path] = { err: e.message }; }
+    if (W.multi) { clearTimeout(W.tm); W.tm = setTimeout(() => { if (W.multi && !W.busy) render(); }, 200); return; }   // หลายสลิปทยอยมา = วาดรวมครั้งเดียว
     const b = bill(W.cur); if (b && b.slip === path) render();
   }
   async function decide(ok) {
@@ -86,7 +120,7 @@
   }
   // ทำงาน → โหลดใหม่เสมอ (สำเร็จหรือไม่ก็ตาม เพราะอาจมีคนอื่นย้ายไปแล้ว)
   async function run(fn, bad) {
-    if (W.busy) return; W.busy = true; let msg = '', err = null; ['wcOk', 'wcBack', 'goBtn', 'backBtn', 'wcAgain', 'wcCx'].forEach(i => { const e = $(i); if (e) e.disabled = true; });
+    if (W.busy) return; W.busy = true; let msg = '', err = null; document.querySelectorAll('#wcSlip input').forEach(e => { e.disabled = true; }); ['wcOk', 'wcOkN', 'wcClr', 'wcBack', 'goBtn', 'backBtn', 'wcAgain', 'wcCx'].forEach(i => { const e = $(i); if (e) e.disabled = true; });
     try { msg = await fn(); } catch (e) { err = e; }
     try { await window.whAfterLz('facebook'); } finally { W.busy = false; }
     if (window.whFbRedraw) window.whFbRedraw();
@@ -202,10 +236,11 @@
       const pages = Math.max(1, Math.ceil(L.length / PG));
       $('dlg').innerHTML = `<h2>นำเข้าเลขพัสดุ</h2><div class="s">${esc(fname)} · ${num(R.n)} รายการ${note ? ' · ' + note : ''}</div>
         <div class="wc-k"><span><b>${num(R.ok.length)}</b>จับคู่กับบิลได้</span><span><b class="${R.bad.length ? 'wc-bad' : ''}">${num(R.bad.length)}</b>นำเข้าไม่ได้</span><span><b>${num(R.left.length)}</b>ไม่อยู่ในไฟล์</span></div>
-        ${L.length ? `<table class="wh-t"><thead><tr><th class="l">เลขคำสั่งซื้อ</th><th class="l">ผู้รับ</th><th class="l">รายละเอียด</th></tr></thead><tbody>${L.slice((pg - 1) * PG, pg * PG).map(([a, b, c]) => `<tr><td class="l nw">${esc(a)}</td><td class="l">${esc(b || '—')}</td><td class="l">${esc(c)}</td></tr>`).join('')}</tbody></table>${pages > 1 ? `<div class="wh-pager"><span>${num(L.length)} รายการ</span><span class="pg"><button class="wh-btn sm" data-p="-1" type="button"${pg <= 1 ? ' disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${pg} / ${pages}</span><button class="wh-btn sm" data-p="1" type="button"${pg >= pages ? ' disabled' : ''}>ถัดไป ›</button></span></div>` : ''}` : ''}
+        ${L.length ? `<table class="wh-t"><thead><tr><th class="l">เลขคำสั่งซื้อ</th><th class="l">ผู้รับ</th><th class="l">รายละเอียด</th></tr></thead><tbody>${L.slice((pg - 1) * PG, pg * PG).map(([a, b, c]) => `<tr><td class="l nw">${oid(a)}</td><td class="l">${esc(b || '—')}</td><td class="l">${esc(c)}</td></tr>`).join('')}</tbody></table>${pages > 1 ? `<div class="wh-pager"><span>${num(L.length)} รายการ</span><span class="pg"><button class="wh-btn sm" data-p="-1" type="button"${pg <= 1 ? ' disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${pg} / ${pages}</span><button class="wh-btn sm" data-p="1" type="button"${pg >= pages ? ' disabled' : ''}>ถัดไป ›</button></span></div>` : ''}` : ''}
         <div class="wh-act" style="margin-top:18px"><button class="wh-btn" id="wcNo" type="button">ยกเลิก</button><button class="wh-btn pri" id="wcGo" type="button"${R.ok.length ? '' : ' disabled'}>นำเข้าเลขพัสดุ ${num(R.ok.length)} บิล</button></div>`;
       const close = () => $('ov').classList.remove('on');
       $('dlg').querySelectorAll('[data-p]').forEach(x => { x.onclick = () => { pg += Number(x.dataset.p); draw(); }; });
+      $('dlg').querySelectorAll('[data-copy]').forEach(x => { x.onclick = () => window.whCopy(x.dataset.copy); });
       $('wcNo').onclick = close;
       $('wcGo').onclick = async () => { $('wcGo').disabled = true; await run(async () => { const r = await Auth.rpc('wh_chat_track', { p_rows: R.ok }); close(); return `นำเข้าเลขพัสดุ ${num(r.n)} บิลแล้ว${(r.miss || []).length ? ` · ข้าม ${num(r.miss.length)} บิลที่สถานะเปลี่ยนไปแล้ว` : ''}`; }, 'นำเข้าไม่สำเร็จ'); const g = $('wcGo'); if (g) g.disabled = false; };
     };
@@ -255,13 +290,21 @@
   function bind() {
     const box = $('wcSlip'); if (!box) return;
     box.addEventListener('click', e => {
-      const tr = e.target.closest('tr[data-no]'); if (tr) { if (!W.busy) { W.cur = tr.dataset.no; render(); } return; }
+      const cp = e.target.closest('[data-copy]'); if (cp) return window.whCopy(cp.dataset.copy);
+      if (e.target.closest('input')) return;   // ช่องติ๊ก → change
+      const tr = e.target.closest('tr[data-no]'); if (tr) { if (W.busy) return; const no = tr.dataset.no; if (W.multi) return pickSel([no], !W.sel[no]); W.cur = no; render(); return; }
+      if (e.target.closest('#wcOkN')) return decideMany(); if (e.target.closest('#wcClr')) { W.sel = {}; return render(); }
       if (e.target.closest('#wcOk')) return decide(true); if (e.target.closest('#wcBack')) return decide(false);
       if (e.target.closest('#wcRe')) { render('load'); return window.whAfterLz('facebook'); }
       const pb = e.target.closest('[data-pg]'); if (pb) { W.pg += Number(pb.dataset.pg); return render(); }
-      if (e.target.closest('#wcImg')) { const p = (W.shown || {}).slip, u = W.url[p]; if (u && u.err) { delete W.url[p]; return render(); } if (u && u.url) { const d = document.createElement('div'); d.className = 'wc-lb'; d.innerHTML = `<img src="${esc(u.url)}" alt="สลิปขนาดเต็ม">`; const end = () => { d.remove(); document.removeEventListener('keydown', k); }, k = ev => { if (ev.key === 'Escape') end(); }; d.onclick = end; document.addEventListener('keydown', k); document.body.appendChild(d); } }
+      const zm = e.target.closest('#wcImg, [data-z]'); if (zm) { const p = zm.dataset.z || (W.shown || {}).slip, u = W.url[p]; if (u && u.err) { delete W.url[p]; return render(); } if (u && u.url) { const d = document.createElement('div'); d.className = 'wc-lb'; d.innerHTML = `<img src="${esc(u.url)}" alt="สลิปขนาดเต็ม">`; const end = () => { d.remove(); document.removeEventListener('keydown', k); }, k = ev => { if (ev.key === 'Escape') end(); }; d.onclick = end; document.addEventListener('keydown', k); document.body.appendChild(d); } }
     });
-    box.addEventListener('change', e => { const c = e.target.closest('[data-c]'); if (!c) return; if (!W.shown) return; const a = (W.ok[W.shown.sig] ||= [false, false]); a[+c.dataset.c] = c.checked; const u = W.url[W.shown.slip]; $('wcOk').disabled = !(!W.busy && a[0] && a[1] && u && u.url); });
+    box.addEventListener('change', e => {
+      if (e.target.id === 'wcAll') return pickSel([...box.querySelectorAll('[data-sel]')].map(x => x.dataset.sel), e.target.checked);
+      if (e.target.dataset.sel) return pickSel([e.target.dataset.sel], e.target.checked);
+      const c = e.target.closest('[data-c]'); if (!c) return;
+      if (W.multi) { const a = (W.ok[W.multi.key] ||= [false, false]); a[+c.dataset.c] = c.checked; $('wcOkN').disabled = !(!W.busy && a[0] && a[1] && ready(W.multi.list)); return; }
+      if (!W.shown) return; const a = (W.ok[W.shown.sig] ||= [false, false]); a[+c.dataset.c] = c.checked; const u = W.url[W.shown.slip]; $('wcOk').disabled = !(!W.busy && a[0] && a[1] && u && u.url); });
   }
   bind();
   window.WHC = { get on() { return W.on; }, load, rows, count: t => ofTab(t).length, render, sub, carSub, bar, act, _t: { book, parse, match, goods, remark, check, W } };
