@@ -937,7 +937,7 @@
       const cnt = val('cnt', s, x.cnt), cntb = val('cntb', s, x.cntb), w = x.w || 0, r = x.r || 0, rc = x.rc || 0, ls = x.ls || 0, lsm = x.ls_m || 0, ct = x.ct || 0, ctm = x.ct_m || 0, lw = x.ls_w || 0;
       const out = R.noLive ? null : o.TikTok + o.Marketplace + o.Online + (o.Fasai || 0) + (x.dealer || 0), base = x.open != null, exp = base && out != null ? x.open + w + r - out - ct : null;   // (2026-12-07) ของหาย = แจ้งเท่านั้น ไม่หักสต๊อก   // (2026-12-02) ยอดออกวันนี้โหลดไม่ครบ = ไม่คิดต้องเหลือ (เดิมใช้ 0 ตัวเลขผิดทั้งตาราง)
       const d = isN(cnt) && base && exp != null ? Number(cnt) - exp : null, bigNow = x.big != null ? x.big + rc - w : null, db = isN(cntb) && bigNow != null ? Number(cntb) - bigNow : null;
-      const isNeed = exp != null && exp < 0, isBad = !!d || !!db, todo = !isN(cnt) && (!!(out || w || r || rc || ls) || (exp || 0) > 0), moved = !!(out || w || r || rc || ls);   // (2026-12-07) ยังไม่นับ = มีของ / มีความเคลื่อนไหว (เลิกปุ่มซ่อน)
+      const isNeed = exp != null && exp < 0, isBad = !!d || !!db, todo = !isN(cnt) && (!!(out || w || r || rc || ls) || (exp || 0) > 0), moved = !!(out || w || r || rc || ls || ct);   // (2026-12-07) ยังไม่นับ = มีของ / มีความเคลื่อนไหว (เลิกปุ่มซ่อน)
       if (isNeed) nNeed++; if (isBad) nBad++; if (todo) nTodo++;
       if (rq && !s.includes(rq) && !String(S.names[s] || '').toUpperCase().includes(rq)) return '';
       if ((rf === 'need' && !isNeed) || (rf === 'bad' && !isBad) || (rf === 'todo' && !todo) || (rf === 'mv' && !moved)) return '';
