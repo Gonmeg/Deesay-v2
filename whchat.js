@@ -280,7 +280,7 @@
   async function cancelBills(ids) {
     if (W.busy) return;
     try { await load(); } catch (e) { uiAlert('ยกเลิกไม่สำเร็จ', { text: e.message, tone: 'bad' }); return; }   // ข้อมูลล่าสุดก่อนยืนยัน (แอดมินอาจเพิ่งแก้บิล)
-    const L = ids.map(bill).filter(b => b && (b.st === 'ready' || (b.own && b.st === 'slip'))), tr = L.filter(b => b.pay === 'tr' && Number(b.total) > 0);
+    const L = ids.map(bill).filter(b => b && (b.st === 'ready' || (b.own && b.st === 'slip'))), tr = L.filter(b => b.st === 'ready' && b.pay === 'tr' && Number(b.total) > 0);   // ยืนยันสลิปแล้ว = ได้รับเงินแล้ว
     if (!L.length) { uiAlert('ไม่มีบิลที่ยกเลิกได้', { text: 'สถานะของบิลที่เลือกเปลี่ยนไปแล้ว' }); window.whAfterLz('facebook'); return; }
     const note = await uiPrompt('ยกเลิกบิล', { text: `${L.slice(0, 5).map(b => `${b.no} · ${b.name} · ${num(b.total)}`).join('\n')}${L.length > 5 ? `\nและอีก ${num(L.length - 5)} บิล` : ''}\n\nออกจากยอดขาย และย้อนกลับไม่ได้${L.every(b => b.own) ? '' : ' · แอดมินเห็นเหตุผลในหน้าออเดอร์จากแชท'}${tr.length ? `\nลูกค้าโอนเงินแล้ว ${num(tr.length)} บิล แจ้งแอดมินเรื่องคืนเงิน` : ''}`, placeholder: 'เหตุผล เช่น ลูกค้าขอยกเลิก', ok: `ยกเลิก ${num(L.length)} บิล`, cancel: 'ไม่ยกเลิก', tone: 'bad' });
     if (note === null) return; if (!note.trim()) { uiAlert('ระบุเหตุผล', { text: 'ใส่สาเหตุที่ยกเลิกบิล' }); return; }
@@ -334,6 +334,7 @@
   function newBill(no) {   // no = แก้บิลที่คลังสร้าง
     if (W.cur) close();
     if (!nb) { nb = document.createElement('aside'); nb.className = 'wc-d wc-new'; nb.setAttribute('role', 'dialog'); nb.setAttribute('aria-label', 'สร้างคำสั่งซื้อ'); nb.innerHTML = '<iframe src="chat.html?for=warehouse" aria-label="สร้างคำสั่งซื้อ"></iframe>'; document.body.appendChild(nb); }
+    else if (!ready && nb.hidden) nb.firstChild.src = 'chat.html?for=warehouse';   // ครั้งก่อนโหลดไม่สำเร็จ = โหลดใหม่
     try { nb.firstChild.contentDocument.body.classList.toggle('light-theme', document.body.classList.contains('light-theme')); } catch (e) { /* ยังโหลดไม่เสร็จ */ }
     nb.hidden = false; nb.classList.remove('in'); void nb.offsetWidth; nb.classList.add('in'); nb.firstChild.focus(); ask(no ? { type: 'edit', no } : { type: 'new' });
   }

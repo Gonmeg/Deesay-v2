@@ -50,17 +50,24 @@
     document.body.classList.add('wh-bill'); window.LOAD_POP = false;
     try { S.perm = await Auth.require('warehouse'); } catch (e) { return; }
     $('lb').onclick = () => $('lb').classList.remove('on');
-    $('whX').onclick = () => tell('close'); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('.ui-dlg-bg, .lightbox.on, .ui-dd.is-open, .dd-list.on')) tell('close'); });
+    $('whX').onclick = () => tell('close'); document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const dd = document.querySelector('.ui-dd.is-open, .dd-list.on'); if (dd) { dd.classList.remove('is-open', 'on'); return; } if (!document.querySelector('.ui-dlg-bg, .lightbox.on')) tell('close'); }, true);
     S.sel = { page_id: '', psid: '' }; S.thread = { thread: { page_id: '', psid: '', name: '' }, messages: [], orders: [], bills: [], ad: null };
     loadAddr();
     try { const r = await Auth.rpc('wh_bill_setup', {}); S.wh = r; useProducts(r.products, r.combos); tell('ready'); } catch (e) { $('of').innerHTML = `<div class="empty">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message)}</div>`; }
   }
   // คำสั่งจากหน้า Warehouse: edit = เปิดบิลที่คลังสร้างมาแก้ · new = บิลใหม่ (ออกจากบิลที่กำลังแก้ / หน้าสรุปหลังสร้าง)
   if (WHB) window.addEventListener('message', e => {
-    if (e.source !== parent || e.origin !== location.origin || !e.data || e.data.src !== 'wh-bill-do' || !S.wh || S.busy) return;
-    if (e.data.type === 'edit') editBill(e.data.no);
-    else if (e.data.type === 'new') { const f = draft(); if (f.edit) endEdit(f); else if (f.done) nextWh(f); }
+    if (e.source !== parent || e.origin !== location.origin || !e.data || e.data.src !== 'wh-bill-do' || !S.wh) return;
+    doWh(e.data);
   });
+  const sigWh = f => JSON.stringify([f.ch, billBody(f)]), dirty = f => !!f.edit && !f.done && f.sig !== sigWh(f);   // แก้ค้างไว้ ยังไม่บันทึก
+  async function doWh(m) {
+    if (S.busy) { setTimeout(() => doWh(m), 200); return; }   // กำลังบันทึก = รอให้เสร็จก่อน
+    const f = draft(); if (m.type === 'edit' && f.edit && !f.done && f.edit.order_no === m.no) return;   // เปิดบิลเดิมที่แก้ค้างไว้
+    if (dirty(f) && !document.querySelector('.ui-dlg-bg') && !(await uiConfirm('ยังไม่ได้บันทึก', { text: `การแก้ไขบิล ${f.edit.order_no} ยังไม่ได้บันทึก`, ok: 'ไม่บันทึก', cancel: 'กลับไปแก้ไข', tone: 'bad' }))) return;
+    if (m.type === 'edit') return editBill(m.no);
+    if (m.type === 'new') { if (f.edit) endEdit(f); else if (f.done) nextWh(f); }
+  }
   function nextWh(f) { if (f.edit) return endEdit(f); delete S.drafts[keyOf()]; const n = draft(); n.ch = f.ch; if (chOf(f).free) n.pay = PAYS[1]; renderForm(); }   // บิลถัดไปใช้ช่องทางเดิม
   function useProducts(p, c) {
     S.products = p || []; S.prodBy = {}; S.parentName = {};
@@ -707,10 +714,10 @@
   }
   async function editBill(no) {
     if (!curThread() || S.busy) return;
-    const k = keyOf(); let o;
+    const k = keyOf(), rq = S.ebRq = (S.ebRq || 0) + 1; let o;
     try { o = await Auth.rpc('chat_order_get', { p_no: no }); } catch (e) { return uiAlert('เปิดบิลไม่ได้', { text: e.message, tone: 'bad' }); }
     if (LOCK[o.wh_st]) return uiAlert('แก้ไขบิลไม่ได้', { text: LOCK[o.wh_st] });
-    if (keyOf() !== k || !curThread()) return;
+    if (keyOf() !== k || rq !== S.ebRq || !curThread()) return;
     const old = S.drafts[k]; delete S.drafts[k]; const f = draft();
     Object.assign(f, { ch: o.sub_channel, edit: o, back: old && !old.done && !old.edit ? old : old && old.back || null, step: 1,
       lines: (o.items || []).map(x => ({ sku: x.sku, parent: x.parent, qty: Number(x.qty) })), price: Number(o.subtotal), priceEdited: true, disc: Number(o.bill_discount), ship: Number(o.shipping),
@@ -718,7 +725,7 @@
       slip: o.slip_path ? { path: o.slip_path } : null });
     { const ck = comboKey(f.lines), c = S.combos[ck]; if (c && Number(c.price) === f.price) f.sets = [ck]; f.priceEdited = suggest(f).price !== f.price; }   // บิลเดิมเป็นราคาชุดอยู่แล้ว = ถือว่าเลือกชุดไว้
     if (o.slip_path) fnCall('chat-slip', { action: 'view', path: o.slip_path }).then(r => { if (f.slip && f.slip.path === o.slip_path) { f.slip.url = r.url; if (S.drafts[keyOf()] === f && !f.done && f.step === 2) renderForm(); } }).catch(() => {});
-    lookupSoon(f, 0); renderForm(); $('of').scrollTop = 0;
+    lookupSoon(f, 0); renderForm(); f.sig = WHB ? sigWh(f) : ''; $('of').scrollTop = 0;
   }
   function endEdit(f) { const k = keyOf(); if (f.back) S.drafts[k] = f.back; else delete S.drafts[k]; renderForm(); }
   async function saveBill(f) {
@@ -750,7 +757,8 @@
   }
   function pickCh(f, v) {
     const was = !!chOf(f).free; f.ch = v; const now = !!chOf(f).free;
-    if (was !== now) { f.pay = now ? PAYS[1] : PAYS[0]; f.priceEdited = false; f.sets = now ? [] : f.sets; }   // ราคาคิดใหม่ตามประเภทช่องทาง
+    if (!was && now) { f.sale = { pay: f.pay, price: f.price, priceEdited: f.priceEdited, disc: f.disc, ship: f.ship, sets: f.sets }; Object.assign(f, { pay: PAYS[1], priceEdited: false, disc: 0, ship: 0, sets: [] }); }   // ไม่นับยอดขาย = ยอด 0 ทั้งบิล
+    else if (was && !now) { Object.assign(f, f.sale || { pay: PAYS[0], priceEdited: false }); f.sale = null; }   // กลับเป็นเพจขาย = ราคา / การชำระเงินที่ใส่ไว้เดิม
     renderForm();
   }
   // ค่าที่ใช้ซ้ำในฟอร์ม (คำนวณใหม่ทุกครั้งที่ข้อมูลเปลี่ยน ไม่แก้ค่าในฟอร์ม)
@@ -767,7 +775,7 @@
       1: ['ตะกร้า', f.lines.length ? c.itemsTx : 'ค้นหาสินค้าแล้วกดใส่ตะกร้า', f.step !== 1 && f.lines.length ? `<span class="amt">${num(f.price)}</span><span class="ed">แก้</span>` : ''],
       2: ['การชำระเงิน', isZero(f, c) ? 'ไม่มียอดที่ต้องชำระ' : f.pay + (f.pay === PAYS[0] ? ' · ยอดเก็บ ' + num(c.total) : f.slip ? ' · แนบสลิปแล้ว' : ' · ยังไม่แนบสลิป'), f.step !== 2 ? '<span class="ed">แก้</span>' : ''],
       3: ['ที่อยู่จัดส่ง', c.s3 ? `${f.name} · ${f.sub} ${f.dist} ${f.prov} ${f.zip}` : f.autoFilledFrom ? 'ระบบแยกให้แล้ว ตรวจอีกครั้ง' : 'ชื่อ เบอร์ ที่อยู่ผู้รับ', f.step !== 3 && c.s3 ? '<span class="ed">แก้</span>' : ''],
-      4: WHB && !f.edit ? ['ตรวจแล้วสร้าง', 'บิลเข้าคลังทันทีหลังกดสร้าง', ''] : f.edit ? ['ตรวจแล้วบันทึก', WHB ? 'เลขที่ วันที่สั่ง ผู้สร้างบิล คงเดิม' : 'เลขที่ วันที่สั่ง พนักงานขาย คงเดิม', ''] : ['ตรวจแล้วสร้าง', 'เพจ · พนักงานขาย · Ads ระบบใส่ให้เอง', ''],
+      4: WHB && !f.edit ? ['ตรวจแล้วสร้าง', `บิลเข้าแท็บ${f.pay === PAYS[1] && !isZero(f, c) ? 'รอตรวจสลิป' : 'รอจัดส่ง'}หลังกดสร้าง`, ''] : f.edit ? ['ตรวจแล้วบันทึก', WHB ? 'เลขที่ วันที่สั่ง ผู้สร้างบิล คงเดิม' : 'เลขที่ วันที่สั่ง พนักงานขาย คงเดิม', ''] : ['ตรวจแล้วสร้าง', 'เพจ · พนักงานขาย · Ads ระบบใส่ให้เอง', ''],
     }[n];
     return `<div class="stp-h${f.step === n ? ' open' : done ? ' done' : ''}" data-step="${n}"><i>${n}</i><div><b>${H[0]}</b><small>${esc(H[1])}</small></div>${H[2]}</div>`;
   }
