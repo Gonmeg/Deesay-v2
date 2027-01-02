@@ -53,8 +53,15 @@
     $('whX').onclick = () => tell('close'); document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('.ui-dlg-bg, .lightbox.on, .ui-dd.is-open, .dd-list.on')) tell('close'); });
     S.sel = { page_id: '', psid: '' }; S.thread = { thread: { page_id: '', psid: '', name: '' }, messages: [], orders: [], bills: [], ad: null };
     loadAddr();
-    try { const r = await Auth.rpc('wh_bill_setup', {}); S.wh = r; useProducts(r.products, r.combos); } catch (e) { $('of').innerHTML = `<div class="empty">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message)}</div>`; }
+    try { const r = await Auth.rpc('wh_bill_setup', {}); S.wh = r; useProducts(r.products, r.combos); tell('ready'); } catch (e) { $('of').innerHTML = `<div class="empty">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message)}</div>`; }
   }
+  // คำสั่งจากหน้า Warehouse: edit = เปิดบิลที่คลังสร้างมาแก้ · new = บิลใหม่ (ออกจากบิลที่กำลังแก้ / หน้าสรุปหลังสร้าง)
+  if (WHB) window.addEventListener('message', e => {
+    if (e.source !== parent || e.origin !== location.origin || !e.data || e.data.src !== 'wh-bill-do' || !S.wh || S.busy) return;
+    if (e.data.type === 'edit') editBill(e.data.no);
+    else if (e.data.type === 'new') { const f = draft(); if (f.edit) endEdit(f); else if (f.done) nextWh(f); }
+  });
+  function nextWh(f) { if (f.edit) return endEdit(f); delete S.drafts[keyOf()]; const n = draft(); n.ch = f.ch; if (chOf(f).free) n.pay = PAYS[1]; renderForm(); }   // บิลถัดไปใช้ช่องทางเดิม
   function useProducts(p, c) {
     S.products = p || []; S.prodBy = {}; S.parentName = {};
     for (const x of S.products) { S.prodBy[x.sku] = x; if (!S.parentName[x.parent]) S.parentName[x.parent] = x.pname || x.name; }
@@ -705,7 +712,7 @@
     if (LOCK[o.wh_st]) return uiAlert('แก้ไขบิลไม่ได้', { text: LOCK[o.wh_st] });
     if (keyOf() !== k || !curThread()) return;
     const old = S.drafts[k]; delete S.drafts[k]; const f = draft();
-    Object.assign(f, { edit: o, back: old && !old.done && !old.edit ? old : old && old.back || null, step: 1,
+    Object.assign(f, { ch: o.sub_channel, edit: o, back: old && !old.done && !old.edit ? old : old && old.back || null, step: 1,
       lines: (o.items || []).map(x => ({ sku: x.sku, parent: x.parent, qty: Number(x.qty) })), price: Number(o.subtotal), priceEdited: true, disc: Number(o.bill_discount), ship: Number(o.shipping),
       pay: o.payment_method, payFrom: '', name: o.recipient_name || '', phone: o.phone || '', line: o.address_line || '', sub: o.subdistrict || '', dist: o.district || '', prov: o.province || '', zip: o.zipcode || '', note: o.note || '',
       slip: o.slip_path ? { path: o.slip_path } : null });
@@ -721,9 +728,9 @@
     if (S.busy) return;
     S.busy = true; $('btnCreate').disabled = true; $('btnCreate').textContent = 'กำลังบันทึก…';
     try {
-      f.done = await Auth.rpc('chat_order_update', { p_no: o.order_no, p: Object.assign(billBody(f), { edited_at: o.edited_at }) });
+      f.done = await Auth.rpc('chat_order_update', { p_no: o.order_no, p: Object.assign(billBody(f), { edited_at: o.edited_at }, WHB ? { sub_channel: f.ch } : {}) });
       f.done.edited = true;
-      openThread(t.page_id, t.psid, true);
+      if (WHB) tell('created', { no: o.order_no }); else openThread(t.page_id, t.psid, true);
     } catch (e) { uiAlert('บันทึกไม่ได้', { text: e.message, tone: 'bad' }); }
     finally { S.busy = false; if (curThread()) renderForm(); if (f.done) $('of').scrollTop = 0; }
   }
@@ -739,7 +746,7 @@
   function chHtml(f) {
     const L = S.wh ? S.wh.channels : [], it = x => `<button type="button" class="ui-dd-item" data-ch="${esc(x.v)}" aria-selected="${x.v === f.ch}">${esc(x.label)}</button>`;
     return `<div class="wb-ch"><div class="fld"><label>ช่องทาง <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ช่องทาง</b><br><b>เพจขาย</b> นับเป็นยอดขาย Facebook ของเพจนั้น<br><b>ไม่นับเป็นยอดขาย</b> ระบบใส่ยอด 0 ให้ · ตัดสต็อกตามปกติ</span></span></label><div class="ui-dd" id="chDd"><button type="button" class="ui-dd-btn"><span>${esc(chOf(f).label || 'เลือกช่องทาง')}</span></button><div class="ui-dd-menu"><div class="ui-dd-h">เพจขาย</div>${L.filter(x => !x.free).map(it).join('')}<div class="ui-dd-h">ไม่นับเป็นยอดขาย</div>${L.filter(x => x.free).map(it).join('')}</div></div></div>
-      <div class="fld"><label>ผู้สร้างบิล</label><div class="wb-me">${esc(S.wh && S.wh.me || '')}</div></div></div>`;
+      <div class="fld"><label>ผู้สร้างบิล</label><div class="wb-me">${esc(f.edit ? f.edit.sales_admin || '' : S.wh && S.wh.me || '')}</div></div></div>`;
   }
   function pickCh(f, v) {
     const was = !!chOf(f).free; f.ch = v; const now = !!chOf(f).free;
@@ -760,7 +767,7 @@
       1: ['ตะกร้า', f.lines.length ? c.itemsTx : 'ค้นหาสินค้าแล้วกดใส่ตะกร้า', f.step !== 1 && f.lines.length ? `<span class="amt">${num(f.price)}</span><span class="ed">แก้</span>` : ''],
       2: ['การชำระเงิน', isZero(f, c) ? 'ไม่มียอดที่ต้องชำระ' : f.pay + (f.pay === PAYS[0] ? ' · ยอดเก็บ ' + num(c.total) : f.slip ? ' · แนบสลิปแล้ว' : ' · ยังไม่แนบสลิป'), f.step !== 2 ? '<span class="ed">แก้</span>' : ''],
       3: ['ที่อยู่จัดส่ง', c.s3 ? `${f.name} · ${f.sub} ${f.dist} ${f.prov} ${f.zip}` : f.autoFilledFrom ? 'ระบบแยกให้แล้ว ตรวจอีกครั้ง' : 'ชื่อ เบอร์ ที่อยู่ผู้รับ', f.step !== 3 && c.s3 ? '<span class="ed">แก้</span>' : ''],
-      4: WHB ? ['ตรวจแล้วสร้าง', 'บิลเข้าคลังทันทีหลังกดสร้าง', ''] : f.edit ? ['ตรวจแล้วบันทึก', 'เลขที่ วันที่สั่ง พนักงานขาย คงเดิม', ''] : ['ตรวจแล้วสร้าง', 'เพจ · พนักงานขาย · Ads ระบบใส่ให้เอง', ''],
+      4: WHB && !f.edit ? ['ตรวจแล้วสร้าง', 'บิลเข้าคลังทันทีหลังกดสร้าง', ''] : f.edit ? ['ตรวจแล้วบันทึก', WHB ? 'เลขที่ วันที่สั่ง ผู้สร้างบิล คงเดิม' : 'เลขที่ วันที่สั่ง พนักงานขาย คงเดิม', ''] : ['ตรวจแล้วสร้าง', 'เพจ · พนักงานขาย · Ads ระบบใส่ให้เอง', ''],
     }[n];
     return `<div class="stp-h${f.step === n ? ' open' : done ? ' done' : ''}" data-step="${n}"><i>${n}</i><div><b>${H[0]}</b><small>${esc(H[1])}</small></div>${H[2]}</div>`;
   }
@@ -774,8 +781,8 @@
   const oldAddrHtml = f => f.cust && f.cust.addresses && f.cust.addresses.length ? `<div class="chk">ที่อยู่เดิมของเบอร์นี้ (กดเพื่อใช้)</div><div class="oldaddr">${f.cust.addresses.map((a, i) => `<button type="button" data-oa="${i}">${esc(a.name)} · ${esc(a.line)} ${esc(a.sub)} ${esc(a.dist)} ${esc(a.prov)} ${esc(a.zip)}</button>`).join('')}</div>` : '';
   function s4Html(f, c) {
     const t = S.thread.thread, ad = S.thread.ad;
-    if (WHB) return `<div class="kv"><span>ช่องทาง</span><b>${esc(chOf(f).label || '—')}</b></div><div class="kv"><span>ผู้สร้างบิล</span><b>${esc(S.wh.me)}</b></div><div class="kv"><span>สินค้า</span><b>${esc(f.lines.length ? c.itemsTx : '—')}</b></div>
-      <div class="kv"><span>${isZero(f, c) ? 'ยอดบิล' : f.pay === PAYS[0] ? 'ยอดเก็บปลายทาง' : 'ยอดโอน'}</span><b>${num(c.total)}</b></div>${f.pay === PAYS[1] && !isZero(f, c) ? `<div class="kv"><span>สลิป</span><b>${f.slip ? 'แนบแล้ว' : 'ยังไม่แนบ'}</b></div>` : ''}<div class="kv"><span>บิลเข้าแท็บ</span><b>${f.pay === PAYS[1] && !isZero(f, c) ? 'รอตรวจสลิป' : 'รอจัดส่ง'}</b></div>`;
+    if (WHB) return `<div class="kv"><span>ช่องทาง</span><b>${esc(chOf(f).label || '—')}</b></div><div class="kv"><span>ผู้สร้างบิล</span><b>${esc(f.edit ? f.edit.sales_admin || '' : S.wh.me)}</b></div><div class="kv"><span>สินค้า</span><b>${esc(f.lines.length ? c.itemsTx : '—')}</b></div>
+      <div class="kv"><span>${isZero(f, c) ? 'ยอดบิล' : f.pay === PAYS[0] ? 'ยอดเก็บปลายทาง' : 'ยอดโอน'}</span><b>${num(c.total)}</b></div>${f.pay === PAYS[1] && !isZero(f, c) ? `<div class="kv"><span>สลิป</span><b>${f.slip ? 'แนบแล้ว' : 'ยังไม่แนบ'}</b></div>` : ''}${f.edit ? '' : `<div class="kv"><span>บิลเข้าแท็บ</span><b>${f.pay === PAYS[1] && !isZero(f, c) ? 'รอตรวจสลิป' : 'รอจัดส่ง'}</b></div>`}`;
     return `<div class="kv"><span>เพจ</span><b title="${esc(t.sub_channel || '')}">${esc(pgName(t.page_id) || t.sub_channel || '')}</b></div>
       <div class="kv"><span>พนักงานขาย</span><b>${esc(f.edit ? f.edit.sales_admin || '' : (S.perm && (S.perm.name || S.perm.email)) || '')}</b></div>
       <div class="kv"><span>ชื่อเฟซลูกค้า</span><b>${esc(t.name || '—')}</b></div>
@@ -790,7 +797,7 @@
     if (f.slip) return `<div class="slip"><div class="slip-h">สลิปโอนเงิน</div><div class="slip-sel"><button type="button" class="slip-img" id="slipView" title="กดดูรูปเต็ม"><img src="${esc(f.slip.src || f.slip.url || '')}" alt="สลิปที่แนบ"></button><div>✓ แนบแล้ว · <button type="button" class="lnk" id="slipView2">ดูรูปเต็ม</button> · <button type="button" class="lnk" id="slipDel">เอาออก</button></div></div></div>`;
     const imgs = [];
     for (const m of [...((S.thread && S.thread.messages) || [])].reverse()) { if (m.dir !== 'in') continue; (m.att || []).forEach((a, i) => { if (a.type === 'image' && a.url && imgs.length < 6) imgs.push({ id: m.id, i, url: a.url, at: m.at }); }); }
-    return `<div class="slip"><div class="slip-h">สลิปโอนเงิน <small>(ถ้ามี)</small> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>แนบสลิป</b><br>${WHB ? 'เลือกรูปจากเครื่อง' : 'กดรูปที่ลูกค้าส่งในแชทนี้ (ใหม่สุดอยู่ซ้าย) หรืออัปโหลดรูปจากเครื่อง'} (jpg / png / webp ไม่เกิน 5 MB)<br>ระบบเก็บสำเนาไว้กับคำสั่งซื้อ ดูย้อนหลังได้ที่ "ออเดอร์จากแชท" (รูปในแชท Facebook หมดอายุเองได้)</span></span></div>
+    return `<div class="slip"><div class="slip-h">สลิปโอนเงิน <small>(ถ้ามี)</small> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>แนบสลิป</b><br>${WHB ? 'เลือกรูปจากเครื่อง' : 'กดรูปที่ลูกค้าส่งในแชทนี้ (ใหม่สุดอยู่ซ้าย) หรืออัปโหลดรูปจากเครื่อง'} (jpg / png / webp ไม่เกิน 5 MB)<br>${WHB ? 'ระบบเก็บไว้กับคำสั่งซื้อ และแสดงในแท็บรอตรวจสลิป' : 'ระบบเก็บสำเนาไว้กับคำสั่งซื้อ ดูย้อนหลังได้ที่ "ออเดอร์จากแชท" (รูปในแชท Facebook หมดอายุเองได้)'}</span></span></div>
       ${imgs.length ? `<div class="slip-pick">${imgs.map(x => `<button type="button" data-slipmsg="${x.id}" data-idx="${x.i}" data-src="${esc(x.url)}" title="รูปจากลูกค้า ${esc(fmtWhen(x.at))}"><img src="${esc(x.url)}" alt="" loading="lazy"></button>`).join('')}</div>` : WHB ? '' : '<div class="chk">ลูกค้ายังไม่ได้ส่งรูปในแชทนี้</div>'}
       <label class="wh-btn sm slip-up">อัปโหลดจากเครื่อง<input type="file" id="slipFile" accept="image/jpeg,image/png,image/webp" hidden></label></div>`;
   }
@@ -819,11 +826,11 @@
     return L.join('\n');
   }
   function doneWh(f) {
-    const c = calc(f), slip = f.pay === PAYS[1] && c.total > 0, row = (k, v) => `<div class="rc-r"><span>${k}</span><b>${v}</b></div>`;
-    return `<div class="rc"><div class="rc-h"><span class="rc-ok">✓</span><div><b>สร้างคำสั่งซื้อแล้ว</b><small>อยู่ในแท็บ${slip ? 'รอตรวจสลิป' : 'รอจัดส่ง'}</small></div></div>
+    const c = calc(f), slip = f.done.wh_st ? f.done.wh_st === 'slip' : f.pay === PAYS[1] && c.total > 0, row = (k, v) => `<div class="rc-r"><span>${k}</span><b>${v}</b></div>`;
+    return `<div class="rc"><div class="rc-h"><span class="rc-ok">✓</span><div><b>${f.edit ? 'บันทึกการแก้ไขแล้ว' : 'สร้างคำสั่งซื้อแล้ว'}</b><small>อยู่ในแท็บ${slip ? 'รอตรวจสลิป' : 'รอจัดส่ง'}</small></div></div>
       ${row('เลขที่', esc(f.done.order_no))}${row('ช่องทาง', esc(chOf(f).label))}${row('ยอดรวม', `<span class="rc-big">${num(c.total)}</span>`)}${c.total > 0 ? row('ชำระเงิน', esc(f.pay === PAYS[0] ? 'เก็บเงินปลายทาง' : 'โอนเงิน' + (f.slip ? ' · แนบสลิปแล้ว' : ' · ยังไม่แนบสลิป'))) : ''}
       ${row('สินค้า', f.lines.map(l => `${esc(lineName(l))} ×${l.qty}`).join('<br>'))}${row('ผู้รับ', `${esc(f.name)}<br><span class="rc-sub">${esc(phoneFmt(f.phone))}</span>`)}${row('ที่อยู่', esc(addrTx(f)))}</div>
-      <div class="rc-foot"><button type="button" class="wh-btn" id="whDone">ปิด</button><button type="button" class="wh-btn pri" id="newOrd">สร้างบิลถัดไป</button></div>`;
+      <div class="rc-foot"><button type="button" class="wh-btn" id="whDone">ปิด</button><button type="button" class="wh-btn pri" id="newOrd">${f.edit ? 'สร้างบิลใหม่' : 'สร้างบิลถัดไป'}</button></div>`;
   }
   function doneHtml(f) {
     if (WHB) return doneWh(f);
@@ -884,7 +891,8 @@
     const comboName = x => x.split('+').map(y => { const m = y.match(/^(.*)x(\d+)$/); return m ? `${S.parentName[m[1]] || m[1]} ${m[2]}` : y; }).join(' + ');
     let h = '';
     // ① ตะกร้า
-    h += WHB ? chHtml(f) : f.edit ? `<div class="ed-bar"><div><b>กำลังแก้บิล ${esc(f.edit.order_no)}</b><small>${esc(fmtWhen(f.edit.created_at))} · ${esc(f.edit.sales_admin || '')}${f.edit.edited_at ? ` · แก้ล่าสุด ${esc(fmtWhen(f.edit.edited_at))} โดย ${esc(f.edit.edited_by || '')}` : ''}</small>${f.edit.tracking_no ? '<small class="warn">บิลนี้มีเลขพัสดุแล้ว ถ้าของออกไปแล้วต้องแจ้งคลังด้วย</small>' : ''}</div><button type="button" class="wh-btn sm" id="edCancel">เลิกแก้</button></div>` : billsHtml();
+    h += f.edit ? `<div class="ed-bar"><div><b>กำลังแก้บิล ${esc(f.edit.order_no)}</b><small>${esc(fmtWhen(f.edit.created_at))} · ${esc(f.edit.sales_admin || '')}${f.edit.edited_at ? ` · แก้ล่าสุด ${esc(fmtWhen(f.edit.edited_at))} โดย ${esc(f.edit.edited_by || '')}` : ''}</small>${f.edit.tracking_no ? '<small class="warn">บิลนี้มีเลขพัสดุแล้ว ถ้าของออกไปแล้วต้องแจ้งคลังด้วย</small>' : ''}</div><button type="button" class="wh-btn sm" id="edCancel">เลิกแก้</button></div>` : WHB ? '' : billsHtml();
+    if (WHB) h += chHtml(f);
     h += headHtml(f, 1, c);
     h += `<div class="stp-b${f.step === 1 ? ' on' : ''}">
       <div class="srchw"><input class="wh-in srch" id="pQ" placeholder="ค้นหาสินค้า: ชื่อ / รหัส / เฉด" autocomplete="off"><div class="dd-list" id="pList"></div></div>
@@ -1028,7 +1036,7 @@
 
   function bindForm(f) {
     const of = $('of');
-    if (f.done && WHB) { const nx = () => { delete S.drafts[keyOf()]; draft().ch = f.ch; if (chOf(f).free) draft().pay = PAYS[1]; renderForm(); }; $('newOrd').onclick = nx; $('whDone').onclick = () => { nx(); tell('close'); }; return; }
+    if (f.done && WHB) { const nx = () => nextWh(f); $('newOrd').onclick = nx; $('whDone').onclick = () => { nx(); tell('close'); }; return; }
     if (f.done) {
       $('newOrd').onclick = () => endEdit(f);   // แก้บิลเสร็จ = กลับไปบิลใหม่ที่กรอกค้างไว้ (ถ้ามี)
       $('goOrders').onclick = () => setView('orders');
@@ -1098,7 +1106,7 @@
     $('btnCreate').onclick = () => f.edit ? saveBill(f) : createOrder(f);
     of.querySelectorAll('[data-edit-bill]').forEach(b => { b.onclick = () => editBill(b.dataset.editBill); });
     if ($('obMore')) $('obMore').onclick = () => { S.obAll = keyOf(); renderForm(); };
-    if ($('edCancel')) $('edCancel').onclick = () => endEdit(f);
+    if ($('edCancel')) $('edCancel').onclick = () => { endEdit(f); if (WHB) tell('close'); };
   }
 
   // ───── ค้นหาสินค้า ─────
