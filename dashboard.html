@@ -840,7 +840,7 @@ tr.mkt-ch-sub-row > td { padding:0 14px 14px 28px !important; background: rgba(9
 </div>
 
 <!-- (2026-10-26) เมนูซ้ายกลาง sidebar.js ใช้ร่วมทุกหน้า (ย่อเหลือไอคอนได้) · เวอร์ชันของหน้านี้อยู่ที่ data-build -->
-<div id="sbMount" data-page="dashboard" data-build="v2027.01.01-a"></div>
+<div id="sbMount" data-page="dashboard" data-build="v2027.01.02-a"></div>
 <script src="sidebar.js?v=20261103a"></script>
 
 <div class="main">
@@ -1858,7 +1858,7 @@ let allData = [];
 // sub_channel ของ Facebook ที่ไม่ใช่ยอดขายจริง — ตัดออกจากทุกหน้าของ dashboard
 const EXCLUDED_FB_SUBCHANNELS = [
   '00. เคลมสินค้า ฟีมิคส์','00.เคลมสินค้า แอดไวซ์','FM-ตัวแทน','Line OA : Chafasai',
-  'Moderntrade','ชาฟ้าใส - เพจหลักบริษัท','พนักงานสั่งซื้อ','รีวิว ฟีมิคส์','รีวิว แอดไวซ์','สินค้าเสียหาย','04. Line My Shop',
+  'Moderntrade','ชาฟ้าใส - เพจหลักบริษัท','พนักงานสั่งซื้อ','รีวิว ฟีมิคส์','รีวิว แอดไวซ์','สินค้าเสียหาย',   // (2027-01-02) เอา 04. Line My Shop ออก = นับเป็นยอดขายเหมือนบัญชี (เมฆอนุมัติ)
   'Tiktok','ส่งกลับโรงงาน','Telesales'   // (2026-12-08) ยอด 0 ไม่ใช่เพจขาย (เมฆอนุมัติ)
 ];   // (2026-10-18) รายการจริงอยู่ในตาราง excluded_fb_subchannels — หน้า CRM ดึงจากฐานข้อมูลทุกครั้ง (fb_crm_exclusions)
 function isExcludedRow(r) {
@@ -4135,7 +4135,7 @@ async function ensureCreatorList() {
 let FB_PAGE_NAMES = {};
 function subLabel(s) {
   if (!s) return s; if (FB_PAGE_NAMES[s]) return FB_PAGE_NAMES[s];
-  let m = String(s).match(/^\d+\.\s*Line\s*-\s*(.+)$/i); if (m) return 'LINE · ' + m[1].trim();
+  let m = String(s).match(/^\d+\.\s*Line\s*-\s*(.+)$/i); if (m) return 'LINE · ' + m[1].trim(); if (/^\d+\.\s*Line My Shop$/i.test(s)) return 'LINE · MyShop';
   m = String(s).match(/^\d+\.\s*FB\s*-\s*[A-Z]\s*-\s*(.+)$/i); return m ? m[1].trim() : s;
 }
 window.subLabel = subLabel;
@@ -4208,7 +4208,7 @@ let _skuAllLoading = null;
 // ===== เฟส 4 (แบบ A): ไม่โหลด orders ทั้งก้อนตอนเปิด — หน้า CRM 3 หน้าโหลดออเดอร์ Facebook อย่างเดียวเมื่อเปิดใช้ =====
 let fbOrders = [];           // ออเดอร์ Facebook ทั้งประวัติ (ตัด excluded sub-channel แล้ว) — ต้องทั้งประวัติเพื่อรู้ลูกค้าใหม่/เก่า
 let _fbOrdersLoaded = false, _fbOrdersLoading = null;
-const FB_ORDERS_CACHE_KEY = 'fb_orders_v3';   // v3 (2026-10-09): คืนออเดอร์เพจ 05 ย้อนหลัง ส.ค.–ต.ค. + เติมชื่อพนักงานขาย → ให้ทุกเครื่องโหลดใหม่ทั้งชุด 1 ครั้ง
+const FB_ORDERS_CACHE_KEY = 'fb_orders_v4';   // v4 (2027-01-02): นับ LINE MyShop · v3 (2026-10-09): คืนออเดอร์เพจ 05 ย้อนหลัง ส.ค.–ต.ค. + เติมชื่อพนักงานขาย → ให้ทุกเครื่องโหลดใหม่ทั้งชุด 1 ครั้ง
 function normThPhone(p) {
   if (p == null) return p;
   let d = String(p).replace(/\D/g, '');
