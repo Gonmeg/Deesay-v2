@@ -119,7 +119,7 @@
   if (CTX === 'mgmt') nav += build(MGMT);
   // หน้า Warehouse / แชท: เมนูงานของหน้า → กดเมนูเดิมที่ซ่อนไว้ (.wh-side a[data-view])
   if (CTX === 'wh' || CTX === 'chat') {
-    const ic = { print: 'receipt', summary: 'chart', stock: 'box', history: 'layers', inbox: 'chat', orders: 'receipt', upload: 'upload', bcast: 'spark' };
+    const ic = { print: 'receipt', summary: 'chart', stock: 'box', history: 'layers', inbox: 'chat', orders: 'receipt', upload: 'upload', bcast: 'spark', move: 'truck', ret: 'back', retsum: 'trend', cod: 'coin' };
     const its = [...document.querySelectorAll('.wh-side a[data-view]')];
     if (its.length) nav += sec(CTX === 'chat' ? 'งาน' : 'งานประจำวัน') + its.map(a => {
       const l = [...a.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('').trim(), tag = a.querySelector('.wh-pill');

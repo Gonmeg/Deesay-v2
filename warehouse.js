@@ -144,6 +144,22 @@
   // (2026-12-14) หัวใบหยิบ Facebook: เพจที่ไม่ใช่เพจขาย (รีวิว / เคลม / สินค้าเสียหาย / ส่งกลับโรงงาน / ตัวแทน ฯลฯ) = ชื่อเพจ · เพจขายทั่วไป = Facebook · COD / โอนเงิน
   const fbHead = list => { const sp = [...new Set(list.filter(o => o.ns).map(o => o.shop))].sort(), n = list.filter(o => !o.ns), pt = [n.some(o => o.pay === 'cod') && 'COD', n.some(o => o.pay === 'tr') && 'โอนเงิน'].filter(Boolean);
     return [...sp, ...(n.length ? ['Facebook' + (pt.length ? ' · ' + pt.join(' + ') : '')] : [])].join(' + ') || 'Facebook'; };
+  // (2027-01-02) รายการจาก wh-lists: ดึงพร้อมกันหลายช่วงเวลา + มีชุดที่เตรียมไว้ทุก 5 นาที (cache = true) · เรียกไม่ได้ = ใช้ทางเดิม
+  const SHP = p => p === 'shopee';
+  async function listOf(plat, tab, cache) {
+    try { return await api({ action: 'list', plat, tab, cache: !!cache }, 'wh-lists'); }
+    catch (e) { console.warn('wh-lists', e); return SHP(plat) ? api({ action: 'list', tab, from: null, to: null, shop: 'all' }, 'wh-shopee') : api({ action: 'list', tab, from: null, to: null }); }
+  }
+  // ยกเลิกหลังพิมพ์: หน้าคำสั่งซื้อและหน้าสต็อกใช้ผลชุดเดียวกัน (เดิมดึงแยกกัน 2 รอบ) · กำลังดึงอยู่ = รอผลเดียวกัน · strict = ยอดออกของคลัง ห้ามใช้เวลาพิมพ์ที่ยังไม่ได้แก้
+  const CX = {};
+  function cxOf(plat, force) {
+    const c = CX[plat]; if (c && (c.wait || (!force && Date.now() - c.at < FRESH))) return c.p;
+    const old = () => api({ action: 'cancelled', sc: true, strict: true, ...(SHP(plat) ? { shop: 'all' } : {}) }, SHP(plat) ? 'wh-shopee' : undefined);
+    const n = CX[plat] = { at: Date.now(), wait: true };
+    n.p = api({ action: 'cancelled', plat, strict: true }, 'wh-lists').catch(e => { console.warn('wh-lists', e); return old(); });
+    n.p.then(() => { n.wait = false; }, () => { if (CX[plat] === n) delete CX[plat]; });
+    return n.p;
+  }
   const shopLabel = list => FBP() ? (FSP() ? 'Facebook · Fasai' : fbHead(list)) : FP() ? ([...new Set(list.map(o => o.shop).filter(Boolean))].join(' + ') || PL()) : S.platform !== 'shopee' ? 'TikTok · Deesay Thailand'
     : ([...new Set(list.map(o => o.shop).filter(Boolean).map(String))].map(id => (SHOPS.find(x => x[0] === id) || [id, 'Shopee ' + id])[1]).join(' + ') || 'Shopee');
   const apiP = body => S.platform === 'shopee' ? api({ ...body, shop: 'all' }, 'wh-shopee') : api(body);
@@ -152,6 +168,7 @@
     const r = await fetch(window.SUPABASE_URL + '/functions/v1/' + (fn || 'wh-labels'), { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + Auth.token(), apikey: window.SUPABASE_ANON_KEY }, body: JSON.stringify(body) });
     let j = null; try { j = await r.json(); } catch (e) {}
     if (!r.ok || !j || j.error) throw new Error((j && j.error) || ('เชื่อมต่อไม่ได้ (' + r.status + ')'));
+    if (body.action === 'cancelled') j.orders = (j.orders || []).filter(o => o.st !== 'DELIVERED' && o.st !== 'COMPLETED');   // (2027-01-02) ลูกค้าได้รับแล้วขอคืน = ไม่ใช่ยกเลิกหลังพิมพ์
     if (body.action === 'cancelled') await cxFirst(j).catch(e => { if (body.strict) throw e; console.warn('wh_print_info', e); });   // strict = ยอดออกของคลัง ห้ามใช้เวลาที่ยังไม่ได้แก้
     return j;
   }
@@ -164,7 +181,7 @@
     if (drop.size) j.orders = j.orders.filter(o => !drop.has(o));
   }
 
-  // (2026-12-17) รหัสที่ตั้งผิดใน Platform → รหัสจริง (ตาราง wh_sku_fix เช่น BODYBRUSH → TTBBR) ใช้ทั้งใบหยิบและยอดตัดสต๊อก · ฝั่งฐานข้อมูล wh_stock_out_put แปลงซ้ำอีกชั้น
+  // (2026-12-17) รหัสที่ตั้งผิดใน Platform → รหัสจริง (ตาราง wh_sku_fix เช่น BODYBRUSH → TTBBR) ใช้ทั้งใบหยิบและยอดตัดสต็อก · ฝั่งฐานข้อมูล wh_stock_out_put แปลงซ้ำอีกชั้น
   const FIX = {}; let fixP = null;   // (2026-12-26) from_sku = 'เลขคำสั่งซื้อ:SKU' = แก้เฉพาะคำสั่งซื้อนั้น
   const fixReady = () => fixP || (fixP = Promise.resolve(Auth.client.from('wh_sku_fix').select('from_sku, to_sku')).then(({ data, error }) => { if (error) throw error; (data || []).forEach(r => { FIX[String(r.from_sku).toUpperCase()] = String(r.to_sku).toUpperCase(); }); }).catch(e => { fixP = null; console.warn('wh_sku_fix', e); }));
   const fx = c => FIX[c] || c;
@@ -310,39 +327,45 @@
   window.whFbRedraw = () => { if (S.platform === 'facebook') S.tab === 'slip' ? showTab() : renderSel(); };
   // (2027-01-01) แท็บของ Facebook: เปิดใช้บิลจากแชทแล้ว = รอตรวจสลิป / รอจัดส่ง / กำลังแพ็ค / รอเข้ารับ / ยกเลิก · ยังไม่เปิด = รอจัดส่งอย่างเดียวเหมือนเดิม
   function tabsFb() { $('v-print').classList.toggle('is-chat', CB()); if (FP() && !CB()) S.tab = 'ship'; }
+  // (2027-01-02) จำสถานะกำลังโหลดแยกราย Platform → สลับ Platform ระหว่างอัปเดตเบื้องหลังได้ทันที
+  const BUSY = {}; Object.defineProperty(S, 'busy', { get: () => !!BUSY[S.platform] });
+  // มีรายการให้ดูแล้ว + อัปเดตเบื้องหลัง = ไม่ขึ้นกล่อง "กำลังโหลดข้อมูล" กลางจอ (ปุ่มสถานะข้างชื่อหน้าบอกว่ากำลังอัปเดต) · กดค้นหาเอง = ขึ้นตามเดิม
+  Object.defineProperty(window, 'LOAD_POP', { configurable: true, get: () => !(S.view === 'print' && S.busy && !S.ask && !(window.WHT && WHT.on) && rowsFor(S.tab)) });
   async function loadAll(force) {
     if (FP()) { $('searchBtn').classList.remove('dirty'); return loadLz(force); }
-    if (S.busy) { if (force === true) S.again = true; return; }
+    if (BUSY[S.platform]) { if (force === true) S.again = true; return; }
     $('searchBtn').classList.remove('dirty');
     const plat = S.platform;
     const need = TABS.filter(t => force === true || !fresh(t)), needPack = force === true || !PK[plat] || Date.now() - PK[plat].got > FRESH;
     if (!need.length && !needPack) { showTab(); return; }
     const first = !rowsFor(S.tab, plat);   // ยังไม่มีข้อมูลของแท็บที่เปิดอยู่ = บังหน้าจอรอ (ครั้งแรก) · มีแล้ว = อัปเดตเบื้องหลัง
-    S.busy = true; S.err = ''; stamp();
+    const errs = []; BUSY[plat] = true; S.err = ''; stamp(); let pre = false;
+    const packP = needPack ? loadPack(plat).catch(e => { errs.push('กำลังแพ็ค: ' + e.message); }) : null;
     const st = {}; TABS.forEach(t => { st[t] = need.includes(t) ? 'wait' : 'ok'; });
     const head = `<h2>กำลังโหลดคำสั่งซื้อ</h2><div class="s">${PL(plat)}${plat === 'shopee' ? ' · ทั้ง 2 ร้าน' : ''} · ทุกคำสั่งซื้อ (เลือกรอบได้ทันทีหลังโหลด)</div>`;
     const draw = () => { $('ldDlg').innerHTML = head + TABS.map(t => `<div class="r"><span>${TNAME[t]}</span>${st[t] === 'wait' ? '<span class="wh-spin"></span>' : st[t] === 'err' ? '<span class="pc2">โหลดไม่ได้</span>' : `<b>${num((rowsFor(t, plat) || []).length)}</b>`}</div>`).join(''); };
     if (first) { draw(); $('ldOv').classList.add('on'); }
-    const errs = [];
     const done = () => { if (plat !== S.platform) return; if (first && rowsFor(S.tab, plat)) $('ldOv').classList.remove('on'); countTabs(); showTab(); };
     await Promise.all(need.map(async t => {
       try {
-        const j = t === 'cancel' ? await api(plat === 'shopee' ? { action: 'cancelled', sc: true, shop: 'all' } : { action: 'cancelled', sc: true }, plat === 'shopee' ? 'wh-shopee' : undefined)
-          : await api(plat === 'shopee' ? { action: 'list', tab: t, from: null, to: null, shop: 'all' } : { action: 'list', tab: t, from: null, to: null }, plat === 'shopee' ? 'wh-shopee' : undefined);
+        // (2027-01-02) เปิดครั้งแรก = ขึ้นชุดที่เตรียมไว้ก่อน (หลังรู้ว่ารายการไหนอยู่กำลังแพ็ค) แล้วดึงสดเบื้องหลังต่อทันที
+        const quick = first && force !== true;
+        const j = t !== 'cancel' ? await listOf(plat, t, quick) : quick ? await api({ action: 'cancelled', plat, cache: true }, 'wh-lists').catch(() => cxOf(plat)) : await cxOf(plat, force === true);
+        if (j.cached) { pre = true; await packP; }
         const rows = (j.orders || []).map(derive);
         if (plat === 'shopee' && t !== 'cancel') rows.sort((x, y) => (x.ct || x.t) - (y.ct || y.t));   // (2026-11-25) Shopee เรียงตามเวลายืนยัน
-        LC[keyOf(t, plat)] = { j, rows, got: Date.now() }; st[t] = 'ok';
+        LC[keyOf(t, plat)] = { j, rows, got: j.cached ? Number(j.at) : Date.now() }; st[t] = 'ok';
       } catch (e) { st[t] = 'err'; errs.push(TNAME[t] + ': ' + e.message); }
       if (first) draw(); done();
-    }).concat(needPack ? [loadPack(plat).catch(e => { errs.push('กำลังแพ็ค: ' + e.message); })] : [])
+    }).concat(packP ? [packP] : [])
       .concat(need.length ? [loadPT(plat).catch(e => { errs.push('เวลาพิมพ์: ' + e.message); })] : []));   // เวลาพิมพ์โหลดไม่ได้ = ตัวกรองเวลาพิมพ์ใช้ได้เฉพาะที่มีเวลาในข้อมูลแพลตฟอร์ม
     // คำสั่งซื้อในกำลังแพ็คที่ไปอยู่รอเข้ารับแล้ว (จัดส่งจากที่อื่น เช่น Seller Center) = เอาออกจากกำลังแพ็คเอง
     const col = LC[keyOf('collect', plat)], P = packMap(plat);
     if (col) { const out = col.rows.filter(o => P[o.id]).map(o => o.id); if (out.length) { out.forEach(id => delete P[id]); Auth.rpc('wh_pack_remove', { p_platform: plat, p_ids: out }).catch(() => {}); } }
-    S.busy = false; S.err = errs.join(' · ');
-    if (plat === S.platform) { countTabs(); showTab(); }
+    BUSY[plat] = false;
+    if (plat === S.platform) { S.err = errs.join(' · '); countTabs(); showTab(); }
     if (first) { if (errs.length && !rowsFor(S.tab, plat)) { $('ldDlg').insertAdjacentHTML('beforeend', `<div class="wh-note err">${errs.map(esc).join('<br>')}</div><div class="wh-act"><button class="wh-btn pri" id="ldClose" type="button">ปิด</button></div>`); $('ldClose').onclick = () => $('ldOv').classList.remove('on'); } else $('ldOv').classList.remove('on'); }
-    if (S.again) { S.again = false; loadAll(true); }
+    if (plat === S.platform && (S.again || pre)) { S.again = false; loadAll(true); }
   }
   // (2026-11-23) ตัวกรองรูปแบบคำสั่งซื้อ (SKU) = รูปแบบที่มีจริงในแท็บที่เปิดอยู่ + จำนวนคำสั่งซื้อ เรียงมาก → น้อย · ตะกร้า = เฉพาะที่อยู่ในรูปแบบที่เลือก
   //   เลือกแล้วกรองทันที (กรองจากข้อมูลที่โหลดไว้ ไม่ดึง TikTok ใหม่)
@@ -849,7 +872,7 @@
   }
   // (2026-12-01) ยอดที่ต้องเหลือ คลังเล็ก: TikTok → TikTok · Shopee + Lazada → Marketplace · Facebook → Online (ทดลองในหน้าคลังเท่านั้น)
   const LOCS = [['TikTok', 'TikTok'], ['Marketplace', 'Marketplace (Shopee + Lazada)'], ['Online', 'Online (Facebook)']];
-  // (2026-12-07) ส่งรายคำสั่งซื้อ: ระบบเก็บสะสม — พิมพ์แล้ว = ออกแล้ว ถูกยกเลิก / ตีกลับทีหลังไม่คืนเข้าสต๊อกเอง (น้องบันทึกตีกลับเมื่อของกลับมา)
+  // (2026-12-07) ส่งรายคำสั่งซื้อ: ระบบเก็บสะสม — พิมพ์แล้ว = ออกแล้ว ถูกยกเลิก / ตีกลับทีหลังไม่คืนเข้าสต็อกเอง (น้องบันทึกตีกลับเมื่อของกลับมา)
   //   plat: t TikTok · p Shopee · l Lazada · f Facebook · g ไฟล์ Facebook ที่ไม่ใช่ยอดขาย (ตัวแทน / MT / เคลม / รีวิว)
   function locOut(j, js, lz, fb) {
     const m = {}, put = (loc, plat, list) => (list || []).map(derive).forEach(o => { const id = String(o.id || ''); if (!id) return; const pl = typeof plat === 'function' ? plat(o) : plat, cx = o.st === 'CANCELLED';
@@ -857,7 +880,7 @@
     put('TikTok', 't', j.orders); put('Marketplace', 'p', js.orders); put('Marketplace', 'l', lz); put('Online', o => o.ns ? 'g' : 'f', fb);
     return Object.values(m);
   }
-  // (2026-12-07) ตารางออกตามใบปะหน้า จากยอดที่เก็บไว้ (ตรงกับสต๊อกจริงเสมอ · ย้อนดูได้ทุกวัน)
+  // (2026-12-07) ตารางออกตามใบปะหน้า จากยอดที่เก็บไว้ (ตรงกับสต็อกจริงเสมอ · ย้อนดูได้ทุกวัน)
   function fromStored(so) {
     const m = {}, k = { on: 0, oq: 0, cn: 0, cq: 0, sq: 0, tn: 0, tq: 0, pn: 0, pq: 0, ln: 0, lq: 0, fn: 0, fq: 0, gn: 0, gq: 0, xn: 0, xq: 0, tcn: 0, tcq: 0, pcn: 0, pcq: 0, lcn: 0, lcq: 0 }, row = c => (m[c] ||= { tt: 0, sp: 0, lz: 0, fb: 0, fo: 0, fs: 0, cx: 0, ctt: 0, csp: 0, sh: 0 });
     const col = { t: 'tt', p: 'sp', l: 'lz', f: 'fb', g: 'fo', x: 'fs', y: 'fs' }, seen = new Set(), seenC = new Set();   // (2026-12-08) x / y = Fasai TikTok / Shopee (ไฟล์ Upload)
@@ -871,7 +894,7 @@
   // (2026-12-07) ยกเลิกหลังพิมพ์ = ยังนับเป็นยอดออกของวันที่พิมพ์ (น้องลงตีกลับเอง) — Platform ตัดออกจากรายการจัดส่งของวันนั้น จึงเติมจากแท็บยกเลิกหลังพิมพ์ (ย้อนหลัง 7 วัน)
   async function cxLists() {
     if (STK.cxc && Date.now() - STK.cxc.at < FRESH) return STK.cxc.p;   // เก็บเป็น promise · หลายวันเรียกพร้อมกันดึงครั้งเดียว
-    const p = Promise.all([api({ action: 'cancelled', sc: true, strict: true }), api({ action: 'cancelled', sc: true, shop: 'all', strict: true }, 'wh-shopee')]).then(([t, sp]) => ({ t: (t && t.orders) || [], p: (sp && sp.orders) || [] }));
+    const p = Promise.all([cxOf('tiktok'), cxOf('shopee')]).then(([t, sp]) => ({ t: (t && t.orders) || [], p: (sp && sp.orders) || [] }));
     STK.cxc = { at: Date.now(), p }; p.catch(() => { if (STK.cxc && STK.cxc.p === p) STK.cxc = null; });   // ดึงไม่ได้ = throw (ไม่เก็บค่าว่างไว้ · กันปิดวันโดยขาดยกเลิกหลังพิมพ์)
     return p;
   }
@@ -900,7 +923,7 @@
     }));
     return miss.sort();
   }
-  // (2026-12-01 รอบ 3) สต๊อกจริง = สต๊อกเล็ก + สต๊อกใหญ่ · ยอดออกทุกช่องทางหักที่สต๊อกเล็กก้อนเดียว (ไม่แยกคลังตามช่องทาง)
+  // (2026-12-01 รอบ 3) สต็อกจริง = สต็อกเล็ก + สต็อกใหญ่ · ยอดออกทุกช่องทางหักที่สต็อกเล็กก้อนเดียว (ไม่แยกคลังตามช่องทาง)
   //   ต้องเหลือ (เล็ก) = เหลือเมื่อวาน + เบิกจากใหญ่ + ตีกลับ − ออกวันนี้ (ออนไลน์จากระบบ + ตัวแทน / Modern Trade จาก Sold ในไฟล์ตัดสต็อก)
   //   ใหญ่ คงเหลือ = เหลือเมื่อวาน + รับเข้า − เบิกไปเล็ก · ยังไม่เคยนับ = — (นับครั้งแรกในหน้านี้ = ยอดตั้งต้น)
   async function stockSkus() {
@@ -941,14 +964,14 @@
     const inp = (f, s, v, ph) => `<input class="wh-in cnt${v != null && String(v).trim() !== '' && !isN(v) ? ' bad' : ''}" type="text" inputmode="numeric" data-k="${f}|${esc(s)}" value="${v != null && v !== '' ? esc(v) : ''}" placeholder="${ph || ''}">`;
     const T = { open: 0, w: 0, r: 0, ls: 0, lsm: 0, ctm: 0, lw: 0, lany: 0, out: 0, need: 0, bad: 0, bopen: 0, rc: 0, big: 0, badb: 0 }; let noBase = 0;
     const rf = STK.rf || '', rq = (STK.rq || '').trim().toUpperCase(); let shown = 0, nNeed = 0, nBad = 0, nTodo = 0;
-    const hs = new Set(R.hid || []), nHid = skus.filter(s => hs.has(s) && (!STK.br || brOf(s) === STK.br)).length;   // (2026-12-02) SKU ที่กดซ่อน (ไม่มีสต๊อกแล้ว) ไม่แสดง / ไม่นับในการ์ด · ดูได้ที่ตัวกรอง "ซ่อนไว้"
+    const hs = new Set(R.hid || []), nHid = skus.filter(s => hs.has(s) && (!STK.br || brOf(s) === STK.br)).length;   // (2026-12-02) SKU ที่กดซ่อน (ไม่มีสต็อกแล้ว) ไม่แสดง / ไม่นับในการ์ด · ดูได้ที่ตัวกรอง "ซ่อนไว้"
     const loc = STK.loc || 's';
     const body = skus.map(s => {
       if (STK.br && brOf(s) !== STK.br) return '';
       if ((rf === 'hid') !== hs.has(s)) return '';   // (2026-12-08) ปุ่มซ่อนกลับมา: SKU ที่ซ่อน ไม่แสดง / ไม่นับ · ดูได้ที่ตัวกรอง "ซ่อนไว้"
       const x = row[s] || { open: null, big: null, w: 0, r: 0, rc: 0, ls: 0, ls_m: 0, dealer: 0 }, o = on[s] || { TikTok: 0, Marketplace: 0, Online: 0, Fasai: 0 };
       const cnt = val('cnt', s, x.cnt), cntb = val('cntb', s, x.cntb), w = x.w || 0, r = x.r || 0, rc = x.rc || 0, ls = x.ls || 0, lsm = x.ls_m || 0, ct = x.ct || 0, ctm = x.ct_m || 0, lw = x.ls_w || 0;
-      const out = R.noLive ? null : o.TikTok + o.Marketplace + o.Online + (o.Fasai || 0) + (x.dealer || 0), base = x.open != null, exp = base && out != null ? x.open + w + r - out - ct : null;   // (2026-12-07) ของหาย = แจ้งเท่านั้น ไม่หักสต๊อก   // (2026-12-02) ยอดออกวันนี้โหลดไม่ครบ = ไม่คิดต้องเหลือ (เดิมใช้ 0 ตัวเลขผิดทั้งตาราง)
+      const out = R.noLive ? null : o.TikTok + o.Marketplace + o.Online + (o.Fasai || 0) + (x.dealer || 0), base = x.open != null, exp = base && out != null ? x.open + w + r - out - ct : null;   // (2026-12-07) ของหาย = แจ้งเท่านั้น ไม่หักสต็อก   // (2026-12-02) ยอดออกวันนี้โหลดไม่ครบ = ไม่คิดต้องเหลือ (เดิมใช้ 0 ตัวเลขผิดทั้งตาราง)
       const d = isN(cnt) && base && exp != null ? Number(cnt) - exp : null, bigNow = x.big != null ? x.big + rc - w : null, db = isN(cntb) && bigNow != null ? Number(cntb) - bigNow : null;
       const isNeed = exp != null && exp < 0, isBad = !!d || !!db, todo = !isN(cnt) && (!!(out || w || r || rc || ls) || (exp || 0) > 0), moved = !!(out || w || r || rc || ls || ct);   // (2026-12-07) ยังไม่นับ = มีของ / มีความเคลื่อนไหว (เลิกปุ่มซ่อน)
       if (isNeed) nNeed++; if (isBad) nBad++; if (todo) nTodo++;
@@ -959,9 +982,9 @@
       T.w += w; T.r += r; T.ls += ls; T.lsm += lsm; T.ctm += ctm; T.lw += lw; if (lw) T.lany++; T.out += out || 0; T.rc += rc; if (exp != null && exp < 0) T.need++; if (d) T.bad++; if (x.big != null) { T.bopen += x.big; T.big += bigNow; } if (db) T.badb++;
       const tip = `TikTok ${num(o.TikTok)} · Shopee + Lazada ${num(o.Marketplace)} · ไฟล์ Facebook (รวมตัวแทน / MT / เคลม / รีวิว) ${num(o.Online)} · Fasai TikTok / Shopee ${num(o.Fasai || 0)}`;
       const hideBtn = rf === 'hid' ? `<td class="hc"><button type="button" class="wh-hide un" data-hide="${esc(s)}" title="แสดง SKU นี้กลับในตาราง">${EYE}<span>แสดง</span></button></td>`
-        : `<td class="hc"><button type="button" class="wh-hide" data-hide="${esc(s)}" title="ซ่อน SKU นี้ (เช่น ไม่มีสต๊อกแล้ว) · ดูได้ที่ตัวกรอง ซ่อนไว้" aria-label="ซ่อน ${esc(s)}">${EYE_OFF}</button></td>`;   // (2026-12-08) ปุ่มซ่อนกลับมา (น้องคลังถนัด) · ไอคอนจาง ชี้แถวแล้วชัด
+        : `<td class="hc"><button type="button" class="wh-hide" data-hide="${esc(s)}" title="ซ่อน SKU นี้ (เช่น ไม่มีสต็อกแล้ว) · ดูได้ที่ตัวกรอง ซ่อนไว้" aria-label="ซ่อน ${esc(s)}">${EYE_OFF}</button></td>`;   // (2026-12-08) ปุ่มซ่อนกลับมา (น้องคลังถนัด) · ไอคอนจาง ชี้แถวแล้วชัด
       const head2 = `<tr><td class="l"><b>${esc(s)}</b></td><td class="l nm" title="${esc(S.names[s] || '')}">${esc(S.names[s] || '—')}</td>`;
-      // (2026-12-07) แยกมุมมอง สต๊อกเล็ก / สต๊อกใหญ่ (เดิม 17 คอลัมน์ล้นจอ) · ของหาย = แจ้งเท่านั้น อยู่ท้ายตาราง
+      // (2026-12-07) แยกมุมมอง สต็อกเล็ก / สต็อกใหญ่ (เดิม 17 คอลัมน์ล้นจอ) · ของหาย = แจ้งเท่านั้น อยู่ท้ายตาราง
       if (loc === 'b') return head2 + `<td class="gs">${x.big != null ? num(x.big) : dash}</td><td>${z(rc)}</td><td>${z(w)}</td><td><b>${bigNow != null ? num(bigNow) : dash}</b></td>`
         + `<td>${inp('cntb', s, cntb, x.big == null ? 'นับตั้งต้น' : '')}</td><td class="df ${db ? 'pc2' : ''}">${dif(db)}</td>` + hideBtn + `</tr>`;
       return head2 + `<td class="gs">${base ? num(x.open) : dash}</td><td>${z(w)}</td><td>${z(r)}</td><td title="${tip}">${out == null ? dash : z(out)}</td>`
@@ -974,7 +997,7 @@
       : `<tr><th class="l" rowspan="2">SKU</th><th class="l" rowspan="2">ชื่อสินค้า</th><th class="gs" rowspan="2">เหลือเมื่อวาน</th><th rowspan="2">เบิกเข้า</th><th rowspan="2">ตีกลับ</th><th rowspan="2">ออกวันนี้</th><th rowspan="2">ต้องเหลือ</th><th rowspan="2">นับได้จริง</th><th rowspan="2">ต่าง</th><th colspan="4" class="wh-gh gs" title="หักสต็อกเมื่อทีมคลังตัดออก">ของหาย</th><th class="hc" rowspan="2"></th></tr>`
       + `<tr><th class="gs">วันนี้</th><th title="ตั้งแต่วันที่ 1 ของเดือน · เริ่มนับใหม่ทุกเดือน">สะสมเดือนนี้</th><th title="ตัดในหน้ารับเข้า / โอนคลัง">ตัดออกเดือนนี้</th><th title="แจ้งทั้งหมด − ตัดทั้งหมด รวมเดือนก่อน">รอตัด</th></tr>`;
     el.innerHTML = body || `<tr><td colspan="${loc === 'b' ? 9 : 14}" class="wh-sub" style="text-align:center;padding:14px">${rf === 'hid' ? 'ยังไม่มี SKU ที่ซ่อนไว้' : 'ไม่มีรายการตามตัวกรอง'}</td></tr>`;
-    { $('kNeed').textContent = num(nNeed); $('kNeedS').textContent = nNeed ? 'สต๊อกเล็กไม่พอ ต้องเบิกจากใหญ่' : 'สต๊อกเล็กพอทุก SKU';
+    { $('kNeed').textContent = num(nNeed); $('kNeedS').textContent = nNeed ? 'สต็อกเล็กไม่พอ ต้องเบิกจากใหญ่' : 'สต็อกเล็กพอทุก SKU';
     $('kBad').textContent = num(nBad); $('kBadS').textContent = `ยังไม่นับ ${num(nTodo)} SKU`; }   // ตัวกรองซ่อนไว้: การ์ดคงค่าของ SKU ที่แสดงอยู่
     [...$('realF').children].forEach(b => b.classList.toggle('on', b.dataset.v === rf));
     const hb = $('realF').querySelector('[data-v="hid"]'); if (hb) hb.textContent = nHid ? `ซ่อนไว้ ${num(nHid)}` : 'ซ่อนไว้';
@@ -986,11 +1009,11 @@
     if (fk) { const i = el.querySelector(`input.cnt[data-k="${CSS.escape(fk)}"]`); if (i) { i.focus(); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) { /* */ } } }
  const warn = [R.nost ? 'วันนี้ไม่มียอดออกที่เก็บไว้ (ก่อนเริ่มใช้ระบบ)' : '', STK.fillErr || '', R.noLive ? 'ยอดออกของวันนี้โหลดไม่ครบ — ยังคิดต้องเหลือไม่ได้ กดค้นหาอีกครั้ง' : '', (R.miss || []).length ? `ยังไม่มียอดออกของ ${R.miss.map(dayLabel).join(', ')} (เกิน 3 วัน ดึงย้อนหลังไม่ได้) — ให้นับใหม่แล้วบันทึกเป็นยอดตั้งต้น` : ''].filter(Boolean);
     $('stkSt').className = 'wh-sub' + (warn.length ? ' bad' : '');
-    $('stkSt').textContent = warn.length ? warn.join(' · ') : (noBase === skus.length ? 'ยังไม่มียอดตั้งต้น — นับสต๊อกเล็กและใหญ่ กรอกช่อง "นับได้จริง" แล้วกดบันทึกผลนับ ระบบจะเริ่มคิดต่อจากวันนี้' : 'ออกวันนี้ = ทุกช่องทาง (ตัวแทน / MT อยู่ในไฟล์ Facebook) · ชี้ที่ตัวเลขเพื่อดูแยกช่องทาง');
+    $('stkSt').textContent = warn.length ? warn.join(' · ') : (noBase === skus.length ? 'ยังไม่มียอดตั้งต้น — นับสต็อกเล็กและใหญ่ กรอกช่อง "นับได้จริง" แล้วกดบันทึกผลนับ ระบบจะเริ่มคิดต่อจากวันนี้' : 'ออกวันนี้ = ทุกช่องทาง (ตัวแทน / MT อยู่ในไฟล์ Facebook) · ชี้ที่ตัวเลขเพื่อดูแยกช่องทาง');
     drawMoves();
   }
   // ───── ฟอร์ม เบิกจากใหญ่ / ตีกลับ / รับเข้าใหญ่ (ท้ายหน้า · บันทึกทีละรายการ) ─────
-  const MK = { return: 'ตีกลับ / คืนเข้าเล็ก', over: 'นับเกิน (เพิ่มเข้าสต็อกเล็ก)', withdraw: 'เบิกจากใหญ่ → เล็ก', receive: 'รับเข้าสต๊อกใหญ่', lost: 'ของหาย (แจ้งเท่านั้น ไม่หักสต๊อก)' };   // (2026-12-04) ของหาย
+  const MK = { return: 'ตีกลับ / คืนเข้าเล็ก', over: 'นับเกิน (เพิ่มเข้าสต็อกเล็ก)', withdraw: 'เบิกจากใหญ่ → เล็ก', receive: 'รับเข้าสต็อกใหญ่', lost: 'ของหาย (แจ้งเท่านั้น ไม่หักสต็อก)' };   // (2026-12-04) ของหาย
   const mkOf = m => MK[m.kind === 'return' && /^นับเกิน/.test(m.note || '') ? 'over' : m.kind] || m.kind;   // (2026-12-29) นับเกิน = return + หมายเหตุขึ้นต้นด้วยคำนี้ (ฐานข้อมูลใช้แยกจากตีกลับ)
   const PRE = { over: ['return', 'นับเกิน'] };
   const retOff = () => { const f = ((STK.real || {}).g || {}).ret_from; return !!f && STK.d >= f; };   // (2026-12-28) ตั้งแต่วันที่เริ่มใช้ ตีกลับลงที่หน้ารับสินค้าตีกลับแห่งเดียว
@@ -1075,7 +1098,7 @@
     const day = $('stkDate').value; if (!day) return;
     if (force !== true && (STK.pend === day || (STK.d === day && Date.now() - STK.got < FRESH))) return;
     if (force === true) STK.plist = null;   // (2026-12-02) กดค้นหา = อ่านแบรนด์ / สินค้าใหม่
-    const my = ++STK.seq; STK.pend = day; $('stStk').textContent = 'กำลังโหลด…'; $('stStk').classList.remove('bad'); const pop = STK.ld = force === true || STK.d !== day ? ldPop('กำลังโหลดสต็อกวันนี้', day, Math.round((new Date(todayL() + 'T00:00:00') - new Date(day + 'T00:00:00')) / 864e5) > 3 ? ['สต๊อกจริง'] : ['TikTok', 'Shopee', 'Lazada', 'Facebook', 'สต๊อกจริง'], S.view === 'stock') : null;   // กดค้นหาซ้ำระหว่างโหลด = ใช้ผลของครั้งล่าสุด
+    const my = ++STK.seq; STK.pend = day; $('stStk').textContent = 'กำลังโหลด…'; $('stStk').classList.remove('bad'); const pop = STK.ld = force === true || STK.d !== day ? ldPop('กำลังโหลดสต็อกวันนี้', day, Math.round((new Date(todayL() + 'T00:00:00') - new Date(day + 'T00:00:00')) / 864e5) > 3 ? ['สต็อกจริง'] : ['TikTok', 'Shopee', 'Lazada', 'Facebook', 'สต็อกจริง'], S.view === 'stock') : null;   // กดค้นหาซ้ำระหว่างโหลด = ใช้ผลของครั้งล่าสุด
     try {
       const d0 = Math.floor(new Date(day + 'T00:00:00').getTime() / 1000), old = Math.round((new Date(todayL() + 'T00:00:00') - new Date(day + 'T00:00:00')) / 864e5) > 3;
       // (2026-11-30) TikTok + Shopee 2 ร้าน (ชุดเดียวกับหน้าสรุปการจัดส่ง) · Shopee โหลดไม่ได้ = ยังแสดง TikTok แล้วแจ้งที่ปุ่มสถานะ
@@ -1083,7 +1106,7 @@
       STK.fillP = old ? null : { day, p: Auth.rpc('wh_small_get', { p_day: day }).then(g => (g.need || []).length ? stockFill(g.need) : []).catch(() => []) };   // (2026-12-07) เติมวันก่อนหน้าพร้อมกับดึงวันนี้ (ไม่ต้องรอต่อกัน)
       const [j, js, sh, lz, fbAll] = old ? [{ orders: [], names: {} }, { orders: [], names: {} }, {}, [], []] : await Promise.all([track(api({ action: 'outday', day_start: d0 }), pop, 'TikTok'), track(api({ action: 'outday', day_start: d0 }, 'wh-shopee'), pop, 'Shopee').catch(e => ({ error: e.message })), Promise.resolve({}), window.LZ ? track(LZ.day(day), pop, 'Lazada').catch(e => { STK.lzErr = 'Lazada โหลดไม่ได้: ' + e.message; return []; }) : Promise.resolve([]), window.FBW ? track(FBW.day(day), pop, 'Facebook').catch(e => { STK.fbErr = 'Facebook โหลดไม่ได้: ' + e.message; return []; }) : Promise.resolve([])]);   // (2026-12-01) + Lazada จากไฟล์ที่น้องคลังอัป   // (2026-11-30) เอาการเทียบชีทตัดสต็อกออก (น้องคลังเช็คเอง)
       let cxOk = true; if (!old) await cxFill(day, j, js).catch(() => { cxOk = false; });   // ดึงยกเลิกหลังพิมพ์ไม่ได้ = ไม่บันทึกยอดออกรอบนี้
-      if (my !== STK.seq) { if (pop) pop.close(); return; } STK.pend = null;   // (2026-12-02) ป๊อปอัปค้างจนสต๊อกจริงโหลดเสร็จ แล้วทั้งหน้าขึ้นพร้อมกัน
+      if (my !== STK.seq) { if (pop) pop.close(); return; } STK.pend = null;   // (2026-12-02) ป๊อปอัปค้างจนสต็อกจริงโหลดเสร็จ แล้วทั้งหน้าขึ้นพร้อมกัน
       const fb = (fbAll || []).filter(o => !o.ns), fbn = (fbAll || []).filter(o => o.ns);   // (2026-12-01) เพจที่ไม่ใช่ยอดขาย (ตัวแทน / MT / เคลม / รีวิว) แยกคอลัมน์ · ยังตัดสต็อกจริง
       S.names = { ...S.names, ...(j.names || {}), ...(js.names || {}) };
       const m = {}, k = { on: 0, oq: 0, cn: 0, cq: 0, sq: 0, tn: 0, tq: 0, pn: 0, pq: 0, ln: 0, lq: 0, fn: 0, fq: 0, gn: 0, gq: 0, xn: 0, xq: 0, tcn: 0, tcq: 0, pcn: 0, pcq: 0, lcn: 0, lcq: 0 }, row = c => (m[c] ||= { tt: 0, sp: 0, lz: 0, fb: 0, fo: 0, fs: 0, cx: 0, ctt: 0, csp: 0, sh: 0 });   // (2026-11-30) ยกเลิกหลังพิมพ์แยกช่องทาง ctt / csp
@@ -1095,7 +1118,7 @@
       const hasSheet = Object.keys(sh).length > 0, rows = Object.keys(m).sort().map(c => [c, m[c]]);
       Object.assign(STK, { d: day, got: Date.now(), k, hasSheet, page: 1, rows });   // (2026-11-24) เรียงตาม SKU A–Z
       const se0 = [STK.err, STK.lzErr, STK.fbErr].filter(Boolean).join(' · '), live = se0 || old || !cxOk ? null : locOut(j, js, lz, fbAll);
-      await track(loadReal(day, live, !!pop), pop, 'สต๊อกจริง'); if (pop) pop.close(); if (my !== STK.seq) return;
+      await track(loadReal(day, live, !!pop), pop, 'สต็อกจริง'); if (pop) pop.close(); if (my !== STK.seq) return;
       if (STK.real && STK.real.so && STK.real.so.stored) { const b = fromStored(STK.real.so); STK.k = b.k; STK.rows = b.rows; }   // (2026-12-07) ตารางบน = ยอดที่เก็บไว้
       else if (STK.real && STK.real.so && (STK.real.so.orders || []).some(o => o[0] === 'x' || o[0] === 'y')) {   // (2026-12-08) ยังไม่เก็บวัน แต่มี Fasai (เก็บทันทีตอนอัป) = เติมคอลัมน์ Fasai
         const b = fromStored({ orders: STK.real.so.orders.filter(o => o[0] === 'x' || o[0] === 'y') }), mm = Object.fromEntries(STK.rows);
@@ -1247,7 +1270,7 @@
     document.addEventListener('click', e => { if (!e.target.closest('#fPt')) $('fPt').classList.remove('on'); });
     $('roundCfgBtn').onclick = () => { $('cut1').value = cuts.c1; $('cut2').value = cuts.c2; $('roundCfg').classList.toggle('on'); };
     $('cutSave').onclick = () => { if ($('cut1').value) cuts.c1 = $('cut1').value; if ($('cut2').value) cuts.c2 = $('cut2').value; try { localStorage.setItem('wh_cuts', JSON.stringify(cuts)); } catch (e) {} $('roundCfg').classList.remove('on'); if (S.round !== 'c') setRound(S.round); };
-    $('searchBtn').onclick = () => { S.sel.clear(); fillOptions(); applyFilters(); loadAll(true); };   // ใช้ช่วงเวลาที่ตั้ง + ดึงข้อมูลสดจากแพลตฟอร์ม
+    $('searchBtn').onclick = () => { S.sel.clear(); fillOptions(); applyFilters(); S.ask = true; loadAll(true).finally(() => { S.ask = false; }); };   // ใช้ช่วงเวลาที่ตั้ง + ดึงข้อมูลสดจากแพลตฟอร์ม
     $('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.tk) { if (window.WHC) WHC.close(); if (window.WHT && WHT.on !== b.dataset.tk) { WHT.show(b.dataset.tk, S.platform); render(); } return; }   // (2026-12-24) ติดตามพัสดุ = whtrack.js
       if (window.WHT && WHT.on) { WHT.hide(); if (b.dataset.tab === S.tab) { render(); return; } } else if (b.dataset.tab === S.tab) return; S.tab = b.dataset.tab; S.sel.clear(); showTab(); if (!fresh(S.tab)) loadAll(); };   // สลับแท็บ = ขึ้นทันทีจากที่โหลดไว้ · เก่าเกิน 5 นาที อัปเดตเบื้องหลัง
@@ -1324,9 +1347,9 @@
       d.innerHTML = '<button class="wh-btn sm" type="button"><i class="ui-ic ic-dl"></i> Export</button>'; d.firstChild.onclick = () => fn ? fn() : xTable(tbl, typeof name === 'function' ? name() : name);
       (tbl.closest('.wh-tw') || tbl).before(d); };
     add($('sumTbl'), () => 'สรุปการจัดส่ง_' + ($('sumDate').value || '') + ($('sumTo').value && $('sumTo').value !== $('sumDate').value ? '_' + $('sumTo').value : ''));
-    add($('realTbl'), () => 'สต๊อกจริง_' + ((STK.loc || 's') === 'b' ? 'สต๊อกใหญ่' : 'สต๊อกเล็ก') + (STK.d ? '_' + STK.d : ''));
+    add($('realTbl'), () => 'สต็อกจริง_' + ((STK.loc || 's') === 'b' ? 'สต็อกใหญ่' : 'สต็อกเล็ก') + (STK.d ? '_' + STK.d : ''));
     add($('stkTbl'), () => 'สินค้าออกแยกช่องทาง' + (STK.d ? '_' + STK.d : ''));
-    { const mt = $('mvList') && $('mvList').closest('table'); add(mt, null, () => { const c = mt.cloneNode(true); c.querySelector('tbody').innerHTML = ((STK.real || {}).mv || []).map(mvRow).join(''); xTable(c, 'บันทึกสต๊อก' + (STK.d ? '_' + STK.d : '')); }); }   // ทุกรายการ ไม่ใช่แค่หน้าที่แสดง
+    { const mt = $('mvList') && $('mvList').closest('table'); add(mt, null, () => { const c = mt.cloneNode(true); c.querySelector('tbody').innerHTML = ((STK.real || {}).mv || []).map(mvRow).join(''); xTable(c, 'บันทึกสต็อก' + (STK.d ? '_' + STK.d : '')); }); }   // ทุกรายการ ไม่ใช่แค่หน้าที่แสดง
     document.querySelectorAll('#v-stock table.wh-t, #v-history table.wh-t, #v-upload table.wh-t').forEach(t => add(t, () => (t.closest('.wh-page') || {}).id === 'v-history' ? 'ประวัติการพิมพ์' + (($('hisDate') || {}).value ? '_' + $('hisDate').value + ($('hisTo').value && $('hisTo').value !== $('hisDate').value ? '_' + $('hisTo').value : '') : '') : (t.closest('.wh-page') || {}).id === 'v-upload' ? 'ประวัติ Upload' : 'รายการเบิก_ตีกลับ' + (STK.d ? '_' + STK.d : '')));
     const pb = $('pickBtn'); if (pb && !$('xOrd')) { const b = document.createElement('button'); b.className = 'wh-btn'; b.id = 'xOrd'; b.type = 'button'; b.innerHTML = '<i class="ui-ic ic-dl"></i> Export'; b.onclick = xOrders; pb.before(b); }
   }
