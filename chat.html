@@ -22,7 +22,7 @@ body{margin:0;font-family:var(--font);background:var(--pg);color:var(--text);fon
 button,input,textarea,select{font-family:inherit}
 .wh-side{display:none}
 /* (2027-01-02) ฟอร์มสร้างคำสั่งซื้อในแผงขวาของหน้า Warehouse (?for=warehouse) */
-#whX{display:none}html:has(body.wh-bill){background:var(--bg2)}body.wh-bill{background:var(--bg2);padding:0!important;margin:0!important}body.wh-bill .sb,body.wh-bill #sbMount,body.wh-bill .wh-top,body.wh-bill .ch-rs,body.wh-bill .ch-col:not(#ordCard),body.wh-bill .fold,body.wh-bill .unfold,body.wh-bill .of-f .trial{display:none!important}
+.or-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}.or-top .or-st{margin-bottom:0}.or-top #oNew{margin-left:auto;flex:none}.or-new{position:fixed;top:0;right:0;bottom:0;z-index:80;width:min(500px,94vw);background:var(--bg2);border-left:1px solid var(--border);box-shadow:-12px 0 32px rgba(8,12,20,.22);overflow:hidden}.or-new[hidden]{display:none}.or-new iframe{display:block;width:100%;height:100%;border:0}.or-new.in{animation:orIn .18s ease-out}@keyframes orIn{from{transform:translateX(40px);opacity:0}}@media (prefers-reduced-motion:reduce){.or-new.in{animation:none}}#whX{display:none}html:has(body.wh-bill){background:var(--bg2)}body.wh-bill{background:var(--bg2);padding:0!important;margin:0!important}body.wh-bill .sb,body.wh-bill #sbMount,body.wh-bill .wh-top,body.wh-bill .ch-rs,body.wh-bill .ch-col:not(#ordCard),body.wh-bill .fold,body.wh-bill .unfold,body.wh-bill .of-f .trial{display:none!important}
 body.wh-bill .ch-main{padding:0;margin:0}body.wh-bill .ch-grid{display:block}body.wh-bill #ordCard{display:flex;height:100%;border:0;border-radius:0;box-shadow:none}body.wh-bill #whX{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;padding:0;margin-left:6px}
 body.wh-bill .of{padding:8px 20px 12px}body.wh-bill .of-h,body.wh-bill .of-f{padding-left:20px;padding-right:20px}.wb-ch{display:grid;grid-template-columns:1fr 150px;gap:12px;padding:4px 0 8px}.wb-ch .ui-dd,.wb-ch .ui-dd-btn{width:100%}.wb-ch .ui-dd-btn{justify-content:space-between}body.light-theme .wb-ch .ui-dd-btn{background:#fff;border-color:#C9D1DC}.wb-ch .ui-dd-menu{width:100%}.wb-ch .fld label{justify-content:flex-start}.wb-me{height:34px;display:flex;align-items:center;font-size:13px}
 .ch-main{height:calc(100vh / var(--chz,1));zoom:var(--chz,1);display:flex;flex-direction:column;padding:0 22px 18px;min-width:0}   /* (2026-12-08) ขนาดตัวอักษรทั้งหน้า ตั้งที่โปรไฟล์ของฉัน (จำตามบัญชี) */
@@ -476,7 +476,7 @@ html{--sb-thumb:#3E4C5E}html:has(body.light-theme){--sb-thumb:#B9C3D0}
 
   <!-- ออเดอร์จากแชท -->
   <section class="ch-view" id="v-orders">
-    <div class="wh-top"><h1>ออเดอร์จากแชท</h1><span class="tag-pilot">ทดลอง</span><span class="wh-status ld" id="stOrders">กำลังโหลด…</span><span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ออเดอร์จากแชท (ระยะทดลอง)</b><br>คำสั่งซื้อที่สร้างจากหน้ากล่องแชท นับตามวันที่สร้าง (เวลาไทย)<br>เก็บปลายทางเข้าหน้า Warehouse ทันที · โอนเงินเข้าหลังคลังยืนยันสลิป แล้วจึงนับเป็นยอดขาย Facebook ใน Dashboard<br>แถวรวม<b>ไม่รวม</b>บิลที่ยกเลิก แต่รวมบิลที่ยังรอตรวจสลิป<br>รวมทั้งสิ้น = ยอดรวมสินค้า − ส่วนลดท้ายบิล + ค่าส่ง</span></span><span class="sp"></span>
+    <div class="wh-top"><h1>ออเดอร์จากแชท</h1><span class="tag-pilot">ทดลอง</span><span class="wh-status ld" id="stOrders">กำลังโหลด…</span><span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ออเดอร์จากแชท (ระยะทดลอง)</b><br>คำสั่งซื้อที่สร้างจากหน้ากล่องแชท และจากปุ่ม "+ สร้างคำสั่งซื้อ" ในหน้านี้ (ลูกค้านอกกล่องแชท เช่น LINE) นับตามวันที่สร้าง (เวลาไทย)<br>เก็บปลายทางเข้าหน้า Warehouse ทันที · โอนเงินเข้าหลังคลังยืนยันสลิป แล้วจึงนับเป็นยอดขาย Facebook ใน Dashboard (<b>ไม่รวม</b> LINE MyShop เคลมสินค้า และรีวิว)<br>แถวรวม<b>ไม่รวม</b>บิลที่ยกเลิก แต่รวมบิลที่ยังรอตรวจสลิป<br>รวมทั้งสิ้น = ยอดรวมสินค้า − ส่วนลดท้ายบิล + ค่าส่ง</span></span><span class="sp"></span>
       <input class="wh-in oq" id="oQ" placeholder="ค้นหาเลขออเดอร์ / ชื่อ / เบอร์ / เลขพัสดุ" autocomplete="off">
       <label for="oFrom" style="font-size:12px;color:var(--text2)">ตั้งแต่</label><input class="wh-in" type="date" id="oFrom">
       <label for="oTo" style="font-size:12px;color:var(--text2)">ถึง</label><input class="wh-in" type="date" id="oTo">
@@ -484,7 +484,7 @@ html{--sb-thumb:#3E4C5E}html:has(body.light-theme){--sb-thumb:#B9C3D0}
       <button class="wh-btn" id="oXls">ส่งออก Excel</button>
     </div>
     <div class="wh-card">
-      <div class="wh-seg or-st" id="oSt" style="display:none"></div>
+      <div class="or-top"><div class="wh-seg or-st" id="oSt" style="display:none"></div><button type="button" class="wh-btn" id="oNew">+ สร้างคำสั่งซื้อ</button></div>
       <div class="or-wrap" id="oWrap"><div class="empty">กำลังโหลด…</div></div>
       <div class="wh-pager" id="oPagerBox" style="display:none"><span id="oPgInfo"></span><span class="pg" id="oPgBtns"></span>
         <span>แสดงต่อหน้า &nbsp;<span class="wh-seg" id="oPgSize"><button data-v="50" type="button">50</button><button data-v="100" type="button">100</button><button data-v="250" type="button">250</button></span></span></div>
