@@ -353,6 +353,7 @@
     const st = {}; TABS.forEach(t => { st[t] = need.includes(t) ? 'wait' : 'ok'; });
     const head = `<h2>กำลังโหลดคำสั่งซื้อ</h2><div class="s">${PL(plat)}${plat === 'shopee' ? ' · ทั้ง 2 ร้าน' : ''} · ทุกคำสั่งซื้อ (เลือกรอบได้ทันทีหลังโหลด)</div>`;
     const draw = () => { if (plat !== S.platform) return; $('ldDlg').innerHTML = head + TABS.map(t => `<div class="r"><span>${TNAME[t]}</span>${st[t] === 'wait' ? '<span class="wh-spin"></span>' : st[t] === 'err' ? '<span class="pc2">โหลดไม่ได้</span>' : `<b>${num((rowsFor(t, plat) || []).length)}</b>`}</div>`).join(''); };
+    if (!first) { countTabs(); showTab(); }
     if (first) { draw(); $('ldOv').classList.add('on'); }
     const done = () => { if (plat !== S.platform) return; if (first && rowsFor(S.tab, plat)) $('ldOv').classList.remove('on'); countTabs(); showTab(); };
     await Promise.all(need.map(async t => {
@@ -700,7 +701,7 @@
     if (action === 'ship') { const D = DONE[plat] = DONE[plat] || {}; okIds.forEach(id => { D[id] = { id: String(id), at: Date.now(), row: shp ? shp.rows.find(o => String(o.id) === String(id)) : null }; }); }
     if (action === 'ship' && shp) {
       const moved = shp.rows.filter(o => ok.has(o.id)); shp.rows = shp.rows.filter(o => !ok.has(o.id));
-      if (col) { moved.forEach(o => { o.st = 'AWAITING_COLLECTION'; }); col.rows = col.rows.concat(moved); }
+      if (col) { moved.forEach(o => { o.st = 'AWAITING_COLLECTION'; }); const has = new Set(col.rows.map(o => String(o.id))); col.rows = col.rows.concat(moved.filter(o => !has.has(String(o.id)))); }
       const P = packMap(plat); okIds.forEach(id => delete P[id]);
     }
     const pt = (PT[plat] = PT[plat] || { map: {} }).map, nowIso = new Date().toISOString(); okIds.forEach(id => { pt[id] = nowIso; });   // (2026-11-30) เวลาพิมพ์ขึ้นทันที
