@@ -41,6 +41,7 @@
       const same = W.rows.filter(x => x.st !== 'cancel' && x.st !== 'wait' && keyOf(x) === keyOf(b));
       if (same.length > 1) L.push(`<span class="wh-pill cod" title="${esc(same.map(x => x.no).join('\n'))}">ผู้รับเดียวกัน ${same.length} บิล</span>`);
     }
+    if (b.own) L.push(`<span class="wh-pill" title="ผู้สร้างบิล ${esc(b.admin || '')}">สร้างจากคลัง</span>${b.st === 'ready' ? ` <button type="button" class="wc-no" data-whedit="${esc(b.no)}">แก้ไขบิล</button>` : ''}`);
     return L.length ? `<div class="wc-pl">${L.join(' ')}</div>` : '';
   }
   function carSub(o) {
@@ -79,7 +80,7 @@
       <div><div class="wh-sub">ยอดที่ต้องได้รับ</div><div class="wc-amt">${num(b.total)}</div>
       <div class="wc-kv"><span>ผู้รับ</span><div>${esc(b.name)} · ${esc(b.prov)}</div><span>เบอร์โทร</span><div>${b.phone ? oid(b.phone, 'เบอร์โทร') : '—'}</div><span>สินค้า</span><div>${esc(pcs(b.sku))}</div><span>พนักงานขาย</span><div>${esc(b.admin || '—')}</div>${b.memo ? `<span>หมายเหตุ</span><div>${esc(b.memo)}</div>` : ''}<span>สลิปซ้ำ${info('สลิปซ้ำ', 'เทียบไฟล์รูปกับสลิปของทุกบิล ถ้าเป็นรูปเดียวกันจะแสดงเลขบิลที่ซ้ำ<br><b>ไม่รวม</b> รูปที่ถ่ายหรือบันทึกหน้าจอใหม่')}</span><div>${b.dup ? `<b class="wc-bad">รูปเดียวกับ ${esc(b.dup.join(', '))}</b>` : 'ไม่พบ'}</div></div>
       <div class="wc-ck"><label><input type="checkbox" data-c="0"${ck[0] ? ' checked' : ''}> ${b.dup ? 'ยอดเงินตรงกับยอดรวมของบิลที่ใช้สลิปนี้' : 'ยอดเงินตรงกับบิล'}</label><label><input type="checkbox" data-c="1"${ck[1] ? ' checked' : ''}> ชื่อบัญชีผู้รับเป็นบัญชีของร้าน</label></div></div></div>
-      <div class="wc-f"><button type="button" class="wh-btn" id="wcBack"${W.busy ? ' disabled' : ''}>ส่งกลับให้แก้ไข</button><button type="button" class="wh-btn pri" id="wcOk"${!W.busy && ck[0] && ck[1] && b.slip && u && u.url ? '' : ' disabled'}>ยืนยันสลิป</button></div></aside>`;
+      <div class="wc-f">${b.own ? `<button type="button" class="wh-btn" id="wcOwnX"${W.busy ? ' disabled' : ''}>ยกเลิกบิล</button><button type="button" class="wh-btn" data-whedit="${esc(b.no)}"${W.busy ? ' disabled' : ''}>แก้ไขบิล</button>` : `<button type="button" class="wh-btn" id="wcBack"${W.busy ? ' disabled' : ''}>ส่งกลับให้แก้ไข</button>`}<button type="button" class="wh-btn pri" id="wcOk"${!W.busy && ck[0] && ck[1] && b.slip && u && u.url ? '' : ' disabled'}>ยืนยันสลิป</button></div></aside>`;
   }
   const close = () => { W.cur = ''; render(); };
   // ป้ายสถานะสลิป (ตาราง + กล่องยืนยันหลายบิล ใช้ชุดเดียวกัน)
@@ -279,10 +280,10 @@
   async function cancelBills(ids) {
     if (W.busy) return;
     try { await load(); } catch (e) { uiAlert('ยกเลิกไม่สำเร็จ', { text: e.message, tone: 'bad' }); return; }   // ข้อมูลล่าสุดก่อนยืนยัน (แอดมินอาจเพิ่งแก้บิล)
-    const L = ids.map(bill).filter(b => b && b.st === 'ready'), tr = L.filter(b => b.pay === 'tr' && Number(b.total) > 0);
+    const L = ids.map(bill).filter(b => b && (b.st === 'ready' || (b.own && b.st === 'slip'))), tr = L.filter(b => b.st === 'ready' && b.pay === 'tr' && Number(b.total) > 0);   // ยืนยันสลิปแล้ว = ได้รับเงินแล้ว
     if (!L.length) { uiAlert('ไม่มีบิลที่ยกเลิกได้', { text: 'สถานะของบิลที่เลือกเปลี่ยนไปแล้ว' }); window.whAfterLz('facebook'); return; }
-    const note = await uiPrompt('ยกเลิกบิล', { text: `${L.slice(0, 5).map(b => `${b.no} · ${b.name} · ${num(b.total)}`).join('\n')}${L.length > 5 ? `\nและอีก ${num(L.length - 5)} บิล` : ''}\n\nออกจากยอดขาย และย้อนกลับไม่ได้ · แอดมินเห็นเหตุผลในหน้าออเดอร์จากแชท${tr.length ? `\nลูกค้าโอนเงินแล้ว ${num(tr.length)} บิล แจ้งแอดมินเรื่องคืนเงิน` : ''}`, placeholder: 'เหตุผล เช่น ลูกค้าขอยกเลิก', ok: `ยกเลิก ${num(L.length)} บิล`, cancel: 'ไม่ยกเลิก', tone: 'bad' });
-    if (note === null) return; if (!note.trim()) { uiAlert('ระบุเหตุผล', { text: 'แอดมินต้องทราบสาเหตุที่ยกเลิก' }); return; }
+    const note = await uiPrompt('ยกเลิกบิล', { text: `${L.slice(0, 5).map(b => `${b.no} · ${b.name} · ${num(b.total)}`).join('\n')}${L.length > 5 ? `\nและอีก ${num(L.length - 5)} บิล` : ''}\n\nออกจากยอดขาย และย้อนกลับไม่ได้${L.every(b => b.own) ? '' : ' · แอดมินเห็นเหตุผลในหน้าออเดอร์จากแชท'}${tr.length ? `\nลูกค้าโอนเงินแล้ว ${num(tr.length)} บิล แจ้งแอดมินเรื่องคืนเงิน` : ''}`, placeholder: 'เหตุผล เช่น ลูกค้าขอยกเลิก', ok: `ยกเลิก ${num(L.length)} บิล`, cancel: 'ไม่ยกเลิก', tone: 'bad' });
+    if (note === null) return; if (!note.trim()) { uiAlert('ระบุเหตุผล', { text: 'ใส่สาเหตุที่ยกเลิกบิล' }); return; }
     await run(async () => { const r = await Auth.rpc('wh_chat_cancel', { p_nos: L.map(b => b.no), p_note: note }); if (!r.n) throw new Error('บิลที่เลือกถูกย้ายไปแล้ว ตรวจรายการอีกครั้ง'); return `ยกเลิก ${num(r.n)} บิลแล้ว${r.skip ? ` · ข้าม ${num(r.skip)} บิลที่สถานะเปลี่ยนไปแล้ว` : ''}`; }, 'ยกเลิกไม่สำเร็จ');
   }
   function bar(tab, sel) {   // เรียกท้าย renderSel ของ warehouse.js
@@ -313,7 +314,7 @@
       if (e.target.closest('#wcX')) return close();
       const g = e.target.closest('[data-go]'); if (g) { const x = ofTab('slip')[+g.dataset.go]; if (x) { W.cur = x.no; render(); } return; }
       if (e.target.closest('#wcOkN')) return askMany(); if (e.target.closest('#wcClr')) { W.sel = {}; return render(); }
-      if (e.target.closest('#wcOk')) return decide(true); if (e.target.closest('#wcBack')) return decide(false);
+      if (e.target.closest('#wcOk')) return decide(true); if (e.target.closest('#wcBack')) return decide(false); if (e.target.closest('#wcOwnX')) return cancelBills([W.shown.no]);
       if (e.target.closest('#wcRe')) { render('load'); return window.whAfterLz('facebook'); }
       const pb = e.target.closest('[data-pg]'); if (pb) { W.pg += Number(pb.dataset.pg); W.cur = ''; return render(); }
       const zm = e.target.closest('#wcImg'); if (zm) { const p = (W.shown || {}).slip, u = W.url[p]; if (u && u.err) { delete W.url[p]; return render(); } if (u && u.url) { const d = document.createElement('div'); d.className = 'wc-lb'; d.innerHTML = `<img src="${esc(u.url)}" alt="สลิปขนาดเต็ม">`; const end = () => { d.remove(); document.removeEventListener('keydown', k); }, k = ev => { if (ev.key === 'Escape') end(); }; d.onclick = end; document.addEventListener('keydown', k); document.body.appendChild(d); } }
@@ -327,6 +328,26 @@
   }
   // Esc = ปิดแผง (ถ้าเปิดกล่องยืนยัน / รูปเต็มอยู่ ปิดอันนั้นก่อน)
   document.addEventListener('keydown', e => { const b = $('wcSlip'); if (e.key === 'Escape' && $('wcGoN') && $('ov').classList.contains('on')) return $('wcNo').click(); if (e.key === 'Escape' && W.cur && !W.busy && b && b.offsetParent && !document.querySelector('.ui-dlg-bg, .wc-lb')) close(); }, true);
+  // ───── (2027-01-02) สร้างคำสั่งซื้อจากคลัง: แผงขวา = ฟอร์มเดียวกับแอดมิน (chat.html?for=warehouse) · ปิดแล้วเปิดใหม่ ข้อมูลที่กรอกค้างยังอยู่ =====
+  let nb = null, ready = false, todo = null;
+  const ask = m => { todo = m; if (ready) { nb.firstChild.contentWindow.postMessage(Object.assign({ src: 'wh-bill-do' }, todo), location.origin); todo = null; } };   // แผงยังโหลดไม่เสร็จ = รอสัญญาณ ready
+  function newBill(no) {   // no = แก้บิลที่คลังสร้าง
+    if (W.cur) close();
+    if (!nb) { nb = document.createElement('aside'); nb.className = 'wc-d wc-new'; nb.setAttribute('role', 'dialog'); nb.setAttribute('aria-label', 'สร้างคำสั่งซื้อ'); nb.innerHTML = '<iframe src="chat.html?for=warehouse" aria-label="สร้างคำสั่งซื้อ"></iframe>'; document.body.appendChild(nb); }
+    else if (!ready && nb.hidden) nb.firstChild.src = 'chat.html?for=warehouse';   // ครั้งก่อนโหลดไม่สำเร็จ = โหลดใหม่
+    try { nb.firstChild.contentDocument.body.classList.toggle('light-theme', document.body.classList.contains('light-theme')); } catch (e) { /* ยังโหลดไม่เสร็จ */ }
+    nb.hidden = false; nb.classList.remove('in'); void nb.offsetWidth; nb.classList.add('in'); nb.firstChild.focus(); ask(no ? { type: 'edit', no } : { type: 'new' });
+  }
+  const hideNew = () => { if (nb) nb.hidden = true; };
+  window.addEventListener('message', e => {
+    if (!nb || e.origin !== location.origin || e.source !== nb.firstChild.contentWindow || !e.data || e.data.src !== 'wh-bill') return;
+    if (e.data.type === 'ready') { ready = true; if (todo) ask(todo); }
+    if (e.data.type === 'close') { hideNew(); const b = $('wcNew'); if (b) b.focus(); }
+    if (e.data.type === 'created') window.whAfterLz('facebook');
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && nb && !nb.hidden && !document.querySelector('.ui-dlg-bg, .wc-lb')) hideNew(); });
+  { const b = $('wcNew'); if (b) b.onclick = e => { e.stopPropagation(); if (nb && !nb.hidden) hideNew(); else newBill(); }; }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-whedit]'); if (!b) return; e.stopPropagation(); if (!W.busy) newBill(b.dataset.whedit); }, true);   // ก่อนตัวเลือกแถวของตาราง
   bind();
-  window.WHC = { get on() { return W.on; }, load, rows, count: t => ofTab(t).length, render, close: () => { W.cur = ''; W.open = false; const d = document.querySelector('#wcSlip .wc-d'); if (d) d.remove(); }, sub, carSub, bar, act, _t: { book, parse, match, goods, remark, check, W } };
+  window.WHC = { get on() { return W.on; }, load, rows, count: t => ofTab(t).length, render, close: () => { hideNew(); W.cur = ''; W.open = false; const d = document.querySelector('#wcSlip .wc-d'); if (d) d.remove(); }, sub, carSub, bar, act, _t: { book, parse, match, goods, remark, check, W } };
 })();
