@@ -327,6 +327,22 @@
   }
   // Esc = ปิดแผง (ถ้าเปิดกล่องยืนยัน / รูปเต็มอยู่ ปิดอันนั้นก่อน)
   document.addEventListener('keydown', e => { const b = $('wcSlip'); if (e.key === 'Escape' && $('wcGoN') && $('ov').classList.contains('on')) return $('wcNo').click(); if (e.key === 'Escape' && W.cur && !W.busy && b && b.offsetParent && !document.querySelector('.ui-dlg-bg, .wc-lb')) close(); }, true);
+  // ───── (2027-01-02) สร้างคำสั่งซื้อจากคลัง: แผงขวา = ฟอร์มเดียวกับแอดมิน (chat.html?for=warehouse) · ปิดแล้วเปิดใหม่ ข้อมูลที่กรอกค้างยังอยู่ =====
+  let nb = null;
+  function newBill() {
+    if (W.cur) close();
+    if (!nb) { nb = document.createElement('aside'); nb.className = 'wc-d wc-new'; nb.setAttribute('role', 'dialog'); nb.setAttribute('aria-label', 'สร้างคำสั่งซื้อ'); nb.innerHTML = '<iframe src="chat.html?for=warehouse" aria-label="สร้างคำสั่งซื้อ"></iframe>'; document.body.appendChild(nb); }
+    try { nb.firstChild.contentDocument.body.classList.toggle('light-theme', document.body.classList.contains('light-theme')); } catch (e) { /* ยังโหลดไม่เสร็จ */ }
+    nb.hidden = false; nb.classList.remove('in'); void nb.offsetWidth; nb.classList.add('in'); nb.firstChild.focus();
+  }
+  const hideNew = () => { if (nb) nb.hidden = true; };
+  window.addEventListener('message', e => {
+    if (!nb || e.origin !== location.origin || e.source !== nb.firstChild.contentWindow || !e.data || e.data.src !== 'wh-bill') return;
+    if (e.data.type === 'close') { hideNew(); const b = $('wcNew'); if (b) b.focus(); }
+    if (e.data.type === 'created') window.whAfterLz('facebook');
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && nb && !nb.hidden && !document.querySelector('.ui-dlg-bg, .wc-lb')) hideNew(); });
+  { const b = $('wcNew'); if (b) b.onclick = e => { e.stopPropagation(); if (nb && !nb.hidden) hideNew(); else newBill(); }; }
   bind();
-  window.WHC = { get on() { return W.on; }, load, rows, count: t => ofTab(t).length, render, close: () => { W.cur = ''; W.open = false; const d = document.querySelector('#wcSlip .wc-d'); if (d) d.remove(); }, sub, carSub, bar, act, _t: { book, parse, match, goods, remark, check, W } };
+  window.WHC = { get on() { return W.on; }, load, rows, count: t => ofTab(t).length, render, close: () => { hideNew(); W.cur = ''; W.open = false; const d = document.querySelector('#wcSlip .wc-d'); if (d) d.remove(); }, sub, carSub, bar, act, _t: { book, parse, match, goods, remark, check, W } };
 })();
