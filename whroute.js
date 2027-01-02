@@ -1,6 +1,6 @@
 // whroute.js (2027-01-02) — หน้า Warehouse > คำสั่งซื้อ: เส้นทางพัสดุ 1 แถวแทนแท็บเดิม
 //   รอจัดส่ง › กำลังแพ็ค › รอเข้ารับ (warehouse.js · รอตรวจสลิป = whchat.js) › อยู่ระหว่างขนส่ง › เสร็จสิ้น / ต้องตรวจสอบ (whtrack.js) · รอรับคืน + ค้นหาทุกร้าน (ไฟล์นี้)
-//   รอรับคืน = RPC wh_wait_get (รายการเดียวกับแท็บพัสดุรอรับคืนในหน้ารับสินค้าตีกลับ) + ที่เพิ่งยกเลิกหลังพิมพ์จากรายการสดของ Platform ที่เปิดอยู่
+//   รอรับคืน = RPC wh_wait_get (รายการเดียวกับแท็บรอรับคืนในหน้ารับสินค้าตีกลับ) + ที่เพิ่งยกเลิกหลังพิมพ์จากรายการสดของ Platform ที่เปิดอยู่
 //   การรับคืนบันทึกที่หน้ารับสินค้าตีกลับที่เดียว ปุ่มในหน้านี้แค่เปิดหน้านั้นพร้อมเลขพัสดุ
 (function () {
   'use strict';
@@ -50,11 +50,11 @@
       return `<button type="button" data-s="${s}" class="${[c, hot, on ? 'on' : ''].filter(Boolean).join(' ')}"${on ? ' aria-current="true"' : ''}${ok ? '' : ` disabled title="${PLAT[p].nm} ไม่มีข้อมูลสถานะนี้ในระบบ"`}><span>${NAME[s]}</span><strong>${ok ? v == null ? '&nbsp;' : num(v) : '—'}</strong></button>`; };
     const h = `<div class="nb" style="--n:${steps.length}">${steps.map(s => btn(s, '')).join('')}</div><div class="ex" style="--n:${steps.length}">${steps.map(s => s === 'collect' ? `<div class="dn"><em class="v">ยกเลิกหลังพิมพ์</em>${btn('ret', 'bx')}</div>` : s === 'move' ? `<div class="dn lf"><em class="v">ส่งไม่สำเร็จ / ล่าช้า</em><em class="h">ตีกลับ</em><i></i>${btn('chk', 'bx')}</div>` : '<div></div>').join('')}</div>`;
     if (h !== last) { const f = document.activeElement && document.activeElement.closest && document.activeElement.closest('#route button'), k = f && f.dataset.s; $('route').innerHTML = last = h; if (k) { const b = $('route').querySelector(`[data-s="${k}"]`); if (b) b.focus({ preventScroll: true }); } }
-    const V = $('v-print').classList; V.toggle('rt-wait', R.mode === 'wait'); V.toggle('rt-find', !!R.find);
+    const V = $('v-print').classList; V.toggle('rt-wait', R.mode === 'wait'); V.toggle('rt-find', !!R.find); V.toggle('is-sp', p === 'shopee'); if (R.find && !R.find.load) drawFind();
     if (R.mode === 'prep') {
       $('rtT').textContent = NAME[H.S.tab] || ''; const n = H.active(); $('rtMore').innerHTML = 'ตัวกรองเพิ่มเติม' + (n ? `<b>${n}</b>` : ''); $('rtMore').setAttribute('aria-expanded', R.more); $('rtMoreP').hidden = !R.more;
-      const cx = H.S.tab === 'collect' && W.rows ? waitRows().filter(inCx).length : 0; $('rtWarn').hidden = !cx;
-      if (cx) $('rtWarn').innerHTML = `<span><b>ยกเลิกหลังพิมพ์ ${num(cx)} พัสดุ</b> ยังอยู่ในคลัง ต้องแยกออกจากกองก่อนขนส่งเข้ารับ</span><span class="sp"></span><button class="wh-btn sm" type="button" data-cx>ดูรายการ</button>`;
+      const fbq = p === 'facebook' && ['pack', 'collect'].includes(H.S.tab) ? bills().filter(r => r.s === 'bill' && Date.now() - D(r.at) < 864e5).length : 0, cq = H.S.tab === 'collect' && W.rows ? waitRows().filter(inCx) : [], cx = cq.length || fbq, rq = cq.filter(r => r.s === 'req').length; $('rtWarn').hidden = !cx;
+      if (cx) $('rtWarn').innerHTML = `<span>${fbq ? `<b>บิลที่ยกเลิกใน 24 ชั่วโมง ${num(fbq)} บิล</b> ต้องแยกสินค้ากลับเข้าคลัง และยกเลิกพัสดุใน Flash` : `<b>${[cx - rq ? `ยกเลิกหลังพิมพ์ ${num(cx - rq)} พัสดุ` : '', rq ? `ลูกค้าขอยกเลิก ${num(rq)} พัสดุ` : ''].filter(Boolean).join(' · ')}</b> ยังอยู่ในคลัง ต้องแยกออกจากกองก่อนขนส่งเข้ารับ`}</span><span class="sp"></span><button class="wh-btn sm" type="button" data-cx>ดูรายการ</button>`;
     }
     if (live().some(o => !W.sent.has(String(o.id))) && W.rows && !W.busy) setTimeout(() => bg(() => loadWait(true)), 0);   // มีที่เพิ่งยกเลิก = ถามฐานข้อมูลว่ารับคืนแล้วหรือยัง
     if (R.mode === 'wait') drawWait();
@@ -63,16 +63,16 @@
   // ───── เปลี่ยนสถานะ / Platform ─────
   function go(s, o) {
     if (!can(plat(), s)) s = 'ship'; closeFind(); if (window.WHC) WHC.close();
-    const p = PLAT[plat()]; if (o && o.q) R.fq = true; else unq();
+    const p = PLAT[plat()]; if (o && o.q) { unq(); R.fq = true; } else unq();
     if (PREPS.includes(s)) { R.mode = 'prep'; WHT.hide(); if (o && o.q) R.more = true; H.tab(s, o ? o.q : null); }
     else if (s === 'ret') { R.mode = 'wait'; WHT.hide(); W.page = 1; W.open.clear(); if (o) { W.seg = o.seg || ''; W.car = ''; W.q = o.q ? [o.q.toUpperCase()] : []; $('rwQ').value = o.q || ''; $('rwBar').hidden = !o.q; } draw(); loadWait(); }
     else { R.mode = 'track'; WHT.show(p.k, p.base, s, o); }
     draw();
   }
   // เลขที่ใส่ให้จากผลค้นหา ใช้กับรายการที่เปิดครั้งนั้นเท่านั้น · เปลี่ยนสถานะ / Platform = ล้าง
-  function unq() { if (!R.fq) return; R.fq = false; H.unq(); WHT.unq(); W.q = []; $('rwQ').value = ''; }
+  function unq(drop) { if (!R.fq) return; R.fq = false; H.unq(drop); WHT.unq(); W.q = []; $('rwQ').value = ''; }
   function platChanged() {   // เปลี่ยน Platform = อยู่สถานะเดิมถ้ามี ไม่มี = รอจัดส่ง
-    closeFind(); unq(); Object.assign(W, { seg: '', car: '', q: [], page: 1 }); W.open.clear(); $('rwQ').value = '';
+    closeFind(); unq(true); Object.assign(W, { seg: '', car: '', q: [], page: 1 }); W.open.clear(); $('rwQ').value = '';
     if (R.mode === 'prep') { if (!can(plat(), H.S.tab)) H.S.tab = 'ship'; return; }
     const s = R.mode === 'wait' ? 'ret' : WHT.sum ? null : WHT.stage, p = PLAT[plat()];
     if (s === null) { WHT.openSum(p.k || 'auto'); return; }
@@ -80,50 +80,52 @@
   }
 
   // ───── รอรับคืน ─────
-  const ST = { cx: ['ยกเลิกหลังพิมพ์', 'bad'], req: ['ลูกค้าขอยกเลิก', 'cod'], back: ['กำลังตีกลับ', 'cod'], cust: ['ลูกค้าส่งคืน', 'cod'], ret: ['ขนส่งแจ้งคืนแล้ว', 'cod'], paid: ['คืนเงินลูกค้าแล้ว', 'cod'] };
-  const SEG = [['', 'ทั้งหมด', null], ['cx', 'ยกเลิกหลังพิมพ์', ['cx', 'req']], ['back', 'กำลังตีกลับ', ['back', 'cust']], ['ret', 'ขนส่งแจ้งคืนแล้ว', ['ret', 'paid']]];
-  const inCx = r => r.s === 'cx' || r.s === 'req', rank = r => ['cx', 'req', 'ret', 'paid', 'back', 'cust'].indexOf(r.s);
-  // ที่เพิ่งยกเลิกจากรายการสดของ Platform ที่โหลดแล้ว (ฐานข้อมูลตามมาภายในชั่วโมง) · บิล Facebook นับเมื่อส่งออกไฟล์ Flash แล้ว
-  function live(p) { p = p || plat(); return ['tiktok', 'shopee', 'facebook'].includes(p) ? (H.rows('cancel', p) || []).filter(o => p !== 'facebook' || (o.cst && o.exp)) : []; }
+  const ST = { cx: ['ยกเลิกหลังพิมพ์', 'bad'], req: ['ลูกค้าขอยกเลิก', 'cod'], back: ['กำลังตีกลับ', 'cod'], canc: ['ยกเลิกหลังมีเลขพัสดุ', 'bad'], bill: ['ยกเลิกหลังส่งออกไฟล์ Flash', 'bad'], bilx: ['ยกเลิกก่อนส่งออกไฟล์ Flash', ''], cust: ['ลูกค้าส่งคืน', 'cod'], ret: ['ขนส่งแจ้งคืนแล้ว', 'cod'], paid: ['คืนเงินลูกค้าแล้ว', 'cod'] };
+  const SEGFB = [['', 'กำลังตีกลับ', ['back', 'canc', 'ret', 'paid']], ['bill', 'บิลที่ยกเลิก', ['bill', 'bilx']]];   // บิลจากแชทที่ยกเลิก: ระบบคืนสต็อกให้แล้วตอนยกเลิก ไม่ต้องบันทึกรับคืน จึงไม่นับในรอรับคืน
+  const SEG = [['', 'ทั้งหมด', null], ['cx', 'ยกเลิกหลังพิมพ์', ['cx', 'req']], ['back', 'กำลังตีกลับ', ['back', 'canc', 'cust']], ['ret', 'ขนส่งแจ้งคืนแล้ว', ['ret', 'paid']]];
+  const inCx = r => r.s === 'cx' || r.s === 'req', rank = r => ['cx', 'req', 'ret', 'paid', 'back', 'canc', 'cust', 'bill', 'bilx'].indexOf(r.s);
+  // ที่เพิ่งยกเลิกจากรายการสดของ Platform ที่โหลดแล้ว (ฐานข้อมูลตามมาภายในชั่วโมง)
+  function live(p) { p = p || plat(); return ['tiktok', 'shopee'].includes(p) ? H.rows('cancel', p) || [] : []; }
+  const bills = () => H.CB('facebook') ? (H.rows('cancel', 'facebook') || []).filter(o => o.cst).map(o => ({ id: String(o.id), shop: 'fb', trk: H.trk(o, 'facebook') || '', car: o.carrier || '', items: o.pat, at: o.cat, s: o.exp ? 'bill' : 'bilx', x: `ยกเลิก ${fDT(o.cat)}${o.memo ? ' · ' + o.memo : ''}`, sub: o.exp ? 'ส่งออกไฟล์ Flash ' + fDT(o.exp) : '', name: o.name, phone: o.phone })) : [];
   function waitRows(p) {
     p = p || plat(); const P = PLAT[p], ids = new Set(), out = [];
     (W.rows || []).forEach(r => { if (!P.shops.includes(r.shop)) return; ids.add(String(r.id)); out.push(r); });
-    live(p).forEach(o => { const id = String(o.id); if (ids.has(id) || W.got.has(id) || W.moved.has(id)) return; const fb = p === 'facebook', at = fb ? o.cat : o.cancel_time;
-      out.push({ id, shop: fb ? 'fb' : p === 'tiktok' ? 'tt' : String(o.shop) === '530338789' ? 's24' : 'sm', trk: H.trk(o, p) || '', car: o.carrier || '', items: o.pat, at, x: `ลูกค้า${o.st === 'CANCELLED' || fb ? 'ยกเลิก' : 'ขอยกเลิก'} ${at ? fDT(at) : ''}${o.cancel_reason || o.memo ? ' · ' + (o.cancel_reason || o.memo) : ''}`, sub: fb ? 'ส่งออกไฟล์ Flash ' + fDT(o.exp) : o.printed_at ? 'พิมพ์ ' + fDT(o.printed_at) : '', s: fb || o.st === 'CANCELLED' ? 'cx' : 'req', name: o.name, phone: o.phone }); });
+    live(p).forEach(o => { const id = String(o.id); if (ids.has(id) || W.got.has(id) || W.moved.has(id)) return; const at = o.cancel_time;
+      out.push({ id, shop: p === 'tiktok' ? 'tt' : String(o.shop) === '530338789' ? 's24' : 'sm', trk: H.trk(o, p) || '', car: o.carrier || '', items: o.pat, at, x: `ลูกค้า${o.st === 'CANCELLED' ? 'ยกเลิก' : 'ขอยกเลิก'} ${at ? fDT(at) : ''}${o.cancel_reason ? ' · ' + o.cancel_reason : ''}`, sub: o.printed_at ? 'พิมพ์ ' + fDT(o.printed_at) : '', s: o.st === 'CANCELLED' ? 'cx' : 'req' }); });
     return out;
   }
   async function loadWait(force) {
     if (W.busy) { if (force) W.again = true; return; } if (!force && W.rows && Date.now() - W.at < FRESH) return;
-    W.busy = true; chip(); const ids = [...new Set(['tiktok', 'shopee', 'facebook'].flatMap(live).map(o => String(o.id)))].slice(0, 2000);
+    W.busy = true; chip(); const ids = [...new Set(['tiktok', 'shopee'].flatMap(live).map(o => String(o.id)))].slice(0, 2000);
     try {
       const j = await Auth.rpc('wh_wait_get', { p_ids: ids }); W.got = new Set(j.got || []); W.moved = new Set(j.moved || []); ids.forEach(i => W.sent.add(i)); W.at = Date.now(); W.err = ''; W.ev = {};
-      W.rows = (j.rows || []).map(r => { const s = r.st === 'cx' ? 'cx' : r.st === 'paid' ? 'paid' : r.st === 'ret' ? 'ret' : r.ty === 'cust' ? 'cust' : 'back';
-        return { id: String(r.id), shop: r.shop, trk: r.trk || '', car: r.car || (PLAT.facebook.shops.includes(r.shop) ? 'Flash Express' : ''), items: String(r.items || '').replace(/ x(\d+)/g, ' × $1').replace(/, /g, ' + '), at: r.at, s, x: s === 'cx' ? 'ลูกค้ายกเลิกก่อนขนส่งเข้ารับ' : r.x || { ret: 'ขนส่งแจ้งคืนถึงร้าน', paid: 'Platform คืนเงินลูกค้าแล้ว', cust: 'ลูกค้าส่งพัสดุคืน', back: 'ขนส่งแจ้งตีกลับ' }[s], why: r.why || '', sub: (s === 'cx' && r.printed ? 'พิมพ์ ' + fDT(r.printed) : fDT(r.at).replace(/ 00:00$/, '')) };   // ไฟล์ Flash มีแค่วันที่ ไม่มีเวลา
+      W.rows = (j.rows || []).map(r => { const s = r.st === 'cx' ? 'cx' : r.st === 'paid' ? 'paid' : r.st === 'ret' ? 'ret' : r.ty === 'cust' ? 'cust' : kindOf(r.shop) === 'file' && /ยกเลิก/.test(r.x || '') ? 'canc' : 'back', file = ['ft', 'fs', 'lm', 'l24'].includes(r.shop);
+        return { id: String(r.id), shop: r.shop, trk: r.trk || '', car: r.car || (PLAT.facebook.shops.includes(r.shop) ? 'Flash Express' : ''), items: String(r.items || '').replace(/ x(\d+)/g, ' × $1').replace(/, /g, ' + '), at: r.at, s, x: s === 'cx' ? 'ลูกค้ายกเลิกก่อนขนส่งเข้ารับ' : r.x || { ret: 'ขนส่งแจ้งคืนถึงร้าน', paid: 'Platform คืนเงินลูกค้าแล้ว', cust: 'ลูกค้าส่งพัสดุคืน', back: 'ขนส่งแจ้งตีกลับ' }[s], why: r.why || '', sub: (s === 'cx' && r.printed ? 'พิมพ์ ' + fDT(r.printed) : (file ? 'ส่งเมื่อ ' : '') + fDT(r.at).replace(/ 00:00$/, '')) };   // ไฟล์ Flash มีแค่วันที่ ไม่มีเวลา
         });
     } catch (e) { W.err = e.message || 'โหลดข้อมูลไม่สำเร็จ'; W.at = Date.now() - FRESH + 60e3; ids.forEach(i => W.sent.add(i)); }
     W.busy = false; if (W.again) { W.again = false; return loadWait(true); }
     chip(); draw(); W.open.forEach(loadEv);
   }
   const keyOf = r => r.shop + '|' + r.id, hit = (r, q) => !q.length || q.some(x => r.id.toUpperCase().includes(x) || r.trk.toUpperCase().includes(x));
-  const car = r => r.car || 'ไม่ระบุ', segOf = v => (SEG.find(x => x[0] === v) || SEG[0])[2];
-  function listW(seg, skip) { const L = segOf(seg); return waitRows().filter(r => (!L || L.includes(r.s)) && (skip || !W.car || car(r) === W.car) && hit(r, W.q)).sort((a, b) => rank(a) - rank(b) || D(a.at || 0) - D(b.at || 0)); }
+  const car = r => r.car || 'ไม่ระบุ', segs = () => plat() === 'facebook' ? SEGFB : SEG, segOf = v => (segs().find(x => x[0] === v) || segs()[0])[2];
+  function listW(seg, skip) { const L = segOf(seg); return (seg === 'bill' ? bills() : waitRows()).filter(r => (!L || L.includes(r.s)) && (skip || !W.car || car(r) === W.car) && hit(r, W.q)).sort((a, b) => rank(a) - rank(b) || D(a.at || 0) - D(b.at || 0)); }
   function chip() {
     const el = $('stWait'); el.classList.toggle('bad', !!W.err); el.title = W.err; const t = W.at && W.rows ? fT(new Date(W.at)) : '';
     el.textContent = W.err ? '1 alert' : W.busy ? (W.rows ? 'กำลังอัปเดต…' : 'กำลังโหลด…') : t ? 'Updated ' + t : 'กำลังโหลด…';
     if (window.whNote) whNote('wait', [['พัสดุรอรับคืน', '', t || '—', 'ทุก 5 นาที']], 'สถานะขนส่งของ TikTok / Shopee อัปเดตทุกชั่วโมง · Lazada / Fasai ตามไฟล์ที่ Upload · Facebook ตามไฟล์ค่าส่ง Flash');
   }
   async function loadEv(k) { if (W.ev[k]) return; const [s, id] = k.split('|'); if (PLAT.facebook.shops.includes(s)) { W.ev[k] = []; return; } try { W.ev[k] = await Auth.rpc('wh_track_ev', { p_shop: s, p_order: id }) || []; } catch (e) { W.ev[k] = { err: e.message }; } if (R.mode === 'wait') drawWait(); }
-  const place = r => inCx(r) ? '<b>อยู่ในคลัง</b>' : r.s === 'ret' ? 'คืนถึงร้านแล้ว' : r.s === 'paid' ? '—' : 'อยู่กับขนส่ง';
+  const place = r => inCx(r) ? '<b>อยู่ในคลัง</b>' : r.s === 'ret' ? 'รอตรวจรับที่คลัง' : r.s === 'paid' ? '—' : r.s === 'bill' ? '<b>แยกสินค้ากลับเข้าคลัง</b><span class="wh-sub">และยกเลิกพัสดุใน Flash</span>' : r.s === 'bilx' ? 'อยู่ในคลัง' : kindOf(r.shop) === 'file' ? 'ยังไม่ได้รับเข้าคลัง' : 'อยู่กับขนส่ง';
   function drawWait() {
     const L = listW(W.seg), pages = Math.max(1, Math.ceil(L.length / W.size)); W.page = Math.min(W.page, pages); const V = L.slice((W.page - 1) * W.size, W.page * W.size), p = plat(), fb = p === 'facebook';
-    $('rwSeg').innerHTML = SEG.map(([v, l]) => `<button type="button" data-v="${v}" class="${W.seg === v ? 'on' : ''}">${l}<small>${W.rows ? num(listW(v).length) : ''}</small></button>`).join('');
-    $('rwI').innerHTML = info('รอรับคืน', 'พัสดุที่แพ็คและตัดสต็อกแล้ว แต่ต้องกลับเข้าคลัง และยังไม่ได้บันทึกในหน้ารับสินค้าตีกลับ<br>ยกเลิกหลังพิมพ์ = ลูกค้ายกเลิกหลังพิมพ์ใบปะหน้า ขนส่งยังไม่รับ พัสดุอยู่ในคลัง · ลูกค้าขอยกเลิก = คำขอยังไม่อนุมัติ พักไว้ก่อน<br>กำลังตีกลับ = ขนส่งกำลังส่งกลับร้าน หรือลูกค้าส่งพัสดุคืน<br>ขนส่งแจ้งคืนแล้ว = ขนส่งแจ้งว่าคืนถึงร้าน หรือ Platform คืนเงินลูกค้าแล้ว<br>บันทึกรับคืนแล้ว รายการจะออกจากหน้านี้<br><b>รวม</b> ' + ({ tiktok: 'คำสั่งซื้อ TikTok Deesay ตั้งแต่ 1 พ.ย. 69 (ยกเลิกหลังพิมพ์ ตั้งแต่ 1 ธ.ค. 69)', shopee: 'คำสั่งซื้อ Shopee Mall และ 24hr ตั้งแต่ 1 พ.ย. 69 (ยกเลิกหลังพิมพ์ ตั้งแต่ 1 ธ.ค. 69)', facebook: 'Facebook ตัวแทน และ Modern Trade ที่ Flash ตีกลับ ตั้งแต่ 1 ธ.ค. 69 และบิลที่ยกเลิกหลังส่งออกไฟล์ Flash 7 วันล่าสุด' }[p] || 'พัสดุที่ตีกลับตามไฟล์ที่ Upload') + '<br><b>ไม่รวม</b> ' + (p === 'shopee' ? 'คำขอคืนสินค้าของ Shopee และ' : '') + 'เคสที่ได้รับยอดเคลมแล้ว' + (fb ? ' และบิลที่ยกเลิกก่อนส่งออกไฟล์ Flash' : ''));
+    $('rwSeg').innerHTML = segs().map(([v, l]) => `<button type="button" data-v="${v}" class="${W.seg === v ? 'on' : ''}">${l}<small>${W.rows ? num(listW(v).length) : ''}</small></button>`).join('');
+    $('rwI').innerHTML = info('รอรับคืน', 'พัสดุที่แพ็คและตัดสต็อกแล้ว แต่ต้องกลับเข้าคลัง และยังไม่ได้บันทึกในหน้ารับสินค้าตีกลับ<br>ยกเลิกหลังพิมพ์ = ลูกค้ายกเลิกหลังพิมพ์ใบปะหน้า ขนส่งยังไม่รับ พัสดุอยู่ในคลัง · ลูกค้าขอยกเลิก = คำขอยังไม่อนุมัติ พักไว้ก่อน (นับในรอเข้ารับด้วยจนกว่าจะอนุมัติ)<br>กำลังตีกลับ = ขนส่งกำลังส่งกลับร้าน หรือลูกค้าส่งพัสดุคืน<br>ยกเลิกหลังมีเลขพัสดุ = ไฟล์ที่ Upload แจ้งว่ายกเลิก และยังไม่ได้บันทึกรับคืน<br>ขนส่งแจ้งคืนแล้ว = ขนส่งแจ้งว่าคืนถึงร้าน หรือ Platform คืนเงินลูกค้าแล้ว<br>บันทึกรับคืนแล้ว รายการจะออกจากหน้านี้<br><b>รวม</b> ' + ({ tiktok: 'คำสั่งซื้อ TikTok Deesay ตั้งแต่ 1 พ.ย. 69 (ยกเลิกหลังพิมพ์ ตั้งแต่ 1 ธ.ค. 69)', shopee: 'คำสั่งซื้อ Shopee Mall และ 24hr ตั้งแต่ 1 พ.ย. 69 (ยกเลิกหลังพิมพ์ ตั้งแต่ 1 ธ.ค. 69)', facebook: 'Facebook ตัวแทน และ Modern Trade ที่ Flash ตีกลับ ตั้งแต่ 1 ธ.ค. 69 <br><b>บิลที่ยกเลิก</b> แสดง 7 วันล่าสุด ไม่นับในรอรับคืน เพราะระบบคืนสต็อกให้แล้วตอนยกเลิก · ที่ส่งออกไฟล์ Flash แล้ว ให้แยกสินค้ากลับเข้าคลังและยกเลิกพัสดุใน Flash' }[p] || 'คำสั่งซื้อตั้งแต่ 1 พ.ย. 69 ที่ตีกลับหรือยกเลิกหลังมีเลขพัสดุ ตามไฟล์ที่ Upload') + '<br><b>ไม่รวม</b> ' + (p === 'shopee' ? 'คำขอคืนสินค้าของ Shopee และ' : p === 'tiktok' ? 'คำขอคืนสินค้าที่ลูกค้ายังไม่ส่งพัสดุ คำขอคืนเงินอย่างเดียว และ' : '') + 'เคสที่ได้รับยอดเคลมแล้ว');
     const cs = {}; listW(W.seg, true).forEach(r => { cs[car(r)] = (cs[car(r)] || 0) + 1; }); if (W.car && !cs[W.car]) cs[W.car] = 0;
     H.dd('rwCar', [['', 'ทุกขนส่ง'], ...Object.keys(cs).sort((a, b) => cs[b] - cs[a]).map(c => [c, `${c} · ${num(cs[c])}`])], W.car, v => { W.car = v; W.page = 1; drawWait(); });
     const n = (W.car ? 1 : 0) + (W.q.length ? 1 : 0); $('rwMore').innerHTML = 'ตัวกรองเพิ่มเติม' + (n ? `<b>${n}</b>` : ''); $('rwMore').setAttribute('aria-expanded', !$('rwBar').hidden);
     $('rwHead').innerHTML = `<tr><th>เลขพัสดุ / ขนส่ง</th><th>เลขคำสั่งซื้อ</th>${fb ? '<th class="l">ชื่อลูกค้า</th>' : ''}<th class="l">สินค้า (SKU × จำนวน)</th><th>สถานะ</th><th class="l">ความเคลื่อนไหวล่าสุด</th><th>ตำแหน่งสินค้า</th><th>รับคืน</th></tr>`;
     $('rwBody').innerHTML = V.map(r => { const k = keyOf(r), op = W.open.has(k), ev = W.ev[k], kd = kindOf(r.shop);
-      return `<tr class="pick${op ? ' op' : ''}" data-k="${esc(k)}" tabindex="0" aria-expanded="${op}"><td>${r.trk ? r.trk.split(', ').map(t => oid(t, 'เลขพัสดุ')).join('<br>') : '—'}<span class="wh-sub">${esc(car(r))}</span></td><td>${oid(r.id)}${PLAT[p].shops.length > 1 ? `<span class="wh-sub">${SHOP[r.shop]}</span>` : ''}</td>${fb ? `<td class="l">${esc(r.name || '—')}${r.phone ? `<span class="wh-sub">${esc(r.phone)}</span>` : ''}</td>` : ''}<td class="l">${esc(r.items || '—')}</td><td><span class="wh-pill ${ST[r.s][1]}">${ST[r.s][0]}</span></td><td class="l">${esc(r.x)}${r.why ? ' · ' + esc(r.why) : ''}<span class="wh-sub">${esc(r.sub || '')}</span></td><td>${place(r)}</td><td>${['cx', 'ret', 'paid'].includes(r.s) ? `<button class="wh-btn sm" type="button" data-ret="${esc(r.trk.split(', ')[0] || r.id)}">บันทึกรับคืน</button>` : '—'}</td></tr>`
+      return `<tr class="pick${op ? ' op' : ''}" data-k="${esc(k)}" tabindex="0" aria-expanded="${op}"><td>${r.trk ? r.trk.split(', ').map(t => oid(t, 'เลขพัสดุ')).join('<br>') : '—'}<span class="wh-sub">${esc(car(r))}</span></td><td>${oid(r.id)}${PLAT[p].shops.length > 1 ? `<span class="wh-sub">${SHOP[r.shop]}</span>` : ''}</td>${fb ? `<td class="l">${esc(r.name || '—')}${r.phone ? `<span class="wh-sub">${esc(r.phone)}</span>` : ''}</td>` : ''}<td class="l">${esc(r.items || '—')}</td><td><span class="wh-pill ${ST[r.s][1]}">${ST[r.s][0]}</span></td><td class="l">${esc(r.x)}${r.why ? ' · ' + esc(r.why) : ''}<span class="wh-sub">${esc(r.sub || '')}</span></td><td>${place(r)}</td><td>${['bill', 'bilx'].includes(r.s) ? 'ไม่ต้องบันทึก' : ['cx', 'ret', 'paid'].includes(r.s) || kindOf(r.shop) === 'file' ? `<button class="wh-btn sm" type="button" data-ret="${esc(r.trk.split(', ')[0] || r.id)}">บันทึกรับคืน</button>` : '—'}</td></tr>`
         + (op ? `<tr class="tl"><td colspan="${fb ? 8 : 7}">${PLAT.facebook.shops.includes(r.shop) ? '<span class="wh-sub">Flash ไม่มีรายละเอียดการขนส่งในระบบ ตรวจสอบด้วยเลขพัสดุใน Flash</span>' : WHT.tl(kd, { shop: r.shop }, ev)}</td></tr>` : ''); }).join('');
     const e = $('rwEmpty'); e.style.display = V.length ? 'none' : 'block'; e.textContent = W.rows ? (W.q.length || W.car || W.seg ? 'ไม่มีพัสดุตามตัวกรองที่เลือก' : 'ไม่มีพัสดุรอรับคืน') : W.err ? 'โหลดข้อมูลไม่สำเร็จ กด "ค้นหา" อีกครั้ง' : 'กำลังโหลด…';
     $('rwInfo').textContent = V.length ? `${num((W.page - 1) * W.size + 1)}–${num(Math.min(W.page * W.size, L.length))} จาก ${num(L.length)} พัสดุ` : '';
@@ -149,9 +151,10 @@
 
   // ───── ค้นหาเลขคำสั่งซื้อ / เลขพัสดุ ทุกร้าน ─────
   const toks = v => [...new Set(String(v).toUpperCase().split(/[\s,;]+/).filter(x => x.length >= 4))].slice(0, 50);
-  function closeFind() { if (!R.find) return; R.find = null; R.seq++; $('rtQ').value = ''; $('rtQx').hidden = true; $('v-print').classList.remove('rt-find'); }
+  let fT2; function closeFind() { clearTimeout(fT2); if (!R.find) { $('rtQ').value = ''; $('rtQx').hidden = true; return; } R.find = null; R.seq++; $('rtQ').value = ''; $('rtQx').hidden = true; $('v-print').classList.remove('rt-find'); }
   function local(q) {   // เลขเดียวกันหลายแหล่ง: รอรับคืน › ขนส่ง › รายการจัดส่ง (ขนส่งรับแล้ว = ใหม่กว่ารอเข้ารับ)
     const m = new Map(), add = (p, s, id, trk, o) => { const k = p + '|' + id; if (!m.has(k) && hit({ id: String(id), trk: trk || '' }, q)) m.set(k, { p, s, id: String(id), trk: trk || '', ...o }); };
+    bills().forEach(r => add('facebook', 'ret', r.id, r.trk, { shop: SHOP.fb, car: r.car, lab: ST[r.s], x: r.x, at: r.at, seg: 'bill' }));
     Object.keys(PLAT).forEach(p => waitRows(p).forEach(r => add(p, 'ret', r.id, r.trk, { shop: SHOP[r.shop], car: r.car, lab: ST[r.s], x: r.x, at: r.at })));
     (R.find.trk || []).forEach(o => add(platOf(o.shop), WHT.stageOf(kindOf(o.shop), o.s), o.id, o.trk, { shop: SHOP[o.shop], car: o.car, lab: o.lab, x: o.x, at: o.last || o.t }));
     Object.keys(PLAT).forEach(p => PREPS.forEach(t => { if (t !== 'ship' && !can(p, t)) return; (H.rows(t, p) || []).forEach(o => { if (!o.cxa) add(p, t, o.id, H.trk(o, p), { shop: p === 'shopee' ? (String(o.shop) === '530338789' ? SHOP.s24 : SHOP.sm) : p === 'lazada' ? o.shop : PLAT[p].nm, car: o.carrier, lab: [NAME[t], ''], x: o.pat, at: o.t }); }); }));
@@ -168,7 +171,7 @@
     if (my !== R.seq) return; F.load = false; drawFind();
   }
   function drawFind() {
-    const F = R.find; if (!F) return; const L = [...local(F.q), ...F.old], n = 25, pages = Math.max(1, Math.ceil(L.length / n)); F.page = Math.min(F.page, pages); F.L = L; const V = L.slice((F.page - 1) * n, F.page * n);
+    const F = R.find; if (!F) return; const L0 = local(F.q), L = [...L0, ...F.old.filter(o => !L0.some(r => r.id === o.id))], n = 25, pages = Math.max(1, Math.ceil(L.length / n)); F.page = Math.min(F.page, pages); F.L = L; const V = L.slice((F.page - 1) * n, F.page * n);
     $('rtFind').innerHTML = `<div class="rt-hd"><h2>ผลการค้นหา</h2><span class="wh-sub">${F.load ? 'กำลังค้นหาทุกร้าน…' : `พบ ${num(L.length)} คำสั่งซื้อ`}${F.err.length ? ` · โหลดไม่สำเร็จ: ${esc([...new Set(F.err)].join(', '))}` : ''}</span><span class="sp"></span><button class="wh-btn" type="button" data-x>ปิดผลการค้นหา</button></div>`
       + (V.length ? `<table class="wh-t"><thead><tr><th>เลขคำสั่งซื้อ</th><th>เลขพัสดุ / ขนส่ง</th><th>ช่องทาง</th><th>สถานะ</th><th class="l">รายละเอียด</th><th></th></tr></thead><tbody>${V.map((r, i) => `<tr><td>${oid(r.id)}</td><td>${r.trk ? oid(r.trk, 'เลขพัสดุ') : '—'}<span class="wh-sub">${esc(r.car || '')}</span></td><td>${esc(r.shop || '—')}</td><td>${r.s && NAME[r.s] !== r.lab[0] ? `${NAME[r.s]}<div><span class="wh-pill ${r.lab[1]}">${esc(r.lab[0])}</span></div>` : `<span class="wh-pill ${r.lab[1]}">${esc(r.lab[0])}</span>`}</td><td class="l">${esc(r.x || '—')}<span class="wh-sub">${r.at ? fDT(r.at) : ''}</span></td><td><button class="wh-btn sm" type="button" data-i="${(F.page - 1) * n + i}">${r.old ? 'เปิดในหน้ารับสินค้าตีกลับ' : 'เปิดรายการ'}</button></td></tr>`).join('')}</tbody></table>`
         : `<div class="wh-empty" style="display:block">${F.load ? 'กำลังค้นหา…' : 'ไม่พบเลขนี้ ตรวจสอบเลขอีกครั้ง'}</div>`)
@@ -177,9 +180,9 @@
 
   function init(h) {
     H = h; drawRep();
-    $('route').onclick = e => { const b = e.target.closest('button[data-s]'); if (!b || b.disabled) return; if (!R.find && b.dataset.s === stage() && !WHT.sum) return; go(b.dataset.s); };
+    $('route').onclick = e => { const b = e.target.closest('button[data-s]'); if (!b || b.disabled) return; if (!R.find && b.dataset.s === stage() && !WHT.sum && !WHT.drill) return; go(b.dataset.s); };
     $('rtMore').onclick = () => { R.more = !R.more; draw(); }; $('rtClr').onclick = () => H.clear();
-    $('rtWarn').onclick = e => { if (e.target.closest('[data-cx]')) go('ret', { seg: 'cx' }); };
+    $('rtWarn').onclick = e => { if (e.target.closest('[data-cx]')) go('ret', { seg: plat() === 'facebook' ? 'bill' : 'cx' }); };
     $('rwSeg').onclick = e => { const b = e.target.closest('button[data-v]'); if (b) { W.seg = b.dataset.v; W.page = 1; W.open.clear(); drawWait(); } };
     $('rwMore').onclick = () => { $('rwBar').hidden = !$('rwBar').hidden; drawWait(); };
     let qT; $('rwQ').oninput = () => { clearTimeout(qT); qT = setTimeout(() => { W.q = $('rwQ').value.toUpperCase().split(/[\s,;]+/).filter(x => x.length >= 3); W.page = 1; drawWait(); }, 200); };
@@ -189,16 +192,20 @@
     const tog = tr => { const k = tr.dataset.k; if (W.open.has(k)) W.open.delete(k); else { W.open.add(k); loadEv(k); } drawWait(); };
     $('rwBody').onclick = e => { const b = e.target.closest('[data-ret]'); if (b) { WHRET.open(b.dataset.ret); return; } const c = e.target.closest('[data-copy]'); if (c) { whCopy(c.dataset.copy); return; } const tr = e.target.closest('tr.pick'); if (tr && !String(getSelection())) tog(tr); };
     $('rwBody').onkeydown = e => { const tr = e.target; if (e.key !== 'Enter' || !tr.matches('tr.pick')) return; const k = tr.dataset.k; tog(tr); const n = [...$('rwBody').querySelectorAll('tr.pick')].find(x => x.dataset.k === k); if (n) n.focus(); };
-    let fT2; $('rtQ').oninput = () => { clearTimeout(fT2); $('rtQx').hidden = !$('rtQ').value; fT2 = setTimeout(() => find($('rtQ').value), 350); };
+    $('rtQ').oninput = () => { clearTimeout(fT2); $('rtQx').hidden = !$('rtQ').value; fT2 = setTimeout(() => find($('rtQ').value), 350); };
     $('rtQ').onkeydown = e => { if (e.key === 'Enter') { clearTimeout(fT2); find($('rtQ').value); } else if (e.key === 'Escape') { clearTimeout(fT2); closeFind(); $('rtQ').value = ''; $('rtQx').hidden = true; draw(); } };
     $('rtQx').onclick = () => { clearTimeout(fT2); closeFind(); $('rtQ').value = ''; $('rtQx').hidden = true; draw(); $('rtQ').focus(); };
     $('rtFind').onclick = e => { const c = e.target.closest('[data-copy]'), b = e.target.closest('button[data-i]'), p = e.target.closest('button[data-p]'); if (c) { whCopy(c.dataset.copy); return; } if (e.target.closest('[data-x]')) { $('rtQx').click(); return; } if (p) { R.find.page += Number(p.dataset.p); drawFind(); return; }
-      if (b) { const r = R.find.L[Number(b.dataset.i)]; if (r.old) { closeFind(); draw(); WHRET.open(r.id); return; } closeFind(); H.plat(r.p); go(r.s, { q: r.id }); } };
+      if (b) { const r = R.find.L[Number(b.dataset.i)]; if (r.old) { closeFind(); draw(); WHRET.open(r.id); return; } closeFind(); H.plat(r.p); go(r.s, { q: r.id, seg: r.seg }); } };
+    // ปุ่มค้นหาของทุกสถานะ: มีเลขในช่องค้นหา = ค้นหาเลขนั้น · ไม่มี = ดึงรายการใหม่
+    ['searchBtn', 'tkGo', 'rwGo'].forEach(i => $(i).addEventListener('click', e => { if (!$('rtQ').value.trim()) return; e.stopImmediatePropagation(); clearTimeout(fT2); find($('rtQ').value); }, true));
     setTimeout(() => bg(() => Promise.all([loadCnt(), loadWait()])), 1500);   // หลังรายการหลักเริ่มโหลด
     setInterval(() => { if (document.visibilityState === 'visible' && $('v-print').classList.contains('on')) bg(() => Promise.all([loadCnt(), loadWait()])); }, 60e3);
     draw();
   }
-  window.WHR = { init, draw, get prep() { return R.mode === 'prep'; }, get quiet() { return R.bg > 0; },
+  // บันทึก / ลบรับคืนในหน้ารับสินค้าตีกลับ = ดึงรายการใหม่ทันที
+  const stale = () => { if (!H) return; W.at = 0; R.cntAt = 0; bg(() => Promise.all([loadWait(true), loadCnt(true)])); };
+  window.WHR = { init, draw, stale, get prep() { return R.mode === 'prep'; }, get quiet() { return R.bg > 0; },
     plat: () => { platChanged(); drawRep(); draw(); }, put: c => { R.cnt = { ...(R.cnt || {}), ...c }; draw(); },
     back: () => { const s = R.from; R.from = null; go(s && can(plat(), s) ? s : 'ship'); },
     // เปิดรายการจากตัวเลขในสรุปรายเดือน: เลือก Platform ให้ตรงกับร้านที่กด โดยไม่เปลี่ยนรายการที่กำลังเปิด

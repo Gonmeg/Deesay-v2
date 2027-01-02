@@ -103,7 +103,7 @@
   }
 
   // ───── วาดหน้า ─────
-  const COPY = t => t ? `<button type="button" class="wh-oid" data-copy="${esc(t)}" title="กดเพื่อคัดลอก">${esc(t)}</button>` : '—';
+  const COPY = t => t ? window.whOid(t, ' ') : '—';
   const ago = s => { const m = Math.max(0, Math.floor((Date.now() / 1000 - s) / 60)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d} วัน ${h} ชม.` : h ? `${h} ชม.` : `${m} นาที`; };
   const days = s => { const a = new Date(), b = D(s); a.setHours(0, 0, 0, 0); b.setHours(0, 0, 0, 0); return Math.max(0, Math.round((a - b) / 864e5)); };
   const money = v => v == null ? '—' : Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -112,7 +112,7 @@
   const oldFile = a => !a || (Date.now() - new Date(a.at).getTime()) > 3 * 864e5;
   const UPI = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>';
   const INFO = {
-    auto: info('สถานะพัสดุ', 'อยู่ระหว่างขนส่ง = ขนส่งรับแล้ว เคลื่อนไหวปกติ<br>ต้องตรวจสอบ = ล่าช้าผิดปกติ + ส่งไม่สำเร็จ<br>ล่าช้าผิดปกติ = ไม่มีความเคลื่อนไหวเกิน 48 ชั่วโมง<br>ส่งไม่สำเร็จ = นำส่งไม่สำเร็จอย่างน้อย 1 ครั้ง และยังไม่ตีกลับ<br>เสร็จสิ้น = ส่งสำเร็จ 7 วันล่าสุด + รับคืน / เคลม<br>รับคืน / เคลม = พัสดุที่ทีมคลังรับคืนแล้ว (7 วันล่าสุด) หรืออยู่ในรายการเคลม รวมที่ขนส่งแจ้งสูญหาย / เสียหาย (30 วันล่าสุด) จัดการต่อในหน้ารับสินค้าตีกลับ<br>พัสดุที่กำลังตีกลับหรือขนส่งแจ้งคืนแล้ว อยู่ในรอรับคืน<br>เลือกช่วงวันที่สั่งซื้อในตัวกรองเพิ่มเติม = พัสดุทุกสถานะของคำสั่งซื้อในช่วงนั้น<br><b>รวม</b> TikTok และ Shopee ของ Deesay ที่สั่งซื้อ 60 วันล่าสุด รวมสินค้าตัวอย่าง (ยอด 0)<br><b>ไม่รวม</b> พัสดุที่ยังรอขนส่งเข้ารับ การขอคืนสินค้าหลังได้รับแล้ว และพัสดุสูญหายก่อน 1 ธ.ค. 69<br>พัสดุ 1 ชิ้นอยู่สถานะเดียว · ตัวเลขบนเส้นทางด้านบนไม่ขึ้นกับตัวกรอง'),
+    auto: info('สถานะพัสดุ', 'อยู่ระหว่างขนส่ง = ขนส่งรับแล้ว เคลื่อนไหวปกติ<br>ต้องตรวจสอบ = ล่าช้าผิดปกติ + ส่งไม่สำเร็จ<br>ล่าช้าผิดปกติ = ไม่มีความเคลื่อนไหวเกิน 48 ชั่วโมง<br>ส่งไม่สำเร็จ = นำส่งไม่สำเร็จอย่างน้อย 1 ครั้ง และยังไม่ตีกลับ<br>เสร็จสิ้น = ส่งสำเร็จ 7 วันล่าสุด + รับคืน / เคลม<br>รับคืน / เคลม = พัสดุที่ทีมคลังรับคืนแล้ว (7 วันล่าสุด) หรืออยู่ในรายการเคลม รวมที่ขนส่งแจ้งสูญหาย / เสียหาย (30 วันล่าสุด) จัดการต่อในหน้ารับสินค้าตีกลับ<br>พัสดุที่กำลังตีกลับหรือขนส่งแจ้งคืนแล้ว อยู่ในรอรับคืน<br>เลือกช่วงวันที่สั่งซื้อในตัวกรองเพิ่มเติม = พัสดุทุกสถานะของคำสั่งซื้อในช่วงนั้น<br><b>รวม</b> TikTok และ Shopee ของ Deesay ที่สั่งซื้อ 60 วันล่าสุด รวมสินค้าตัวอย่าง (ยอด 0)<br><b>ไม่รวม</b> พัสดุที่ยังรอขนส่งเข้ารับ และพัสดุสูญหายก่อน 1 ธ.ค. 69<br>พัสดุที่ลูกค้าส่งคืนหลังได้รับแล้ว นับทั้งในส่งสำเร็จและรอรับคืน นอกนั้น 1 พัสดุอยู่สถานะเดียว · ตัวเลขบนเส้นทางด้านบนไม่ขึ้นกับตัวกรอง'),
     file: info('สถานะพัสดุ', 'อยู่ระหว่างขนส่ง = จัดส่งแล้ว + รอลูกค้ายืนยัน<br>รอลูกค้ายืนยัน = Lazada แจ้งว่าส่งสำเร็จแล้ว แต่ลูกค้ายังไม่กดยืนยันรับสินค้า (ไม่นับว่าเสร็จสิ้น)<br>ต้องตรวจสอบ = ส่งเกิน 7 วันแล้วยังไม่ถึงลูกค้า หรือสูญหาย<br>เสร็จสิ้น = ส่งสำเร็จ + รับของคืนแล้ว · Lazada นับเฉพาะที่ลูกค้ายืนยันรับสินค้า<br>รับของคืนแล้ว = เลขคำสั่งซื้ออยู่ในหน้ารับสินค้าตีกลับ หรือชีทตีกลับและเคลมสินค้า<br>ส่งไม่สำเร็จ / ผู้ซื้อคืนสินค้า / ยกเลิกหลังมีเลขพัสดุ และยังไม่ได้ลงรับของคืน อยู่ในรอรับคืน<br>เลือกช่วงวันที่สั่งซื้อในตัวกรองเพิ่มเติม = พัสดุทุกสถานะของคำสั่งซื้อในช่วงนั้น<br><b>รวม</b> คำสั่งซื้อ 60 วันล่าสุดจากไฟล์ที่ Upload ในหน้านี้<br><b>ไม่รวม</b> คำสั่งซื้อที่ยังไม่จัดส่ง และที่ยกเลิกก่อนมีเลขพัสดุ<br>ตัวเลขบนเส้นทางด้านบนไม่ขึ้นกับตัวกรอง'),
   };
   const HEAD = {
@@ -184,7 +184,7 @@
 
   // ───── สรุปรายเดือน: เดือนที่สั่งซื้อ → ช่องทางการขาย → ขนส่ง (กดแถวช่องทางเพื่อกาง) · กดตัวเลขที่ยังไม่เสร็จสิ้น = เปิดรายการ ─────
   const SUM = {
-    auto: { fin: [['ok', 'ส่งสำเร็จ'], ['ret', 'คืนถึงร้านแล้ว'], ['lost', 'สูญหาย / เสียหาย']], open: [['move', 'อยู่ระหว่างขนส่ง'], ['late', 'ล่าช้าผิดปกติ'], ['fail', 'ส่งไม่สำเร็จ'], ['back', 'กำลังตีกลับ']] },
+    auto: { fin: [['ok', 'ส่งสำเร็จ'], ['ret', 'ขนส่งแจ้งคืนแล้ว'], ['lost', 'สูญหาย / เสียหาย']], open: [['move', 'อยู่ระหว่างขนส่ง'], ['late', 'ล่าช้าผิดปกติ'], ['fail', 'ส่งไม่สำเร็จ'], ['back', 'กำลังตีกลับ']] },
     file: { fin: [['ok', 'ส่งสำเร็จ'], ['got', 'รับของคืนแล้ว'], ['lost', 'สูญหาย / เสียหาย']], open: [['move', 'อยู่ระหว่างขนส่ง'], ['dlv', 'รอลูกค้ายืนยัน'], ['late', 'ล่าช้าผิดปกติ'], ['back', 'รอรับของคืน']] },
   };
   const SUMI = {
@@ -397,7 +397,7 @@
   }
   function hide() { if (X.on) leave(X.on); X.on = null; $('v-print').classList.remove('tk-on', 'tk-sum'); }
   // ค้นหาทุกร้าน (whroute.js): รายการปกติ (ไม่เลือกช่วงวันที่) ของทั้ง 2 ชนิด
-  const FB = {}; async function find(k) { const c = X[k]; if (c.rows && c.rk === '|') return c.rows.map(o => ({ ...o, lab: pillOf(k, o) })); const f = FB[k]; if (f && Date.now() - f.at < 5 * 60e3) return f.p; const p = Auth.rpc('wh_track_get', { p_kind: k, p_from: null, p_to: null }).then(j => (j.rows || []).map(r => { const o = { shop: r[0], id: r[1], trk: r[2] || '', car: r[3] || '', t: r[4], s: r[9], g: r[10], x: r[13], last: r[14] }; return { ...o, lab: pillOf(k, o) }; })); FB[k] = { at: Date.now(), p }; p.catch(() => delete FB[k]); return p; }
+  const FB = {}; async function find(k) { const c = X[k]; if (c.rows && c.rk === '|' && Date.now() - c.got < 5 * 60e3) return c.rows.map(o => ({ ...o, lab: pillOf(k, o) })); const f = FB[k]; if (f && Date.now() - f.at < 5 * 60e3) return f.p; const p = Auth.rpc('wh_track_get', { p_kind: k, p_from: null, p_to: null }).then(j => (j.rows || []).map(r => { const o = { shop: r[0], id: r[1], trk: r[2] || '', car: r[3] || '', t: r[4], s: r[9], g: r[10], x: r[13], last: r[14] }; return { ...o, lab: pillOf(k, o) }; })); FB[k] = { at: Date.now(), p }; p.catch(() => delete FB[k]); return p; }
   const stageOf = (k, s) => { const v = String(s).startsWith('d_') ? 'done' : s; return Object.keys(V[k].st).find(g => V[k].st[g].includes(v)); };
-  window.WHT = { get on() { return X.on; }, get sum() { return !!X.on && X[X.on].view === 'sum'; }, get stage() { return X.on && X[X.on].g; }, get has() { return !!X.on && X[X.on].n > 0; }, show, hide, openSum, excel, unq: () => ['auto', 'file'].forEach(k => Object.assign(X[k], { q: [], qt: '' })), find, stageOf, tl: (k, o, ev) => evList(k, o, ev), _parse: parse };
+  window.WHT = { get on() { return X.on; }, get sum() { return !!X.on && X[X.on].view === 'sum'; }, get drill() { return !!X.on && !!X[X.on].back; }, get stage() { return X.on && X[X.on].g; }, get has() { return !!X.on && X[X.on].n > 0; }, show, hide, openSum, excel, unq: () => ['auto', 'file'].forEach(k => Object.assign(X[k], { q: [], qt: '' })), find, stageOf, tl: (k, o, ev) => evList(k, o, ev), _parse: parse };
 })();
