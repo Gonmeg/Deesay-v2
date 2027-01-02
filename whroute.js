@@ -98,7 +98,8 @@
     try {
       const j = await Auth.rpc('wh_wait_get', { p_ids: ids }); W.got = new Set(j.got || []); W.moved = new Set(j.moved || []); ids.forEach(i => W.sent.add(i)); W.at = Date.now(); W.err = ''; W.ev = {};
       W.rows = (j.rows || []).map(r => { const s = r.st === 'cx' ? 'cx' : r.st === 'paid' ? 'paid' : r.st === 'ret' ? 'ret' : r.ty === 'cust' ? 'cust' : 'back';
-        return { id: String(r.id), shop: r.shop, trk: r.trk || '', car: r.car || (PLAT.facebook.shops.includes(r.shop) ? 'Flash Express' : ''), items: String(r.items || '').replace(/ x(\d+)/g, ' × $1').replace(/, /g, ' + '), at: r.at, s, x: s === 'cx' ? 'ลูกค้ายกเลิกก่อนขนส่งเข้ารับ' : r.x || { ret: 'ขนส่งแจ้งคืนถึงร้าน', paid: 'Platform คืนเงินลูกค้าแล้ว', cust: 'ลูกค้าส่งพัสดุคืน', back: 'ขนส่งแจ้งตีกลับ' }[s], why: r.why || '', sub: (s === 'cx' && r.printed ? 'พิมพ์ ' + fDT(r.printed) : fDT(r.at)) }; });
+        return { id: String(r.id), shop: r.shop, trk: r.trk || '', car: r.car || (PLAT.facebook.shops.includes(r.shop) ? 'Flash Express' : ''), items: String(r.items || '').replace(/ x(\d+)/g, ' × $1').replace(/, /g, ' + '), at: r.at, s, x: s === 'cx' ? 'ลูกค้ายกเลิกก่อนขนส่งเข้ารับ' : r.x || { ret: 'ขนส่งแจ้งคืนถึงร้าน', paid: 'Platform คืนเงินลูกค้าแล้ว', cust: 'ลูกค้าส่งพัสดุคืน', back: 'ขนส่งแจ้งตีกลับ' }[s], why: r.why || '', sub: (s === 'cx' && r.printed ? 'พิมพ์ ' + fDT(r.printed) : fDT(r.at).replace(/ 00:00$/, '')) };   // ไฟล์ Flash มีแค่วันที่ ไม่มีเวลา
+        });
     } catch (e) { W.err = e.message || 'โหลดข้อมูลไม่สำเร็จ'; W.at = Date.now() - FRESH + 60e3; ids.forEach(i => W.sent.add(i)); }
     W.busy = false; if (W.again) { W.again = false; return loadWait(true); }
     chip(); draw(); W.open.forEach(loadEv);
