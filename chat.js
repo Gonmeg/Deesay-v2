@@ -67,7 +67,7 @@
     const f = draft(); if (m.type === 'edit' && f.edit && !f.done && f.edit.order_no === m.no) return;   // เปิดบิลเดิมที่แก้ค้างไว้
     if (dirty(f) && !document.querySelector('.ui-dlg-bg') && !(await uiConfirm('ยังไม่ได้บันทึก', { text: `การแก้ไขบิล ${f.edit.order_no} ยังไม่ได้บันทึก`, ok: 'ไม่บันทึก', cancel: 'กลับไปแก้ไข', tone: 'bad' }))) return;
     if (m.type === 'edit') return editBill(m.no);
-    if (m.type === 'new') { if (f.edit) endEdit(f); else if (f.done) nextWh(f); }
+    if (m.type === 'new') { S.ebRq = (S.ebRq || 0) + 1; if (f.edit) endEdit(f); else if (f.done) nextWh(f); }
   }
   function nextWh(f) { if (f.edit) return endEdit(f); delete S.drafts[keyOf()]; const n = draft(); n.ch = f.ch; if (chOf(f).free) n.pay = PAYS[1]; renderForm(); }   // บิลถัดไปใช้ช่องทางเดิม
   function useProducts(p, c) {
@@ -754,7 +754,7 @@
   const isZero = (f, c) => WHB && f.lines.length > 0 && !(c.total > 0);
   function chHtml(f) {
     const L = S.wh ? S.wh.channels : [], it = x => `<button type="button" class="ui-dd-item" data-ch="${esc(x.v)}" aria-selected="${x.v === f.ch}">${esc(x.label)}</button>`;
-    return `<div class="wb-ch"><div class="fld"><label>ช่องทาง <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ช่องทาง</b>${ADM ? '<br><b>LINE</b> นับเป็นยอดขายกลุ่ม Facebook ตามชื่อช่องทางเดิม <b>ยกเว้น</b> LINE MyShop ที่ไม่นับเป็นยอดขาย' : ''}<br><b>เพจขาย</b> นับเป็นยอดขาย Facebook ของเพจนั้น<br><b>ไม่นับเป็นยอดขาย</b> ระบบใส่ยอด 0 ให้ · ตัดสต็อกตามปกติ</span></span></label><div class="ui-dd" id="chDd"><button type="button" class="ui-dd-btn"><span>${esc(chOf(f).label || 'เลือกช่องทาง')}</span></button><div class="ui-dd-menu">${ADM ? `<div class="ui-dd-h">LINE</div>${L.filter(x => x.grp === 'line').map(it).join('')}` : ''}<div class="ui-dd-h">เพจขาย</div>${L.filter(x => !x.free && x.grp !== 'line').map(it).join('')}<div class="ui-dd-h">ไม่นับเป็นยอดขาย</div>${L.filter(x => x.free).map(it).join('')}</div></div></div>
+    return `<div class="wb-ch"><div class="fld"><label>ช่องทาง <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ช่องทาง</b>${ADM ? '<br><b>LINE</b> นับเป็นยอดขายกลุ่ม Facebook ตามชื่อช่องทางเดิม <b>ยกเว้น</b> LINE MyShop ที่ไม่นับเป็นยอดขาย' : ''}<br><b>เพจขาย</b> นับเป็นยอดขาย Facebook ของเพจนั้น<br><b>ไม่นับเป็นยอดขาย</b> ระบบใส่ยอด 0 ให้ ใส่ยอดเองได้เมื่อมีการเก็บเงิน · ตัดสต็อกตามปกติ</span></span></label><div class="ui-dd" id="chDd"><button type="button" class="ui-dd-btn"><span>${esc(chOf(f).label || 'เลือกช่องทาง')}</span></button><div class="ui-dd-menu">${ADM ? `<div class="ui-dd-h">LINE</div>${L.filter(x => x.grp === 'line').map(it).join('')}` : ''}<div class="ui-dd-h">เพจขาย</div>${L.filter(x => !x.free && x.grp !== 'line').map(it).join('')}<div class="ui-dd-h">ไม่นับเป็นยอดขาย</div>${L.filter(x => x.free).map(it).join('')}</div></div></div>
       <div class="fld"><label>${ME}</label><div class="wb-me">${esc(f.edit ? f.edit.sales_admin || '' : S.wh && S.wh.me || '')}</div></div></div>`;
   }
   function pickCh(f, v) {
@@ -1468,7 +1468,13 @@
     if (!nb || e.origin !== location.origin || e.source !== nb.firstChild.contentWindow || !e.data || e.data.src !== 'wh-bill') return;
     if (e.data.type === 'ready') { nbReady = true; if (nbTodo) nbAsk(nbTodo); }
     if (e.data.type === 'close') { hideNew(); $('oNew').focus(); }
-    if (e.data.type === 'created') loadOrders();
+    if (e.data.type === 'created') {
+      if (!S.orders.some(o => o.order_no === e.data.no)) {   // บิลใหม่ต้องเห็นในตารางเสมอ: ล้างคำค้น / สถานะ และให้ช่วงวันที่มีวันนี้
+        const d = isoDate(new Date()); S.oSt = ''; S.oPage = 1; $('oQ').value = '';
+        if (!($('oFrom').value <= d && d <= $('oTo').value)) { $('oFrom').value = d; $('oTo').value = d; for (const k of ['oFrom', 'oTo']) $(k).dispatchEvent(new Event('change', { bubbles: true })); }
+      }
+      loadOrders();
+    }
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && nb && !nb.hidden && !document.querySelector('.ui-dlg-bg, .lightbox.on')) hideNew(); });
   // แก้บิลจากตาราง → เปิดแชทของลูกค้าคนนั้น แล้วเปิดบิลในแผงขวา
@@ -1507,13 +1513,15 @@
     try { await Auth.rpc('chat_order_cancel', { p_no: o.order_no, p_note: note.trim() }); } catch (x) { uiAlert('ยกเลิกไม่สำเร็จ', { text: x.message, tone: 'bad' }); }
     loadOrders();
   }
+  // บิลสลิปต้องแก้ไขของวันอื่น แสดงเสมอจนกว่าจะแก้ แต่ไม่รวมในยอดและไฟล์ของช่วงวันที่ที่เลือก
+  const oldFix = o => { if (o.wh_st !== 'fix' || S.oQuery || !S.ordersRange) return false; const d = isoDate(new Date(o.created_at)); return d < S.ordersRange[0] || d > S.ordersRange[1]; };
   function renderOrders() {
     const flow = S.orders.some(o => o.wh_st); $('oSt').style.display = flow ? '' : 'none'; if (!flow) S.oSt = '';
     $('oSt').innerHTML = [['', 'ทั้งหมด'], ...Object.entries(WST).map(([k, v]) => [k, v[0]])].map(([k, t]) => `<button type="button" data-st="${k}"${(S.oSt || '') === k ? ' class="on"' : ''}>${t} <small>${num(k ? S.orders.filter(o => o.wh_st === k).length : S.orders.length)}</small></button>`).join('');
     const rows = S.oSt ? S.orders.filter(o => o.wh_st === S.oSt) : S.orders, pages = Math.max(1, Math.ceil(rows.length / S.oSize)); S.oPage = Math.min(S.oPage, pages);
-    if (!rows.length) { $('oWrap').innerHTML = `<div class="empty">${S.oSt ? `ไม่มีบิลสถานะ${WST[S.oSt][0]}ในรายการนี้` : S.oQuery ? 'ไม่พบคำสั่งซื้อที่ตรงกับคำค้น (ค้นทุกวันที่)' : 'ยังไม่มีคำสั่งซื้อจากแชทในช่วงวันที่นี้'}</div>`; $('oPagerBox').style.display = 'none'; return; }
+    if (!rows.length) { $('oWrap').innerHTML = `<div class="empty">${S.oSt ? `ไม่มีบิลสถานะ${WST[S.oSt][0]}ในรายการนี้` : S.oQuery ? 'ไม่พบคำสั่งซื้อที่ตรงกับคำค้น (ค้นทุกวันที่)' : 'ยังไม่มีคำสั่งซื้อในช่วงวันที่นี้'}</div>`; $('oPagerBox').style.display = 'none'; return; }
     const part = rows.slice((S.oPage - 1) * S.oSize, S.oPage * S.oSize);
-    const sum = rows.reduce((s, o) => s + (o.wh_st === 'cancel' ? 0 : Number(o.total || 0)), 0), nc = rows.filter(o => o.wh_st === 'cancel').length;
+    const sum = rows.reduce((s, o) => s + (o.wh_st === 'cancel' || oldFix(o) ? 0 : Number(o.total || 0)), 0), nc = rows.filter(o => o.wh_st === 'cancel').length, nf = rows.filter(oldFix).length;
     const pgLabel = sub => { const p = S.pages.find(x => x.sub === sub); return p ? (p.name || p.label) : String(sub || '').replace(/^\d+\. /, '').replace(/^Line (- )?/, 'LINE ').replace('My Shop', 'MyShop'); };
     const items = c => String(c || '').split('+').map(x => { const m = x.match(/^(.*)x(\d+)$/); return m ? `${(S.prodBy[m[1]] || {}).name || m[1]} ×${m[2]}` : x; }).join(' · ');
     const payShort = p => p === PAYS[0] ? 'เก็บปลายทาง' : p === PAYS[1] ? 'โอนเงิน' : p;
@@ -1521,11 +1529,11 @@
     const rk = o => `${o.phone}|${String(o.recipient_name || '').replace(/\s/g, '')}`, same = {};
     S.orders.forEach(o => { if (['slip', 'fix', 'ready', 'pack'].includes(o.wh_st)) (same[rk(o)] ||= []).push(o.order_no); });
     const twin = o => { const l = (['slip', 'fix', 'ready', 'pack'].includes(o.wh_st) && same[rk(o)] || []).filter(n => n !== o.order_no); return l.length ? `<small class="st-w" title="${esc(l.join('\n'))}">ผู้รับเดียวกับบิล ${esc(l.slice(0, 2).map(n => n.split('-').pop()).join(', '))}${l.length > 2 ? ` +${l.length - 2}` : ''}</small>` : ''; };
-    const stTh = `<th>สถานะ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>สถานะ</b><br><b>รอตรวจสลิป</b> บิลโอนเงินที่คลังยังไม่ยืนยันสลิป<br><b>สลิปต้องแก้ไข</b> คลังส่งกลับพร้อมเหตุผล แก้บิลแล้วกลับไปรอตรวจสลิป<br><b>รอจัดส่ง</b> เก็บปลายทาง หรือยืนยันสลิปแล้ว ยังแก้บิลได้<br><b>กำลังแพ็ค</b> คลังส่งเข้า Flash แล้ว แก้บิลไม่ได้<br><b>ได้เลขพัสดุแล้ว</b> อยู่ในแท็บรอเข้ารับของคลัง ส่งเลขให้ลูกค้าได้จากคอลัมน์เลขพัสดุ<br><b>ยกเลิก</b> ไม่นับเป็นยอดขาย</span></span></th>`;
+    const stTh = `<th>สถานะ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>สถานะ</b><br><b>รอตรวจสลิป</b> บิลโอนเงินที่คลังยังไม่ยืนยันสลิป<br><b>สลิปต้องแก้ไข</b> คลังส่งกลับพร้อมเหตุผล แก้บิลแล้วกลับไปรอตรวจสลิป · แสดงทุกวันที่จนกว่าจะแก้<br><b>รอจัดส่ง</b> เก็บปลายทาง หรือยืนยันสลิปแล้ว ยังแก้บิลได้<br><b>กำลังแพ็ค</b> คลังส่งเข้า Flash แล้ว แก้บิลไม่ได้<br><b>ได้เลขพัสดุแล้ว</b> อยู่ในแท็บรอเข้ารับของคลัง ส่งเลขให้ลูกค้าได้จากคอลัมน์เลขพัสดุ<br><b>ยกเลิก</b> ไม่นับเป็นยอดขาย</span></span></th>`;
     $('oWrap').innerHTML = `<table class="or-t${flow ? ' flow' : ''}"><thead><tr><th>เลขที่ / เวลา</th>${flow ? stTh : ''}<th>ช่องทาง</th><th>ผู้รับ</th><th>สินค้า</th><th>รวมทั้งสิ้น</th><th>ชำระเงิน</th><th>เลขพัสดุ</th><th>พนักงานขาย</th></tr></thead><tbody>${part.map(o => `<tr${o.wh_st === 'cancel' ? ' class="off"' : ''}>
       <td class="nw">${cpy(o.order_no, 'เลขคำสั่งซื้อ')}<small>${esc(fmtWhen(o.created_at))}${LOCK[o.wh_st] ? '' : ` · <button type="button" class="lnk" data-bedit="${o.id}">แก้ไขบิล</button>`}${canCancel(o) ? ` · <button type="button" class="lnk" data-bcancel="${o.id}" style="color:var(--bad)">ยกเลิกบิล</button>` : ''}</small>${o.edited_at ? `<small class="edt">แก้ล่าสุด ${esc(fmtWhen(o.edited_at))}<br>โดย ${esc(o.edited_by || '')}</small>` : ''}${o.ad_id && o.ad_account ? `<small><a class="amlink" href="${esc(amUrl(o.ad_account, o.ad_id))}" target="_blank" rel="noopener" title="เปิด Ads ที่ลูกค้ากดมา">Ads Manager ↗</a></small>` : ''}</td>${flow ? `<td>${stCell(o)}</td>` : ''}<td class="pg" title="${esc(o.sub_channel)}">${esc(pgLabel(o.sub_channel))}</td><td class="l rcp">${esc(o.recipient_name)}<small>${cpy(o.phone, 'เบอร์โทร')}</small><small>${esc(o.province)}</small>${twin(o)}</td><td class="l it2" title="${esc(o.sku_promotion_child)}">${esc(items(o.sku_promotion_child))}</td>
       <td class="nw" title="ยอดรวมสินค้า ${num(o.subtotal)} − ส่วนลดท้ายบิล ${num(o.bill_discount)} + ค่าส่ง ${num(o.shipping)}"><b>${num(o.total)}</b>${Number(o.bill_discount) ? `<small>ลด ${num(o.bill_discount)}</small>` : ''}${Number(o.shipping) ? `<small>ค่าส่ง ${num(o.shipping)}</small>` : ''}</td><td class="nw">${esc(payShort(o.payment_method))}${o.slip_path ? `<small><button type="button" class="lnk" data-slip="${esc(o.slip_path)}">ดูสลิป</button></small>` : ''}</td><td class="trk">${trkCell(o)}</td><td class="nw">${esc(o.sales_admin || '')}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td>รวม</td><td colspan="${flow ? 4 : 3}" style="text-align:left">${num(rows.length - nc)} คำสั่งซื้อ${nc ? ` (ไม่รวมยกเลิก ${num(nc)} บิล)` : ''}</td><td>${num(sum)}</td><td colspan="3"></td></tr></tfoot></table>`;
+      <tfoot><tr><td>รวม</td><td colspan="${flow ? 4 : 3}" style="text-align:left">${num(rows.length - nc - nf)} คำสั่งซื้อ${nc || nf ? ` (ไม่รวม${[nc ? `ยกเลิก ${num(nc)} บิล` : '', nf ? `สลิปต้องแก้ไขของวันอื่น ${num(nf)} บิล` : ''].filter(Boolean).join(' · ')})` : ''}</td><td>${num(sum)}</td><td colspan="3"></td></tr></tfoot></table>`;
     $('oPagerBox').style.display = '';
     $('oPgInfo').textContent = `แสดง ${num((S.oPage - 1) * S.oSize + 1)}–${num(Math.min(S.oPage * S.oSize, rows.length))} จาก ${num(rows.length)} คำสั่งซื้อ`;
     $('oPgBtns').innerHTML = pages > 1 ? `<button class="wh-btn sm" data-p="-1" ${S.oPage <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${S.oPage} / ${pages}</span><button class="wh-btn sm" data-p="1" ${S.oPage >= pages ? 'disabled' : ''}>ถัดไป ›</button>` : '';
@@ -1585,13 +1593,14 @@
     } catch (x) { uiAlert('ส่งไม่สำเร็จ', { text: x.message, tone: 'bad' }); }
   }
   function exportXls() {
-    if (!S.orders.length) { uiAlert('ยังไม่มีข้อมูล', { text: 'ไม่มีคำสั่งซื้อจากแชทในช่วงวันที่ที่เลือก' }); return; }
+    const list = S.orders.filter(o => !oldFix(o));
+    if (!list.length) { uiAlert('ยังไม่มีข้อมูล', { text: 'ไม่มีคำสั่งซื้อในช่วงวันที่ที่เลือก' }); return; }
     if (!window.XLSX) { uiAlert('ยังโหลดตัวสร้างไฟล์ไม่เสร็จ', { text: 'ลองกดอีกครั้งในอีกสักครู่' }); return; }
     // (2026-11-27) หัวคอลัมน์ / รูปแบบเหมือนไฟล์ออเดอร์ Facebook ที่นำเข้าในหน้าอัปโหลด (โปรแกรมเปิดบิลเดิม)
     // สินค้า = "SKU (จำนวน), SKU (จำนวน)" · วันที่ = ปี ค.ศ. "YYYY-MM-DD HH:mm:ss" (เวลาไทย) · ชื่อลูกค้า = ชื่อผู้รับ
     const dt = iso => { const d = new Date(iso); return `${isoDate(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
     const skuQty = c => String(c || '').split('+').map(x => { const m = x.match(/^(.*)x(\d+)$/); return m ? `${m[1]} (${m[2]})` : x; }).join(', ');
-    const rows = S.orders.map(o => ({
+    const rows = list.map(o => ({
       'เลขที่คำสั่งซื้อ': o.order_no, 'วันที่สั่งซื้อ': dt(o.created_at), 'ชื่อช่องทางการขาย': o.sub_channel,
       'ชื่อลูกค้า': o.recipient_name, 'เบอร์โทร': o.phone, 'ที่อยู่': o.address_line, 'ตำบล/ แขวง': o.subdistrict, 'เขต/ อำเภอ': o.district,
       'จังหวัด': o.province, 'รหัสไปรษณีย์': o.zipcode, 'รหัสสินค้า (SKU) (จำนวน)': skuQty(o.sku_promotion_child),
