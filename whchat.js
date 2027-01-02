@@ -28,7 +28,7 @@
   const ofTab = t => W.rows.filter(b => TAB[b.st] === t);
   const bill = no => W.rows.find(b => b.no === no);
   // รูปแบบเดียวกับ FBW.orders · cst = สถานะของบิลจากแชท (ไม่มี = มาจากไฟล์ที่ Upload)
-  const rows = t => ofTab(t).map(b => ({ id: b.no, shop: b.page, st: 'AWAITING_SHIPMENT', t: Math.floor(new Date(b.t).getTime() / 1000), carrier: b.car || 'Flash Express', tracking: b.trk || '', pay: b.pay, cod: b.pay === 'cod', ns: '', name: b.name || '', phone: b.phone || '', cst: b.st, lines: [{ sku: b.sku, pname: b.page }] }));
+  const rows = t => ofTab(t).map(b => ({ id: b.no, shop: b.page, st: 'AWAITING_SHIPMENT', t: Math.floor(new Date(b.t).getTime() / 1000), carrier: b.car || 'Flash Express', tracking: b.trk || '', pay: b.pay, cod: b.pay === 'cod', ns: '', name: b.name || '', phone: b.phone || '', cst: b.st, exp: b.exp_at, cat: b.cancel_at, memo: b.note || '', lines: [{ sku: b.sku, pname: b.page }] }));
   const pcs = s => String(s || '').split('+').map(x => x.replace(/x(\d+)$/, '\u00a0×\u00a0$1')).join(' + ');
 
   // ───── ข้อความใต้เลขคำสั่งซื้อ / ช่องขนส่ง ─────

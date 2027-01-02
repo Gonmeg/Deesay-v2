@@ -90,8 +90,8 @@ table.wh-t{width:100%;border-collapse:collapse;font-size:13px}
 #lzUpSt:not(:empty){margin-top:12px}#lzUpSt.ok{color:var(--green)}#lzUpSt.bad{color:var(--red)}
 #v-print.is-lz:not(.is-chat) .lz-hide,#v-print.is-lz .lz-hide:not(.fb-tab){display:none!important}
 /* (2027-01-01) บิลจากแชทเข้าคลัง (whchat.js) */
-#v-print:not(.is-chat) .wc-t,#v-print:not(.is-slip) #wcSlip,#v-print.tk-on #wcSlip{display:none!important}
-#v-print.is-slip:not(.tk-on) .wh-fbar,#v-print.is-slip:not(.tk-on) .wh-card:has(>#tabs)>:not(#tabs):not(#wcSlip){display:none!important}
+#v-print:not(.is-chat) .wc-t,#v-print:not(.is-slip) #wcSlip{display:none!important}
+#v-print.is-slip #rtOrd>:not(.rt-hd),#v-print.is-slip #rtOrd>.rt-hd>:not(h2):not(.sp):not(#wcNew){display:none!important}
 #wcSlip .nw,.wh-dlg .nw{white-space:nowrap}#wcSlip .wh-t td{font-variant-numeric:tabular-nums}
 #wcSlip tr.on td{background:var(--row-sum)}#wcSlip tr.on td:first-child{box-shadow:inset 3px 0 0 var(--accent)}.wc-no{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer}
 .wc-d{position:fixed;top:0;right:0;bottom:0;z-index:80;width:min(640px,94vw);padding:18px 20px;background:var(--bg2);border-left:1px solid var(--border);box-shadow:-12px 0 32px rgba(8,12,20,.22);overflow-y:auto;outline:none}.wc-d.in{animation:wcIn .18s ease-out}@keyframes wcIn{from{transform:translateX(40px);opacity:0}}@media (prefers-reduced-motion:reduce){.wc-d.in{animation:none}}.wc-pg{margin:-6px 0 12px}.wc-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}.wc-h b{font-size:16px;white-space:nowrap}.wc-h span{color:var(--text2);font-size:12px}.wc-h .r{margin-left:auto;white-space:nowrap}
@@ -100,7 +100,7 @@ table.wh-t{width:100%;border-collapse:collapse;font-size:13px}
 .wc-ck{margin-top:14px;padding-top:12px;border-top:1px solid var(--row-border);font-size:13px;display:grid;gap:9px}.wc-ck input{accent-color:var(--accent)}.wc-ck label{display:flex;gap:8px;align-items:center;cursor:pointer}.wc-f{display:flex;gap:8px;margin-top:16px;justify-content:flex-end}
 #wcSlip th input,#wcSlip td input{accent-color:var(--accent)}
 .wh-pill.good{background:var(--up-bg);color:var(--good)}.wc-k b.wc-wn{color:var(--warn)}body.light-theme #wcSlip .wh-pill.cod,body.light-theme #dlg .wh-pill.cod,body.light-theme .wc-k b.wc-wn{color:#8F4700}
-.wc-nw{white-space:nowrap}.wh-tabs #wcNew{margin:0 0 8px auto;height:34px;padding:0 14px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--text);font-size:13px;font-weight:600}.wh-tabs #wcNew:hover{border-color:var(--accent)}.wc-d.wc-new{width:min(500px,94vw);padding:0;overflow:hidden}.wc-d.wc-new[hidden]{display:none}.wc-new iframe{display:block;width:100%;height:100%;border:0}.wc-pl{margin-top:3px}.wc-pl [data-whedit]{color:var(--accent);font-size:12px;text-decoration:underline;text-underline-offset:2px;margin-left:4px}body.light-theme .wc-pl [data-whedit]{color:#8A5A12}body.light-theme .wc-pl .wh-pill.cod{color:#8F4700}.wc-k{display:flex;gap:28px;margin-bottom:14px}.wc-k b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}.wc-k span{font-size:13px;color:var(--text2)}.wc-k b:not(.wc-bad):not(.wc-wn){color:var(--text)}
+.wc-nw{white-space:nowrap}#wcNew{height:34px;padding:0 14px;border:1px solid var(--border);border-radius:6px;background:var(--bg2);color:var(--text);font-size:13px;font-weight:600}#wcNew:hover{border-color:var(--accent)}.wc-d.wc-new{width:min(500px,94vw);padding:0;overflow:hidden}.wc-d.wc-new[hidden]{display:none}.wc-new iframe{display:block;width:100%;height:100%;border:0}.wc-pl{margin-top:3px}.wc-pl [data-whedit]{color:var(--accent);font-size:12px;text-decoration:underline;text-underline-offset:2px;margin-left:4px}body.light-theme .wc-pl [data-whedit]{color:#8A5A12}body.light-theme .wc-pl .wh-pill.cod{color:#8F4700}.wc-k{display:flex;gap:28px;margin-bottom:14px}.wc-k b{display:block;font-size:24px;line-height:1.2;font-variant-numeric:tabular-nums}.wc-k span{font-size:13px;color:var(--text2)}.wc-k b:not(.wc-bad):not(.wc-wn){color:var(--text)}
 .wc-lb{position:fixed;inset:0;z-index:9999;background:rgba(8,12,20,.82);display:grid;place-items:center;cursor:zoom-out}.wc-lb img{max-width:94vw;max-height:94vh;object-fit:contain}
 .lz-logo.fb{background:var(--ch-facebook,#1877F2)}.lz-logo.tt{background:#111;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}.lz-logo.shp{background:var(--ch-shopee,#EE4D2D)}@media (min-width:1100px){#fsShops{grid-template-columns:repeat(3,minmax(0,1fr))}}.lz-brand{font-size:13px;font-weight:600;color:var(--text2);margin:0 0 8px}.lz-brand.fs{margin-top:16px}#fsUpSt:not(:empty){margin-top:12px}#fsUpSt.ok{color:var(--green)}#fsUpSt.bad{color:var(--red)}
 .wh-plab{font-size:13px;color:var(--text2)}#fbUpSt:not(:empty){margin-top:12px}#fbUpSt.ok{color:var(--green)}#fbUpSt.bad{color:var(--red)}.lz-shops .lz-logo{font-size:11px}
@@ -230,13 +230,36 @@ body.light-theme .wh-kp.cards>div{box-shadow:1px 0 0 #EDF0F4}
 .rt-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.rt-2>div{background:var(--bg3);border-radius:10px;padding:14px 16px}.rt-2 .wh-sub{display:block;margin:2px 0 12px}.rt-2 .rr{display:flex;gap:8px;margin-top:10px}@media (max-width:900px){.rt-2{grid-template-columns:1fr}}
 /* (2026-12-24) แท็บติดตามพัสดุ / ติดตามพัสดุจากไฟล์ (whtrack.js) */
 body.light-theme #trk .wh-pill.cod{color:#8F4700;}
-#v-print:not(.tk-on) .tk-top{display:none}
-#v-print.tk-on #stPrint,#v-print.tk-on #fBrand,#v-print.tk-on .wh-plab:not(.tk-top),#v-print.tk-on #fPlatform,#v-print.tk-on .wh-fbar:not(.tk-top),#v-print.tk-on .wh-card:has(>#tabs)>:not(#tabs):not(#trk){display:none!important}
-.wh-tabs .tk-n{color:var(--bad);font-weight:600}
+/* (2027-01-02) เส้นทางพัสดุ (whroute.js): แสดงทีละส่วนตามสถานะที่เลือก — rtOrd จัดส่ง · trk ติดตามพัสดุ · rtWait รอรับคืน · rtFind ผลค้นหา */
+#v-print:not(.tk-on) :is(#stTrk,#tkGo,#trk),#v-print:not(.rt-wait) :is(#stWait,#rwGo,#rtWait),#v-print:is(.tk-on,.rt-wait) :is(#stPrint,#searchBtn,#rtOrd,#wcSlip),#v-print:not(.rt-find) #rtFind,#v-print.rt-find :is(#rtOrd,#trk,#rtWait,#wcSlip),#v-print.is-lz:not(.is-chat) #rtMore+.ads-info-wrap{display:none!important}
+.rt-q{position:relative;width:330px;flex:0 1 330px;min-width:180px}.rt-q>svg{position:absolute;left:11px;top:9px;color:var(--text3)}.rt-q .wh-in{padding-left:34px;padding-right:32px;border-color:var(--border)}.rt-q .wh-in:focus{border-color:var(--accent)}body.light-theme .rt-q .wh-in{background:#fff;border-color:#C9D1DC}
+.nb,.ex{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr))}.nb{background:var(--bg3);border-radius:12px;padding:5px}
+.nb button{position:relative;display:flex;align-items:baseline;gap:10px;border:0;background:none;border-radius:8px;padding:10px 20px 10px 16px;min-height:46px;font:inherit;font-size:14px;color:var(--text2);cursor:pointer;text-align:left;white-space:nowrap}
+.nb strong{font-size:20px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.nb button:not(:last-child)::after{content:"";position:absolute;right:5px;top:50%;width:7px;height:7px;border-top:2px solid var(--text3);border-right:2px solid var(--text3);transform:translateY(-50%) rotate(45deg)}
+.nb button:hover:not(:disabled):not(.on),.ex .bx:hover:not(:disabled):not(.on){color:var(--text);background:color-mix(in srgb,var(--text) 6%,transparent)}
+.nb .on,.ex .on{background:var(--bg2);box-shadow:0 0 0 1.5px var(--text2);color:var(--text);font-weight:600}.nb .on::after{display:none}
+#route button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#route button:disabled{cursor:default;color:var(--text3)}#route button:disabled strong{color:var(--text3);font-weight:400}.ex .bx:disabled strong{font-size:14px}
+.ex{padding:0 5px;margin-bottom:20px}.ex>div{position:relative;padding:32px 8px 0}.ex em{position:absolute;font-style:normal;font-size:12px;color:var(--text2);white-space:nowrap}.ex .v{left:calc(50% + 9px);top:7px}.ex .h{left:-2px;width:58px;text-align:center;top:31px}.ex>.lf{padding-left:64px}
+.ex .bx{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg2);padding:7px 14px;font:inherit;font-size:14px;color:var(--text);cursor:pointer;height:42px;white-space:nowrap}
+.ex .bx strong{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.ex .bad strong{color:var(--bad)}.ex .warn strong{color:var(--warn)}body.light-theme .ex .warn strong{color:#8F4700}
+.ex .dn::before{content:"";position:absolute;left:50%;top:0;height:32px;border-left:2px solid var(--text3)}
+.ex .lf::after{content:"";position:absolute;left:-5px;width:66px;top:52px;border-top:2px solid var(--text3)}.ex .lf>i{position:absolute;left:-3px;top:49px;width:7px;height:7px;border-left:2px solid var(--text3);border-bottom:2px solid var(--text3);transform:rotate(45deg)}
+.rt-hd{display:flex;align-items:center;gap:12px;min-height:34px;margin:0 0 8px;flex-wrap:wrap}.rt-hd h2{font-size:16px;font-weight:700;margin:0 4px 0 0;white-space:nowrap}.rt-hd .sp{flex:1}.rt-hd .wh-seg button small{margin-left:5px;color:var(--text2)}.rt-hd .wh-seg:empty{display:none}.rt-hd .ads-info-wrap{margin-left:-6px}
+.rt-dd{width:130px;flex:0 1 130px;min-width:0}.rt-pat{width:160px;flex-basis:160px}.rt-rep{width:150px}.rt-rep .ui-dd-menu{left:auto;right:0}.rt-dd .ui-dd-btn,.rt-dd .wh-dd-btn{width:100%;height:34px}
+#v-print .wh-seg button.on{background:var(--bg2);color:var(--text);box-shadow:inset 0 0 0 1px var(--text3);border-radius:6px}
+.rt-more b{color:var(--text);font-weight:700;margin-left:5px;padding:0 7px;border-radius:999px;background:var(--bg3)}.rt-more[aria-expanded="true"]{background:var(--bg3)}
+#fRound button[data-v="c"]:not(.on){display:none}
+#rtCard .wh-fbar{padding:12px 14px 14px;margin:0 0 10px;background:var(--bg3);border-radius:10px}#rtCard .wh-fbar[hidden]{display:none}#rtCard .wh-fbar :is(.wh-in,.ui-dd-btn,.ui-datebtn){background:var(--bg2);border:1px solid var(--border)}.rt-cfg{align-self:center}
+#rtOrd .wh-bar{min-height:34px;padding:0 0 8px}#rtOrd .wh-bar .wh-btn{height:30px;padding:0 12px}
+.rt-al{display:flex;align-items:center;gap:12px;border-left:3px solid var(--warn);background:var(--warn-bg);border-radius:8px;padding:8px 14px;margin-bottom:8px;font-size:13px}.rt-al[hidden]{display:none}.rt-al .sp{flex:1}
+#rtWait td .wh-sub,#rtFind td .wh-sub{display:block}body.light-theme :is(#rtWait,#rtFind) .wh-pill.cod{color:#8F4700}#rwBody tr.pick{cursor:pointer}#rwBody tr.op td{background:var(--accent-soft);border-bottom:0}#rwBody tr.tl td{background:var(--accent-soft);padding:4px 24px 16px}#rwBody tr.pick:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+@media (max-width:1500px){.is-chat .rt-hd{gap:8px}.is-chat .rt-hd h2{margin:0}.is-chat .rt-hd .wh-btn{padding:0 9px}.is-chat .rt-hd .wh-seg button{padding-left:8px;padding-right:8px}.is-chat .rt-dd{width:112px;flex-basis:112px}.is-chat .rt-pat{width:136px;flex-basis:136px}.is-chat .ex .bx{padding:7px 10px;gap:6px}}
+@media (max-width:900px){.nb,.ex{grid-template-columns:1fr 1fr}.ex em,.ex i,.ex .dn::before,.ex .lf::after,.ex>div:empty,.nb button::after{display:none!important}.ex>div,.ex>.lf{padding:8px 4px 0}}
 #trk .wh-t td{vertical-align:middle}#trk .lz-logo{display:inline-block;font-size:11px}#trk td .wh-sub{display:block}#trk td .lz-logo+.wh-sub{margin-top:3px}#tkSeg small{margin-left:4px;opacity:.75}
 #tkBody tr.pick{cursor:pointer}#tkBody tr.op td{background:var(--accent-soft);border-bottom:0}#tkBody tr.tl td{background:var(--accent-soft);padding:4px 24px 16px}#tkBody tr.pick:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .tk-tl{text-align:left;padding:2px 0 4px 20px}.tk-tl div{position:relative;display:flex;gap:12px;align-items:baseline;white-space:normal;padding:3px 0}.tk-tl em{min-width:92px}.tk-tl div:not(:last-child)::before{content:"";position:absolute;left:3.5px;top:1.3em;bottom:-.7em;width:1px;background:var(--text3);opacity:.5}.tk-tl i{position:relative}
-#v-print:not(.tk-sum) #tkSum,#v-print.tk-sum #tkBar,#v-print.tk-sum #tkList,#v-print.tk-sum #tkSegW{display:none!important}
+#v-print:not(.tk-sum) :is(#tkSum,#tkKind),#v-print.tk-sum :is(#tkBar .tk-l,#tkMore,#tkList,#tkSeg){display:none!important}
 #tkSum .g1{border-left:1px solid var(--border)}#tkSum .tk-mon td{font-weight:700;background:var(--bg3)}#trk #tkSum td.tk-car{padding-left:52px;color:var(--text2)}#tkSum .tk-ch{cursor:pointer}#tkSum .tk-ch>td:first-child{padding-left:22px}#tkSum .tk-carr td{font-size:12px;border-bottom-color:transparent}#tkSum .tk-carr.end td{border-bottom-color:var(--row-border)}#tkSum .tk-warn{color:var(--warn);font-weight:600}.tk-x{vertical-align:middle;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:10px}.tk-x i{width:6px;height:6px;border:solid var(--text3);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg)}.tk-ch.op .tk-x i{transform:rotate(45deg)}.tk-go{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;border-bottom:1px dashed currentColor}
 .tk-tl i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--text3)}.tk-tl .b i{background:var(--bad)}.tk-tl .r i{background:var(--warn)}.tk-tl .g i{background:var(--green)}.tk-tl em{font-style:normal;color:var(--text2);white-space:nowrap}
 .tk-long{color:var(--bad);font-weight:600}
@@ -271,74 +294,79 @@ html{--sb-thumb:#3E4C5E}html:has(body.light-theme){--sb-thumb:#B9C3D0}
 <main class="wh-main">
   <!-- หน้า 1: คำสั่งซื้อ (เดิม พิมพ์ใบปะหน้า) · Platform: TikTok / Shopee / Lazada (Lazada = จากไฟล์ที่อัป · พิมพ์ได้แค่รายการเตรียมสินค้า) -->
   <section class="wh-page on" id="v-print">
-    <div class="wh-top"><h1>คำสั่งซื้อ</h1><span class="wh-status" id="stPrint">กำลังโหลด…</span><span class="wh-status tk-top" id="stTrk" data-v="track">กำลังโหลด…</span><span class="sp"></span>
+    <div class="wh-top"><h1>คำสั่งซื้อ</h1><span class="wh-status" id="stPrint">กำลังโหลด…</span><span class="wh-status" id="stTrk" data-v="track">กำลังโหลด…</span><span class="wh-status" id="stWait" data-v="wait">กำลังโหลด…</span><span class="sp"></span>
+      <div class="rt-q"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input class="wh-in" id="rtQ" placeholder="ค้นหาเลขคำสั่งซื้อ / เลขพัสดุ ทุกร้าน" aria-label="ค้นหาเลขคำสั่งซื้อ / เลขพัสดุ ทุกร้าน" autocomplete="off"><button class="wh-qclr" id="rtQx" type="button" hidden aria-label="ล้าง">×</button></div>
       <span class="wh-seg" id="fBrand"><button data-v="deesay" type="button">Deesay</button><button data-v="fasai" type="button">Fasai</button></span>
-      <span class="wh-plab">Platform</span><div class="ui-dd wh-sel" id="fPlatform" style="width:160px"></div>
-      <span class="wh-plab tk-top" id="tkShopL">Platform</span><div class="ui-dd wh-sel tk-top" id="tkShop" style="width:160px"></div>
-      <span class="wh-plab tk-top">วันที่สั่งซื้อ</span><div class="tk-top"><input type="date" id="tkD1"><input type="date" id="tkD2"></div><button class="wh-btn pri tk-top" id="tkGo" type="button">ค้นหา</button></div>
-    <!-- (2026-12-24) ตัวกรองของแท็บติดตามพัสดุ (แทนตัวกรองพิมพ์ใบปะหน้า) · โค้ดใน whtrack.js -->
-    <div class="wh-card wh-fbar tk-top" id="tkBar">
-      <div class="f"><label>การชำระเงิน <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>การชำระเงิน (Payment)</b><br>COD = เก็บเงินปลายทาง<br>ชำระแล้ว = จ่ายออนไลน์ผ่าน Platform<br>ตัวเลขหลังชื่อ = จำนวนพัสดุตามตัวกรองอื่นที่เลือก</span></span></label><div class="ui-dd wh-sel" id="tkPay"></div></div>
-      <div class="f"><label>ขนส่ง <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ขนส่ง (Carrier)</b><br>แสดงเฉพาะขนส่งที่อยู่ในสถานะที่เลือก · ตัวเลขหลังชื่อ = จำนวนพัสดุ</span></span></label><div class="ui-dd wh-sel" id="tkCar"></div></div>
-      <div class="f"><label for="tkQ">เลขคำสั่งซื้อ / เลขพัสดุ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ค้นหาเลขคำสั่งซื้อ / เลขพัสดุ</b><br>พิมพ์บางส่วนของเลขได้ · วางหลายเลขพร้อมกันได้ (เว้นวรรค หรือวางจาก Excel ทีละหลายบรรทัด)</span></span></label><input class="wh-in" id="tkQ" placeholder="พิมพ์หรือวางเลข" autocomplete="off"></div>
-    </div>
-    <div class="wh-card wh-fbar">
-      <div class="f fx"><label>รอบพิมพ์ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รอบพิมพ์ (Print round)</b><br>ตัดคำสั่งซื้อตามเวลา เพื่อพิมพ์ทีละก้อน · TikTok = เวลาที่ลูกค้าสั่ง · Shopee = เวลายืนยันคำสั่งซื้อ (จ่ายออนไลน์ = เวลาชำระเงิน · เก็บเงินปลายทาง = เวลาสั่ง)<br>ทั้งหมด = ทุกคำสั่งซื้อในแต่ละสถานะ ไม่กรองเวลา (ค่าเริ่มต้นตอนเปิดหน้า)<br>รอบ 1 = ทุกคำสั่งซื้อก่อนเวลาตัดรอบ 1 ของวันนี้ (รวมที่ค้างจากวันก่อน / วันหยุด)<br>รอบ 2 = หลังเวลาตัดรอบ 1 ถึงเวลาตัดรอบ 2 ของวันนี้<br>กด "ตั้งเวลารอบ" เพื่อเปลี่ยนเวลาตัด</span></span>
-        <button class="wh-link" id="roundCfgBtn" type="button">ตั้งเวลารอบ</button></label>
-        <span class="wh-seg" id="fRound"><button data-v="all" type="button">ทั้งหมด</button><button data-v="1" type="button">รอบ 1</button><button data-v="2" type="button">รอบ 2</button><button data-v="c" type="button">กำหนดเอง</button></span></div>
-      <div class="f" style="flex:1.2;min-width:190px;position:relative"><label id="fFromL">เวลาสั่ง ตั้งแต่</label><input class="wh-in" type="datetime-local" id="fFrom" data-ph="ไม่จำกัด · รวมที่ค้างจากวันก่อน"></div>
-      <div class="f" style="flex:1.2;min-width:190px;position:relative"><label>ถึงก่อน</label><input class="wh-in" type="datetime-local" id="fTo" data-ph="ไม่จำกัด · ถึงปัจจุบัน"></div>
-      <div class="vr"></div>
-      <div class="f" id="fShopF" style="min-width:150px;display:none"><label>ร้าน <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ร้าน (Shop)</b><br>เลือกร้านเพื่อพิมพ์ใบปะหน้าแยกร้าน · ตัวเลขหลังชื่อ = จำนวนคำสั่งซื้อตามตัวกรองที่เลือก<br>ทั้ง 2 ร้าน = รวม Shopee Mall และ Shopee 24hr<br>Facebook = ติ๊กเลือกได้หลายเพจ · ไม่ติ๊ก = ทุกเพจ</span></span></label><div class="ui-dd wh-sel" id="fShop"></div>
+      <div class="ui-dd wh-sel" id="fPlatform" style="width:150px"></div>
+      <button class="wh-btn pri" id="searchBtn" type="button">ค้นหา</button><button class="wh-btn pri" id="tkGo" type="button">ค้นหา</button><button class="wh-btn pri" id="rwGo" type="button">ค้นหา</button></div>
+    <div class="wh-card" id="rtCard">
+      <!-- (2027-01-02) เส้นทางพัสดุ: รอจัดส่ง › กำลังแพ็ค › รอเข้ารับ › อยู่ระหว่างขนส่ง › เสร็จสิ้น · แยกออก: รอรับคืน / ต้องตรวจสอบ — whroute.js -->
+      <nav id="route" aria-label="สถานะคำสั่งซื้อ"></nav>
+      <div id="rtFind"></div>
+      <div id="rtOrd">
+        <div class="rt-hd"><h2 id="rtT">รอจัดส่ง</h2><span class="wh-seg" id="fRound"><button data-v="all" type="button">ทุกรอบ</button><button data-v="1" type="button">รอบ 1</button><button data-v="2" type="button">รอบ 2</button><button data-v="c" type="button">กำหนดเอง</button></span>
+          <div class="rt-dd" id="fShopF" style="display:none"><div class="ui-dd wh-sel" id="fShop"></div>
         <div class="wh-dd" id="fPage" style="display:none"><button class="wh-in wh-dd-btn" id="fPageBtn" type="button"><span id="fPageTx">ทุกเพจ</span></button><div class="wh-dd-pop"><div class="wh-dd-list" id="fPageList"></div></div></div></div>
-      <div class="f" id="fPayF" style="min-width:150px"><label>การชำระเงิน <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>การชำระเงิน (Payment)</b><br>COD = เก็บเงินปลายทาง<br>Facebook: โอนเงิน = ลูกค้าโอนก่อนส่ง (ตามคอลัมน์การชำระเงินในไฟล์ที่อัป)<br>TikTok / Shopee: ชำระแล้ว = จ่ายออนไลน์ผ่าน Platform<br>ตัวเลขหลังชื่อ = จำนวนคำสั่งซื้อตามตัวกรองอื่นที่เลือก</span></span></label><div class="ui-dd wh-sel" id="fPay"></div></div>
-      <div class="f" style="flex:1.8;min-width:240px"><label>รูปแบบคำสั่งซื้อ (SKU) <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รูปแบบคำสั่งซื้อ (Order pattern)</b><br>สินค้าทั้งหมดในคำสั่งซื้อ แตกชุดเป็น SKU จริงแล้ว เช่น DSCH03 × 1 + FREECH03 × 1<br>ตัวเลข = จำนวนคำสั่งซื้อที่สั่งแบบนี้ในแท็บที่เปิดอยู่ เรียงมาก → น้อย<br>เลือกแล้ว = แสดงเฉพาะคำสั่งซื้อที่สั่งแบบนี้พอดี ไม่มีสินค้าอื่นปน · พิมพ์ SKU เพื่อค้นหา</span></span></label>
-        <div class="wh-dd" id="fPat"><button class="wh-in wh-dd-btn" id="fPatBtn" type="button"><span id="fPatTx">ทั้งหมด</span></button>
+          <div class="rt-dd rt-pat"><div class="wh-dd" id="fPat"><button class="wh-in wh-dd-btn" id="fPatBtn" type="button"><span id="fPatTx">ทั้งหมด</span></button>
           <div class="wh-dd-pop"><input class="wh-in" id="fPatQ" placeholder="พิมพ์ SKU เพื่อค้นหา เช่น DFK15ML" autocomplete="off"><div class="wh-dd-list" id="fPatList"></div></div></div></div>
-      <div class="f lz-hide"><label>ตะกร้า <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ตะกร้า</b><br>แสดงเฉพาะตะกร้าที่อยู่ในคำสั่งซื้อตามรูปแบบที่เลือก</span></span></label><div class="ui-dd wh-sel" id="fBasket"></div></div>
-      <div class="f" style="min-width:150px"><label>ขนส่ง <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ขนส่ง (Carrier)</b><br>แสดงเฉพาะขนส่งที่อยู่ในคำสั่งซื้อตามตัวกรองที่เลือก · ตัวเลขหลังชื่อ = จำนวนคำสั่งซื้อ<br>เลือกขนส่งแล้วติ๊กเลือกทั้งหมด เพื่อพิมพ์ใบปะหน้าเฉพาะขนส่งนั้น<br>Lazada / Facebook / Fasai = ขนส่งตามไฟล์ที่ Upload</span></span></label><div class="ui-dd wh-sel" id="fCarrier"></div></div>
-      <div class="f lz-hide" style="min-width:110px"><label>การพิมพ์</label><div class="ui-dd wh-sel" id="fPrinted"></div></div>
-      <div class="f lz-hide" style="min-width:170px"><label>เวลาพิมพ์ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>เวลาพิมพ์ (Print time)</b><br>เวลาที่พิมพ์ใบปะหน้าครั้งล่าสุดจากหน้านี้ (ย้อนหลัง 14 วัน)<br>TikTok ที่จัดส่งจาก Seller Center = เวลาที่กดจัดส่ง<br>คำสั่งซื้อที่ยังไม่พิมพ์ไม่แสดงเมื่อเลือกช่วงเวลา</span></span></label>
+          <div class="ui-dd wh-sel rt-dd" id="fCarrier"></div>
+          <button class="wh-btn rt-more" id="rtMore" type="button" aria-expanded="false">ตัวกรองเพิ่มเติม</button><span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ตัวกรอง</b><br><b>รอบพิมพ์</b> ตัดคำสั่งซื้อตามเวลา เพื่อพิมพ์ทีละก้อน · TikTok = เวลาที่ลูกค้าสั่ง · Shopee = เวลายืนยันคำสั่งซื้อ (จ่ายออนไลน์ = เวลาชำระเงิน · เก็บเงินปลายทาง = เวลาสั่ง)<br>รอบ 1 = ทุกคำสั่งซื้อก่อนเวลาตัดรอบ 1 ของวันนี้ (รวมที่ค้างจากวันก่อน / วันหยุด)<br>รอบ 2 = หลังเวลาตัดรอบ 1 ถึงเวลาตัดรอบ 2 ของวันนี้<br><b>รูปแบบ SKU</b> สินค้าทั้งหมดในคำสั่งซื้อ แตกชุดเป็น SKU จริงแล้ว เช่น DSCH03 × 1 + FREECH03 × 1 · เลือกแล้วแสดงเฉพาะคำสั่งซื้อที่สั่งแบบนี้พอดี<br><b>ขนส่ง</b> เลือกแล้วติ๊กเลือกทั้งหมด เพื่อพิมพ์ใบปะหน้าเฉพาะขนส่งนั้น · Lazada / Facebook / Fasai = ขนส่งตามไฟล์ที่ Upload<br>ตัวเลขหลังชื่อ = จำนวนคำสั่งซื้อตามตัวกรองอื่นที่เลือก</span></span><span class="sp"></span>
+          <button class="wh-btn" id="pickBtn" type="button">รายการเตรียมสินค้า</button>
+          <button class="wh-btn pri" id="goBtn" type="button">จัดส่ง + พิมพ์ใบปะหน้า</button>
+          <button class="wh-btn wc-t" id="wcNew" type="button">+ สร้างคำสั่งซื้อ</button></div>
+        <div class="wh-fbar" id="rtMoreP" hidden>
+          <div class="f" style="flex:1.2;min-width:190px;position:relative"><label id="fFromL">เวลาสั่ง ตั้งแต่</label><input class="wh-in" type="datetime-local" id="fFrom" data-ph="ไม่จำกัด · รวมที่ค้างจากวันก่อน"></div>
+          <div class="f" style="flex:1.2;min-width:190px;position:relative"><label>ถึงก่อน</label><input class="wh-in" type="datetime-local" id="fTo" data-ph="ไม่จำกัด · ถึงปัจจุบัน"></div>
+          <div class="f" id="fPayF" style="min-width:150px"><label>การชำระเงิน <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>การชำระเงิน (Payment)</b><br>COD = เก็บเงินปลายทาง<br>Facebook: โอนเงิน = ลูกค้าโอนก่อนส่ง (ตามคอลัมน์การชำระเงินในไฟล์ที่อัป)<br>TikTok / Shopee: ชำระแล้ว = จ่ายออนไลน์ผ่าน Platform<br>ตัวเลขหลังชื่อ = จำนวนคำสั่งซื้อตามตัวกรองอื่นที่เลือก</span></span></label><div class="ui-dd wh-sel" id="fPay"></div></div>
+          <div class="f lz-hide"><label>ตะกร้า <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ตะกร้า</b><br>แสดงเฉพาะตะกร้าที่อยู่ในคำสั่งซื้อตามรูปแบบที่เลือก</span></span></label><div class="ui-dd wh-sel" id="fBasket"></div></div>
+          <div class="f lz-hide" style="min-width:110px"><label>การพิมพ์</label><div class="ui-dd wh-sel" id="fPrinted"></div></div>
+          <div class="f lz-hide" style="min-width:170px"><label>เวลาพิมพ์ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>เวลาพิมพ์ (Print time)</b><br>เวลาที่พิมพ์ใบปะหน้าครั้งล่าสุดจากหน้านี้ (ย้อนหลัง 14 วัน)<br>TikTok ที่จัดส่งจาก Seller Center = เวลาที่กดจัดส่ง<br>คำสั่งซื้อที่ยังไม่พิมพ์ไม่แสดงเมื่อเลือกช่วงเวลา</span></span></label>
         <div class="wh-dd" id="fPt"><button class="wh-in wh-dd-btn" id="fPtBtn" type="button"><span id="fPtTx">ทั้งหมด</span></button>
           <div class="wh-dd-pop wh-pt-pop"><div class="wh-seg sm" id="fPtQuick"><button data-q="x" type="button" class="on">ทั้งหมด</button><button data-q="h" type="button">1 ชม. ล่าสุด</button><button data-q="d" type="button">วันนี้</button><button data-q="y" type="button">เมื่อวาน</button></div>
             <div class="wh-pt-row"><label>ตั้งแต่</label><input class="wh-in" type="datetime-local" id="fPtFrom" data-ph="ไม่จำกัด"></div>
             <div class="wh-pt-row"><label>ถึงก่อน</label><input class="wh-in" type="datetime-local" id="fPtTo" data-ph="ไม่จำกัด · ถึงปัจจุบัน"></div></div></div></div>
-      <div class="f" style="min-width:185px;position:relative"><label>เลขคำสั่งซื้อ / เลขพัสดุ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ค้นหาเลขคำสั่งซื้อ / เลขพัสดุ</b><br>พิมพ์บางส่วนของเลขได้ · วางหลายเลขพร้อมกันได้ (เว้นวรรค หรือวางจาก Excel ทีละหลายบรรทัด)<br>เลขพัสดุ TikTok / Shopee = จากการพิมพ์ใบปะหน้าในหน้านี้ · Lazada / Facebook = จากไฟล์ Upload<br>ค้นจากคำสั่งซื้อในแท็บที่เปิดอยู่</span></span></label><input class="wh-in" id="fQ" placeholder="พิมพ์หรือวางเลข" autocomplete="off"><button class="wh-qclr" id="fQClr" type="button" style="display:none" aria-label="ล้าง">×</button></div>
-      <div class="f fx"><label>&nbsp;</label><button class="wh-btn pri" id="searchBtn" type="button">ค้นหา</button></div>
-      <div class="wh-rounds" id="roundCfg">เวลาตัดรอบ 1 <input class="wh-in" type="time" id="cut1"> เวลาตัดรอบ 2 <input class="wh-in" type="time" id="cut2"> <button class="wh-btn sm" id="cutSave" type="button">บันทึก</button></div>
-    </div>
-    <div class="wh-card">
-      <div class="wh-tabs" id="tabs">
-        <button data-tab="slip" class="wc-t" type="button">รอตรวจสลิป<small id="nSlip"></small></button>
-        <button data-tab="ship" class="on" type="button">รอจัดส่ง<small id="nShip"></small></button>
-        <button data-tab="pack" class="lz-hide fb-tab" type="button">กำลังแพ็ค<small id="nPack"></small></button>
-        <button data-tab="collect" class="lz-hide fb-tab" type="button">รอเข้ารับ<small id="nCollect"></small></button>
-        <button data-tab="cancel" class="lz-hide fb-tab" type="button">ยกเลิกหลังพิมพ์<small id="nCancel"></small></button>
-        <button data-tk="auto" type="button">ติดตามพัสดุ<small class="tk-n" id="nTrack"></small></button>
-        <button data-tk="file" type="button">ติดตามพัสดุจากไฟล์<small class="tk-n" id="nTrackF"></small></button>
-        <button class="wh-btn wc-t" id="wcNew" type="button">+ สร้างคำสั่งซื้อ</button>
-      </div>
-      <div class="wh-bar"><span class="n" id="selN"></span><span class="m" id="selM"></span><span class="sp"></span>
-        <label class="wh-cxin" id="cxIn" style="display:none"><input type="checkbox" checked> รวมยกเลิกหลังพิมพ์ <b id="cxInN"></b> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รวมยกเลิกหลังพิมพ์</b><br>เพิ่มคำสั่งซื้อที่พิมพ์ใบปะหน้าแล้วแต่ถูกยกเลิก (พิมพ์ตั้งแต่วันแรกที่ยังรอเข้ารับ ย้อนได้ไม่เกินเมื่อวาน · เลขบนแท็บไม่นับรวม) เพื่อให้รายการเตรียมสินค้าตรงกับใบที่พิมพ์จริง<br>หยิบสินค้าครบตามรายการ แล้วแยกตัวที่ยกเลิกเข้าตีกลับ<br>พิมพ์ใบปะหน้าซ้ำไม่ได้ เพราะคำสั่งซื้อถูกยกเลิกแล้ว</span></span></label>
-        <button class="wh-btn" id="pickBtn" type="button">รายการเตรียมสินค้า</button>
-        <button class="wh-btn" id="wcAgain" type="button" style="display:none">ส่งออกไฟล์อีกครั้ง</button>
-        <button class="wh-btn lz-del" id="wcCx" type="button" style="display:none">ยกเลิกบิล</button>
-        <button class="wh-btn" id="backBtn" type="button" style="display:none">ย้ายกลับรอจัดส่ง</button>
-        <button class="wh-btn pri" id="goBtn" type="button">จัดส่ง + พิมพ์ใบปะหน้า</button></div>
-      <div id="wcSlip"></div>
-      <table class="wh-t"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
-      <div class="wh-empty" id="empty" style="display:none"></div>
-      <div class="wh-pager"><span id="pgInfo"></span><span class="pg" id="pgBtns"></span>
+          <div class="f" style="min-width:185px;position:relative"><label>เลขในรายการนี้ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>กรองเลขคำสั่งซื้อ / เลขพัสดุ</b><br>พิมพ์บางส่วนของเลขได้ · วางหลายเลขพร้อมกันได้ (เว้นวรรค หรือวางจาก Excel ทีละหลายบรรทัด)<br>เลขพัสดุ TikTok / Shopee = จากการพิมพ์ใบปะหน้าในหน้านี้ · Lazada / Facebook = จากไฟล์ Upload<br>กรองเฉพาะรายการที่เปิดอยู่ เช่น วางหลายเลขเพื่อเลือกพิมพ์พร้อมกัน · ค้นหาทุกร้านใช้ช่องค้นหาด้านบน</span></span></label><input class="wh-in" id="fQ" placeholder="พิมพ์หรือวางเลข" autocomplete="off"><button class="wh-qclr" id="fQClr" type="button" style="display:none" aria-label="ล้าง">×</button></div>
+          <div class="f fx"><label>&nbsp;</label><button class="wh-btn" id="rtClr" type="button">ล้างตัวกรอง</button></div>
+          <div class="f fx rt-cfg"><button class="wh-link" id="roundCfgBtn" type="button">ตั้งเวลารอบพิมพ์</button></div>
+          <div class="wh-rounds" id="roundCfg">เวลาตัดรอบ 1 <input class="wh-in" type="time" id="cut1"> เวลาตัดรอบ 2 <input class="wh-in" type="time" id="cut2"> <button class="wh-btn sm" id="cutSave" type="button">บันทึก</button></div>
+        </div>
+        <div class="rt-al" id="rtWarn" hidden></div>
+        <div class="wh-bar"><span class="n" id="selN"></span><span class="m" id="selM"></span><span class="sp"></span>
+          <label class="wh-cxin" id="cxIn" style="display:none"><input type="checkbox" checked> รวมยกเลิกหลังพิมพ์ <b id="cxInN"></b> <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>รวมยกเลิกหลังพิมพ์</b><br>เพิ่มคำสั่งซื้อที่พิมพ์ใบปะหน้าแล้วแต่ถูกยกเลิก (พิมพ์ตั้งแต่วันแรกที่ยังรอเข้ารับ ย้อนได้ไม่เกินเมื่อวาน · ตัวเลขรอเข้ารับไม่นับรวม) เพื่อให้รายการเตรียมสินค้าตรงกับใบที่พิมพ์จริง<br>หยิบสินค้าครบตามรายการ แล้วแยกตัวที่ยกเลิกเข้าตีกลับ<br>พิมพ์ใบปะหน้าซ้ำไม่ได้ เพราะคำสั่งซื้อถูกยกเลิกแล้ว</span></span></label>
+          <span id="xSlot" hidden></span>
+          <button class="wh-btn" id="wcAgain" type="button" style="display:none">ส่งออกไฟล์อีกครั้ง</button>
+          <button class="wh-btn lz-del" id="wcCx" type="button" style="display:none">ยกเลิกบิล</button>
+          <button class="wh-btn" id="backBtn" type="button" style="display:none">ย้ายกลับรอจัดส่ง</button></div>
+        <table class="wh-t"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+        <div class="wh-empty" id="empty" style="display:none"></div>
+        <div class="wh-pager"><span id="pgInfo"></span><span class="pg" id="pgBtns"></span>
         <span>แสดงต่อหน้า &nbsp;<span class="wh-seg sm" id="pgSize"><button data-v="25" type="button">25</button><button data-v="50" type="button">50</button><button data-v="100" type="button">100</button><button data-v="500" type="button">500</button></span></span></div>
-      <div class="tk-top" id="trk">
-        <div id="tkFile" hidden><div class="tk-h">ไฟล์คำสั่งซื้อย้อนหลัง 30 วัน <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ไฟล์คำสั่งซื้อย้อนหลัง 30 วัน</b><br>ดาวน์โหลดคำสั่งซื้อย้อนหลัง 30 วันจาก Seller Center ของแต่ละร้าน แล้ว Upload ที่นี่ประมาณทุก 3 วัน<br>เลือกได้หลายไฟล์พร้อมกัน ระบบระบุร้านให้เอง<br><b>อัปเดตเฉพาะสถานะพัสดุ</b> ไม่ตัดสต็อก และไม่เพิ่มยอดขาย<br>ไฟล์ประจำวันสำหรับจัดส่ง ยัง Upload ที่เมนู Upload ตามเดิม</span></span><span class="sp"></span><button class="wh-btn" id="tkHis" type="button">ประวัติการ Upload</button><button class="wh-btn pri" id="tkUpB" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>Upload ไฟล์</button><input type="file" id="tkUp" accept=".xlsx,.xls,.csv" multiple hidden></div>
+      </div>
+      <div id="wcSlip"></div>
+      <!-- อยู่ระหว่างขนส่ง / เสร็จสิ้น / ต้องตรวจสอบ + สรุปรายเดือน — whtrack.js -->
+      <div id="trk">
+        <div class="rt-hd"><h2 id="tkT"></h2><span class="wh-seg" id="tkSeg"></span><span class="wh-seg" id="tkKind"><button data-v="auto" type="button">TikTok / Shopee</button><button data-v="file" type="button">Lazada / Fasai</button></span><span id="tkSegI"></span><button class="wh-btn rt-more" id="tkMore" type="button" aria-expanded="false">ตัวกรองเพิ่มเติม</button><span class="sp"></span><button class="wh-btn" id="tkBack" type="button">กลับไปรายการพัสดุ</button><div class="ui-dd wh-sel rt-rep"></div></div>
+        <div class="wh-fbar" id="tkBar" hidden>
+          <div class="f tk-l" id="tkShopF"><label>ร้าน</label><div class="ui-dd wh-sel" id="tkShop"></div></div>
+          <div class="f tk-l"><label>การชำระเงิน <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>การชำระเงิน (Payment)</b><br>COD = เก็บเงินปลายทาง<br>ชำระแล้ว = จ่ายออนไลน์ผ่าน Platform<br>ตัวเลขหลังชื่อ = จำนวนพัสดุตามตัวกรองอื่นที่เลือก</span></span></label><div class="ui-dd wh-sel" id="tkPay"></div></div>
+          <div class="f tk-l"><label>ขนส่ง <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ขนส่ง (Carrier)</b><br>แสดงเฉพาะขนส่งที่อยู่ในสถานะที่เลือก · ตัวเลขหลังชื่อ = จำนวนพัสดุ</span></span></label><div class="ui-dd wh-sel" id="tkCar"></div></div>
+          <div class="f fx"><label>วันที่สั่งซื้อ</label><div><input type="date" id="tkD1"><input type="date" id="tkD2"></div></div>
+          <div class="f tk-l"><label for="tkQ">เลขในรายการนี้ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ค้นหาเลขคำสั่งซื้อ / เลขพัสดุ</b><br>พิมพ์บางส่วนของเลขได้ · วางหลายเลขพร้อมกันได้ (เว้นวรรค หรือวางจาก Excel ทีละหลายบรรทัด)</span></span></label><input class="wh-in" id="tkQ" placeholder="พิมพ์หรือวางเลข" autocomplete="off"></div>
+        </div>
+        <div id="tkFile" hidden><div class="tk-h">ไฟล์คำสั่งซื้อย้อนหลัง 30 วัน <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>ไฟล์คำสั่งซื้อย้อนหลัง 30 วัน</b><br>ดาวน์โหลดคำสั่งซื้อย้อนหลัง 30 วันจาก Seller Center ของแต่ละร้าน แล้ว Upload ที่นี่ประมาณทุก 3 วัน<br>เลือกได้หลายไฟล์พร้อมกัน ระบบระบุร้านให้เอง<br><b>อัปเดตเฉพาะสถานะพัสดุ</b> ไม่ตัดสต็อก และไม่เพิ่มยอดขาย<br>ไฟล์ประจำวันสำหรับจัดส่ง Upload ที่เมนู Upload</span></span><span class="sp"></span><button class="wh-btn" id="tkHis" type="button">ประวัติการ Upload</button><button class="wh-btn pri" id="tkUpB" type="button"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>Upload ไฟล์</button><input type="file" id="tkUp" accept=".xlsx,.xls,.csv" multiple hidden></div>
           <div class="tk-g" id="tkTiles"></div><div class="wh-sub" id="tkUpSt"></div></div>
-        <div class="wh-bar"><span class="wh-seg" id="tkView"><button data-v="list" type="button">รายการพัสดุ</button><button data-v="sum" type="button">สรุปรายเดือน</button></span><span class="sp"></span><button class="wh-btn" id="tkXls" type="button"><i class="ui-ic ic-dl"></i> Export</button></div>
-        <div class="wh-bar" id="tkSegW"><span class="wh-seg" id="tkSeg"></span><span id="tkSegI"></span></div>
         <div id="tkSum"><div class="tk-h">จำนวนพัสดุตามสถานะ <span id="tkSumI"></span><span class="sp"></span><button class="wh-link" id="tkSumX" type="button" hidden></button></div><table class="wh-t"><thead id="tkSumHead"></thead><tbody id="tkSumBody"></tbody></table><div class="wh-empty" id="tkSumEmpty" style="display:none"></div></div>
         <div id="tkList"><table class="wh-t"><thead id="tkHead"></thead><tbody id="tkBody"></tbody></table>
         <div class="wh-empty" id="tkEmpty" style="display:none"></div>
         <div class="wh-pager"><span id="tkPgInfo"></span><span class="pg" id="tkPgBtns"></span><span>แสดงต่อหน้า &nbsp;<span class="wh-seg sm" id="tkPgSize"><button data-v="25" type="button">25</button><button data-v="50" type="button">50</button><button data-v="100" type="button">100</button><button data-v="500" type="button">500</button></span></span></div></div>
+      </div>
+      <!-- รอรับคืน — whroute.js -->
+      <div id="rtWait">
+        <div class="rt-hd"><h2>รอรับคืน</h2><span class="wh-seg" id="rwSeg"></span><span id="rwI"></span><button class="wh-btn rt-more" id="rwMore" type="button" aria-expanded="false">ตัวกรองเพิ่มเติม</button><span class="sp"></span><div class="ui-dd wh-sel rt-rep"></div><button class="wh-btn pri" id="rwOpen" type="button">เปิดหน้ารับสินค้าตีกลับ</button></div>
+        <div class="wh-fbar" id="rwBar" hidden><div class="f"><label>ขนส่ง</label><div class="ui-dd wh-sel" id="rwCar"></div></div><div class="f" style="flex:2"><label for="rwQ">เลขในรายการนี้</label><input class="wh-in" id="rwQ" placeholder="พิมพ์หรือวางเลข" autocomplete="off"></div></div>
+        <table class="wh-t"><thead id="rwHead"></thead><tbody id="rwBody"></tbody></table>
+        <div class="wh-empty" id="rwEmpty" style="display:none"></div>
+        <div class="wh-pager"><span id="rwInfo"></span><span class="pg" id="rwPg"></span><span>แสดงต่อหน้า &nbsp;<span class="wh-seg sm" id="rwSize"><button data-v="25" type="button">25</button><button data-v="50" type="button">50</button><button data-v="100" type="button">100</button><button data-v="500" type="button">500</button></span></span></div>
       </div>
     </div>
   </section>
@@ -512,6 +540,7 @@ html{--sb-thumb:#3E4C5E}html:has(body.light-theme){--sb-thumb:#B9C3D0}
 <script src="fbup.js?v=1"></script>
 <script src="fsup.js?v=1"></script>
 <script src="whtrack.js?v=1"></script>
+<script src="whroute.js?v=1"></script>
 <script src="whcod.js?v=1"></script>
 <script src="whmove.js?v=1"></script>
 <script src="whreturn.js?v=1"></script>

@@ -1,6 +1,7 @@
-// whtrack.js (2026-12-24) — หน้า Warehouse เมนูคำสั่งซื้อ: แท็บ "ติดตามพัสดุ" + "ติดตามพัสดุจากไฟล์"
-//   ติดตามพัสดุ (auto)       = TikTok + Shopee (Mall / 24hr) · สถานะขนส่งดึงเองทุกชั่วโมง (งาน wh-track-sync → ตาราง wh_track)
-//   ติดตามพัสดุจากไฟล์ (file) = TikTok Fasai · Shopee Fasai · Lazada Mall · Lazada 24hr · ทีมอัปไฟล์คำสั่งซื้อย้อนหลัง 30 วัน ทุก ~3 วัน
+// whtrack.js (2026-12-24 · จัดกลุ่มใหม่ 2027-01-02) — หน้า Warehouse เมนูคำสั่งซื้อ: อยู่ระหว่างขนส่ง / เสร็จสิ้น / ต้องตรวจสอบ + สรุปรายเดือน
+//   whroute.js เป็นตัวเปิด: WHT.show(ชนิด, ร้าน, กลุ่ม) · กลุ่ม = move / done / chk / ret (ret = เปิดจากตัวเลขในสรุปรายเดือนเท่านั้น รายการรอรับคืนปกติอยู่ใน whroute.js)
+//   auto = TikTok + Shopee (Mall / 24hr) · สถานะขนส่งดึงเองทุกชั่วโมง (งาน wh-track-sync → ตาราง wh_track)
+//   file = TikTok Fasai · Shopee Fasai · Lazada Mall · Lazada 24hr · ทีมอัปไฟล์คำสั่งซื้อย้อนหลัง 30 วัน ทุก ~3 วัน
 //     อัปไฟล์ที่นี่ = อัปเดตสถานะพัสดุอย่างเดียว (wh_track_put) ไม่ตัดสต็อก ไม่เพิ่มยอดขาย (คนละทางกับเมนู Upload)
 //     ระบบดูเองว่าเป็นไฟล์ร้านไหน: หัวคอลัมน์ = Platform · เทียบเลขคำสั่งซื้อกับที่ระบบรู้จัก (wh_track_shop) = ร้าน
 //   รับของคืนแล้ว = เลขคำสั่งซื้ออยู่ในหน้ารับสินค้าตีกลับ หรือชีทตีกลับและเคลมสินค้า (fb_return_orders)
@@ -20,17 +21,18 @@
   const SHOP = { tt: ['tt', 'TikTok', 'Deesay'], sm: ['shp', 'Shopee', 'Mall'], s24: ['shp', 'Shopee', '24hr'], ft: ['tt', 'TikTok', 'Fasai'], fs: ['shp', 'Shopee', 'Fasai'], lm: ['', 'Lazada', 'Mall'], l24: ['', 'Lazada', '24hr'] };
   const FILES = ['ft', 'fs', 'lm', 'l24'], nameOf = s => SHOP[s][1] + ' ' + SHOP[s][2], logo = s => `<span class="lz-logo ${SHOP[s][0]}">${SHOP[s][1]}</span>`;
   const V = {
-    auto: { tabs: [['chk', 'ต้องตรวจสอบ'], ['move', 'อยู่ระหว่างขนส่ง'], ['late', 'ล่าช้าผิดปกติ'], ['fail', 'ส่งไม่สำเร็จ'], ['back', 'กำลังตีกลับ'], ['ok', 'ส่งสำเร็จ'], ['ret', 'ขนส่งแจ้งคืนแล้ว รอรับ'], ['done', 'รับคืน / เคลม']], chk: ['late', 'back', 'fail'],
+    auto: { tabs: [['move', 'อยู่ระหว่างขนส่ง'], ['late', 'ล่าช้าผิดปกติ'], ['fail', 'ส่งไม่สำเร็จ'], ['back', 'กำลังตีกลับ'], ['ok', 'ส่งสำเร็จ'], ['ret', 'ขนส่งแจ้งคืนแล้ว รอรับ'], ['done', 'รับคืน / เคลม']], st: { move: ['move'], chk: ['late', 'fail'], done: ['ok', 'done'], ret: ['back', 'ret'] },
       pill: { move: ['อยู่ระหว่างขนส่ง', ''], late: ['ล่าช้าผิดปกติ', 'bad'], fail: ['ส่งไม่สำเร็จ', 'bad'], back: ['กำลังตีกลับ', 'cod'], ok: ['ส่งสำเร็จ', ''], ret: ['ขนส่งแจ้งคืนแล้ว รอรับ', 'cod'], d_got: ['รับคืนแล้ว', 'good'], d_open: ['รอเคลม', 'cod'], d_paid: ['ได้รับยอดเคลมแล้ว', 'good'], d_reject: ['เคลมไม่ได้', ''] } },
-    file: { tabs: [['chk', 'ต้องตรวจสอบ'], ['move', 'อยู่ระหว่างขนส่ง'], ['dlv', 'รอลูกค้ายืนยัน'], ['late', 'ล่าช้าผิดปกติ'], ['back', 'รอรับของคืน'], ['ok', 'ส่งสำเร็จ'], ['got', 'รับของคืนแล้ว']], chk: ['late', 'back'],
+    file: { tabs: [['move', 'อยู่ระหว่างขนส่ง'], ['dlv', 'รอลูกค้ายืนยัน'], ['late', 'ล่าช้าผิดปกติ'], ['back', 'รอรับของคืน'], ['ok', 'ส่งสำเร็จ'], ['got', 'รับของคืนแล้ว']], st: { move: ['move', 'dlv'], chk: ['late'], done: ['ok', 'got'], ret: ['back'] },
       pill: { move: ['อยู่ระหว่างขนส่ง', ''], late: ['ล่าช้าผิดปกติ', 'bad'], back: ['รอรับของคืน', 'cod'], dlv: ['รอลูกค้ายืนยัน', ''], ok: ['ส่งสำเร็จ', ''], got: ['รับของคืนแล้ว', ''] } },
   };
-  const ST = k => ({ rows: null, at: null, got: 0, err: '', busy: false, s: 'chk', shop: k === 'auto' ? 'tt' : '', pay: '', car: '', d1: '', d2: '', view: 'list', sum: null, sumAt: 0, rk: '', sumRk: '', back: null, sumErr: '', sumBusy: false, sumOpen: new Set(), keep: null, q: [], page: 1, open: new Set(), ev: {} });
-  const X = { on: null, auto: ST('auto'), file: ST('file'), size: 25, cnt: null, up: false, bound: false };
+  const ST = k => ({ rows: null, at: null, got: 0, err: '', busy: false, g: 'move', s: '', shop: k === 'auto' ? 'tt' : 'lz', base: '', pay: '', car: '', d1: '', d2: '', view: 'list', sum: null, sumAt: 0, rk: '', sumRk: '', back: null, sumErr: '', sumBusy: false, sumOpen: new Set(), pre: null, q: [], page: 1, open: new Set(), ev: {} });
+  const X = { on: null, auto: ST('auto'), file: ST('file'), size: 25, up: false, bound: false };
   try { const n = Number(localStorage.getItem('wh_track_size')); if ([25, 50, 100, 500].includes(n)) X.size = n; } catch (e) {}
 
   // ───── ข้อมูล ─────
-  const shopHit = (k, s, v) => !v || (k === 'auto' ? (v === 'sp' ? s === 'sm' || s === 's24' : s === v) : s === v);
+  const GRP = { sp: ['sm', 's24'], lz: ['lm', 'l24'] }, shopHit = (s, v) => !v || (GRP[v] ? GRP[v].includes(s) : s === v);   // sp = Shopee ทั้ง 2 ร้าน · lz = Lazada ทั้ง 2 ร้าน
+  const TITLE = { move: 'อยู่ระหว่างขนส่ง', done: 'เสร็จสิ้น', chk: 'ต้องตรวจสอบ', ret: 'รอรับคืน' };
   //   ไม่เลือกวันที่ = งานที่ต้องติดตาม + ที่เสร็จใน 7 วันล่าสุด · เลือกช่วงวันที่ = ทุกสถานะของคำสั่งซื้อในช่วงนั้น (ข้อมูลมากกว่า จึงดึงซ้ำห่างกว่า)
   const rkOf = c => c.d1 + '|' + c.d2, rng = c => !!(c.d1 || c.d2);
   async function load(k, force) {
@@ -42,7 +44,7 @@
       if (key === rkOf(c)) {   // เปลี่ยนช่วงวันที่ระหว่างโหลด = ทิ้งผลนี้ รอผลของช่วงใหม่
       c.rows = (j.rows || []).map(([shop, id, trk, car, t, ship, pay, cod, amt, s, g, fails, why, x, last, done]) => ({ shop, id, trk: trk || '', car: car || '', t, ship, pay, cod, amt, s, g, fails, why, x, last, done }));
       c.at = j.at || {}; c.got = Date.now(); c.err = ''; c.ev = {}; c.rk = key;
-      if (!rng(c)) X.cnt = { ...(X.cnt || {}), ...Object.fromEntries((k === 'auto' ? ['tt', 'sm', 's24'] : FILES).map(s => [s, c.rows.filter(o => o.shop === s && V[k].chk.includes(o.s)).length])) }; else count();   // เลขบนแท็บ = งานที่ต้องตรวจสอบทั้งหมด ไม่ขึ้นกับช่วงวันที่
+      if (!rng(c) && window.WHR) WHR.put(Object.fromEntries((k === 'auto' ? ['tt', 'sm', 's24'] : FILES).map(s => { const n = {}; c.rows.forEach(o => { if (o.shop === s) n[o.s] = (n[o.s] || 0) + 1; }); return [s, n]; })));   // เลขบนเส้นทางพัสดุ = ไม่ขึ้นกับช่วงวันที่ / ตัวกรอง
       }
     } catch (e) { if (key === rkOf(c)) c.err = e.message || 'โหลดข้อมูลไม่สำเร็จ'; }
     c.busy = false; if (c.again) { c.again = false; return load(k, true); }
@@ -75,14 +77,14 @@
   // ───── ตัวกรอง: ร้าน (แถบบน) + การชำระเงิน + ขนส่ง + เลข · ตัวเลขทุกปุ่มและไฟล์ Excel ตามตัวกรองนี้ ─────
   function pass(k, o, skip) {
     const c = X[k];
-    return shopHit(k, o.shop, c.shop) && (skip === 'pay' || !c.pay || (c.pay === 'cod') === !!o.cod) && (skip === 'car' || !c.car || carN(o.car) === c.car)
+    return shopHit(o.shop, c.shop) && (skip === 'pay' || !c.pay || (c.pay === 'cod') === !!o.cod) && (skip === 'car' || !c.car || carN(o.car) === c.car)
       && (!c.q.length || c.q.some(q => o.id.toUpperCase().includes(q) || o.trk.toUpperCase().includes(q)));
   }
-  const isDone = o => String(o.s).startsWith('d_'), inTab = (k, o, s) => s === 'chk' ? V[k].chk.includes(o.s) : s === 'done' ? isDone(o) : o.s === s;
+  const isDone = o => String(o.s).startsWith('d_'), subs = k => X[k].s ? [X[k].s] : V[k].st[X[k].g], inTab = (k, o) => subs(k).includes(isDone(o) ? 'done' : o.s);
   function listOf(k) {
-    const c = X[k], r = (c.rows || []).filter(o => pass(k, o) && inTab(k, o, c.s)), rk = s => V[k].chk.indexOf(s);
+    const c = X[k], S = subs(k), r = (c.rows || []).filter(o => pass(k, o) && inTab(k, o)), rk = o => S.indexOf(isDone(o) ? 'done' : o.s);
     const at = o => k === 'file' ? o.ship || o.t || 0 : o.last || o.t || 0;
-    return ['ok', 'ret', 'got', 'done'].includes(c.s) ? r.sort((a, b) => (b.done || at(b)) - (a.done || at(a))) : r.sort((a, b) => (c.s === 'chk' ? rk(a.s) - rk(b.s) : 0) || at(a) - at(b));   // ค้างนานสุดอยู่บน
+    return c.g === 'done' || c.s === 'ret' ? r.sort((a, b) => (b.done || at(b)) - (a.done || at(a))) : r.sort((a, b) => rk(a) - rk(b) || at(a) - at(b));   // ค้างนานสุดอยู่บน
   }
   function dd(id, items, value, onPick) {
     const el = $(id), cur = items.find(x => x[0] === value) || items[0];
@@ -91,9 +93,9 @@
   }
   function drawFilters(k) {
     const c = X[k], pick = f => v => { c[f] = v; c.page = 1; c.open.clear(); draw(); };
-    $('tkShopL').textContent = k === 'auto' ? 'Platform' : 'ร้าน';
-    dd('tkShop', k === 'auto' ? [['', 'ทุก Platform'], ['tt', 'TikTok'], ['sp', 'Shopee'], ['sm', 'Shopee Mall'], ['s24', 'Shopee 24hr']] : [['', 'ทุกร้าน'], ...FILES.map(s => [s, nameOf(s)])], c.shop, v => { c.shop = v; c.keep = null; c.car = ''; c.page = 1; c.open.clear(); draw(); });
-    const n = f => { const m = {}; let all = 0; (c.rows || []).forEach(o => { if (!inTab(k, o, c.s) || !pass(k, o, f)) return; const v = f === 'pay' ? (o.cod ? 'cod' : 'paid') : carN(o.car); m[v] = (m[v] || 0) + 1; all++; }); return [m, all]; };
+    const two = GRP[c.base]; $('tkShopF').style.display = two ? '' : 'none';
+    dd('tkShop', two ? [[c.base, 'ทั้ง 2 ร้าน'], ...two.map(s => [s, nameOf(s)])] : [[c.base, '']], c.shop, v => { c.shop = v; c.car = ''; c.page = 1; c.open.clear(); draw(); });
+    const n = f => { const m = {}; let all = 0; (c.rows || []).forEach(o => { if (!inTab(k, o) || !pass(k, o, f)) return; const v = f === 'pay' ? (o.cod ? 'cod' : 'paid') : carN(o.car); m[v] = (m[v] || 0) + 1; all++; }); return [m, all]; };
     const [pm, pa] = n('pay'), [cm, ca] = n('car');
     dd('tkPay', [['', `ทั้งหมด · ${num(pa)}`], ['cod', `COD · ${num(pm.cod)}`], ['paid', `ชำระแล้ว · ${num(pm.paid)}`]], c.pay, pick('pay'));
     if (c.car && !cm[c.car]) cm[c.car] = 0;
@@ -110,8 +112,8 @@
   const oldFile = a => !a || (Date.now() - new Date(a.at).getTime()) > 3 * 864e5;
   const UPI = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg>';
   const INFO = {
-    auto: info('สถานะพัสดุ', 'ต้องตรวจสอบ = ล่าช้าผิดปกติ + ส่งไม่สำเร็จ + กำลังตีกลับ<br>อยู่ระหว่างขนส่ง = ขนส่งรับแล้ว เคลื่อนไหวปกติ<br>ล่าช้าผิดปกติ = ไม่มีความเคลื่อนไหวเกิน 48 ชั่วโมง<br>ส่งไม่สำเร็จ = นำส่งไม่สำเร็จอย่างน้อย 1 ครั้ง และยังไม่ตีกลับ<br>กำลังตีกลับ = ขนส่งเริ่มส่งคืนร้าน หรือคำสั่งซื้อถูกยกเลิกหลังขนส่งรับแล้ว<br>ส่งสำเร็จ / ขนส่งแจ้งคืนแล้ว รอรับ = 7 วันล่าสุด<br>เลือกช่วงวันที่สั่งซื้อที่แถบบน = พัสดุทุกสถานะของคำสั่งซื้อในช่วงนั้น<br>รับคืน / เคลม = พัสดุที่ทีมคลังรับคืนแล้ว (7 วันล่าสุด) หรืออยู่ในรายการเคลม รวมที่ขนส่งแจ้งสูญหาย / เสียหาย (30 วันล่าสุด) จัดการต่อในหน้ารับสินค้าตีกลับ<br><b>รวม</b> TikTok และ Shopee ของ Deesay ที่สั่งซื้อ 60 วันล่าสุด รวมสินค้าตัวอย่าง (ยอด 0)<br><b>ไม่รวม</b> พัสดุที่ยังรอขนส่งเข้ารับ การขอคืนสินค้าหลังได้รับแล้ว และพัสดุสูญหายก่อน 1 ธ.ค. 69<br>พัสดุ 1 ชิ้นอยู่สถานะเดียว · ตัวเลขตามตัวกรองที่เลือก · ตัวเลขสีแดงบนแท็บ = ต้องตรวจสอบทุกวันที่สั่งซื้อ'),
-    file: info('สถานะพัสดุ', 'ต้องตรวจสอบ = ล่าช้าผิดปกติ + รอรับของคืน<br>รอลูกค้ายืนยัน = Lazada แจ้งว่าส่งสำเร็จแล้ว แต่ลูกค้ายังไม่กดยืนยันรับสินค้า (ไม่นับว่าเสร็จสิ้น)<br>ส่งสำเร็จ = ส่งถึงลูกค้าแล้ว · Lazada นับเฉพาะที่ลูกค้ายืนยันรับสินค้า<br>ล่าช้าผิดปกติ = ส่งเกิน 7 วันแล้วยังไม่ถึงลูกค้า หรือสูญหาย<br>รอรับของคืน = ส่งไม่สำเร็จ / ผู้ซื้อคืนสินค้า / ยกเลิกหลังมีเลขพัสดุ และยังไม่ได้ลงรับของคืน<br>รับของคืนแล้ว = เลขคำสั่งซื้ออยู่ในหน้ารับสินค้าตีกลับ หรือชีทตีกลับและเคลมสินค้า<br>เลือกช่วงวันที่สั่งซื้อที่แถบบน = พัสดุทุกสถานะของคำสั่งซื้อในช่วงนั้น<br><b>รวม</b> คำสั่งซื้อ 60 วันล่าสุดจากไฟล์ที่ Upload ในแท็บนี้<br><b>ไม่รวม</b> คำสั่งซื้อที่ยังไม่จัดส่ง และที่ยกเลิกก่อนมีเลขพัสดุ<br>ตัวเลขตามตัวกรองที่เลือก'),
+    auto: info('สถานะพัสดุ', 'อยู่ระหว่างขนส่ง = ขนส่งรับแล้ว เคลื่อนไหวปกติ<br>ต้องตรวจสอบ = ล่าช้าผิดปกติ + ส่งไม่สำเร็จ<br>ล่าช้าผิดปกติ = ไม่มีความเคลื่อนไหวเกิน 48 ชั่วโมง<br>ส่งไม่สำเร็จ = นำส่งไม่สำเร็จอย่างน้อย 1 ครั้ง และยังไม่ตีกลับ<br>เสร็จสิ้น = ส่งสำเร็จ 7 วันล่าสุด + รับคืน / เคลม<br>รับคืน / เคลม = พัสดุที่ทีมคลังรับคืนแล้ว (7 วันล่าสุด) หรืออยู่ในรายการเคลม รวมที่ขนส่งแจ้งสูญหาย / เสียหาย (30 วันล่าสุด) จัดการต่อในหน้ารับสินค้าตีกลับ<br>พัสดุที่กำลังตีกลับหรือขนส่งแจ้งคืนแล้ว อยู่ในรอรับคืน<br>เลือกช่วงวันที่สั่งซื้อในตัวกรองเพิ่มเติม = พัสดุทุกสถานะของคำสั่งซื้อในช่วงนั้น<br><b>รวม</b> TikTok และ Shopee ของ Deesay ที่สั่งซื้อ 60 วันล่าสุด รวมสินค้าตัวอย่าง (ยอด 0)<br><b>ไม่รวม</b> พัสดุที่ยังรอขนส่งเข้ารับ การขอคืนสินค้าหลังได้รับแล้ว และพัสดุสูญหายก่อน 1 ธ.ค. 69<br>พัสดุ 1 ชิ้นอยู่สถานะเดียว · ตัวเลขบนเส้นทางด้านบนไม่ขึ้นกับตัวกรอง'),
+    file: info('สถานะพัสดุ', 'อยู่ระหว่างขนส่ง = จัดส่งแล้ว + รอลูกค้ายืนยัน<br>รอลูกค้ายืนยัน = Lazada แจ้งว่าส่งสำเร็จแล้ว แต่ลูกค้ายังไม่กดยืนยันรับสินค้า (ไม่นับว่าเสร็จสิ้น)<br>ต้องตรวจสอบ = ส่งเกิน 7 วันแล้วยังไม่ถึงลูกค้า หรือสูญหาย<br>เสร็จสิ้น = ส่งสำเร็จ + รับของคืนแล้ว · Lazada นับเฉพาะที่ลูกค้ายืนยันรับสินค้า<br>รับของคืนแล้ว = เลขคำสั่งซื้ออยู่ในหน้ารับสินค้าตีกลับ หรือชีทตีกลับและเคลมสินค้า<br>ส่งไม่สำเร็จ / ผู้ซื้อคืนสินค้า / ยกเลิกหลังมีเลขพัสดุ และยังไม่ได้ลงรับของคืน อยู่ในรอรับคืน<br>เลือกช่วงวันที่สั่งซื้อในตัวกรองเพิ่มเติม = พัสดุทุกสถานะของคำสั่งซื้อในช่วงนั้น<br><b>รวม</b> คำสั่งซื้อ 60 วันล่าสุดจากไฟล์ที่ Upload ในหน้านี้<br><b>ไม่รวม</b> คำสั่งซื้อที่ยังไม่จัดส่ง และที่ยกเลิกก่อนมีเลขพัสดุ<br>ตัวเลขบนเส้นทางด้านบนไม่ขึ้นกับตัวกรอง'),
   };
   const HEAD = {
     auto: () => `<th>เลขพัสดุ</th><th>เลขคำสั่งซื้อ</th><th>เวลาสั่งซื้อ</th><th>สถานะ</th><th class="l">ความเคลื่อนไหวล่าสุด</th><th>ไม่เคลื่อนไหวมา</th><th>ส่งไม่สำเร็จ (ครั้ง)</th><th class="l">เหตุผล</th><th>การชำระเงิน</th><th>ยอด</th>`,
@@ -120,7 +122,7 @@
   const COLN = { auto: 10, file: 11 };
   function row(k, o) {
     const c = X[k], key = keyOf(o), op = c.open.has(key), P = pillOf(k, o), fin = ['ok', 'ret', 'got'].includes(o.s) || isDone(o);
-    const trk = `<td>${o.trk.split(', ').map(COPY).join('<br>')}<span class="wh-sub">${esc(o.car || '—')}</span></td>`, oid = `<td>${COPY(o.id)}${k === 'auto' && (o.shop !== 'tt' || !c.shop) ? `<span class="wh-sub">${o.shop === 'tt' ? 'TikTok' : nameOf(o.shop)}</span>` : ''}</td><td>${fDT(o.t)}</td>`, pill = `<td><span class="wh-pill ${P[1]}">${P[0]}</span></td>`;
+    const trk = `<td>${o.trk.split(', ').map(COPY).join('<br>')}<span class="wh-sub">${esc(o.car || '—')}</span></td>`, oid = `<td>${COPY(o.id)}${k === 'auto' && o.shop !== 'tt' ? `<span class="wh-sub">${o.shop === 'tt' ? 'TikTok' : nameOf(o.shop)}</span>` : ''}</td><td>${fDT(o.t)}</td>`, pill = `<td><span class="wh-pill ${P[1]}">${P[0]}</span></td>`;
     const tail = `<td>${esc(k === 'file' ? (o.cod ? 'COD' : 'ชำระแล้ว') : o.pay || '—')}</td><td>${money(o.amt)}</td>`;
     const d = o.ship ? days(o.ship) : null;
     const tds = k === 'auto'
@@ -147,16 +149,12 @@
     $('tkPgInfo').textContent = view.length ? `${num((c.page - 1) * X.size + 1)}–${num(Math.min(c.page * X.size, list.length))} จาก ${num(list.length)} พัสดุ` : '';
     $('tkPgBtns').innerHTML = pages > 1 ? `<button class="wh-btn sm" data-p="-1" type="button" ${c.page <= 1 ? 'disabled' : ''}>‹ ก่อนหน้า</button><span>หน้า ${c.page} / ${num(pages)}</span><button class="wh-btn sm" data-p="1" type="button" ${c.page >= pages ? 'disabled' : ''}>ถัดไป ›</button>` : '';
     [...$('tkPgSize').children].forEach(b => b.classList.toggle('on', Number(b.dataset.v) === X.size));
-    $('tkXls').disabled = !list.length;
-  }
-  function badges() {
-    const n = (k, l) => X.cnt ? l.filter(s => shopHit(k, s, X[k].shop)).reduce((a, s) => a + (X.cnt[s] || 0), 0) : 0, put = (id, v) => { $(id).textContent = v ? num(v) : ''; };
-    put('nTrack', n('auto', ['tt', 'sm', 's24'])); put('nTrackF', n('file', FILES));
+    c.n = list.length;
   }
   function chip(k) {
     const c = X[k], el = $('stTrk'), rows = [], ats = [];
-    if (k === 'auto') ['tt', 'sm', 's24'].filter(s => shopHit(k, s, c.shop)).forEach(s => { const a = c.at && c.at[s]; if (a) ats.push(new Date(a)); rows.push([s === 'tt' ? 'TikTok' : nameOf(s), s === 'tt' ? 'tiktok' : 'shopee', a ? fDT(a) : '—', 'ทุกชั่วโมง']); });
-    else FILES.forEach(s => { const a = c.at && c.at[s]; if (a) ats.push(new Date(a.at)); rows.push([nameOf(s), SHOP[s][1].toLowerCase(), a ? fDT(a.at) : '—', 'ตามไฟล์ที่ Upload']); });
+    if (k === 'auto') ['tt', 'sm', 's24'].filter(s => c.view === 'sum' || shopHit(s, c.shop)).forEach(s => { const a = c.at && c.at[s]; if (a) ats.push(new Date(a)); rows.push([s === 'tt' ? 'TikTok' : nameOf(s), s === 'tt' ? 'tiktok' : 'shopee', a ? fDT(a) : '—', 'ทุกชั่วโมง']); });
+    else FILES.filter(s => c.view === 'sum' || shopHit(s, c.base)).forEach(s => { const a = c.at && c.at[s]; if (a) ats.push(new Date(a.at)); rows.push([nameOf(s), SHOP[s][1].toLowerCase(), a ? fDT(a.at) : '—', 'ตามไฟล์ที่ Upload']); });
     const t = ats.length ? new Date(k === 'auto' ? Math.min(...ats) : Math.max(...ats)) : null, stale = k === 'auto' && t && Date.now() - t > 3 * 36e5;   // ดึงเองทุกชั่วโมง ขาดเกิน 3 ชั่วโมง = แจ้ง
     const err = c.err || (c.view === 'sum' && c.sumErr) || (stale ? 'สถานะขนส่งไม่อัปเดตตั้งแต่ ' + fDT(t) + ' กรุณาแจ้งผู้ดูแลระบบ' : '');
     el.classList.toggle('bad', !!err); el.title = err;
@@ -165,18 +163,22 @@
   }
   function drawFiles() {
     const c = X.file;
-    $('tkTiles').innerHTML = FILES.map(s => { const a = c.at && c.at[s], old = oldFile(a);
+    $('tkTiles').innerHTML = FILES.filter(s => c.view === 'sum' || shopHit(s, c.base)).map(s => { const a = c.at && c.at[s], old = oldFile(a);
       return `<div class="lz-shop ${old ? 'old' : 'done'}"><div class="lz-h"><span class="lz-dot"></span>${logo(s)}<b>${SHOP[s][2]}</b></div><div class="lz-st">${a ? `<b>${num(a.n)}</b> คำสั่งซื้อ<span class="wh-sub">Upload ล่าสุด ${fDT(a.at)}${old ? ' · เกิน 3 วัน' : ''}</span>` : `<span class="lz-none">${c.rows ? 'ยังไม่มีไฟล์' : 'กำลังโหลด…'}</span><span class="wh-sub">&nbsp;</span>`}</div></div>`; }).join('');
   }
   function draw() {
-    badges(); const k = X.on; if (!k) return;
-    const c = X[k]; drawFilters(k); chip(k);
+    const k = X.on; if (!k) return;
+    const c = X[k], sum = c.view === 'sum'; drawFilters(k); chip(k);
     $('tkFile').hidden = k !== 'file'; if (k === 'file') drawFiles();
-    const n = {}; let chk = 0; (c.rows || []).forEach(o => { if (!pass(k, o)) return; const g = isDone(o) ? 'done' : o.s; n[g] = (n[g] || 0) + 1; if (V[k].chk.includes(o.s)) chk++; });
-    $('tkSeg').innerHTML = V[k].tabs.map(([s, l]) => `<button type="button" data-v="${s}" class="${c.s === s ? 'on' : ''}">${l} <small>${c.rows ? num(s === 'chk' ? chk : n[s]) : ''}</small></button>`).join('');
-    $('tkSegI').innerHTML = INFO[k]; $('tkHead').innerHTML = `<tr>${HEAD[k]()}</tr>`;
-    const sum = c.view === 'sum'; $('v-print').classList.toggle('tk-sum', sum);
-    [...$('tkView').children].forEach(b => b.classList.toggle('on', b.dataset.v === c.view));
+    const n = {}; let all = 0; (c.rows || []).forEach(o => { if (!pass(k, o)) return; const g = isDone(o) ? 'done' : o.s; n[g] = (n[g] || 0) + 1; if (V[k].st[c.g].includes(g)) all++; });
+    const L = V[k].st[c.g], lab = s => V[k].tabs.find(x => x[0] === s)[1], btn = (s, l, v) => `<button type="button" data-v="${s}" class="${c.s === s ? 'on' : ''}">${l}<small>${c.rows ? num(v) : ''}</small></button>`;
+    $('tkT').textContent = sum ? 'สรุปรายเดือน' : TITLE[c.g];
+    $('tkSeg').innerHTML = L.length > 1 && !(k === 'file' && c.g === 'move' && c.base !== 'lz') ? btn('', 'ทั้งหมด', all) + L.map(s => btn(s, lab(s), n[s])).join('') : '';
+    $('tkSegI').innerHTML = sum ? '' : INFO[k]; $('tkHead').innerHTML = `<tr>${HEAD[k]()}</tr>`;
+    [...$('tkKind').children].forEach(b => b.classList.toggle('on', b.dataset.v === k)); $('v-print').classList.toggle('tk-sum', sum);
+    $('tkBack').textContent = c.back ? 'กลับไปสรุปรายเดือน' : 'กลับไปรายการพัสดุ'; $('tkBack').style.display = sum || c.back ? '' : 'none';
+    const act = [c.base !== c.shop, c.pay, c.car, rng(c), c.q.length].filter(Boolean).length; $('tkMore').innerHTML = 'ตัวกรองเพิ่มเติม' + (act ? `<b>${act}</b>` : ''); $('tkBar').hidden = !(sum || X.more); $('tkMore').setAttribute('aria-expanded', !!X.more);
+    if (window.WHR) WHR.draw();
     if (sum) drawSum(k); else drawTable();
   }
 
@@ -194,7 +196,6 @@
     const c = X[k], M = {}, S = SUM[k], mk = (m, shop, car) => ({ m, shop, car, n: {}, all: 0, left: 0 }), T = mk('', '', '');
     const add = (o, s, n) => { o.n[s] = (o.n[s] || 0) + n; o.all += n; if (S.open.some(x => x[0] === s)) o.left += n; };
     (c.sum || []).forEach(([m, shop, raw, s, n]) => {
-      if (!shopHit(k, shop, c.shop)) return;
       const car = carN(raw), g = M[m] ??= { t: mk(m, '', ''), h: {} }, h = g.h[shop] ??= { t: mk(m, shop, ''), c: {} };
       [T, g.t, h.t, h.c[car] ??= mk(m, shop, car)].forEach(o => add(o, s, n));
     });
@@ -218,7 +219,7 @@
     $('tkSumX').textContent = allOpen ? 'ซ่อนขนส่ง' : 'แสดงขนส่งทั้งหมด'; $('tkSumX').hidden = !chs.length;
     $('tkSumI').innerHTML = SUMI[k] + (rng(c) ? `<span class="wh-sub" style="display:inline;margin-left:8px">เฉพาะคำสั่งซื้อ ${c.d1 ? fD(c.d1 + 'T00:00') : 'แรกสุด'} – ${c.d2 ? fD(c.d2 + 'T00:00') : 'ล่าสุด'}</span>` : '');
     const e = $('tkSumEmpty'); e.style.display = rows.length ? 'none' : 'block'; e.textContent = c.sumErr ? 'โหลดข้อมูลไม่สำเร็จ: ' + c.sumErr : c.sum ? (k === 'file' ? 'ยังไม่มีไฟล์ · กด Upload ไฟล์ เพื่อเริ่มติดตามพัสดุ' : 'ไม่มีข้อมูล') : 'กำลังโหลด…';
-    $('tkXls').disabled = !rows.length;
+    c.n = rows.length;
   }
   function excelSum(k) {
     const S = SUM[k], { rows, T } = sumRows(k), cols = [...S.fin, ...S.open], d = new Date(); if (!rows.length) return;
@@ -235,7 +236,7 @@
     const rows = k === 'auto' ? [['ร้าน', 'เลขพัสดุ', 'ขนส่ง', 'เลขคำสั่งซื้อ', 'วันที่สั่ง', 'สถานะ', 'ความเคลื่อนไหวล่าสุด', 'เวลาล่าสุด', 'ส่งไม่สำเร็จ (ครั้ง)', 'เหตุผล', 'การชำระเงิน', 'ยอด'], ...L.map(o => [nameOf(o.shop), o.trk, o.car, o.id, dt(o.t), pillOf(k, o)[0], o.x || '', dt(o.last), o.fails || 0, o.why || '', o.pay || '', o.amt == null ? '' : Number(o.amt)])]
       : [['ร้าน', 'เลขพัสดุ', 'ขนส่ง', 'เลขคำสั่งซื้อ', 'วันที่สั่ง', 'วันที่ส่ง', 'สถานะ', 'สถานะในไฟล์', 'เหตุผล', 'ส่งไปแล้ว (วัน)', 'รับของคืน', 'การชำระเงิน', 'ยอด'], ...L.map(o => [nameOf(o.shop), o.trk, o.car, o.id, dt(o.t), dt(o.ship).slice(0, 10), pillOf(k, o)[0], o.x || '', o.why || '', o.ship && !['ok', 'got'].includes(o.s) ? days(o.ship) : '', o.s === 'got' ? 'ได้รับแล้ว' : o.s === 'back' ? 'ยังไม่ได้รับ' : '', o.cod ? 'COD' : 'ชำระแล้ว', o.amt == null ? '' : Number(o.amt)])];
     const wb = XLSX.utils.book_new(), d = new Date(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rows), 'data');
-    XLSX.writeFile(wb, `ติดตามพัสดุ_${V[k].tabs.find(x => x[0] === c.s)[1]}_${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.xlsx`);
+    XLSX.writeFile(wb, `ติดตามพัสดุ_${c.s ? V[k].tabs.find(x => x[0] === c.s)[1].replace(/ \/ /g, '_') : TITLE[c.g]}_${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}.xlsx`);
   }
 
   // ───── อ่านไฟล์คำสั่งซื้อ (export จาก Seller Center) ─────
@@ -312,7 +313,7 @@
   async function shopOf(x) {
     const r = await Auth.rpc('wh_track_shop', { p_plat: x.plat, p_ids: x.ids });
     if (x.plat === 'lazada') { if (r.lm === r.l24) throw new Error('ระบุไม่ได้ว่าเป็น Lazada Mall หรือ Lazada 24hr (ไม่พบเลขคำสั่งซื้อที่เคย Upload ไว้)'); return r.lm > r.l24 ? 'lm' : 'l24'; }
-    if (r.deesay > r.fasai) throw new Error(`เป็นไฟล์ ${PLAT[x.plat].name} ของ Deesay ซึ่งอัปเดตให้เองที่แท็บติดตามพัสดุ`);   // คำสั่งซื้อของ Deesay อยู่ในระบบครบ ไม่พบเลย = ไฟล์ของ Fasai (รวมการ Upload ครั้งแรก)
+    if (r.deesay > r.fasai) throw new Error(`เป็นไฟล์ ${PLAT[x.plat].name} ของ Deesay ซึ่งระบบอัปเดตสถานะพัสดุให้เอง ไม่ต้อง Upload`);   // คำสั่งซื้อของ Deesay อยู่ในระบบครบ ไม่พบเลย = ไฟล์ของ Fasai (รวมการ Upload ครั้งแรก)
     x.first = !r.fasai;
     return x.plat === 'tiktok' ? 'ft' : 'fs';
   }
@@ -337,7 +338,7 @@
   }
   // ประวัติการ Upload (กล่อง · แบ่งหน้า 10 แถว)
   async function history() {
-    let L, pg = 1; const box = h => { $('dlg').innerHTML = `<h2>ประวัติการ Upload</h2><div class="s">ไฟล์คำสั่งซื้อย้อนหลังของแท็บติดตามพัสดุจากไฟล์</div>${h}`; $('dlg').classList.add('wide'); $('ov').classList.add('on'); };
+    let L, pg = 1; const box = h => { $('dlg').innerHTML = `<h2>ประวัติการ Upload</h2><div class="s">ไฟล์คำสั่งซื้อย้อนหลังสำหรับติดตามสถานะพัสดุ</div>${h}`; $('dlg').classList.add('wide'); $('ov').classList.add('on'); };
     box('<div class="wh-empty" style="display:block">กำลังโหลด…</div>');
     try { L = await Auth.rpc('wh_track_log_list', {}); } catch (e) { box(`<div class="wh-empty" style="display:block">โหลดข้อมูลไม่สำเร็จ: ${esc(e.message)}</div>`); return; }
     const day = v => v ? fD(v + 'T00:00:00') : '—';
@@ -363,32 +364,40 @@
     $('tkBody').onkeydown = e => { const tr = e.target.closest('tr.pick'); if (e.key === 'Enter' && tr && e.target === tr) { const key = tr.dataset.k; toggle(tr); const n = [...$('tkBody').querySelectorAll('tr.pick')].find(x => x.dataset.k === key); if (n) n.focus(); } };
     let qT; $('tkQ').addEventListener('input', () => { clearTimeout(qT); qT = setTimeout(() => { if (!X.on) return; const c = X[X.on]; c.qt = $('tkQ').value; c.q = [...new Set(c.qt.toUpperCase().split(/[\s,;]+/).filter(x => x.length >= 3))]; c.page = 1; draw(); }, 200); });
     $('tkQ').addEventListener('paste', e => { const t = (e.clipboardData || window.clipboardData).getData('text'); if (!/[\r\n\t]/.test(t)) return; e.preventDefault(); $('tkQ').value += t.replace(/[\r\n\t]+/g, ' ').trim() + ' '; $('tkQ').dispatchEvent(new Event('input')); });
-    $('tkView').onclick = e => { const b = e.target.closest('button[data-v]'); if (!b) return; const c = X[X.on], v = b.dataset.v; if (c.view === v) return;
-      // สรุปรายเดือน เปิดมาเห็นทุกช่องทาง · กลับไปรายการ = ตัวกรองเดิม (ถ้าไม่ได้เลือกใหม่ระหว่างดูสรุป)
-      if (v === 'sum') { c.keep = c.shop; c.shop = ''; } else if (!c.shop && c.keep) c.shop = c.keep;
-      if (v === 'sum' && c.back && c.back.rk === rkOf(c)) { [c.d1, c.d2] = c.back.was; syncD(); } c.back = null;   // กลับไปสรุป = ช่วงวันที่เดิมก่อนกดตัวเลข
-      c.view = v; c.page = 1; draw(); if (v === 'sum') loadSum(X.on); else load(X.on); };
+    $('tkMore').onclick = () => { X.more = !X.more; draw(); };
+    $('tkKind').onclick = e => { const b = e.target.closest('button[data-v]'); if (b && b.dataset.v !== X.on) { leave(X.on); openSum(b.dataset.v); } };
+    $('tkBack').onclick = () => { const c = X[X.on]; if (c.back) openSum(X.on); else WHR.back(); };
     $('tkSumX').onclick = () => { const c = X[X.on], K = sumRows(X.on).rows.filter(r => r.shop && !r.car).map(r => r.m + r.shop), all = K.every(x => c.sumOpen.has(x)); K.forEach(x => c.sumOpen[all ? 'delete' : 'add'](x)); draw(); };
     $('tkSumBody').onclick = e => {
       const c = X[X.on], b = e.target.closest('.tk-go'), r = e.target.closest('.tk-ch');
       if (!b) { if (r) { const x = r.dataset.k; c.sumOpen[c.sumOpen.has(x) ? 'delete' : 'add'](x); draw(); } return; }
-      if (b.dataset.h) c.shop = b.dataset.h; const m1 = b.dataset.m + '-01', m2 = dayOf(new Date(+b.dataset.m.slice(0, 4), +b.dataset.m.slice(5), 0) / 1000), was = [c.d1, c.d2];   // เดือนที่กด ตัดตามช่วงวันที่ที่เลือกไว้
-      Object.assign(c, { view: 'list', s: b.dataset.s, d1: c.d1 > m1 ? c.d1 : m1, d2: c.d2 && c.d2 < m2 ? c.d2 : m2, car: b.dataset.c, pay: '', q: [], qt: '', page: 1 }); c.back = { was, rk: rkOf(c) }; c.open.clear(); $('tkQ').value = ''; syncD(); window.scrollTo(0, 0);
+      const m1 = b.dataset.m + '-01', m2 = dayOf(new Date(+b.dataset.m.slice(0, 4), +b.dataset.m.slice(5), 0) / 1000), was = [c.d1, c.d2], st = b.dataset.s, k = X.on;   // เดือนที่กด ตัดตามช่วงวันที่ที่เลือกไว้
+      Object.assign(c, { view: 'list', g: Object.keys(V[k].st).find(g => V[k].st[g].includes(st)), s: st, d1: c.d1 > m1 ? c.d1 : m1, d2: c.d2 && c.d2 < m2 ? c.d2 : m2, car: b.dataset.c, pay: '', q: [], qt: '', page: 1 }); c.back = { was }; c.open.clear(); $('tkQ').value = ''; syncD(); window.scrollTo(0, 0);
+      if (b.dataset.h) { WHR.sync(b.dataset.h, c.g); c.shop = b.dataset.h; } else { c.base = c.shop = ''; WHR.sync('', c.g); }   // แถวรวมเดือน = ทุกช่องทาง
       load(X.on, c.sumAt > c.got);   // สรุปใหม่กว่ารายการ = ดึงรายการใหม่ ให้จำนวนตรงกับที่กด
     };
     // (2026-12-26) ช่วงวันที่สั่งซื้อ: ปุ่มเดียวกับสรุปการจัดส่ง (mkRange ใน warehouse.js) ที่แถบบน · กดค้นหาจึงโหลดช่วงใหม่ (ตัวกรองอื่นกรองจากรายการที่โหลดแล้ว เปลี่ยนทันที)
-    $('tkGo').onclick = () => { const c = X[X.on]; c.d1 = $('tkD1').value; c.d2 = $('tkD2').value; c.page = 1; c.open.clear(); if (c.view === 'sum') { loadSum(X.on, true); draw(); } else load(X.on, true); }; $('tkXls').onclick = excel; $('tkHis').onclick = history;
+    $('tkGo').onclick = () => { const c = X[X.on]; c.d1 = $('tkD1').value; c.d2 = $('tkD2').value; c.page = 1; c.open.clear(); if (c.view === 'sum') { loadSum(X.on, true); draw(); } else load(X.on, true); }; $('tkHis').onclick = history;
     $('tkUpB').onclick = () => { if (!X.up) $('tkUp').click(); };
     $('tkUp').onchange = e => { const f = [...e.target.files]; e.target.value = ''; upload(f); };
     setInterval(() => { if (X.on && document.visibilityState === 'visible' && $('v-print').classList.contains('on') && !X.up) { if (X[X.on].view === 'sum') loadSum(X.on, Date.now() - X[X.on].sumAt > 5 * 60e3); else load(X.on); } }, 60e3);
   }
-  function show(k, plat) {
-    if (!X.bound) bind();
-    if (!X.on && k === 'auto' && X.auto.view === 'list' && /^(tiktok|shopee)$/.test(plat || '')) Object.assign(X.auto, { shop: plat === 'shopee' ? 'sp' : 'tt', car: '', page: 1 });   // เปิดครั้งแรก = Platform ที่กำลังดูอยู่
-    X.on = k; $('v-print').classList.add('tk-on'); $('tkQ').value = X[k].qt || ''; $('tkUpSt').textContent = ''; syncD();
-    draw(); load(k); if (X[k].view === 'sum') loadSum(k);
+  // ออกจากรายการที่เปิดจากสรุป / ออกจากสรุป = ช่วงวันที่กลับเป็นค่าก่อนหน้า ไม่ค้างมาที่รายการปกติ
+  function leave(k) { const c = X[k]; if (!c) return; const w = c.pre || (c.back && c.back.was); if (w) { [c.d1, c.d2] = w; if (c.back) Object.assign(c, { car: '', s: '' }); } c.pre = c.back = null; c.view = 'list'; }
+  function openSum(k) {
+    if (!X.bound) bind(); const c = X[k]; if (c.back) { [c.d1, c.d2] = c.back.was; c.back = null; c.car = ''; } if (!c.pre) c.pre = [c.d1, c.d2];
+    X.on = k; c.view = 'sum'; $('v-print').classList.add('tk-on'); $('tkUpSt').textContent = ''; syncD(); draw(); load(k); loadSum(k);
   }
-  function hide() { X.on = null; $('v-print').classList.remove('tk-on'); }
-  async function count() { try { X.cnt = await Auth.rpc('wh_track_count', {}); badges(); } catch (e) { /* ตัวเลขบนแท็บไม่ขึ้น หน้าอื่นใช้ได้ปกติ */ } }
-  window.WHT = { get on() { return X.on; }, show, hide, count, _parse: parse };
+  // shop = ร้านของ Platform ที่เลือก (tt / sp / lz / ft / fs) · g = move / done / chk · o = { s: สถานะย่อย, q: เลขที่ค้นหา }
+  function show(k, shop, g, o) {
+    if (!X.bound) bind(); if (X.on) leave(X.on); leave(k);
+    const c = X[k]; if (c.base !== shop) Object.assign(c, { base: shop, shop, car: '', pay: '', page: 1 }); if (c.g !== g) Object.assign(c, { g, s: '', car: '', page: 1 }); if (!c.base) c.base = shop;
+    if (o) Object.assign(c, { shop, s: o.s || '', car: '', pay: '', d1: '', d2: '', q: o.q ? [o.q.toUpperCase()] : [], qt: o.q || '', page: 1 }); if (o && o.q) X.more = true;
+    c.open.clear(); X.on = k; $('v-print').classList.add('tk-on'); $('tkQ').value = c.qt || ''; $('tkUpSt').textContent = ''; syncD(); draw(); load(k);
+  }
+  function hide() { if (X.on) leave(X.on); X.on = null; $('v-print').classList.remove('tk-on', 'tk-sum'); }
+  // ค้นหาทุกร้าน (whroute.js): รายการปกติ (ไม่เลือกช่วงวันที่) ของทั้ง 2 ชนิด
+  const FB = {}; async function find(k) { const c = X[k]; if (c.rows && c.rk === '|') return c.rows.map(o => ({ ...o, lab: pillOf(k, o) })); const f = FB[k]; if (f && Date.now() - f.at < 5 * 60e3) return f.p; const p = Auth.rpc('wh_track_get', { p_kind: k, p_from: null, p_to: null }).then(j => (j.rows || []).map(r => { const o = { shop: r[0], id: r[1], trk: r[2] || '', car: r[3] || '', t: r[4], s: r[9], g: r[10], x: r[13], last: r[14] }; return { ...o, lab: pillOf(k, o) }; })); FB[k] = { at: Date.now(), p }; p.catch(() => delete FB[k]); return p; }
+  const stageOf = (k, s) => { const v = String(s).startsWith('d_') ? 'done' : s; return Object.keys(V[k].st).find(g => V[k].st[g].includes(v)); };
+  window.WHT = { get on() { return X.on; }, get sum() { return !!X.on && X[X.on].view === 'sum'; }, get stage() { return X.on && X[X.on].g; }, get has() { return !!X.on && X[X.on].n > 0; }, show, hide, openSum, excel, unq: () => ['auto', 'file'].forEach(k => Object.assign(X[k], { q: [], qt: '' })), find, stageOf, tl: (k, o, ev) => evList(k, o, ev), _parse: parse };
 })();
