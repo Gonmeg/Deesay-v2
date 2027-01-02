@@ -822,25 +822,27 @@
   // ───── หลังสร้างคำสั่งซื้อ: สรุปเป็นช่อง ๆ + ข้อความสรุปส่งให้ลูกค้าในแชท (เมฆขอ 27 พ.ย.) ─────
   const phoneFmt = p => { const d = String(p || '').replace(/\D/g, ''); return d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : d.length === 9 ? `${d.slice(0, 2)}-${d.slice(2, 5)}-${d.slice(5)}` : d; };
   const addrTx = f => { const bkk = f.prov === 'กรุงเทพมหานคร'; return `${f.line} ${bkk ? 'แขวง' : 'ต.'}${f.sub} ${bkk ? 'เขต' : 'อ.'}${f.dist} ${bkk ? '' : 'จ.'}${f.prov} ${f.zip}`.replace(/\s+/g, ' ').trim(); };
-  const lineName = l => (S.prodBy[l.sku] && S.prodBy[l.sku].name) || S.parentName[l.parent] || l.sku || l.parent;
+  const lineName = l => (S.prodBy[l.sku] && S.prodBy[l.sku].name) || S.parentName[l.parent] || l.name || l.sku || l.parent;
   function summaryText(f) {
     const d = f.done, total = Number(f.price || 0) - Number(f.disc || 0) + Number(f.ship || 0), cod = f.pay === PAYS[0];
     const L = [`📦 สรุปคำสั่งซื้อ${d.edited ? ' (แก้ไข)' : ''} ${d.order_no}`, '━━━━━━━━━━━━━━', '🛍️ รายการสินค้า'];
-    for (const l of f.lines) L.push(`• ${lineName(l)} × ${l.qty}${S.prodBy[l.sku] && S.prodBy[l.sku].gift ? ' (ของแถม)' : ''}`);
-    L.push('', `💰 ราคาสินค้า ${num(f.price)} บาท`);
-    if (Number(f.disc) > 0) L.push(`🎟️ ส่วนลด −${num(f.disc)} บาท`);
-    L.push(`🚚 ค่าส่ง ${Number(f.ship) > 0 ? num(f.ship) + ' บาท' : 'ฟรี'}`, `✅ ยอดรวม ${num(total)} บาท`, '',
-      cod ? `💵 ชำระเงิน: เก็บเงินปลายทาง ${num(total)} บาท` : `💳 ชำระเงิน: โอนเงิน${f.slip ? ' (ได้รับสลิปแล้ว)' : ''}`,
-      '━━━━━━━━━━━━━━', '📍 ที่อยู่จัดส่ง', `คุณ${f.name.replace(/^คุณ\s*/, '')}`, `โทร ${phoneFmt(f.phone)}`, addrTx(f));
-    L.push('', 'ขอบคุณที่สั่งซื้อกับ Deesay นะคะ 🙏', 'หากข้อมูลไม่ถูกต้อง แจ้งแอดมินได้เลยค่ะ');
+    for (const l of f.lines) L.push(`• ${lineName(l)} × ${l.qty}${l.gift || (S.prodBy[l.sku] && S.prodBy[l.sku].gift) ? ' (ของแถม)' : ''}`);
+    if (!total) L.push('', '✅ ไม่มีค่าใช้จ่าย');   // ส่งเคลม / รีวิว
+    else L.push('', `💰 ราคาสินค้า ${num(f.price)} บาท`);
+    if (total && Number(f.disc) > 0) L.push(`🎟️ ส่วนลด −${num(f.disc)} บาท`);
+    if (total) L.push(`🚚 ค่าส่ง ${Number(f.ship) > 0 ? num(f.ship) + ' บาท' : 'ฟรี'}`, `✅ ยอดรวม ${num(total)} บาท`, '',
+      cod ? `💵 ชำระเงิน: เก็บเงินปลายทาง ${num(total)} บาท` : `💳 ชำระเงิน: โอนเงิน${f.slip ? ' (ได้รับสลิปแล้ว)' : ''}`);
+    L.push('━━━━━━━━━━━━━━', '📍 ที่อยู่จัดส่ง', `คุณ${f.name.replace(/^คุณ\s*/, '')}`, `โทร ${phoneFmt(f.phone)}`, addrTx(f));
+    L.push('', total ? 'ขอบคุณที่สั่งซื้อกับ Deesay นะคะ 🙏' : 'ขอบคุณค่ะ 🙏', 'หากข้อมูลไม่ถูกต้อง แจ้งแอดมินได้เลยค่ะ');
     return L.join('\n');
   }
   function doneWh(f) {
     const c = calc(f), slip = f.done.wh_st ? f.done.wh_st === 'slip' : f.pay === PAYS[1] && c.total > 0, row = (k, v) => `<div class="rc-r"><span>${k}</span><b>${v}</b></div>`;
     return `<div class="rc"><div class="rc-h"><span class="rc-ok">✓</span><div><b>${f.edit ? 'บันทึกการแก้ไขแล้ว' : 'สร้างคำสั่งซื้อแล้ว'}</b><small>${ADM ? 'สถานะ ' : 'อยู่ในแท็บ'}${slip ? 'รอตรวจสลิป' : 'รอจัดส่ง'}</small></div></div>
       ${row('เลขที่', esc(f.done.order_no))}${row('ช่องทาง', esc(chOf(f).label))}${row('ยอดรวม', `<span class="rc-big">${num(c.total)}</span>`)}${c.total > 0 ? row('ชำระเงิน', esc(f.pay === PAYS[0] ? 'เก็บเงินปลายทาง' : 'โอนเงิน' + (f.slip ? ' · แนบสลิปแล้ว' : ' · ยังไม่แนบสลิป'))) : ''}
-      ${row('สินค้า', f.lines.map(l => `${esc(lineName(l))} ×${l.qty}`).join('<br>'))}${row('ผู้รับ', `${esc(f.name)}<br><span class="rc-sub">${esc(phoneFmt(f.phone))}</span>`)}${row('ที่อยู่', esc(addrTx(f)))}</div>
-      <div class="rc-foot"><button type="button" class="wh-btn" id="whDone">ปิด</button><button type="button" class="wh-btn pri" id="newOrd">${f.edit ? 'สร้างบิลใหม่' : 'สร้างบิลถัดไป'}</button></div>`;
+      ${row('สินค้า', f.lines.map(l => `${esc(lineName(l))} ×${l.qty}`).join('<br>'))}${row('ผู้รับ', `${esc(f.name)}<br><span class="rc-sub">${esc(phoneFmt(f.phone))}</span>`)}${row('ที่อยู่', esc(addrTx(f)))}</div>${ADM ? `
+      <div class="rc-msg"><div class="rc-mh">ข้อความสรุปส่งให้ลูกค้า<button type="button" class="wh-btn sm pri" id="sumCopy" style="margin-left:auto">คัดลอกข้อความ</button></div><div class="rc-pre">${esc(summaryText(f))}</div></div>` : ''}
+      <div class="rc-foot"><button type="button" class="wh-btn" id="whDone">ปิด</button><button type="button" class="wh-btn${ADM ? '' : ' pri'}" id="newOrd">${f.edit ? 'สร้างบิลใหม่' : 'สร้างบิลถัดไป'}</button></div>`;
   }
   function doneHtml(f) {
     if (WHB) return doneWh(f);
@@ -1046,6 +1048,7 @@
 
   function bindForm(f) {
     const of = $('of');
+    if (f.done && ADM) $('sumCopy').onclick = e => copySum(e.currentTarget, f);
     if (f.done && WHB) { const nx = () => nextWh(f); $('newOrd').onclick = nx; $('whDone').onclick = () => { nx(); tell('close'); }; return; }
     if (f.done) {
       $('newOrd').onclick = () => endEdit(f);   // แก้บิลเสร็จ = กลับไปบิลใหม่ที่กรอกค้างไว้ (ถ้ามี)
@@ -1445,6 +1448,7 @@
     $('oQ').addEventListener('input', () => { $('oGo').classList.add('dirty'); });
     $('oWrap').onclick = async e => {
       const cp = e.target.closest('[data-copy]'); if (cp) return copyBtn(cp);
+      const sc = e.target.closest('[data-bsum]'); if (sc) { const o = S.orders.find(x => String(x.id) === sc.dataset.bsum); if (o) copySum(sc, sumOf(o)); return; }
       const be = e.target.closest('[data-bedit]'); if (be) return editFromOrders(S.orders.find(o => String(o.id) === be.dataset.bedit));
       const cx = e.target.closest('[data-bcancel]'); if (cx) return cancelBill(S.orders.find(o => String(o.id) === cx.dataset.bcancel));
       const te = e.target.closest('[data-tedit]'); if (te) return editTracking(S.orders.find(o => String(o.id) === te.dataset.tedit));
@@ -1531,7 +1535,7 @@
     const twin = o => { const l = (['slip', 'fix', 'ready', 'pack'].includes(o.wh_st) && same[rk(o)] || []).filter(n => n !== o.order_no); return l.length ? `<small class="st-w" title="${esc(l.join('\n'))}">ผู้รับเดียวกับบิล ${esc(l.slice(0, 2).map(n => n.split('-').pop()).join(', '))}${l.length > 2 ? ` +${l.length - 2}` : ''}</small>` : ''; };
     const stTh = `<th>สถานะ <span class="ads-info-wrap"><span>ⓘ</span><span class="ads-info-popover"><b>สถานะ</b><br><b>รอตรวจสลิป</b> บิลโอนเงินที่คลังยังไม่ยืนยันสลิป<br><b>สลิปต้องแก้ไข</b> คลังส่งกลับพร้อมเหตุผล แก้บิลแล้วกลับไปรอตรวจสลิป · แสดงทุกวันที่จนกว่าจะแก้<br><b>รอจัดส่ง</b> เก็บปลายทาง หรือยืนยันสลิปแล้ว ยังแก้บิลได้<br><b>กำลังแพ็ค</b> คลังส่งเข้า Flash แล้ว แก้บิลไม่ได้<br><b>ได้เลขพัสดุแล้ว</b> อยู่ในแท็บรอเข้ารับของคลัง ส่งเลขให้ลูกค้าได้จากคอลัมน์เลขพัสดุ<br><b>ยกเลิก</b> ไม่นับเป็นยอดขาย</span></span></th>`;
     $('oWrap').innerHTML = `<table class="or-t${flow ? ' flow' : ''}"><thead><tr><th>เลขที่ / เวลา</th>${flow ? stTh : ''}<th>ช่องทาง</th><th>ผู้รับ</th><th>สินค้า</th><th>รวมทั้งสิ้น</th><th>ชำระเงิน</th><th>เลขพัสดุ</th><th>พนักงานขาย</th></tr></thead><tbody>${part.map(o => `<tr${o.wh_st === 'cancel' ? ' class="off"' : ''}>
-      <td class="nw">${cpy(o.order_no, 'เลขคำสั่งซื้อ')}<small>${esc(fmtWhen(o.created_at))}${LOCK[o.wh_st] ? '' : ` · <button type="button" class="lnk" data-bedit="${o.id}">แก้ไขบิล</button>`}${canCancel(o) ? ` · <button type="button" class="lnk" data-bcancel="${o.id}" style="color:var(--bad)">ยกเลิกบิล</button>` : ''}</small>${o.edited_at ? `<small class="edt">แก้ล่าสุด ${esc(fmtWhen(o.edited_at))}<br>โดย ${esc(o.edited_by || '')}</small>` : ''}${o.ad_id && o.ad_account ? `<small><a class="amlink" href="${esc(amUrl(o.ad_account, o.ad_id))}" target="_blank" rel="noopener" title="เปิด Ads ที่ลูกค้ากดมา">Ads Manager ↗</a></small>` : ''}</td>${flow ? `<td>${stCell(o)}</td>` : ''}<td class="pg" title="${esc(o.sub_channel)}">${esc(pgLabel(o.sub_channel))}</td><td class="l rcp">${esc(o.recipient_name)}<small>${cpy(o.phone, 'เบอร์โทร')}</small><small>${esc(o.province)}</small>${twin(o)}</td><td class="l it2" title="${esc(o.sku_promotion_child)}">${esc(items(o.sku_promotion_child))}</td>
+      <td class="nw">${cpy(o.order_no, 'เลขคำสั่งซื้อ')}<small>${esc(fmtWhen(o.created_at))}${LOCK[o.wh_st] ? '' : ` · <button type="button" class="lnk" data-bedit="${o.id}">แก้ไขบิล</button>`}${canCancel(o) ? ` · <button type="button" class="lnk" data-bcancel="${o.id}" style="color:var(--bad)">ยกเลิกบิล</button>` : ''}</small>${o.psid === 'admin' && o.wh_st !== 'cancel' ? `<small><button type="button" class="lnk" data-bsum="${o.id}">คัดลอกสรุป</button></small>` : ''}${o.edited_at ? `<small class="edt">แก้ล่าสุด ${esc(fmtWhen(o.edited_at))}<br>โดย ${esc(o.edited_by || '')}</small>` : ''}${o.ad_id && o.ad_account ? `<small><a class="amlink" href="${esc(amUrl(o.ad_account, o.ad_id))}" target="_blank" rel="noopener" title="เปิด Ads ที่ลูกค้ากดมา">Ads Manager ↗</a></small>` : ''}</td>${flow ? `<td>${stCell(o)}</td>` : ''}<td class="pg" title="${esc(o.sub_channel)}">${esc(pgLabel(o.sub_channel))}</td><td class="l rcp">${esc(o.recipient_name)}<small>${cpy(o.phone, 'เบอร์โทร')}</small><small>${esc(o.province)}</small>${twin(o)}</td><td class="l it2" title="${esc(o.sku_promotion_child)}">${esc(items(o.sku_promotion_child))}</td>
       <td class="nw" title="ยอดรวมสินค้า ${num(o.subtotal)} − ส่วนลดท้ายบิล ${num(o.bill_discount)} + ค่าส่ง ${num(o.shipping)}"><b>${num(o.total)}</b>${Number(o.bill_discount) ? `<small>ลด ${num(o.bill_discount)}</small>` : ''}${Number(o.shipping) ? `<small>ค่าส่ง ${num(o.shipping)}</small>` : ''}</td><td class="nw">${esc(payShort(o.payment_method))}${o.slip_path ? `<small><button type="button" class="lnk" data-slip="${esc(o.slip_path)}">ดูสลิป</button></small>` : ''}</td><td class="trk">${trkCell(o)}</td><td class="nw">${esc(o.sales_admin || '')}</td></tr>`).join('')}</tbody>
       <tfoot><tr><td>รวม</td><td colspan="${flow ? 4 : 3}" style="text-align:left">${num(rows.length - nc - nf)} คำสั่งซื้อ${nc || nf ? ` (ไม่รวม${[nc ? `ยกเลิก ${num(nc)} บิล` : '', nf ? `สลิปต้องแก้ไขของวันอื่น ${num(nf)} บิล` : ''].filter(Boolean).join(' · ')})` : ''}</td><td>${num(sum)}</td><td colspan="3"></td></tr></tfoot></table>`;
     $('oPagerBox').style.display = '';
@@ -1547,10 +1551,16 @@
   const CPI = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
   const cpy = (v, what) => v ? `<button type="button" class="cpy" data-copy="${esc(v)}" title="กดเพื่อคัดลอก${what}">${esc(v)}${CPI}</button>` : '';
   async function copyBtn(b) {
-    const t = b.dataset.copy;
-    try { await navigator.clipboard.writeText(t); }
-    catch (e) { const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e2) {} a.remove(); }
+    await copyText(b.dataset.copy);
     b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1200);
+  }
+  async function copySum(b, f) { const t = b.textContent; if (!(await copyText(summaryText(f)))) return uiAlert('คัดลอกไม่สำเร็จ', { text: 'เลือกข้อความสรุปแล้วคัดลอกเอง', tone: 'bad' }); b.textContent = '✓ คัดลอกแล้ว'; clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = b._l; }, 1500); b._l ||= t; }
+  // บิลในตาราง → ข้อมูลแบบเดียวกับฟอร์ม (ใช้ข้อความสรุปชุดเดียวกัน)
+  const sumOf = o => ({ done: { order_no: o.order_no, edited: !!o.edited_at }, price: o.subtotal, disc: o.bill_discount, ship: o.shipping, pay: o.payment_method, slip: o.slip_path, lines: o.items || [],
+    name: o.recipient_name, phone: o.phone, line: o.address_line, sub: o.subdistrict, dist: o.district, prov: o.province, zip: o.zipcode });
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; }
+    catch (e) { let ok = false; const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch (e2) {} a.remove(); return ok; }
   }
   function trkCell(o) {
     if (o.wh_st) return !o.tracking_no ? '—' : `${esc(o.courier || '')}<small>${cpy(o.tracking_no, 'เลขพัสดุ')}</small>${o.wh_st === 'cancel' || o.psid === 'admin' ? '' : `<small>${o.tracking_sent_at ? `แจ้งลูกค้าแล้ว ${esc(fmtWhen(o.tracking_sent_at))}` : `<button type="button" class="lnk" data-tsend="${o.id}">ส่งให้ลูกค้า</button>`}</small>`}`;   // เลขมาจากคลัง แก้ที่นี่ไม่ได้
